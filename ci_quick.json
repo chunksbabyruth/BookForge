@@ -1,4 +1,4 @@
-{"windows-latest": ["test_ui_print_export", "test_open_while_busy_200"],
- "macos-15": ["test_zz_debug_update", "test_open_while_busy_200", "test_typesetting_reliability", "test_ui_chapters",
-              "test_scripts_shaping_200"],
- "ubuntu-24.04": ["test_ui_chapters", "test_open_while_busy_200", "test_ui_print_export"]}
+{"windows-latest": ["test_open_while_busy_200"],
+ "macos-15": ["test_open_while_busy_200", "test_ui_chapters", "test_ui_kit"],
+ "macos-15-intel": ["test_open_while_busy_200", "test_scripts_shaping_200"],
+ "ubuntu-24.04": ["test_open_while_busy_200"]}

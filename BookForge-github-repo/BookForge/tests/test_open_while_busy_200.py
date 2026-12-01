@@ -261,6 +261,17 @@ check(not [x for x in os.listdir(SYSTEMP) if x.startswith("BookForge-making-")],
 # ---------------------------------------------------------------- 7. reading the book (can't be stopped)
 print("== reading the book ==")
 read_big()
+_fast_load_book = BF.load_book
+
+
+def unhurried_load_book(*a, **k):
+    """Reading the book, taking a moment (GitHub's Macs read the big book in a fifth of a second, before the
+    question could be asked)."""
+    time.sleep(1.5)
+    return _fast_load_book(*a, **k)
+
+
+BF.load_book = unhurried_load_book
 app.var("source_path").set(big)
 app.scan(force=True)
 pump(0.05)
@@ -270,6 +281,7 @@ ANSWERS[:] = [True]
 app.open_project(PROJ, ask=False)
 waiting = app.busy
 idle()
+BF.load_book = _fast_load_book
 check(reading and len(ASKED) == 1 and "reading the book" in ASKED[0][1] and "can't be stopped" in ASKED[0][1],
       f"while the book is read: asks to open the project when it has finished ({ASKED[0][1][:50] if ASKED else None})")
 check(waiting and opened(), "Yes: BookForge finishes reading, then the project opens")
