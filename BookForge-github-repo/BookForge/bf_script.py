@@ -284,9 +284,9 @@ def cjkFragSplit(frags, maxWidths, calcBounds, encoding="utf8"):
             if i > start and _breakable(U[i - 1], u):
                 last_ok = i
             if used + w > maxWidth + _rlp._FUZZ and i > start:
-                if u in HANG and used <= maxWidth + _rlp._FUZZ:
-                    used += w                          # (a comma or full stop hangs in the margin)
-                    i += 1
+                if u in HANG and used <= maxWidth + _rlp._FUZZ and (i + 1 >= n or _breakable(u, U[i + 1])):
+                    used += w                          # (a comma or full stop hangs in the margin - unless the
+                    i += 1                             # next character can't start a line either: “，。！？”)
                     break
                 if last_ok is not None and last_ok > start:
                     used -= sum(x.width for x in U[last_ok:i])

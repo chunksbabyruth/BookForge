@@ -4,9 +4,20 @@ Updated 2026-12-01, for the 2.0.0 release. Problems that were found and fixed ar
 what is still open. Please report anything else through GitHub Issues.
 
 
-**Still needs a check on Windows or macOS** (the 2.0.0 tests and builds were run on Linux)
-- The whole test suite and the Windows and macOS builds: the GitHub workflows run them on every platform. The
-  tests were checked to print safely on a Windows console, but they have not yet run on real Windows or macOS.
+**Checks that depend on the computer** (the whole test suite runs on GitHub's Windows, macOS and Linux machines)
+- The window tests compare the printed pages with records made on Linux only where the computer draws the
+  characters BookForge's fonts don't have (Chinese, Arabic, emoji...) with the same fonts as the record computer.
+  On Windows and macOS the test checks that the PDF is made with the right page size and says why the pages
+  aren't compared.
+- On a computer with no font for Chinese, Japanese, Hindi, Bengali or Shahmukhi, the tests skip the checks that
+  print those letters (BookForge's log then says the letters aren't in any installed font). The Linux workflow
+  installs FreeFont and WenQuanYi Zen Hei, so they are checked there.
+- On a Mac, Shahmukhi is drawn with Geeza Pro, which gives back only some of its letters as text: copying text
+  out of such a PDF can lose letters, and the test can't read the letters' order back (it says so).
+- The workflows set GitHub's Windows and Mac screens to 1920 × 1080 for the window tests (they start at
+  1024 × 768).
+
+**Still needs a check on Windows or macOS** (things the tests can't show)
 - Find & replace with an emoji in the text: fixed and tested with Tk 8.6 on Linux; the Windows and macOS builds
   have their own Tk.
 - Generate printing files while one of the PDFs is open in a PDF viewer on Windows: BookForge should say the file

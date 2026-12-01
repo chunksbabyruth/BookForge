@@ -57,7 +57,17 @@ ONLY = ARGS[ARGS.index("--only") + 1] if "--only" in ARGS else None
 SCREEN = "--screen" in ARGS             # only the new screen's own checks (no files made and compared)
 sys.path.insert(0, APP_DIR)
 TMP = tempfile.mkdtemp(prefix="bf_print_")
-os.environ.update(APPDATA=TMP, HOME=TMP, BOOKFORGE_NO_UPDATE_CHECK="1")
+TMP_FORMS = sorted({TMP, os.path.realpath(TMP), os.path.abspath(TMP)}, key=len, reverse=True)
+
+
+def at_tmp(t):
+    """The test folder as <TMP>, and its paths with / on every system (the 2.0.0 records were made on Linux)."""
+    for d in TMP_FORMS:
+        t = t.replace(d, "<TMP>")
+    return re.sub(r"<TMP>[^\n\"'|]*", lambda m: m.group(0).replace("\\", "/"), t)
+
+
+os.environ.update(APPDATA=TMP, HOME=TMP, USERPROFILE=TMP, BOOKFORGE_NO_UPDATE_CHECK="1")   # (USERPROFILE: Windows' ~)
 EXPECTED = os.path.join(HERE, "fixtures_ui", "print_export_expected_2.0.0.json")
 CONTROLS = os.path.join(HERE, "fixtures_ui", "print_export_controls_2.0.0.json")
 NEW = APP_DIR == ROOT and not RECORD
@@ -152,6 +162,8 @@ def _no_open(args, *a, **k):
 
 
 subprocess.Popen = _no_open
+if hasattr(os, "startfile"):                       # (Windows opens the folder with os.startfile)
+    os.startfile = lambda path, *a, **k: OPENED.append(str(path))
 app = BF.App()
 app._no_save = True
 app.geometry("1500x950+0+0")
@@ -319,7 +331,7 @@ def d2(t):
 
 
 def norm_text(b):
-    t = d2(b.decode("utf-8", "replace")).replace(TMP, "<TMP>")
+    t = at_tmp(d2(b.decode("utf-8", "replace")).replace("\r\n", "\n"))
     t = re.sub(r"out_[a-z0-9_]{8}", "out_*", t)
     t = re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z?", "<DATE>", t)
     t = re.sub(r"urn:uuid:[0-9a-f-]{36}", "urn:uuid:<ID>", t)
@@ -354,7 +366,7 @@ def filesig(path):
 def said_now():
     out = []
     for item in SAID:
-        s = d2(" | ".join(item)).replace(TMP, "<TMP>")
+        s = at_tmp(d2(" | ".join(item)))
         out.append(re.sub(r"out_[a-z0-9_]{8}", "out_*", s)[:300])
     SAID.clear()
     return out
@@ -446,7 +458,7 @@ def make(name, folder="new", note=""):
     if NEW and files:
         verify_state(name, root, files)
     res = {"files": files, "said": said_now(),
-           "opened": [o.replace(out, "<OUT>").replace(TMP, "<TMP>") for o in OPENED]}
+           "opened": [at_tmp(o.replace(out, "<OUT>")).replace("\\", "/") for o in OPENED]}
     if folder is None:
         shutil.rmtree(root, ignore_errors=True)
     elif folder == "new":

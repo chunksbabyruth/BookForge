@@ -1,5 +1,5 @@
 {
- "note": "SHA-256 of the engine modules (line endings normalised). 'logic' = the code with every text blanked, recorded at tag ui-baseline-2.0.0: the UI redesign must never change it. 'files' = the exact files; they changed once, with Robert's approval (2026-11-18, decision D-2: the seven steps renamed in shown texts only). The logic of bf_build.py changed once, as Robert's Phase 11 brief asked (2026-11-30: the printing files are made in a temporary folder and moved in place when all are finished - 'approved_logic_changes'). bf_core.py changed once more for the 2.0.0 release (2026-11-30): BUILD_DATE, a text only. On 2026-12-01, at Robert's request (the open known issues), bf_pdf.py's Title Case and bf_build.py's putting the files in place (the earlier extra signature files) changed, and BUILD_DATE was set to the new build date.",
+ "note": "SHA-256 of the engine modules (line endings normalised). 'logic' = the code with every text blanked, recorded at tag ui-baseline-2.0.0: the UI redesign must never change it. 'files' = the exact files; they changed once, with Robert's approval (2026-11-18, decision D-2: the seven steps renamed in shown texts only). The logic of bf_build.py changed once, as Robert's Phase 11 brief asked (2026-11-30: the printing files are made in a temporary folder and moved in place when all are finished - 'approved_logic_changes'). bf_core.py changed once more for the 2.0.0 release (2026-11-30): BUILD_DATE, a text only. On 2026-12-01, at Robert's request (the open known issues), bf_pdf.py's Title Case and bf_build.py's putting the files in place (the earlier extra signature files) changed, and BUILD_DATE was set to the new build date. Also on 2026-12-01 (the GitHub release), bf_script.py: a comma or full stop hangs in the margin only when the next character may start a line.",
  "approved_text_changes": {
   "2026-11-18 D-2 step names": [
    "bf_build.py",
@@ -24,7 +24,7 @@
   "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
   "bf_folio.py": "7678a01b0f303471b243f649314a6baab431b89eff91cb852f42c78487ae39dd",
   "bf_fonts.py": "0c08090298ec4c0161bcb2901ffd170a5b3341161dc3444fb26b8283b0975230",
-  "bf_script.py": "f6ce39ef73539d0730549dc142ba4fa9360128627d8c6cc106b273872ee09bef",
+  "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
   "bf_edit.py": "f84e3ab78b0a35033490f5a8e5480cfd1734a399c9584f0bd52a58aa851cec96",
@@ -42,7 +42,7 @@
   "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
   "bf_folio.py": "7406713a6e629031024a605f57c9d442413eabbef1242021cc9b47dd7087425c",
   "bf_fonts.py": "396130a0b14c4834796507dbe472eec2521bcf3aa4dcf8d9d513700b0fafdbf3",
-  "bf_script.py": "d3f860f40a1e887ddc0599a66f4d7a5be1505ca89041c5dc943f8957e70110d0",
+  "bf_script.py": "8065e05dbd0ee383aca48f25d041ffabbb4e415c527fc873e0635776ffdcfdc6",
   "bf_keepfmt.py": "7fbb6bb46243d708818bad41c0923bc693cf334227993bb419c7aefd2fe94e29",
   "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
   "bf_edit.py": "fdd898eea975bb63f812461bbb2f270a1819a0e5c438e390dffd0ad85ce4740d",
@@ -63,6 +63,9 @@
   ],
   "2026-12-01 Robert's request (open known issues): the book's signature files from an earlier build that a new build doesn't make are removed with Replace existing files": [
    "bf_build.py"
+  ],
+  "2026-12-01 Robert's request (the GitHub release must pass on every system): Chinese and Japanese lines no longer start with a closing mark when a comma or full stop that hangs in the margin is followed by another one (“，。！？”) - found on Windows": [
+   "bf_script.py"
   ]
  }
 }

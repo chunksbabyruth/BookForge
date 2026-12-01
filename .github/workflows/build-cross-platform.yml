@@ -67,6 +67,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y zip xvfb xauth
+          # fonts with Hindi, Bengali, Chinese and Japanese letters (TrueType, so the PDF engine can use them): the
+          # tests of books in those languages check the printed letters. GitHub's Ubuntu machines have none.
+          sudo apt-get install -y fonts-freefont-ttf fonts-wqy-zenhei
 
       - name: Verify project layout and bundled fonts
         shell: bash
@@ -109,6 +112,17 @@ jobs:
           python -c "import pypdfium2; print('pypdfium2 preview engine installed')"
           python -c "import tkinter; from PIL import ImageTk, _tkinter_finder; print('Tk', tkinter.TkVersion, 'and Pillow ImageTk available')"
 
+      - name: Use a larger screen for the window tests (macOS)
+        # GitHub's Mac machines start at 1024 x 768; the window tests open BookForge at up to 1920 pixels wide
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew install displayplacer
+          id="$(displayplacer list | grep -m1 'Persistent screen id' | awk '{print $4}')"
+          displayplacer "id:$id res:1920x1080"
+          python -c "import tkinter as tk; r = tk.Tk(); print('screen', r.winfo_screenwidth(), 'x', r.winfo_screenheight()); r.destroy()"
+
       - name: Run regression scripts
         shell: bash
         run: |
@@ -118,14 +132,27 @@ jobs:
           tests=(tests/test_*.py)
           (("${#tests[@]}" > 0)) || { echo "::error::No tests/test_*.py scripts found"; exit 1; }
           export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+          # every test runs; each failure is named, and the step fails at the end (a plain counter and list, so the
+          # step works with any bash, also macOS's own bash 3.2)
+          failed=0
+          failed_list=""
           for test_file in "${tests[@]}"; do
             echo "Running $test_file..."
             if [[ "$RUNNER_OS" == "Linux" ]]; then
-              xvfb-run -a python "$test_file"      # window checks need a display
+              xvfb-run -a python "$test_file" && rc=0 || rc=$?      # window checks need a display
             else
-              python "$test_file"
+              python "$test_file" && rc=0 || rc=$?
+            fi
+            if [[ "$rc" != 0 ]]; then
+              echo "::error::Regression test failed: $test_file"
+              failed=$((failed + 1))
+              failed_list="$failed_list $test_file"
             fi
           done
+          if [[ "$failed" != 0 ]]; then
+            echo "::error::$failed regression test file(s) failed:$failed_list"
+            exit 1
+          fi
 
       - name: Build application (folder version)
         shell: bash

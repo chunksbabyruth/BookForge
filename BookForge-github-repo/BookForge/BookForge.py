@@ -3067,7 +3067,8 @@ class ContentsEditor:
                         ("<Alt-Down>", lambda: self.move(1)), ("<Control-Up>", lambda: self.move(-1)),
                         ("<Control-Down>", lambda: self.move(1)), ("<Alt-Right>", lambda: self._indent_to(1)),
                         ("<Alt-Left>", lambda: self._indent_to(0)), ("<Insert>", self.add),
-                        ("<Delete>", self._remove_asking)):
+                        ("<Delete>", self._remove_asking)) + (
+                (("<BackSpace>", self._remove_asking),) if sys.platform == "darwin" else ()):  # (a Mac's delete key)
             tv.bind(key, lambda ev, fn=fn: (fn(), "break")[1])
         self.legend = ttk.Label(e, style=S("CardHint.TLabel"), justify="left")
         self.legend.grid(row=3, column=0, sticky="we", pady=(8, 0))
@@ -8114,30 +8115,35 @@ class App(tk.Tk):
             ttk.Label(fr, text=T(detail), style=self.S("CardHint.TLabel"), wraplength=int(460 * s),
                       justify="left").grid(row=row, column=0, sticky="w", pady=(0, int(6 * s)))
             row += 1
-        if doing():                                 # (what BookForge is doing now, as the status line says it)
-            line = ttk.Frame(fr, style=self.S("Card.TFrame"))
-            line.grid(row=row, column=0, sticky="w", pady=(0, int(6 * s)))
-            try:
-                ic = shell.icon("refresh", int(13 * s), th.C["accent.primary"])
-                ttk.Label(line, image=ic, style=self.S("CardHint.TLabel")).pack(side="left", padx=(0, int(6 * s)))
-                line._ic = ic
-            except Exception:
-                pass
-            now = ttk.Label(line, text=doing(), style=self.S("CardHint.TLabel"), wraplength=int(440 * s),
-                            justify="left")
-            now.pack(side="left")
+        # what BookForge is doing now, as the status line says it - shown as soon as there is something to say (a
+        # job that has only just started may not have said anything yet)
+        line = ttk.Frame(fr, style=self.S("Card.TFrame"))
+        line_row = row
+        try:
+            ic = shell.icon("refresh", int(13 * s), th.C["accent.primary"])
+            ttk.Label(line, image=ic, style=self.S("CardHint.TLabel")).pack(side="left", padx=(0, int(6 * s)))
+            line._ic = ic
+        except Exception:
+            pass
+        now = ttk.Label(line, text=doing(), style=self.S("CardHint.TLabel"), wraplength=int(440 * s),
+                        justify="left")
+        now.pack(side="left")
+        if doing():
+            line.grid(row=line_row, column=0, sticky="w", pady=(0, int(6 * s)))
 
-            def follow():                           # (kept up to date while the question is open)
-                try:
-                    if now.winfo_exists():
-                        t = doing()
-                        if t and t != now.cget("text"):
-                            now.configure(text=t)
-                        w.after(300, follow)
-                except tk.TclError:
-                    pass
-            w.after(300, follow)
-            row += 1
+        def follow():                               # (kept up to date while the question is open)
+            try:
+                if now.winfo_exists():
+                    t = doing()
+                    if t and t != now.cget("text"):
+                        now.configure(text=t)
+                    if t and not line.winfo_manager():
+                        line.grid(row=line_row, column=0, sticky="w", pady=(0, int(6 * s)))
+                    w.after(300, follow)
+            except tk.TclError:
+                pass
+        w.after(300, follow)
+        row += 1
         out = {"v": False}
 
         def pick(v):

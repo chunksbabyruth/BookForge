@@ -42,6 +42,7 @@ except Exception as e:
     print(f"SKIP  no display ({e})\n\n0 failure(s)")
     sys.exit(0)
 
+import _tkinter                 # noqa: E402
 import BookForge as BF          # noqa: E402
 import bf_build                 # noqa: E402
 import bf_edit                  # noqa: E402
@@ -81,6 +82,24 @@ SYSTEMP = os.path.join(TMP, "temporary files")      # (the computer's temporary-
 os.makedirs(SYSTEMP)
 tempfile.tempdir = SYSTEMP
 
+_fast_typeset = bf_build.typeset
+
+
+def steady_typeset(book, s, pdf_path, log, progress=None):
+    """The typesetting at a steady pace (every page / paragraph event waits 5 ms), so the big book's preview takes
+    a few seconds however fast the computer - GitHub's Macs typeset it in under half a second, before any question
+    could be asked."""
+    if progress is not None:
+        stop = progress.stop
+
+        def steady_stop():
+            time.sleep(0.005)
+            return stop() if stop else False
+        progress.stop = steady_stop
+    return _fast_typeset(book, s, pdf_path, log, progress)
+
+
+bf_build.typeset = steady_typeset
 app = BF.App()
 app._no_save = True
 app.geometry("1400x900+0+0")
@@ -90,10 +109,19 @@ errors = []
 app.report_callback_exception = lambda *a: errors.append("".join(__import__("traceback").format_exception(*a))[-600:])
 
 
+def tick():
+    """The window's waiting events, one at a time, for a moment at most. (Tk's update() handles events until none
+    is left - on a Mac, while a job animates the progress bar, that can last until the job has finished, so the
+    test couldn't look at the window while BookForge works.)"""
+    n = 0
+    while n < 500 and app.tk.dooneevent(_tkinter.ALL_EVENTS | _tkinter.DONT_WAIT):
+        n += 1
+
+
 def pump(t=0.3):
     end = time.time() + t
     while time.time() < end:
-        app.update()
+        tick()
         time.sleep(0.01)
 
 
@@ -101,7 +129,7 @@ def idle(limit=180):
     t0 = time.time()
     pump(0.2)
     while app.busy and time.time() - t0 < limit:
-        app.update()
+        tick()
         time.sleep(0.02)
     pump(0.6)
 
@@ -233,6 +261,17 @@ check(not [x for x in os.listdir(SYSTEMP) if x.startswith("BookForge-making-")],
 # ---------------------------------------------------------------- 7. reading the book (can't be stopped)
 print("== reading the book ==")
 read_big()
+_fast_load_book = BF.load_book
+
+
+def unhurried_load_book(*a, **k):
+    """Reading the book, taking a moment (GitHub's Macs read the big book in a fifth of a second, before the
+    question could be asked)."""
+    time.sleep(1.5)
+    return _fast_load_book(*a, **k)
+
+
+BF.load_book = unhurried_load_book
 app.var("source_path").set(big)
 app.scan(force=True)
 pump(0.05)
@@ -242,6 +281,7 @@ ANSWERS[:] = [True]
 app.open_project(PROJ, ask=False)
 waiting = app.busy
 idle()
+BF.load_book = _fast_load_book
 check(reading and len(ASKED) == 1 and "reading the book" in ASKED[0][1] and "can't be stopped" in ASKED[0][1],
       f"while the book is read: asks to open the project when it has finished ({ASKED[0][1][:50] if ASKED else None})")
 check(waiting and opened(), "Yes: BookForge finishes reading, then the project opens")
@@ -293,18 +333,23 @@ def look(action):
             app.after(50, go)
             return
         try:
-            w.update()
+            tick()
+            t0 = time.time()
+            while not (app._job or {}).get("text") and time.time() - t0 < 15:
+                pump(0.1)                              # (a job that has just started may not have said anything)
             pump(0.5)                                  # (the line saying what BookForge does follows it)
             labels = [c.cget("text") for c in walk(w) if c.winfo_class() == "TLabel" and str(c.cget("text"))]
             btns = [c for c in walk(w) if c.winfo_class() == "TButton"]
             mx, my = app.winfo_rootx() + app.winfo_width() // 2, app.winfo_rooty() + app.winfo_height() // 2
             inside = (w.winfo_rootx() < mx < w.winfo_rootx() + w.winfo_width() and
                       w.winfo_rooty() < my + app.winfo_height() // 6 and w.winfo_rooty() < my)
+            job = dict(app._job or {})
+            status = BF.T(job["text"]) if job.get("text") else ""   # (its page count changes as it goes)
             seen.append((labels, [b.cget("text") for b in btns], app.focus_get() is getattr(w, "default_btn", None),
-                         inside, w.title()))
+                         inside, w.title(), status))
             if action in ("return", "escape"):          # (a key goes to the focused control)
                 w.default_btn.focus_force()
-                w.update()
+                tick()
                 w.default_btn.event_generate("<Return>" if action == "return" else "<Escape>")
             elif action == "close":                      # (the window's close button)
                 w.tk.call(w.protocol("WM_DELETE_WINDOW"))
@@ -326,12 +371,12 @@ for act in ("return", "escape", "close", "no"):
                                  "Stop and open", "Keep going"))
 app.cancel_job()
 idle()
-first = seen[0] if seen else ([], [], False, False, "")
+first = seen[0] if seen else ([], [], False, False, "", "")
 check(ok and "Open project" in first[0] and "BookForge is making the preview. Stop it and open a project?" in first[0]
       and any("Nothing has been saved yet" in t for t in first[0]) and first[4] == "Open project",
       f"the heading, the question and the line saying what happens ({first[0][:3]})")
-check(any(t.startswith("Typesetting") or "page" in t for t in first[0]),
-      f"... and what BookForge is doing now, as the status line says it ({[t for t in first[0] if 'page' in t][:1]})")
+check(bool(first[5]) and any(t.startswith(first[5]) for t in first[0]),
+      f"... and what BookForge is doing now, as the status line says it ({first[5][:60]!r})")
 check(first[1] == ["Keep going", "Stop and open"] and first[2], f"two buttons, the main one (Stop and open) has the "
                                                                 f"focus ({first[1]}, focused: {first[2]})")
 check(answers == [True, False, False, False], f"Return = Stop and open; Escape, closing the window and Keep going = "

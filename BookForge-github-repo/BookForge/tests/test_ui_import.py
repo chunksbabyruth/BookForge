@@ -41,6 +41,16 @@ APP_DIR = ARGS[ARGS.index("--app") + 1] if "--app" in ARGS else ROOT
 RECORD = ARGS[ARGS.index("--record") + 1] if "--record" in ARGS else None
 sys.path.insert(0, APP_DIR)
 TMP = tempfile.mkdtemp(prefix="bf_import_")
+TMP_FORMS = sorted({TMP, os.path.realpath(TMP), os.path.abspath(TMP)}, key=len, reverse=True)
+
+
+def at_tmp(t):
+    """The test folder as <TMP>, and its paths with / on every system (the 2.0.0 records were made on Linux)."""
+    for d in TMP_FORMS:
+        t = t.replace(d, "<TMP>")
+    return re.sub(r"<TMP>[^\n\"'|]*", lambda m: m.group(0).replace("\\", "/"), t)
+
+
 os.environ.update(APPDATA=TMP, HOME=TMP, BOOKFORGE_NO_UPDATE_CHECK="1")
 EXPECTED = os.path.join(HERE, "fixtures_ui", "import_expected_2.0.0.json")
 FAILS = []
@@ -64,13 +74,30 @@ from tkinter import filedialog, messagebox, ttk  # noqa: E402
 
 import BookForge as BF      # noqa: E402
 import bf_theme as th       # noqa: E402
+import bf_keepfmt           # noqa: E402
+# The 2.0.0 record was made on a computer without Courier New, so the kept "Courier New" words use the built-in
+# Courier. Windows and macOS have Courier New, and kept formatting rightly uses it there: the test sets aside that
+# installed font so the books are compared with the record as made.
+bf_keepfmt.usable_face("Times")                     # (reads the installed fonts' names)
+bf_keepfmt._fams.pop("couriernew", None)
 
 # ---------------------------------------------------------------- the test files (made here, nothing of anyone's)
 F = os.path.join(TMP, "files")
 os.makedirs(F)
 
 
+FIXED_PICTURES = os.path.join(HERE, "fixtures_ui", "import_pictures")
+
+
 def png(path, colour, size=(240, 160)):
+    """A one-colour picture. The PNG files this made on the computer the 2.0.0 record was made on are kept in
+    fixtures_ui/import_pictures and used as they are: Pillow's PNG compression can give other bytes for the same
+    picture on another computer (Windows), and the record has the pictures' bytes."""
+    fixed = os.path.join(FIXED_PICTURES, os.path.basename(path))
+    if os.path.exists(fixed):
+        with open(fixed, "rb") as src, open(path, "wb") as dst:
+            dst.write(src.read())
+        return path
     from PIL import Image
     Image.new("RGB", size, colour).save(path)
     return path
@@ -307,7 +334,7 @@ STEPS = [(r"Specific Text Edit", "Book Editor"),
 def norm(t):
     for pat, rep in STEPS:
         t = re.sub(pat, rep, t)
-    return re.sub(re.escape(TMP), "<TMP>", t)
+    return at_tmp(t)
 
 
 def bsig(b):

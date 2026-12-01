@@ -49,6 +49,16 @@ APP_DIR = ARGS[ARGS.index("--app") + 1] if "--app" in ARGS else ROOT
 RECORD = ARGS[ARGS.index("--record") + 1] if "--record" in ARGS else None
 sys.path.insert(0, APP_DIR)
 TMP = tempfile.mkdtemp(prefix="bf_info_")
+TMP_FORMS = sorted({TMP, os.path.realpath(TMP), os.path.abspath(TMP)}, key=len, reverse=True)
+
+
+def at_tmp(t):
+    """The test folder as <TMP>, and its paths with / on every system (the 2.0.0 records were made on Linux)."""
+    for d in TMP_FORMS:
+        t = t.replace(d, "<TMP>")
+    return re.sub(r"<TMP>[^\n\"'|]*", lambda m: m.group(0).replace("\\", "/"), t)
+
+
 os.environ.update(APPDATA=TMP, HOME=TMP, BOOKFORGE_NO_UPDATE_CHECK="1")
 EXPECTED = os.path.join(HERE, "fixtures_ui", "info_expected_2.0.0.json")
 FAILS = []
@@ -215,7 +225,7 @@ def record(name, pdf=True):
                                 for k in ("title", "dedication", "note")},
                      "box_state": {k: str(app.texts[k].cget("state")) for k in ("dedication", "note_text")},
                      "pdf": pdfsig(build()) if pdf else None,
-                     "said": [[re.sub(r"out_[A-Za-z0-9_]+", "out_X", x.replace(TMP, "<TMP>")) for x in y]
+                     "said": [[re.sub(r"out_[A-Za-z0-9_]+", "out_X", at_tmp(x)) for x in y]
                               for y in SAID]}
     SAID.clear()
 

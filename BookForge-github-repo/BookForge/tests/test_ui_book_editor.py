@@ -48,8 +48,34 @@ APP_DIR = ARGS[ARGS.index("--app") + 1] if "--app" in ARGS else ROOT
 RECORD = ARGS[ARGS.index("--record") + 1] if "--record" in ARGS else None
 sys.path.insert(0, APP_DIR)
 TMP = tempfile.mkdtemp(prefix="bf_editor_")
+TMP_FORMS = sorted({TMP, os.path.realpath(TMP), os.path.abspath(TMP)}, key=len, reverse=True)
+
+
+def deep_tmp(x):
+    """at_tmp for every text in a project's data."""
+    if isinstance(x, str):
+        return at_tmp(x)
+    if isinstance(x, list):
+        return [deep_tmp(v) for v in x]
+    if isinstance(x, dict):
+        return {k: deep_tmp(v) for k, v in x.items()}
+    return x
+
+
+def at_tmp(t):
+    """The test folder as <TMP>, and its paths with / on every system (the 2.0.0 records were made on Linux)."""
+    for d in TMP_FORMS:
+        t = t.replace(d, "<TMP>")
+    return re.sub(r"<TMP>[^\n\"'|]*", lambda m: m.group(0).replace("\\", "/"), t)
+
+
 os.environ.update(APPDATA=TMP, HOME=TMP, BOOKFORGE_NO_UPDATE_CHECK="1")
 EXPECTED = os.path.join(HERE, "fixtures_ui", "editor_expected_2.0.0.json")
+# The fonts the 2.0.0 record's PDFs drew the book's Chinese, Arabic, emoji... with (BookForge's log lines about fonts
+# for missing characters, for each case), on the computer the record was made on. A computer with other fonts draws
+# those letters differently, so its printed pages can't be compared with the record (see compare below).
+# Made with: BF_RECORD_PDF_FONTS=OUT.json python tests/test_ui_book_editor.py
+PDF_FONTS = os.path.join(HERE, "fixtures_ui", "editor_pdf_fonts_2.0.0.json")
 CONTROLS = os.path.join(HERE, "fixtures_ui", "editor_controls_2.0.0.json")
 NEW = APP_DIR == ROOT and not RECORD
 FAILS = []
@@ -96,8 +122,19 @@ def para(n, k=60, end="."):
 from PIL import Image, ImageDraw  # noqa: E402
 
 
+FIXED_PICTURES = os.path.join(HERE, "fixtures_ui", "editor_pictures")
+
+
 def picture(name, size, colour):
+    """One of the book's pictures. The PNG files this made on the computer the 2.0.0 record was made on are kept in
+    fixtures_ui/editor_pictures and used as they are: Pillow's PNG compression (zlib-ng) can give other bytes for the
+    same picture on another processor, and the record has the pictures' bytes (the project file keeps them)."""
     p = os.path.join(FILES, name)
+    fixed = os.path.join(FIXED_PICTURES, name)
+    if os.path.exists(fixed):
+        with open(fixed, "rb") as src, open(p, "wb") as dst:
+            dst.write(src.read())
+        return p
     im = Image.new("RGB", size, colour)
     d = ImageDraw.Draw(im)
     d.rectangle((10, 10, size[0] - 10, size[1] - 10), outline=(250, 250, 250), width=6)
@@ -150,6 +187,19 @@ colorchooser.askcolor = lambda *a, **k: ((170, 51, 17), "#aa3311")
 
 app = BF.App()
 app._no_save = True
+BUILD_LOG = []
+_app_log = app.log
+
+
+def _log(m):
+    BUILD_LOG.append(str(m))
+    _app_log(m)
+
+
+app.log = _log                  # (what Generate says while it makes the files, to see which fonts it drew with)
+FONT_LINE = re.compile(r"(Some characters aren't in the chosen font|Emoji: |Note: \d+ joined emoji|"
+                       r"WARNING: \d+ character\(s\) aren't in any installed font)")
+PDF_FONTS_USED = {}
 app.geometry("1500x950+0+0")
 errors = []
 app.report_callback_exception = lambda *a: errors.append("".join(__import__("traceback").format_exception(*a))[-600:])
@@ -295,7 +345,7 @@ UIDS = {}
 def norm(x):
     """Folders as <TMP>, the output folder's random name as out_*, and the chapters' random ids (new ones each time
     a book is read) as U1, U2... in the order the book lists them."""
-    s = json.dumps(x, ensure_ascii=False).replace(TMP, "<TMP>")
+    s = json.dumps(deep_tmp(x), ensure_ascii=False)
     s = re.sub(r"out_[a-z0-9_]{8}", "out_*", s)
     for u in re.findall(r'"uid": "([0-9a-f]{12})"', s):
         UIDS.setdefault(u, f"U{len(UIDS) + 1}")
@@ -332,8 +382,10 @@ def build():
         app.var(k).set(False)
     app.var("fmt_pdf").set(True)
     app.var("open_when_done").set(False)
+    BUILD_LOG.clear()
     app.build()
     idle()
+    PDF_FONTS_USED["last"] = sorted({m for m in BUILD_LOG if FONT_LINE.match(m)})
     pdfs = [os.path.join(d, f) for d, _s, fs in os.walk(out) for f in fs if f.endswith(" - Print.pdf")]
     return pdfs[0] if pdfs else None
 
@@ -370,7 +422,7 @@ def said_now():
         s = " | ".join(item)
         for a, b in STEP_NAMES.items():
             s = s.replace(a, b)
-        out.append(re.sub(r"out_[a-z0-9_]{8}", "out_*", s.replace(TMP, "<TMP>")))
+        out.append(re.sub(r"out_[a-z0-9_]{8}", "out_*", at_tmp(s)))
     SAID.clear()
     return out
 
@@ -391,6 +443,7 @@ def record(name, pdf=True, note=""):
     res["settings"] = settings
     if pdf:
         res["pdf"] = pdfsig(build())
+        PDF_FONTS_USED[name] = PDF_FONTS_USED.pop("last", [])
     RESULTS[name] = res
     print(f"  ... {name}" + (f" ({note})" if note else "") + f"  [{time.time() - T0:.0f} s]", flush=True)
 
@@ -784,6 +837,11 @@ record("27 a book of 120 chapters: chapter 100 edited, chapter 119 moved", note=
 check(not errors, "no errors in the window during the cases" + ("" if not errors else ": " + errors[0][-300:]))
 
 # ---------------------------------------------------------------- record, or compare with 2.0.0
+PDF_FONTS_USED.pop("last", None)
+if os.environ.get("BF_RECORD_PDF_FONTS"):
+    with open(os.environ["BF_RECORD_PDF_FONTS"], "w", encoding="utf-8") as f:
+        json.dump(PDF_FONTS_USED, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(f"recorded the fonts of {len(PDF_FONTS_USED)} cases' PDFs in {os.environ['BF_RECORD_PDF_FONTS']}")
 if RECORD:
     with open(RECORD, "w", encoding="utf-8") as f:
         json.dump(RESULTS, f, ensure_ascii=False, indent=1)
@@ -793,6 +851,10 @@ if RECORD:
 
 with open(EXPECTED, encoding="utf-8") as f:
     WANT = json.load(f)
+WANT_FONTS = {}
+if os.path.exists(PDF_FONTS):
+    with open(PDF_FONTS, encoding="utf-8") as f:
+        WANT_FONTS = json.load(f)
 check(sorted(WANT) == sorted(RESULTS), f"the same {len(WANT)} cases as the 2.0.0 record")
 for name in sorted(WANT):
     a, b = WANT[name], RESULTS.get(name, {})
@@ -800,6 +862,16 @@ for name in sorted(WANT):
         b = dict(b)
         b["settings"] = {k: v for k, v in (b.get("settings") or {}).items() if k in a["settings"]}
     diff = [k for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+    if "pdf" in diff and name in WANT_FONTS and PDF_FONTS_USED.get(name) != WANT_FONTS[name] and a.get("pdf"):
+        # other fonts for the letters BookForge's fonts don't have: the same PDF made, its page sizes checked, its
+        # text and drawing not compared
+        pa, pb = a["pdf"], b.get("pdf") or {}
+        check(bool(pb) and pb.get("sizes") == pa["sizes"],
+              f"{name}: the Print PDF is made, with the same page size as 2.0.0's")
+        print(f"SKIP  {name}: the printed pages aren't compared with 2.0.0's - this computer draws the letters "
+              f"BookForge's fonts don't have (Chinese, Arabic, emoji...) with other fonts than the computer the record "
+              f"was made on (here: {'; '.join(PDF_FONTS_USED.get(name) or ['none needed'])[:200]})", flush=True)
+        diff.remove("pdf")
     check(not diff, f"{name}: the same as 2.0.0" + (f" (differs: {', '.join(diff)})" if diff else ""))
     for k in diff[:3]:
         print(f"      2.0.0: {str(a.get(k))[:300]}\n      now:   {str(b.get(k))[:300]}")
