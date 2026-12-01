@@ -113,7 +113,10 @@ for name, lang, word, heading in (("Hindi", "hi", "क्षत्रिय", "�
                            f"(shaped: {len(words)} times, e.g. {len(words[0]) if words else '-'} glyphs)")
     import uharfbuzz as hb
     from reportlab.pdfbase import pdfmetrics
-    fb = [f for f in bf_pdf.FALLBACK_NAMES if any(ord(c) in bf_pdf._cmap(f) for c in word)]
+    # (the font the PDF drew the word with: the one the log names - a Mac has two with these letters, and the book's
+    # language decides which is used)
+    used = {f.strip() for m in logs if "so they were drawn with:" in m for f in m.split(":", 1)[1].split(",")}
+    fb = [f for f, fam in bf_pdf.FALLBACK_NAMES.items() if fam in used and any(ord(c) in bf_pdf._cmap(f) for c in word)]
     if fb:
         f = pdfmetrics.getFont(fb[0])
         face = hb.Face(open(f.face.filename, "rb").read())
@@ -166,10 +169,18 @@ for name, lang, sentence in RTL:
                                         for x, y in zip(a, b))
 
     pua = any("" <= c <= "" for t in got for c in t)
-    check(same(words(got[0]), words(want[0])), f"{name}: a right-to-left sentence with a number and a Latin word "
-                                                f"is drawn in bidi order ({got[0][:40]}...)")
-    check(words(got[1])[:3] == ["English", "words", "around"] and same(words(got[1])[3:5], words(want[1])[3:5]),
-          f"{name}: an English paragraph with {name} words reads left to right around them")
+    letters = sum(1 for c in sentence if not c.isascii() and not c.isspace())
+    readable = sum(1 for c in got[0] if not c.isascii() and not c.isspace() and not "" <= c <= "")
+    if readable < 0.6 * letters:
+        # (some fonts - Geeza Pro on a Mac - draw these letters with shapes that have no letter code, so the PDF's
+        # text gives back only some of them and their order can't be read back from it)
+        skip(f"{name}: the bidi order can't be read back from this PDF - its font gives back {readable} of the "
+             f"{letters} letters as text ({got[0][:30]}...)")
+    else:
+        check(same(words(got[0]), words(want[0])), f"{name}: a right-to-left sentence with a number and a Latin "
+                                                    f"word is drawn in bidi order ({got[0][:40]}...)")
+        check(words(got[1])[:3] == ["English", "words", "around"] and same(words(got[1])[3:5], words(want[1])[3:5]),
+              f"{name}: an English paragraph with {name} words reads left to right around them")
     right, left = max(c["x1"] for c in lines[0]), min(c["x0"] for c in lines[0])
     edge = max(c["x1"] for ch in lines for c in ch)         # (the English paragraph's justified line)
     eleft = min(c["x0"] for c in lines[1])

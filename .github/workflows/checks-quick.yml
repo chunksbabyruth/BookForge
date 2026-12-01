@@ -13,22 +13,19 @@ jobs:
   plan:
     runs-on: ubuntu-24.04
     outputs:
-      os: ${{ steps.p.outputs.os }}
-      tests: ${{ steps.p.outputs.tests }}
+      jobs: ${{ steps.p.outputs.jobs }}
     steps:
       - uses: actions/checkout@v5
       - id: p
         run: |
-          echo "os=$(python3 -c 'import json; print(json.dumps(json.load(open("ci_quick.json"))["os"]))')" >> "$GITHUB_OUTPUT"
-          echo "tests=$(python3 -c 'import json; print(json.dumps(json.load(open("ci_quick.json"))["tests"]))')" >> "$GITHUB_OUTPUT"
+          echo "jobs=$(python3 -c 'import json; d = json.load(open("ci_quick.json")); print(json.dumps([{"os": o, "test": t} for o, ts in d.items() for t in ts]))')" >> "$GITHUB_OUTPUT"
 
   test:
     needs: plan
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(needs.plan.outputs.os) }}
-        test: ${{ fromJSON(needs.plan.outputs.tests) }}
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -57,6 +54,13 @@ jobs:
         if: runner.os == 'macOS'
         continue-on-error: true
         run: system_profiler SPDisplaysDataType | grep -i -E "resolution|display|ui looks" || true
+      - name: Larger screen (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          brew install displayplacer
+          id="$(displayplacer list | grep -m1 'Persistent screen id' | awk '{print $4}')"
+          displayplacer "id:$id res:1920x1080"
       - name: Larger screen (Windows)
         if: runner.os == 'Windows'
         shell: powershell

@@ -223,7 +223,7 @@ def _log(m):
 app.log = _log                  # (what Generate says while it makes the files, to see which fonts it drew with)
 FONT_LINE = re.compile(r"(Some characters aren't in the chosen font|Emoji: |Note: \d+ joined emoji|"
                        r"WARNING: \d+ character\(s\) aren't in any installed font)")
-FONTS = {}
+PDF_FONTS_USED = {}
 # The fonts the 2.0.0 record's PDFs drew the characters BookForge's fonts don't have with (BookForge's log lines
 # about fonts for missing characters, for each case), on the computer the record was made on. A computer with other
 # fonts draws those characters differently, so its printed pages can't be compared with the record (see below).
@@ -343,7 +343,7 @@ def build():
     BUILD_LOG.clear()
     app.build()
     idle()
-    FONTS["last"] = sorted({m for m in BUILD_LOG if FONT_LINE.match(m)})
+    PDF_FONTS_USED["last"] = sorted({m for m in BUILD_LOG if FONT_LINE.match(m)})
     pdfs = [os.path.join(d, f) for d, _s, fs in os.walk(out) for f in fs if f.endswith(" - Print.pdf")]
     return pdfs[0] if pdfs else None
 
@@ -385,7 +385,7 @@ def record(name, pdf=True):
                      "said": [[re.sub(r"out_[A-Za-z0-9_]+", "out_X", at_tmp(x)) for x in y]
                               for y in SAID]}
     if pdf:
-        FONTS[name] = FONTS.pop("last", [])
+        PDF_FONTS_USED[name] = PDF_FONTS_USED.pop("last", [])
     SAID.clear()
     print(f"..... {name}: {RESULTS[name]['pdf'] and RESULTS[name]['pdf']['pages']} pages", flush=True)
 
@@ -674,11 +674,11 @@ record("project_reopened")
 reset()
 
 check(not errors, f"no window errors {errors[:2]}")
-FONTS.pop("last", None)
+PDF_FONTS_USED.pop("last", None)
 if os.environ.get("BF_RECORD_PDF_FONTS"):
     with open(os.environ["BF_RECORD_PDF_FONTS"], "w", encoding="utf-8") as f:
-        json.dump(FONTS, f, ensure_ascii=False, indent=1, sort_keys=True)
-    print(f"recorded the fonts of {len(FONTS)} cases' PDFs in {os.environ['BF_RECORD_PDF_FONTS']}")
+        json.dump(PDF_FONTS_USED, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(f"recorded the fonts of {len(PDF_FONTS_USED)} cases' PDFs in {os.environ['BF_RECORD_PDF_FONTS']}")
 if RECORD:
     json.dump(RESULTS, open(RECORD, "w", encoding="utf-8"), indent=1, ensure_ascii=False, sort_keys=True)
     print(f"recorded {len(RESULTS)} cases to {RECORD}")
@@ -720,14 +720,14 @@ for name in sorted(want):
     got, exp = RESULTS.get(name, {}), want[name]
     diff = [k for k in exp if got.get(k) != exp[k]]
     p = exp.get("pdf") or {}
-    if "pdf" in diff and name in WANT_FONTS and FONTS.get(name) != WANT_FONTS[name] and p:
+    if "pdf" in diff and name in WANT_FONTS and PDF_FONTS_USED.get(name) != WANT_FONTS[name] and p:
         # other fonts for the characters BookForge's fonts don't have: the PDF made with the same page size is
         # checked, its text and drawing aren't compared
         check(bool(got.get("pdf")) and got["pdf"].get("sizes") == p["sizes"],
               f"{name}: the Print PDF is made, with the same page size as 2.0.0's")
         print(f"SKIP  {name}: the printed pages aren't compared with 2.0.0's - this computer draws the characters "
               f"BookForge's fonts don't have with other fonts than the computer the record was made on (here: "
-              f"{'; '.join(FONTS.get(name) or ['none needed'])[:200]})", flush=True)
+              f"{'; '.join(PDF_FONTS_USED.get(name) or ['none needed'])[:200]})", flush=True)
         diff.remove("pdf")
     check(not diff, f"{name}: the same as 2.0.0 ({p.get('pages', '-')} pages" +
           (f", {p['sizes'][0][0]:g} x {p['sizes'][0][1]:g} pt" if p.get("sizes") else "") + ")" +

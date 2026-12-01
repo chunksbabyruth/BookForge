@@ -112,6 +112,17 @@ jobs:
           python -c "import pypdfium2; print('pypdfium2 preview engine installed')"
           python -c "import tkinter; from PIL import ImageTk, _tkinter_finder; print('Tk', tkinter.TkVersion, 'and Pillow ImageTk available')"
 
+      - name: Use a larger screen for the window tests (macOS)
+        # GitHub's Mac machines start at 1024 x 768; the window tests open BookForge at up to 1920 pixels wide
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew install displayplacer
+          id="$(displayplacer list | grep -m1 'Persistent screen id' | awk '{print $4}')"
+          displayplacer "id:$id res:1920x1080"
+          python -c "import tkinter as tk; r = tk.Tk(); print('screen', r.winfo_screenwidth(), 'x', r.winfo_screenheight()); r.destroy()"
+
       - name: Run regression scripts
         shell: bash
         run: |

@@ -788,12 +788,19 @@ check(hid and cw.rows[6]["show"] and ind == 1 and ind2 == 1 and cw.rows[6]["leve
 ASKED[:] = ["Key Added", ""]
 key(cw.tree, "<Insert>")
 added = cw._sel() is not None and cw.rows[cw._sel()]["title"] == "Key Added"
+if not added and sys.platform == "darwin":       # (a Mac keyboard has no Insert key: the Add entry button)
+    print("SKIP  Insert adds an entry: a Mac keyboard has no Insert key (Add entry adds it)", flush=True)
+    ASKED[:] = ["Key Added", ""]
+    cw.add()
+    pump(0.25)
+    added = cw._sel() is not None and cw.rows[cw._sel()]["title"] == "Key Added"
+DELETE = "<BackSpace>" if sys.platform == "darwin" else "<Delete>"    # (a Mac's delete key is BackSpace)
 ASKS.clear()
 ANSWER["askyesno"] = False
-key(cw.tree, "<Delete>")
+key(cw.tree, DELETE)
 still = any(r["title"] == "Key Added" for r in cw.rows)
 ANSWER["askyesno"] = True
-key(cw.tree, "<Delete>")
+key(cw.tree, DELETE)
 check(added and still and ASKS and "Key Added" in ASKS[0] and not any(r["title"] == "Key Added" for r in cw.rows),
       "Insert adds; Delete asks before removing an entry you added")
 ASKS.clear()

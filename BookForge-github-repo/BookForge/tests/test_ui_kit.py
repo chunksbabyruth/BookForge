@@ -30,6 +30,25 @@ except Exception as e:
     sys.exit(0)
 
 import bf_i18n          # noqa: E402
+import time             # noqa: E402
+
+
+def give_focus(w):
+    """The keyboard focus to w (key presses go to the focused window): after a dialog closes, Windows and macOS may
+    activate another program's window, and then refuse it for a moment - try again, bringing the window to the
+    front. False if the system never gives it."""
+    top = w.winfo_toplevel()
+    for _n in range(20):
+        top.lift()
+        top.attributes("-topmost", True)
+        top.update()
+        top.attributes("-topmost", False)
+        w.focus_force()
+        top.update()
+        if w.focus_get() is w:
+            return True
+        time.sleep(0.05)
+    return False
 import bf_theme as th   # noqa: E402
 import bf_ui_kit as kit  # noqa: E402
 
@@ -146,11 +165,14 @@ for mode, scaling in (("dark", None), ("light", None), ("dark", 1.5)):
     root.update()
     stp.select(2)
     check(stp.current == 2 and 0 in stp.done and picked == [2], f"{tag}: stepper selects a stage and marks the visited one")
-    stp.focus_force()
-    root.update()
-    stp.event_generate("<Left>")
-    root.update()
-    check(stp.current == 1, f"{tag}: Left arrow moves to the previous stage")
+    if give_focus(stp):
+        stp.event_generate("<Left>")
+        root.update()
+        check(stp.current == 1, f"{tag}: Left arrow moves to the previous stage")
+    else:
+        print(f"SKIP  {tag}: Left arrow moves to the previous stage - the system didn't give this window the "
+              "keyboard focus again after the dialog closed, so no key can be pressed in it (GitHub's Windows and "
+              "macOS machines)")
     f.destroy()
 
 # dropdown: shows the interface language, stores English (the contract of App.combo)

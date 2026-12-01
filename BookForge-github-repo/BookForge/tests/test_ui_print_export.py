@@ -67,7 +67,7 @@ def at_tmp(t):
     return re.sub(r"<TMP>[^\n\"'|]*", lambda m: m.group(0).replace("\\", "/"), t)
 
 
-os.environ.update(APPDATA=TMP, HOME=TMP, BOOKFORGE_NO_UPDATE_CHECK="1")
+os.environ.update(APPDATA=TMP, HOME=TMP, USERPROFILE=TMP, BOOKFORGE_NO_UPDATE_CHECK="1")   # (USERPROFILE: Windows' ~)
 EXPECTED = os.path.join(HERE, "fixtures_ui", "print_export_expected_2.0.0.json")
 CONTROLS = os.path.join(HERE, "fixtures_ui", "print_export_controls_2.0.0.json")
 NEW = APP_DIR == ROOT and not RECORD
@@ -162,6 +162,8 @@ def _no_open(args, *a, **k):
 
 
 subprocess.Popen = _no_open
+if hasattr(os, "startfile"):                       # (Windows opens the folder with os.startfile)
+    os.startfile = lambda path, *a, **k: OPENED.append(str(path))
 app = BF.App()
 app._no_save = True
 app.geometry("1500x950+0+0")

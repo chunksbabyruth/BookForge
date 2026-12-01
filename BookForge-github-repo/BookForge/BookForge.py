@@ -3067,7 +3067,8 @@ class ContentsEditor:
                         ("<Alt-Down>", lambda: self.move(1)), ("<Control-Up>", lambda: self.move(-1)),
                         ("<Control-Down>", lambda: self.move(1)), ("<Alt-Right>", lambda: self._indent_to(1)),
                         ("<Alt-Left>", lambda: self._indent_to(0)), ("<Insert>", self.add),
-                        ("<Delete>", self._remove_asking)):
+                        ("<Delete>", self._remove_asking)) + (
+                (("<BackSpace>", self._remove_asking),) if sys.platform == "darwin" else ()):  # (a Mac's delete key)
             tv.bind(key, lambda ev, fn=fn: (fn(), "break")[1])
         self.legend = ttk.Label(e, style=S("CardHint.TLabel"), justify="left")
         self.legend.grid(row=3, column=0, sticky="we", pady=(8, 0))
