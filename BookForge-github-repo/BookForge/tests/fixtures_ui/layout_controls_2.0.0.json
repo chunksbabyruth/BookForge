@@ -1,0 +1,722 @@
+{
+ "app": "BookForge 2.0.0",
+ "controls": [
+  {
+   "kind": "TCombobox",
+   "key": "page_size",
+   "label": "Book page size",
+   "choices": [
+    "Letter (8.5 x 11 in)",
+    "Half Letter / Digest (5.5 x 8.5 in)",
+    "Trade Paperback (6 x 9 in)",
+    "Paperback (5 x 8 in)",
+    "Mass Market (4.25 x 6.87 in)",
+    "A4 (8.27 x 11.69 in)",
+    "A5 (5.83 x 8.27 in)",
+    "Legal (8.5 x 14 in)",
+    "Pocket (4 x 6 in)",
+    "Trade (5.25 x 8 in)",
+    "Textbook (7 x 10 in)",
+    "Large (8 x 10 in)",
+    "Square (8 x 8 in)",
+    "Square (8.5 x 8.5 in)",
+    "5.06 x 7.81 in",
+    "6.69 x 9.61 in",
+    "7.5 x 9.25 in",
+    "8.25 x 11 in",
+    "A6 (105 x 148 mm)",
+    "B4 (250 x 353 mm)",
+    "B5 (176 x 250 mm)",
+    "B6 (125 x 176 mm)",
+    "JIS B5 (182 x 257 mm)",
+    "JIS B6 (128 x 182 mm)",
+    "A-format Paperback (111 x 178 mm)",
+    "Penguin Small Paperback (111 x 181 mm)",
+    "Crown Octavo (123 x 186 mm)",
+    "Large Crown Octavo / B-format (129 x 198 mm)",
+    "Demy Octavo (138 x 216 mm)",
+    "Royal Octavo (156 x 234 mm, 6.14 x 9.21 in)",
+    "Crown Quarto (189 x 246 mm, 7.44 x 9.69 in)",
+    "Large Crown Quarto (201 x 258 mm)",
+    "Demy Quarto (219 x 276 mm)",
+    "Royal Quarto (237 x 312 mm)",
+    "Custom"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "custom_w",
+   "label": "Custom width",
+   "lo": 2.0,
+   "hi": 17.0,
+   "step": 0.25,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "custom_h",
+   "label": "Custom height",
+   "lo": 2.0,
+   "hi": 17.0,
+   "step": 0.25,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "margin_top",
+   "label": "Top margin",
+   "lo": 0.2,
+   "hi": 3.0,
+   "step": 0.05,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "margin_bottom",
+   "label": "Bottom margin",
+   "lo": 0.2,
+   "hi": 3.0,
+   "step": 0.05,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "margin_inner",
+   "label": "Inside (spine) margin",
+   "lo": 0.2,
+   "hi": 3.0,
+   "step": 0.05,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "margin_outer",
+   "label": "Outside margin",
+   "lo": 0.2,
+   "hi": 3.0,
+   "step": 0.05,
+   "fmt": ""
+  },
+  {
+   "kind": "TCombobox",
+   "key": "font_family",
+   "label": "Body text font",
+   "choices": [
+    "Times (built-in)",
+    "Helvetica (built-in)",
+    "Courier (built-in)",
+    "<fonts>"
+   ],
+   "readonly": true,
+   "choices_count": 156
+  },
+  {
+   "kind": "TCombobox",
+   "key": "heading_font",
+   "label": "Body text font",
+   "choices": [
+    "Same as body text",
+    "Times (built-in)",
+    "Helvetica (built-in)",
+    "Courier (built-in)",
+    "<fonts>"
+   ],
+   "readonly": true,
+   "choices_count": 157
+  },
+  {
+   "kind": "TCombobox",
+   "key": "dropcap_font",
+   "label": "Drop cap font",
+   "choices": [
+    "Same as headings",
+    "Same as body text",
+    "Times (built-in)",
+    "Helvetica (built-in)",
+    "Courier (built-in)",
+    "<fonts>"
+   ],
+   "readonly": true,
+   "choices_count": 158
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "My fonts...",
+   "command": "139869427134208font_manager"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "heading_bold",
+   "label": "Bold titles and headings"
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "body_size",
+   "label": "Body size (pt)",
+   "lo": 6.0,
+   "hi": 30.0,
+   "step": 0.5,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "line_spacing",
+   "label": "Line spacing",
+   "lo": 1.0,
+   "hi": 2.5,
+   "step": 0.05,
+   "fmt": ""
+  },
+  {
+   "kind": "TCombobox",
+   "key": "align",
+   "label": "Alignment",
+   "choices": [
+    "Justified",
+    "Left"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "indent",
+   "label": "Paragraph indent (in)",
+   "lo": 0.0,
+   "hi": 1.5,
+   "step": 0.05,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "para_space",
+   "label": "Space between paragraphs (pt)",
+   "lo": 0.0,
+   "hi": 24.0,
+   "step": 1.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "first_para_indent",
+   "label": "Indent the first paragraph of each chapter"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "verse_style",
+   "label": "Poems / verse",
+   "choices": [
+    "Centered italic",
+    "Indented"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TEntry",
+   "key": "fallback_fonts",
+   "label": "Fonts for missing characters"
+  },
+  {
+   "kind": "TCombobox",
+   "key": null,
+   "label": "Fonts for missing characters",
+   "choices": [
+    "Times (built-in)",
+    "Helvetica (built-in)",
+    "Courier (built-in)",
+    "<fonts>"
+   ],
+   "readonly": true,
+   "choices_count": 156
+  },
+  {
+   "kind": "TCombobox",
+   "key": "emoji_mode",
+   "label": "Emoji in the PDF",
+   "choices": [
+    "Automatic",
+    "Colour pictures",
+    "One colour (from a font)"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "fn_place",
+   "label": "Footnotes (Word and PDF sources)",
+   "choices": [
+    "Bottom of the page",
+    "After their paragraph"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "hyph_lang",
+   "label": "Hyphenate words",
+   "choices": [
+    "Off",
+    "English (US)",
+    "English (UK)",
+    "French",
+    "German",
+    "Spanish",
+    "Italian",
+    "Portuguese (Brazil)",
+    "Portuguese (Portugal)",
+    "Dutch",
+    "Swedish",
+    "Danish",
+    "Norwegian",
+    "Finnish",
+    "Polish",
+    "Czech",
+    "Hungarian",
+    "Russian",
+    "Ukrainian",
+    "Greek",
+    "Latin"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "hyph_min",
+   "label": "Shortest word to hyphenate",
+   "lo": 3.0,
+   "hi": 15.0,
+   "step": 1.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "avoid_runts",
+   "label": "Avoid a single short word alone on a paragraph's last line"
+  },
+  {
+   "kind": "Text",
+   "key": "hyph_words",
+   "label": ""
+  },
+  {
+   "kind": "TCombobox",
+   "key": "chapter_start",
+   "label": "Each chapter starts on",
+   "choices": [
+    "New page",
+    "Right-hand page",
+    "Continuous"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "chapter_label",
+   "label": "Each chapter starts on",
+   "choices": [
+    "None",
+    "Chapter 1",
+    "Chapter One",
+    "CHAPTER I",
+    "1",
+    "I"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "title_case",
+   "label": "Chapter title case",
+   "choices": [
+    "As written",
+    "Title Case",
+    "UPPERCASE"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "title_size",
+   "label": "Chapter title size (pt)",
+   "lo": 10.0,
+   "hi": 60.0,
+   "step": 1.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "sub_size",
+   "label": "Sub-heading size (pt)",
+   "lo": 8.0,
+   "hi": 40.0,
+   "step": 0.5,
+   "fmt": ""
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "ornament",
+   "label": "Ornament under chapter titles"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "drop_cap",
+   "label": "Drop cap (large first letter) in each chapter"
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "drop_cap_lines",
+   "label": "Drop cap height (lines)",
+   "lo": 2.0,
+   "hi": 5.0,
+   "step": 1.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TCombobox",
+   "key": "drop_cap_quote",
+   "label": "Chapter opens with a quote",
+   "choices": [
+    "Hang the quote in the margin",
+    "Quote at text size before the letter",
+    "Make the quote big too",
+    "No drop cap when a chapter opens with a quote"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "scene_break",
+   "label": "Section breaks print as",
+   "choices": [
+    "Keep the source's own",
+    "* * *",
+    "*",
+    "~ ~ ~",
+    "# # #",
+    "Blank space"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "pn_position",
+   "label": "Position",
+   "choices": [
+    "Bottom center",
+    "Bottom left",
+    "Bottom right",
+    "Bottom outside",
+    "Top center",
+    "Top left",
+    "Top right",
+    "Top outside",
+    "Middle outside edge",
+    "Custom position",
+    "None"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "pn_custom_x",
+   "label": "Across (% from the spine)",
+   "lo": 0.0,
+   "hi": 100.0,
+   "step": 1.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "pn_custom_y",
+   "label": "Down (% from the top)",
+   "lo": 0.0,
+   "hi": 100.0,
+   "step": 1.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "pn_custom_mirror",
+   "label": "Mirror on facing pages"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "pn_custom_over_text",
+   "label": "Allow it inside the text area (prints over the text)"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "pn_custom_wrap",
+   "label": "Text flows around the number (instead of printing over it)"
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "pn_wrap_clear",
+   "label": "Clearance around the number (pt)",
+   "lo": 0.0,
+   "hi": 72.0,
+   "step": 1.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "pn_wrap_min",
+   "label": "Narrowest text beside it (in)",
+   "lo": 0.5,
+   "hi": 6.0,
+   "step": 0.1,
+   "fmt": ""
+  },
+  {
+   "kind": "TCombobox",
+   "key": "pn_style",
+   "label": "Style",
+   "choices": [
+    "Rule above",
+    "Plain",
+    "Dashes"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "pn_numerals",
+   "label": "Numerals",
+   "choices": [
+    "Arabic numerals (1, 2, 3)",
+    "Lowercase Roman (i, ii, iii)",
+    "Uppercase Roman (I, II, III)",
+    "Custom digit images (0-9)",
+    "Custom whole-number images"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TEntry",
+   "key": "pn_digits_dir",
+   "label": "Digit pictures folder"
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Choose...",
+   "command": "139869427230464choose_digit_folder"
+  },
+  {
+   "kind": "TEntry",
+   "key": "pn_glyphs_dir",
+   "label": "Number pictures folder"
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Choose...",
+   "command": "139869427231488choose_number_folder"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "pn_glyph_pattern",
+   "label": "File names",
+   "choices": [
+    "{number}.png",
+    "{number:3}.png",
+    "{number:4}.png",
+    "cistercian_{number}.png"
+   ],
+   "readonly": false
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "pn_img_height",
+   "label": "Picture height (pt)",
+   "lo": 0.0,
+   "hi": 72.0,
+   "step": 0.5,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "pn_img_gap",
+   "label": "Space between digits (pt)",
+   "lo": 0.0,
+   "hi": 24.0,
+   "step": 0.25,
+   "fmt": ""
+  },
+  {
+   "kind": "TCombobox",
+   "key": "pn_mode",
+   "label": "Numbering",
+   "choices": [
+    "Every page (title page = 1)",
+    "Start at 1 on first chapter",
+    "Roman front matter, 1 on first chapter"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "pn_hide_openers",
+   "label": "Hide number on chapter opening pages"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "pn_hide_blank",
+   "label": "Hide number on blank pages"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "pn_hide_title",
+   "label": "Hide number on the title page"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "running_heads",
+   "label": "Running headers (book title / chapter title)"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "tp_align",
+   "label": "Title page alignment",
+   "choices": [
+    "Centered",
+    "Left",
+    "Right"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "tp_pos",
+   "label": "Title page position",
+   "lo": 0.0,
+   "hi": 90.0,
+   "step": 5.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "tp_title_size",
+   "label": "Book title size (pt)",
+   "lo": 0.0,
+   "hi": 144.0,
+   "step": 1.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TCombobox",
+   "key": "ch_align",
+   "label": "Chapter title alignment",
+   "choices": [
+    "Centered",
+    "Left",
+    "Right"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "chapter_sink",
+   "label": "Drop chapter start down (in)",
+   "lo": 0.0,
+   "hi": 4.0,
+   "step": 0.25,
+   "fmt": ""
+  },
+  {
+   "kind": "TCombobox",
+   "key": "part_align",
+   "label": "Part title alignment",
+   "choices": [
+    "Centered",
+    "Left",
+    "Right"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "part_pos",
+   "label": "Part title position",
+   "lo": 0.0,
+   "hi": 90.0,
+   "step": 5.0,
+   "fmt": ""
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "part_size",
+   "label": "Part title size (pt)",
+   "lo": 0.0,
+   "hi": 144.0,
+   "step": 1.0,
+   "fmt": ""
+  }
+ ],
+ "defaults": {
+  "align": "Justified",
+  "avoid_runts": true,
+  "body_size": 13.0,
+  "ch_align": "Centered",
+  "chapter_label": "None",
+  "chapter_sink": 0.0,
+  "chapter_start": "New page",
+  "custom_h": 9.0,
+  "custom_w": 6.0,
+  "drop_cap": false,
+  "drop_cap_lines": 2,
+  "drop_cap_quote": "Hang the quote in the margin",
+  "dropcap_font": "Same as headings",
+  "emoji_mode": "Automatic",
+  "fallback_fonts": "",
+  "first_para_indent": true,
+  "fn_place": "Bottom of the page",
+  "font_family": "Times (built-in)",
+  "heading_bold": true,
+  "heading_font": "Same as body text",
+  "hyph_lang": "English (US)",
+  "hyph_min": 6,
+  "hyph_words": "",
+  "indent": 0.25,
+  "line_spacing": 1.38,
+  "margin_bottom": 0.85,
+  "margin_inner": 1.0,
+  "margin_outer": 1.0,
+  "margin_top": 0.85,
+  "ornament": false,
+  "page_size": "Letter (8.5 x 11 in)",
+  "para_space": 6.0,
+  "part_align": "Centered",
+  "part_pos": 30.0,
+  "part_size": 0.0,
+  "pn_custom_mirror": true,
+  "pn_custom_over_text": false,
+  "pn_custom_wrap": false,
+  "pn_custom_x": 50.0,
+  "pn_custom_y": 96.0,
+  "pn_digits_dir": "",
+  "pn_glyph_pattern": "{number}.png",
+  "pn_glyphs_dir": "",
+  "pn_hide_blank": true,
+  "pn_hide_openers": false,
+  "pn_hide_title": false,
+  "pn_img_gap": 1.0,
+  "pn_img_height": 0.0,
+  "pn_mode": "Every page (title page = 1)",
+  "pn_numerals": "Arabic numerals (1, 2, 3)",
+  "pn_position": "Bottom center",
+  "pn_style": "Rule above",
+  "pn_wrap_clear": 6.0,
+  "pn_wrap_min": 1.5,
+  "running_heads": false,
+  "scene_break": "Keep the source's own",
+  "sub_size": 14.5,
+  "title_case": "As written",
+  "title_size": 23.0,
+  "tp_align": "Centered",
+  "tp_pos": 20.0,
+  "tp_title_size": 0.0,
+  "verse_style": "Centered italic"
+ }
+}

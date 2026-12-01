@@ -13,6 +13,7 @@ import tempfile
 from html.parser import HTMLParser
 
 from bf_core import Book, Chapter, Block, esc, plain
+import bf_i18n
 
 # paragraph styles offered in the editor (Block kinds)
 STYLES = [("para", "Normal text"), ("head", "Heading"), ("subtitle", "Chapter subtitle"),
@@ -133,13 +134,14 @@ class Para:
     depth: int = 0
     group: int = None        # poetry lines from the same poem
     block: object = None     # the original Block (pictures and section breaks keep it)
+    note: str = ""           # a footnote's text (Block.note, Phase 9)
 
 
 def blocks_to_paras(blocks):
     paras = []
     for gi, b in enumerate(blocks):
         common = dict(align=b.align, indent=b.indent, space=b.space, label=b.label, bullet=b.bullet,
-                      depth=b.depth, block=b)
+                      depth=b.depth, block=b, note=getattr(b, "note", "") if b.kind == "para" else "")
         if b.kind == "verse":
             for line in (b.lines or [""]):
                 paras.append(Para("verse", parse_markup(line), group=gi, **common))
@@ -155,13 +157,14 @@ def blocks_to_paras(blocks):
 
 def picture_label(b):
     """How a picture shows in the editor's text, e.g. "[picture: map.png · 60% wide · on its own page]"."""
-    bits = [b.image_name or "picture"]
+    T = bf_i18n.T                          # (in the interface language - BF-002; made the same way each time)
+    bits = [b.image_name or T("picture")]
     if getattr(b, "img_width", 0) and getattr(b, "img_place", "") != "full":
-        bits.append(f"{int(b.img_width)}% wide")
+        bits.append(T(f"{int(b.img_width)}% wide"))
     place = {"page": "on its own page", "full": "full page, edge to edge"}.get(getattr(b, "img_place", ""))
     if place:
-        bits.append(place)
-    return "[picture: " + " · ".join(bits) + "]"
+        bits.append(T(place))
+    return T("[picture: {0}]").replace("{0}", " · ".join(bits))
 
 
 def paras_to_blocks(paras):
@@ -198,6 +201,8 @@ def paras_to_blocks(paras):
         b = Block(kind, text=runs_to_markup(p.runs), **fmt)
         if kind == "anote":
             b.label = p.label
+        if kind == "para" and p.note:
+            b.note = p.note
         if kind == "item":
             b.bullet, b.depth = (p.bullet or "\u2022"), p.depth
         blocks.append(b)

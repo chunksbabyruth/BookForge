@@ -248,8 +248,8 @@ check(res["sheets"] and all(w in "\n".join(t for f in res["sheets"] for t in pag
       "the preview's imposed sheets have the edited pages")
 
 # ===================================================================== 2. what a format can't hold is said
-LIMITS = ["Not in the EPUB, web page and text file: the bookplate page you edited",
-          "Not in the EPUB, Word document, web page and text file: the Notes pages you edited",
+LIMITS = ["Not in these files: EPUB, web page, text file. The bookplate page you edited",
+          "Not in these files: EPUB, Word document, web page, text file. The Notes pages you edited",
           "page numbers typed in Edit contents are only in the print PDF and the Word document",
           "fonts, bold, colours and space above are in the print PDF and the Word document",
           "The text file has no pictures"]
@@ -408,6 +408,9 @@ if have_display:
     filedialog.askopenfilename = lambda **kw: PICK.pop(0) if PICK else ""
     filedialog.asksaveasfilename = lambda **kw: PICK.pop(0) if PICK else ""
     import BookForge as BF
+    # (UI Phase 11: Generate asks before it replaces earlier files; these builds replace their own, as
+    #  before - tests/test_output_overwrite.py checks the question)
+    BF.App._ask_replace = lambda self, paths, folder: "replace"
     import bf_theme as th
     app = BF.App()
     app._no_save = True
@@ -488,7 +491,7 @@ if have_display:
     tab("front")
     btn = app.__dict__.get("matter_states", {}).get("front_text")
     check(btn is not None and str(btn.cget("text")).startswith("Text before chapter 1"),
-          "Front & back has a “Text before chapter 1” button with the other pages")
+          "Book Structure has a “Text before chapter 1” button with the other pages")
     if btn is not None:
         btn.invoke()
     else:                                           # (so the checks below still run)
@@ -496,7 +499,7 @@ if have_display:
     pump(0.3)
     check(th.TABS[app.cur_page][0] == "edit" and ed.sec == "front_text" and
           shown().startswith("A few words before the story starts."),
-          "it opens Specific Text Edit at that page, showing the words read from the source")
+          "it opens Book Editor at that page, showing the words read from the source")
 
     # ---- typing is kept when switching pages, chapters and tabs (each in the right place)
     t.mark_set("insert", "1.end")
@@ -522,7 +525,7 @@ if have_display:
     check(words_of("the_end") == "Closing words",
           "typing on a page, then going to another step: kept")
     tab("edit")
-    check(ed.sec == "the_end" and shown() == "Closing words", "back in Specific Text Edit: the same page and words")
+    check(ed.sec == "the_end" and shown() == "Closing words", "back in Book Editor: the same page and words")
     for k in ("src", "info", "front", "chap", "lay", "out", "edit"):
         tab(k)
     check(words_of("the_end") == "Closing words" and "Typed here." in words_of("front_text"),
@@ -632,7 +635,7 @@ if have_display:
     pump(0.1)
     check([c.title for c in app.book.chapters] == ["Chapter 1", "Chapter 2", "Chapter 4", "Chapter 3"] and
           order() == ["Chapter 1", "Renamed Two", "Renamed Four", "Chapter 3"],
-          "Move up on a chapter in Specific Text Edit: the edited contents follow too")
+          "Move up on a chapter in Book Editor: the edited contents follow too")
     i3 = next(k for k, c in enumerate(app.book.chapters) if c.title == "Chapter 3")
     app.fill_list()
     app.ctree.selection_set(str(i3))

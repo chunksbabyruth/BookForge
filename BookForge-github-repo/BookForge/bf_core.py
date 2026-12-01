@@ -9,6 +9,7 @@ import math
 import os
 import posixpath
 import re
+import unicodedata
 import zipfile
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -16,8 +17,8 @@ from dataclasses import dataclass, field
 from bs4 import BeautifulSoup, NavigableString, Tag, Comment
 
 APP_NAME = "BookForge"
-APP_VERSION = "1.8.1"
-BUILD_DATE = "2026-10-29"     # shown next to the version so different builds can be told apart
+APP_VERSION = "2.0.0"
+BUILD_DATE = "2026-12-01"     # shown next to the version so different builds can be told apart
 APP_AUTHOR = "ChunksBabyRuth"
 
 # --------------------------------------------------------------------------
@@ -27,15 +28,29 @@ DEFAULTS = {
     # Source
     "source_mode": "file", "source_path": "", "split_mode": "Auto",
     "custom_regex": "", "strip_gutenberg": True, "skip_contents": True,
+    # Your own chapter and part words, any language (BF-001): "Глава, Capítulo" - a line of its own that
+    # starts with one (and a number, a word or a title) starts a chapter / a part. Empty = as before.
+    "chapter_words": "", "part_words": "",
+    # The book's content language (BF-002): "Auto" (the book's own, or a guess from its letters) or one of
+    # CONTENT_LANGUAGE_CODES. Its chapter / part words are used too while lang_words is on (not for English, which
+    # keeps BookForge's own finding). Chosen (not Auto), it also names the chapter number lines ("Глава 1").
+    "book_language": "Auto", "lang_words": True,
     "skip_cover": True, "include_images": False, "keep_front_text": False,
     "drop_empty": True, "line_paragraphs": "Auto", "preserve_breaks": False,
     "pdf_mode": "Keep the pages as they are", "keep_format": False,
+    # scanned PDF pages read with Tesseract when it is installed (Phase 9, bf_ocr): off unless ticked
+    "pdf_ocr": False, "ocr_lang": "Automatic", "ocr_path": "",
+    # footnotes of Word and PDF sources in the print PDF (Phase 9): "Bottom of the page" | "After their paragraph"
+    "fn_place": "Bottom of the page",
     # Book info
     "title": "", "subtitle": "", "author": "", "credit": "",
     # Layout
     "page_size": "Letter (8.5 x 11 in)", "custom_w": 6.0, "custom_h": 9.0,
     "margin_top": 0.85, "margin_bottom": 0.85, "margin_inner": 1.0,
     "margin_outer": 1.0, "font_family": "Times (built-in)",
+    # Fonts for characters the chosen fonts don't have, tried in this order before the computer's own (BF-009),
+    # e.g. "Noto Serif CJK SC, Segoe UI Symbol". Empty = as before. Emoji in the print PDF (BF-010): see bf_emoji.
+    "fallback_fonts": "", "emoji_mode": "Automatic",
     "custom_font_path": "", "body_size": 13.0, "line_spacing": 1.38,
     "align": "Justified", "indent": 0.25, "para_space": 6.0,
     "first_para_indent": True, "title_size": 23.0, "sub_size": 14.5,
@@ -68,6 +83,12 @@ DEFAULTS = {
     "pn_glyph_pattern": "{number}.png",  # their file names ({number:4} = with zeros, 0001.png)
     "pn_img_height": 0.0,              # pt, 0 = automatic
     "pn_img_gap": 1.0,                 # pt between digit pictures
+    # "Custom position" (BF-003, bf_folio): the middle of the number in % of the finished page - across from the
+    # spine (fold) edge, down from the top; mirrored on facing pages or measured from the left edge of every
+    # page; inside the text area only when allowed (the number then prints over the text).
+    "pn_custom_x": 50.0, "pn_custom_y": 96.0, "pn_custom_mirror": True, "pn_custom_over_text": False,
+    # BF-004: a custom number inside the text area with the text flowing around it (off as standard)
+    "pn_custom_wrap": False, "pn_wrap_clear": 6.0, "pn_wrap_min": 1.5,
     # Front & back matter
     "title_page": True, "bookplate": "On title page",
     "bookplate_text": "This Book Belongs To", "dedication": "", "toc": True,
@@ -84,6 +105,8 @@ DEFAULTS = {
     "sig_marks": True, "rotate_back": False,
     "paper": "20 lb / 75 gsm (0.0040 in)", "blurb": "", "open_when_done": True,
     "spine_width": 0.0, "cover_front_image": "", "cover_back_image": "",
+    # BF-020: "Custom thickness" in the paper list - one sheet's thickness as typed, in inches or millimetres
+    "paper_thickness": 0.004, "paper_thickness_unit": "in",
     "cover_image_fit": "Fill the panel (edges may be trimmed)", "cover_text_over_art": False,
     "cover_art_in_book": False,
     "cover_align": "Same as title page",    # front cover: title, subtitle and author lines
@@ -100,7 +123,8 @@ TITLE_LAYOUT_KEYS = ("tp_align", "tp_pos", "tp_title_size", "ch_align", "part_al
 # Page-number settings added in 1.8.1: older projects don't have them and open with these defaults (Arabic
 # numerals, exactly as earlier versions printed them).
 PAGE_NUMBER_KEYS = ("pn_numerals", "pn_digits_dir", "pn_glyphs_dir", "pn_glyph_pattern", "pn_img_height",
-                    "pn_img_gap")
+                    "pn_img_gap", "pn_custom_x", "pn_custom_y", "pn_custom_mirror", "pn_custom_over_text",
+                    "pn_custom_wrap", "pn_wrap_clear", "pn_wrap_min")
 # The front cover's title lines: the title page's alignment unless one is chosen for the cover itself.
 COVER_ALIGNS = ["Same as title page"] + TITLE_ALIGNS
 # "Blank pages at beginning / end": at most this many each, which keeps building and imposing quick
@@ -182,9 +206,51 @@ PAGE_SIZES = {
 }
 CUSTOM_PAGE_MIN_IN, CUSTOM_PAGE_MAX_IN = 0.1, 200.0     # a custom finished page: 0.1 to 200 inches a side (PDF limit)
 PAPERS = {"20 lb / 75 gsm (0.0040 in)": 0.0040,
+          "21 lb / 80 gsm (0.0042 in)": 0.0042,          # (BF-020: the common A4 / European office paper)
           "24 lb / 90 gsm (0.0045 in)": 0.0045,
           "28 lb / 105 gsm (0.0050 in)": 0.0050,
           "32 lb / 120 gsm (0.0055 in)": 0.0055}
+# BF-020: any other paper - the thickness of one sheet (a leaf: two pages), typed in inches or millimetres
+# (measure ten sheets together and divide by ten, or take it from the paper's data sheet). gsm is a weight: the
+# same weight can be thicker or thinner, so the thickness itself is asked for, never worked out from gsm.
+PAPER_CUSTOM = "Custom thickness (type it below)"
+PAPER_CHOICES = list(PAPERS) + [PAPER_CUSTOM]
+PAPER_UNITS = ["in", "mm"]
+PAPER_THICK_MIN_IN, PAPER_THICK_MAX_IN = 0.001, 0.05       # 0.025 to 1.27 mm a sheet
+
+
+def paper_thickness_in(s, raw=None):
+    """The thickness of one sheet in inches: from the paper list, or the custom thickness as typed (raw: the box's
+    text, "0,1" too). Raises ValueError with a plain message when the custom thickness can't be used."""
+    if s.get("paper") != PAPER_CUSTOM:
+        return PAPERS.get(s.get("paper"), 0.004)
+    unit = s.get("paper_thickness_unit") if s.get("paper_thickness_unit") in PAPER_UNITS else "in"
+    v = s.get("paper_thickness") if raw is None else raw
+    ex = "0.1" if unit == "mm" else "0.004"
+    try:
+        v = float(str(v).strip().replace(",", ".")) if not isinstance(v, bool) else None
+    except (TypeError, ValueError):
+        v = None
+    if v is None or not math.isfinite(v) or v <= 0:
+        raise ValueError(f"Paper thickness: type the thickness of one sheet in {unit} (for example {ex}).")
+    inches = v / 25.4 if unit == "mm" else v
+    if not PAPER_THICK_MIN_IN - 1e-12 <= inches <= PAPER_THICK_MAX_IN + 1e-12:
+        raise ValueError(f"Paper thickness: {v:g} {unit} a sheet can't be right - paper is between 0.001 and 0.05 "
+                         "in (0.025 and 1.27 mm) a sheet. Measure ten sheets together and divide by ten.")
+    return inches
+
+
+# BF-019: the settings a typography preset holds - how the text and its headings look, never what the book is
+# (its text, chapters, title, author, pictures) or where and how it is printed (page size, margins, page numbers,
+# paper, imposition, output). File > Save typography preset / Apply typography preset.
+TYPOGRAPHY_KEYS = ("font_family", "heading_font", "dropcap_font", "heading_bold", "fallback_fonts",
+                   "body_size", "line_spacing", "align", "indent", "para_space", "first_para_indent",
+                   "title_size", "sub_size", "tp_title_size", "part_size", "tp_align", "ch_align", "part_align",
+                   "chapter_label", "title_case", "chapter_sink", "ornament",
+                   "drop_cap", "drop_cap_lines", "drop_cap_quote",
+                   "hyph_lang", "hyph_min", "avoid_runts", "scene_break", "verse_style")
+TYPOGRAPHY_MARK = "bookforge_typography_preset"            # (the file's own key, so it can be told apart)
+
 
 
 def page_size_inches(s):
@@ -228,6 +294,8 @@ class Block:
     space: int = 0       # set in the editor: extra space above the paragraph, in points
     img_width: int = 0   # pictures: width as a % of the text width (0 = automatic size)
     img_place: str = ""  # pictures: "" in the text | "page" on a page of its own | "full" whole page, edge to edge
+    note: str = ""       # a footnote's text (Word and PDF sources; its mark, e.g. "1"): the print PDF puts it at the
+    #                      foot of the page (Phase 9); everywhere else it follows its paragraph, as before
 
 
 def new_uid():
@@ -293,8 +361,33 @@ _INVISIBLE.update({ord(c): " " for c in "\u2002\u2003\u2004\u2005\u2006\u2007\u2
 _INVISIBLE[0x2011] = "-"
 
 
+# Emoji (BF-010): the characters that can be emoji, and the sequences made of them - joined with U+200D (a family,
+# a rainbow flag), with U+FE0F (shown as emoji), a skin tone, a keycap, a flag's two letters or tags. Inside such a
+# sequence the joiner and the emoji mark are kept (the e-book, Word and web page show the joined emoji, the print
+# PDF draws it as one picture or as its parts); anywhere else they are tidied away as before.
+EMOJI_CHARS = ("\u00a9\u00ae\u203c\u2049\u2122\u2139\u2194-\u2199\u21a9\u21aa\u231a\u231b\u2328\u23cf"
+               "\u23e9-\u23f3\u23f8-\u23fa\u24c2\u25aa\u25ab\u25b6\u25c0\u25fb-\u25fe\u2600-\u27bf"
+               "\u2934\u2935\u2b05-\u2b07\u2b1b\u2b1c\u2b50\u2b55\u3030\u303d\u3297\u3299"
+               "\U0001f000-\U0001f1e5\U0001f200-\U0001faff")
+_E = f"[{EMOJI_CHARS}]"
+_MOD = "[\U0001f3fb-\U0001f3ff]"
+_RI = "[\U0001f1e6-\U0001f1ff]"
+_TAGS = "[\U000e0020-\U000e007e]+\U000e007f"
+EMOJI_UNIT = f"{_E}\ufe0f?{_MOD}?(?:{_TAGS})?"
+EMOJI_SEQ_RE = re.compile(f"{_RI}{_RI}|[0-9#*]\ufe0f?\u20e3|{EMOJI_UNIT}(?:\u200d{EMOJI_UNIT})*")
+
+
 def clean_chars(t):
-    return t.translate(_INVISIBLE)
+    if "\u200d" not in t and "\ufe0f" not in t:
+        return t.translate(_INVISIBLE)
+    out, last = [], 0
+    for m in EMOJI_SEQ_RE.finditer(t):          # an emoji sequence keeps its joiners and emoji marks (BF-010)
+        if "\u200d" in m.group(0) or "\ufe0f" in m.group(0):
+            out.append(t[last:m.start()].translate(_INVISIBLE))
+            out.append(m.group(0).replace("\ufe0e", ""))
+            last = m.end()
+    out.append(t[last:].translate(_INVISIBLE))
+    return "".join(out)
 
 
 def esc(t):
@@ -376,6 +469,9 @@ def inline_markup(node):
             continue
         kf = _keepfmt_ctx()
         kf_o, kf_c = kf.span_font(c) if kf is not None and n != "br" else ("", "")
+        blockish = n != "br" and _layout_block(c)        # shown on a line of its own (BF-013)
+        if blockish and out and not "".join(out).rstrip().endswith("<br/>"):
+            out.append("<br/>")
         start = len(out)
         if n == "br":
             out.append("<br/>")
@@ -402,6 +498,8 @@ def inline_markup(node):
             seg = "".join(out[start:])
             del out[start:]
             out.append(kf_o + seg + kf_c if seg.strip() else seg)
+        if blockish:
+            out.append("<br/>")
     return "".join(out)
 
 
@@ -473,14 +571,39 @@ def _note_kind(tag):
     return "summary" if any("summary" in w for w in words) else "notes"
 
 
+def _box_look(node):
+    """(open, close, fmt) of the kept look for text that sits loose in a box (a <div> of a chat or e-mail layout,
+    not in a <p>): the box's own colour / font, or the ones it gets from enclosing boxes, and its alignment."""
+    kf = _keepfmt_ctx()
+    if kf is None or not isinstance(node, Tag) or node.name in ("body", "html", "[document]"):
+        return "", "", None
+    o, c = kf.block_font(node, box=True)
+    return o, c, (kf.block_fmt(node, box=True) or None)
+
+
+def _layout_block(tag):
+    """True when the page's stylesheet shows this inline tag on lines of its own (bf_keepfmt.layout)."""
+    import bf_keepfmt
+    lay = bf_keepfmt.layout()
+    return lay is not None and tag.name in ("span", "a", "b", "i", "em", "strong", "small", "big", "cite") and \
+        lay.is_block(tag)
+
+
+PICTURES_IN_PLACE = []      # set while a web page is read with "Include pictures" on (BF-011)
+
+
 def walk(node, out, strip_pg, depth=0):
     buf = []
+    look = []
 
     def flush():
         if buf:
             m = norm_ws("".join(buf))
             if m:
-                out.append(("para", m))
+                if not look:
+                    look.append(_box_look(node))
+                o, cl, fmt = look[0]
+                out.append(("para", o + m + cl, fmt) if fmt else ("para", o + m + cl))
             buf.clear()
 
     lvl = 2
@@ -502,6 +625,12 @@ def walk(node, out, strip_pg, depth=0):
         if n in INLINE and n != "img":
             if n == "br":
                 buf.append("<br/>")
+            elif _layout_block(c):                 # a name, time stamp... shown on a line of its own (BF-013)
+                flush()
+                tmp = BeautifulSoup("", "html.parser").new_tag("x")
+                tmp.append(c.__copy__())
+                buf.append(inline_markup(tmp))
+                flush()
             else:
                 tmp = BeautifulSoup("", "html.parser").new_tag("x")
                 tmp.append(c.__copy__())
@@ -561,16 +690,32 @@ def walk(node, out, strip_pg, depth=0):
             if lines:
                 out.append(("verse", lines))
         elif n == "p":
-            m = norm_ws(inline_markup(c))
             kf = _keepfmt_ctx()
-            if m and kf is not None:
-                o, cl = kf.span_font(c)
-                fmt = kf.block_fmt(c)
-                out.append(("para", o + m + cl, fmt) if fmt else ("para", o + m + cl))
-            elif m:
-                out.append(("para", m))
+            o, cl = kf.block_font(c) if kf is not None else ("", "")
+            fmt = kf.block_fmt(c) if kf is not None else None
+
+            def para(m):
+                m = norm_ws(m)
+                if m:
+                    out.append(("para", o + m + cl, fmt) if fmt else ("para", o + m + cl))
+            direct = [x for x in c.children if isinstance(x, Tag) and x.name.lower() == "img"] \
+                if PICTURES_IN_PLACE else []
+            if direct:                             # pictures between the words: in their place (BF-011)
+                part = BeautifulSoup("", "html.parser").new_tag("x")
+                for x in list(c.children):
+                    if isinstance(x, Tag) and x.name.lower() == "img":
+                        para(inline_markup(part))
+                        part = BeautifulSoup("", "html.parser").new_tag("x")
+                        out.append(("image", x.get("src", "")))
+                    else:
+                        part.append(x.__copy__() if isinstance(x, Tag) else NavigableString(str(x))
+                                    if type(x) is NavigableString else x.__copy__())
+                para(inline_markup(part))
+            else:
+                para(inline_markup(c))
             for im in c.find_all("img"):
-                out.append(("image", im.get("src", "")))
+                if im not in direct:
+                    out.append(("image", im.get("src", "")))
         elif n == "hr":
             out.append(("scene",))
         elif n == "blockquote":
@@ -640,6 +785,292 @@ PARA_CHAPTER_RE = re.compile(r"^\s*(chapter|part|prologue|epilogue|interlude)\b.
 FIC_FRONT_RE = re.compile(r"^\s*(preface|afterword)\s*$", re.I)
 
 
+# --------------------------------------------------------------------------
+# Your own chapter / part words (BF-001), any language and script
+# --------------------------------------------------------------------------
+def keyword_list(text):
+    """"Глава, Capítulo; Chapitre" -> ["Глава", "Capítulo", "Chapitre"] (commas, semicolons or new lines)."""
+    out = []
+    for w in re.split(r"[,;\n\u060c\u3001\uff0c]+", text or ""):          # (also the Arabic and CJK commas)
+        w = unicodedata.normalize("NFC", " ".join(w.split()))
+        if w and w.lower() not in (x.lower() for x in out):
+            out.append(w)
+    return out
+
+
+# Book content languages (BF-002): the 11 languages, as standard tags, with their names in that language.
+CONTENT_LANGUAGES = (("en", "English"), ("zh-Hans", "\u4e2d\u6587\uff08\u7b80\u4f53\uff09"), ("es", "Espa\u00f1ol"),
+                     ("hi", "\u0939\u093f\u0928\u094d\u0926\u0940"), ("pt", "Portugu\u00eas (Brasil)"),
+                     ("bn", "\u09ac\u09be\u0982\u09b2\u09be"), ("ru", "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"),
+                     ("ja", "\u65e5\u672c\u8a9e"), ("pa-Arab-PK", "\u067e\u0646\u062c\u0627\u0628\u06cc (\u0634\u0627\u06c1\u0645\u06a9\u06be\u06cc)"),
+                     ("tr", "T\u00fcrk\u00e7e"), ("vi", "Ti\u1ebfng Vi\u1ec7t"))
+CONTENT_LANGUAGE_CODES = tuple(c for c, _n in CONTENT_LANGUAGES)
+# Chapter and part words for each language (shown on the Chapters step, where they can be changed). "#" is where
+# the number goes (1, ১, ۱, 一, ４, IV) and "*" one word in front ("Birinci Bölüm", "প্রথম অধ্যায়"). English uses
+# BookForge's own Chapter / Part finding, as before. The Western Punjabi (Shahmukhi) words need a check by a
+# Punjabi speaker.
+CHAPTER_WORD_PRESETS = {
+    "en": ("Chapter", "Part, Book"),
+    "zh-Hans": ("\u7b2c#\u7ae0, \u7b2c#\u56de", "\u7b2c#\u90e8, \u7b2c#\u5377, \u7b2c#\u7bc7"),
+    "es": ("Cap\u00edtulo", "Parte, Libro"),
+    "hi": ("\u0905\u0927\u094d\u092f\u093e\u092f, * \u0905\u0927\u094d\u092f\u093e\u092f", "\u092d\u093e\u0917, \u0916\u0902\u0921"),
+    "pt": ("Cap\u00edtulo", "Parte, Livro"),
+    "bn": ("\u0985\u09a7\u09cd\u09af\u09be\u09af\u09bc, * \u0985\u09a7\u09cd\u09af\u09be\u09af\u09bc, \u09aa\u09b0\u09bf\u099a\u09cd\u099b\u09c7\u09a6", "\u09aa\u09b0\u09cd\u09ac, \u0996\u09a3\u09cd\u09a1"),
+    "ru": ("\u0413\u043b\u0430\u0432\u0430", "\u0427\u0430\u0441\u0442\u044c, \u041a\u043d\u0438\u0433\u0430"),
+    "ja": ("\u7b2c#\u7ae0, \u7b2c#\u8a71", "\u7b2c#\u90e8, \u7b2c#\u5dfb"),
+    "pa-Arab-PK": ("\u0628\u0627\u0628", "\u062d\u0635\u06c1"),
+    "tr": ("B\u00f6l\u00fcm, #. B\u00f6l\u00fcm, * B\u00f6l\u00fcm", "K\u0131s\u0131m, #. K\u0131s\u0131m, * K\u0131s\u0131m"),
+    "vi": ("Ch\u01b0\u01a1ng", "Ph\u1ea7n, Quy\u1ec3n"),
+}
+_SCRIPTS = (("ja", "\u3040-\u30ff"), ("zh-Hans", "\u4e00-\u9fff"), ("hi", "\u0900-\u097f"), ("bn", "\u0980-\u09ff"),
+            ("pa-Arab-PK", "\u0600-\u06ff"), ("ru", "\u0400-\u04ff"))
+_LATIN_HINTS = (("vi", "\u01a1\u01b0\u0111\u1ea1-\u1ef9"), ("tr", "\u0131\u015f\u011f\u0130\u015e\u011e"))
+_LATIN_WORDS = (("es", ("el", "los", "las", "que", "del", "por", "una", "con", "para", "pero", "y", "la", "en", "es",
+                        "al", "lo")),
+                ("pt", ("n\u00e3o", "uma", "os", "do", "da", "com", "mas", "voc\u00ea", "est\u00e1", "o", "e", "das",
+                        "dos", "em", "um", "ao", "pelo", "pela", "\u00e9")),
+                ("en", ("the", "and", "of", "to", "was", "he", "she", "it", "that", "with")))
+
+
+def detect_language(text):
+    """One of the 11 content languages for a text, from its letters (a guess: None when there's too little text).
+    Japanese = kana, Chinese = Chinese characters without kana, Hindi = Devanagari, Bengali = Bengali script,
+    Western Punjabi = Arabic script (the same letters as Urdu, Arabic or Persian - only a guess), Russian =
+    Cyrillic; Latin letters: Vietnamese / Turkish by their own letters, else Spanish / Portuguese / English by
+    their most common words."""
+    sample = (text or "")[:200000]
+    letters = sum(1 for ch in sample if ch.isalpha())
+    if letters < 20:
+        return None
+    for code, rng in _SCRIPTS:
+        n = len(re.findall(f"[{rng}]", sample))
+        if code == "ja" and n >= 5:
+            return "ja"
+        if code != "ja" and n > letters * 0.3:
+            return code
+    for code, rng in _LATIN_HINTS:
+        if len(re.findall(f"[{rng}]", sample)) > letters * (0.02 if code == "vi" else 0.004):
+            return code
+    words = re.findall(r"[^\W\d_]+", sample.lower())
+    best, score = None, 0
+    for code, common in _LATIN_WORDS:
+        sc = sum(1 for w in words if w in common)
+        if sc > score:
+            best, score = code, sc
+    return best if score >= 3 else None
+
+
+def content_language(s, text="", meta=None):
+    """The book's content language: the one chosen, or (Auto) the book's own (an EPUB says it) or a guess from
+    its letters. None when unknown."""
+    lang = s.get("book_language") or "Auto"
+    if lang in CONTENT_LANGUAGE_CODES:
+        return lang
+    tag = ((meta or {}).get("language") or "").strip()
+    if tag:
+        low = tag.lower()
+        for code in CONTENT_LANGUAGE_CODES:
+            c = code.lower()
+            if low == c or low.split("-")[0] == c.split("-")[0] and code not in ("zh-Hans", "pa-Arab-PK"):
+                return code
+        if low.startswith("zh"):
+            return "zh-Hans"
+        if low.startswith("pa") and "guru" not in low:
+            return "pa-Arab-PK"
+    return detect_language(text)
+
+
+# The chapter number line in each language ("Chapter 1" on the Titles step), when the book's language is chosen
+CHAPTER_LABELS = {"zh-Hans": "\u7b2c{n}\u7ae0", "ja": "\u7b2c{n}\u7ae0", "es": "Cap\u00edtulo {n}", "pt": "Cap\u00edtulo {n}",
+                  "ru": "\u0413\u043b\u0430\u0432\u0430 {n}", "tr": "B\u00f6l\u00fcm {n}", "vi": "Ch\u01b0\u01a1ng {n}",
+                  "hi": "\u0905\u0927\u094d\u092f\u093e\u092f {n}", "bn": "\u0985\u09a7\u09cd\u09af\u09be\u09af\u09bc {n}",
+                  "pa-Arab-PK": "\u0628\u0627\u0628 {n}"}
+NATIVE_DIGITS = {"hi": "\u0966", "bn": "\u09e6", "pa-Arab-PK": "\u06f0"}      # the language's own 0
+
+
+def native_number(n, lang):
+    """n in the language's own way of writing numbers: 一 二 十二 (Chinese, Japanese), १२ (Hindi), ১২ (Bengali),
+    ۱۲ (Western Punjabi); other languages use 12."""
+    if lang in ("zh-Hans", "ja") and 0 < n < 10000:
+        d = "\u3007\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d"
+        out, gap = "", False
+        for unit, ch in ((1000, "\u5343"), (100, "\u767e"), (10, "\u5341"), (1, "")):
+            q, n = divmod(n, unit)
+            if not q:
+                gap = bool(out)
+                continue
+            if gap and lang == "zh-Hans":
+                out += "\u96f6"                        # Chinese: 一百零五 (Japanese: 百五)
+            gap = False
+            one = q == 1 and unit > 1 and (lang == "ja" or (unit == 10 and not out))
+            out += ("" if one else d[q]) + ch
+        return out
+    zero = NATIVE_DIGITS.get(lang)
+    if zero:
+        return "".join(chr(ord(zero) + int(c)) for c in str(n))
+    return str(n)
+
+
+# The words BookForge itself prints into a book (Phase 9): in the book's chosen language (Chapters step - not
+# Auto, so books and projects from before 2.0 print as they did), like the chapter number lines. A word you
+# typed yourself (your contents heading, your bookplate line) is never changed. Machine translations: they
+# need a check by a native speaker, like the interface's.
+BOOK_WORDS = {
+    "es": ("ÍNDICE", "Índice", "FIN", "Notas", "Resumen", "Notas del autor", "Este libro pertenece a", "Sobre esta obra",
+           "Pulsa F9 (o clic derecho > Actualizar campo) para crear el índice."),
+    "pt": ("SUMÁRIO", "Sumário", "FIM", "Notas", "Resumo", "Notas do autor", "Este livro pertence a", "Sobre esta obra",
+           "Pressione F9 (ou clique com o botão direito > Atualizar campo) para criar o sumário."),
+    "ru": ("ОГЛАВЛЕНИЕ", "Оглавление", "КОНЕЦ", "Примечания", "Краткое содержание", "Примечания автора",
+           "Эта книга принадлежит", "Об этом произведении",
+           "Нажмите F9 (или правая кнопка мыши > Обновить поле), чтобы создать оглавление."),
+    "tr": ("İÇİNDEKİLER", "İçindekiler", "SON", "Notlar", "Özet", "Yazarın notları", "Bu kitabın sahibi",
+           "Bu eser hakkında", "İçindekileri oluşturmak için F9'a basın (veya sağ tık > Alanı Güncelleştir)."),
+    "vi": ("MỤC LỤC", "Mục lục", "HẾT", "Ghi chú", "Tóm tắt", "Lời tác giả", "Sách này thuộc về", "Về tác phẩm này",
+           "Nhấn F9 (hoặc nhấp chuột phải > Cập nhật trường) để tạo mục lục."),
+    "zh-Hans": ("目录", "目录", "全书完", "注释", "简介", "作者的话", "本书属于", "关于本作品",
+                "按 F9（或右键单击 > 更新域）生成目录。"),
+    "ja": ("目次", "目次", "完", "注", "あらすじ", "作者あとがき", "この本の持ち主", "この作品について",
+           "F9 キーを押す（または右クリック > フィールドの更新）と目次が作成されます。"),
+    "hi": ("विषय-सूची", "विषय-सूची", "समाप्त", "टिप्पणियाँ", "सारांश", "लेखक की टिप्पणियाँ", "यह पुस्तक इनकी है",
+           "इस रचना के बारे में", "विषय-सूची बनाने के लिए F9 दबाएँ (या राइट-क्लिक > फ़ील्ड अपडेट करें)।"),
+    "bn": ("সূচিপত্র", "সূচিপত্র", "সমাপ্ত", "টীকা", "সারসংক্ষেপ", "লেখকের টীকা", "এই বইটির মালিক",
+           "এই রচনা সম্পর্কে", "সূচিপত্র তৈরি করতে F9 চাপুন (বা ডান-ক্লিক > ফিল্ড আপডেট করুন)।"),
+    "pa-Arab-PK": ("فہرست", "فہرست", "ختم", "نوٹ", "خلاصہ", "لکھاری دے نوٹ", "ایہہ کتاب ایہناں دی اے", "ایس لکھت بارے",
+                   "فہرست بنان لئی F9 دباؤ (یا سجا کلک > فیلڈ اپ ڈیٹ کرو)۔"),
+}
+_BOOK_WORD_KEYS = ("CONTENTS", "Contents", "THE END", "Notes", "Summary", "Author's Notes", "This Book Belongs To",
+                   "About this work", "Press F9 (or right-click > Update Field) to build the contents.")
+BOOK_WORDS = {lang: dict(zip(_BOOK_WORD_KEYS, words)) for lang, words in BOOK_WORDS.items()}
+
+
+def book_word(s, word):
+    """One of the words BookForge prints into a book ("THE END", "Notes"...), in the book's chosen language."""
+    lang = label_language(s or {})
+    return BOOK_WORDS.get(lang, {}).get(word, word) if lang else word
+
+
+def setting_word(s, key):
+    """A setting printed into the book (toc_title, bookplate_text): in the book's language while it still has
+    BookForge's own English value; as typed otherwise."""
+    v = (s or {}).get(key)
+    return book_word(s, v) if v is not None and v == DEFAULTS.get(key) else v
+
+
+def label_language(s):
+    """The chosen (not Auto) non-English content language, for chapter number lines - else None (English)."""
+    lang = s.get("book_language") or "Auto"
+    return lang if lang in CHAPTER_LABELS else None
+
+
+def with_language(s, text="", meta=None, log=None):
+    """Settings for reading one book: the content language's chapter / part words (not for English, which keeps
+    BookForge's own finding) go with your own words. s itself is not changed."""
+    if "_lang" in s:
+        return s
+    lang = content_language(s, text, meta)
+    s2 = dict(s, _lang=lang or "")
+    if lang and lang != "en" and lang in CHAPTER_WORD_PRESETS and s.get("lang_words", True):
+        s2["_lang_words"] = CHAPTER_WORD_PRESETS[lang]
+        if log and (s.get("book_language") or "Auto") == "Auto":
+            name = dict(CONTENT_LANGUAGES).get(lang, lang)
+            log(f"Book language: looks like {name} ({lang}) - its chapter and part words are used too. If that's "
+                "wrong, choose the book's language on the Chapters & Contents step.")
+    return s2
+
+
+_UW_CACHE = {}
+_UW_NUM = (r"(?:\d{1,4}|[IVXLCDMivxlcdm]{1,8}|"
+           r"[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e\u5343\u96f6\u3007\u4e24\u58f1\u5f10\u53c2]{1,6})")
+# one word: letters with their accents / vowel signs (Devanagari, Bengali, Arabic marks), no digits or marks
+_UW_WORD = r"[^\W\d_][^\s\d.,:;!?()\[\]\"\'\u00ab\u00bb\u201c\u201d\u201e\u060c\u061f\u06d4\u0964\u0965\u3002\uff0c\uff1a-]{0,29}"
+
+
+def _word_re(w):
+    """One of the user's words as a pattern: letters as typed (any case), spaces as any space, "#" as a number
+    (1, 12, IV, 十二, ১২) and "*" as one word in front ("* Bölüm" = "Birinci Bölüm")."""
+    return "".join(_UW_NUM if part == "#" else _UW_WORD if part == "*" else r"\s+" if part == " " else re.escape(part)
+                   for part in re.split(r"([#*]| )", w) if part)
+
+
+def _all_words(s):
+    own = (s.get("chapter_words") or "", s.get("part_words") or "")
+    lw = s.get("_lang_words") or ("", "")
+    return (", ".join(x for x in (own[0], lw[0]) if x), ", ".join(x for x in (own[1], lw[1]) if x))
+
+
+def user_heading_res(s):
+    """(chapter line, part line, label, numbered title) patterns for the user's words (and the book language's),
+    or Nones without any. A heading line starts with one of the words and then has a number (1, 12, IV), one word
+    ("первая", "Uno") and / or a title after a mark (": Возвращение", ". El regreso", "- La fin") - or is the word
+    alone. A sentence that only starts with the word ("Глава семьи сказал...") isn't one. A word with "#" or "*"
+    in it already holds its number ("第#章"): a title may follow it after a space or a mark. The label pattern is
+    the word with a number or a word only (its title may be the next line); "numbered title" finds "Chapter 3 The
+    Storm" (a number, then a title that starts with a capital letter - checked in user_heading)."""
+    key = _all_words(s)
+    if key in _UW_CACHE:
+        return _UW_CACHE[key]
+    num = r"(?:\d{1,4}|[IVXLCDMivxlcdm]{1,8})\.?"
+    word = _UW_WORD
+    title = r"\s*[.:\-\u2013\u2014\uff1a\uff0e\u3001\u06d4]\s*\S.{0,70}"     # (also the full-width ： ． 、 and ۔)
+    pats, labels, numt = [], [], []
+    for words in key:
+        ws = keyword_list(words)
+        plain_ws = sorted((w for w in ws if "#" not in w and "*" not in w), key=len, reverse=True)
+        num_ws = sorted((w for w in ws if "#" in w or "*" in w), key=len, reverse=True)
+        alts = []
+        nt = None
+        if plain_ws:
+            kw = "|".join(_word_re(w) for w in plain_ws)
+            alts.append(rf"(?:{kw})(?:\s+(?:{num}|{word})(?:{title})?|{title}|\.?)")
+            labels.append(rf"(?:{kw})\s+(?:{num}|{word})")
+            nt = re.compile(rf"^\s*(?:{kw})\s+{num}\s+(\S.{{0,70}}?)\s*$", re.I)
+        numt.append(nt)
+        if num_ws:
+            kw = "|".join(_word_re(w) for w in num_ws)
+            alts.append(rf"(?:{kw})\.?(?:{title}|\s+\S.{{0,70}})?")
+            labels.append(rf"(?:{kw})\.?")
+        pats.append(re.compile(rf"^\s*(?:{'|'.join(alts)})\s*$", re.I) if alts else None)
+    label = re.compile(rf"^\s*(?:{'|'.join(labels)})\s*$", re.I) if labels else None
+    _UW_CACHE[key] = (pats[0], pats[1], label, numt)
+    return _UW_CACHE[key]
+
+
+def is_label(text, s=None):
+    """A chapter / part label without a title ("Chapter IV", "Глава 4"): the title may be the next line."""
+    if LABEL_RE.match(text):
+        return True
+    lab = user_heading_res(s or {})[2]
+    return bool(lab and lab.match(unicodedata.normalize("NFC", text)) and not AO3_LABEL_RE.match(text))
+
+
+def custom_pattern(text):
+    """The "My own pattern" regular expression, or a plain-words error (instead of Python's own) when it's
+    not a valid one."""
+    try:
+        return re.compile(text, re.I)
+    except re.error as e:
+        raise ValueError(f"\u201c{text}\u201d isn't a pattern BookForge can use ({e.msg}"
+                         f"{f' at character {e.pos + 1}' if e.pos is not None else ''}). Check its brackets, or "
+                         "use Chapter words instead - they need no pattern.") from None
+
+
+def user_heading(text, s):
+    """"chapter" / "part" when a line is a heading made with the user's words, else None."""
+    ch_re, part_re, _lab, numt = user_heading_res(s)
+    if ch_re is None and part_re is None:
+        return None
+    t = unicodedata.normalize("NFC", text.strip())       # (words typed one way match text stored the other)
+    if not t or len(t) >= 80 or AO3_LABEL_RE.match(t):
+        return None
+    for kind, rx, nt in (("part", part_re, numt[1]), ("chapter", ch_re, numt[0])):
+        if rx is not None and rx.match(t):
+            return kind
+        m = nt.match(t) if nt is not None else None
+        if m and m.group(1)[0].isupper() and not m.group(1).endswith((".", ",", ";", "!", "?", "\u0964", "\u06d4")):
+            return kind                    # "Глава 3 Возвращение": a number, then a title with a capital letter
+    return None
+
+
 def _ev_text(ev):
     if ev[0] == "head":
         return ev[2]
@@ -701,6 +1132,8 @@ def _evfmt(ev):
     out = {}
     if f.get("align") in ("left", "center", "right", "justify"):
         out["align"] = f["align"]
+    if f.get("note"):                          # a footnote (Phase 9): see Block.note
+        out["note"] = str(f["note"])[:12]
     for k in ("indent", "space"):
         try:
             if int(f.get(k) or 0) > 0:
@@ -710,9 +1143,18 @@ def _evfmt(ev):
     return out
 
 
-def events_to_book(events, s, meta=None, images=None):
+def events_to_book(events, s, meta=None, images=None, log=None):
     meta = meta or {}
     images = images or {}
+    if "_lang" not in s:                       # the book's content language and its chapter words (BF-002)
+        sample, n = [], 0
+        for ev in events:
+            tx = _ev_text(ev)
+            sample.append(tx)
+            n += len(tx)
+            if n > 200000:
+                break
+        s = with_language(s, " ".join(sample), meta, log)
     if s.get("strip_gutenberg") and not s.get("_gut_cut_done"):
         events = cut_gutenberg(events)
     # headings inside author's-note boxes are note labels, not chapters
@@ -737,7 +1179,8 @@ def events_to_book(events, s, meta=None, images=None):
         story_heads = {re.sub(r"\W+", "", e[2].lower()) for e in heads if not FIC_FRONT_RE.match(e[2])}
         story_heads = {h for h in story_heads if h and not (mtitle and mtitle.startswith(h))}
         para_marks = [i for i, e in enumerate(events) if e[0] == "para" and len(plain(e[1]).strip()) <= 60
-                      and PARA_CHAPTER_RE.match(plain(e[1]).strip()) and not AO3_LABEL_RE.match(plain(e[1]).strip())]
+                      and (PARA_CHAPTER_RE.match(plain(e[1]).strip()) or user_heading(plain(e[1]), s))
+                      and not AO3_LABEL_RE.match(plain(e[1]).strip())]
         if len(story_heads) <= 1 and len(para_marks) >= 2:
             para_mode = True
             for i in para_marks:
@@ -757,13 +1200,17 @@ def events_to_book(events, s, meta=None, images=None):
     else:
         levels = sorted(l for l, n in counts.items() if n >= 2)
         chap_level = levels[0] if levels else None
-        if chap_level is not None:
+        if chap_level is None and meta.get("chapter_level") in counts:
+            chap_level = meta["chapter_level"]     # (an AO3 work page knows its chapter titles, even just one)
+        elif chap_level is not None:
             deeper = [l for l in levels if l > chap_level]
             if deeper and counts[deeper[0]] >= 2 * counts[chap_level] and counts[chap_level] <= 12:
                 part_level, chap_level = chap_level, deeper[0]
+            elif s.get("_kw_parts") and counts.get(chap_level - 1):
+                part_level = chap_level - 1   # "Part One" lines in a text file are parts, even just one (2.0)
 
     book = Book(title=meta.get("title", ""), author=meta.get("author", ""),
-                language=meta.get("language", "en") or "en")
+                language=meta.get("language") or s.get("_lang") or "en")
     markers = scene_markers(s)
     strip = s.get("strip_gutenberg", True)
     # EPUB table of contents: if it lists most chapter headings, headings it leaves out are
@@ -803,13 +1250,13 @@ def events_to_book(events, s, meta=None, images=None):
         if k == "head" and chap_level is not None and (ev[1] == chap_level or ev[1] == part_level):
             pending_label = None
             text = ev[2].strip()
-            if use_toc and cur is not None and not LABEL_RE.match(text) and \
+            if use_toc and cur is not None and not is_label(text, s) and not user_heading(text, s) and \
                     not FIC_FRONT_RE.match(text) and re.sub(r"\W+", "", text.lower()) not in toc:
                 add_block(Block("head", esc(text)))         # heading inside the story text
                 continue
             lvl = 0 if ev[1] == part_level else 1
             if cur is not None and not cur.blocks and cur.level == lvl and \
-                    LABEL_RE.match(cur.title) and not cur.label and not LABEL_RE.match(text):
+                    is_label(cur.title, s) and not cur.label and not is_label(text, s):
                 cur.label, cur.title = cur.title, text
                 continue
             cur = Chapter(title=text, level=lvl,
@@ -914,7 +1361,8 @@ def events_to_book(events, s, meta=None, images=None):
             ch.blocks = harvest(ch.blocks)
             if all(b.kind in ("para", "head", "scene") and len(plain(b.text)) < 200 for b in ch.blocks):
                 ch.include = False          # nothing but the work's title page
-    if len(book.fic_meta) >= 3:              # a fanfic download: its "Preface" pages are not chapters
+    if len(book.fic_meta) >= 3 and not meta.get("chapter_level"):   # a fanfic download: its "Preface" pages
+        # are not chapters (an AO3 work page's preface is already apart from its chapters: see ao3_work_page)
         tnorm = re.sub(r"\W+", "", (book.title or "").lower())
         for ch in book.chapters[:3]:
             if not ch.include or not (FIC_FRONT_RE.match(ch.title or "") and ch.title.strip().lower() == "preface"
@@ -1069,45 +1517,271 @@ def _epub_spine(z, names, opf, manifest, meta, s):
     return events_to_book(events, s, meta, images)
 
 
-def parse_html_file(path, s):
+# --------------------------------------------------------------------------
+# AO3 work pages saved from a browser ("Save Page As", BF-007)
+# --------------------------------------------------------------------------
+AO3_STATS_KEEP = ("published", "updated", "completed", "words", "chapters")   # as AO3's own download
+
+
+def _ao3_text(node):
+    return " ".join(node.get_text("").split())
+
+
+def _ao3_meta(soup, dl):
+    """The work's tag list (dl.work.meta) as AO3's download has it: one "Label: value" pair per line, tags joined
+    with commas, the stats line without the site's counters (comments, kudos, bookmarks, hits)."""
+    out = soup.new_tag("dl")
+    out["class"] = "tags"
+    for dt in dl.find_all("dt", recursive=False):
+        dd = dt.find_next_sibling("dd")
+        if dd is None:
+            continue
+        label = _ao3_text(dt)
+        stats = dd.find("dl")
+        if stats is not None:
+            parts = []
+            for sdt in stats.find_all("dt"):
+                sdd = sdt.find_next_sibling("dd")
+                if sdd is not None and any(k in (sdt.get("class") or []) for k in AO3_STATS_KEEP):
+                    parts.append(f"{_ao3_text(sdt)} {_ao3_text(sdd)}")
+            value = " ".join(parts)
+        elif dd.find("li"):
+            value = ", ".join(_ao3_text(li) for li in dd.find_all("li") if _ao3_text(li))
+        else:
+            value = _ao3_text(dd)
+        if label and value:
+            a, b = soup.new_tag("dt"), soup.new_tag("dd")
+            a.string, b.string = label, value
+            out.append(a)
+            out.append(b)
+    box = soup.new_tag("div")
+    box["class"] = "meta"
+    box.append(out)
+    return box
+
+
+def ao3_work_page(soup):
+    """A work page saved from archiveofourown.org in a browser: keep only the work - its tag list and #workskin
+    (title, author, summary, notes, chapters, end notes) - and leave out the site around it: navigation, the work's
+    menus, Actions, kudos, comments and the comment box, bookmark controls and the footer. Nothing inside the work's
+    own text (.userstuff) is touched. Returns {"title", "author"} or None when it isn't such a page."""
+    ws = soup.find(id="workskin")
+    if ws is None or soup.body is None:
+        return None
+    foot = soup.find(id="footer")
+    site = (soup.select_one("dl.work.meta") or soup.select_one("#main.works-show, #main.chapters-show") or
+            (soup.find(id="feedback") is not None and soup.find(id="kudos") is not None) or
+            (foot is not None and "otwarchive" in foot.get_text(" ").lower()))
+    if not site:
+        return None
+    meta_dl = soup.select_one("dl.work.meta")
+    after = [n for n in soup.select("div.afterword, #work_endnotes")
+             if ws not in n.parents and not any(p in n.parents for p in soup.select("div.afterword") if p is not n)]
+    info = {"title": "", "author": ""}
+    t = ws.select_one("div.preface h2.title")
+    if t is not None:
+        info["title"] = _ao3_text(t)
+        h1 = soup.new_tag("h1")
+        h1.string = info["title"]
+        t.replace_with(h1)
+    by = ws.select_one("div.preface h3.byline")
+    if by is not None:
+        names = [_ao3_text(a) for a in by.find_all("a", rel=lambda v: v and "author" in v)] or [_ao3_text(by)]
+        info["author"] = ", ".join(n for n in names if n)
+        d = soup.new_tag("div")
+        d["class"] = "byline"
+        d.string = "by " + info["author"]
+        by.replace_with(d)
+    for h in ws.select("h3.title"):                       # "<a>Chapter 1</a>: First Light" -> one plain line
+        h.string = _ao3_text(h)
+    chs = ws.find(id="chapters")
+    if chs is not None and not chs.select("h3.title"):    # a one-shot: its text is one chapter, named as the work
+        h = soup.new_tag("h3")
+        h["class"] = "title"
+        h.string = info["title"] or "Untitled"
+        chs.insert(0, h)
+    info["chapter_level"] = 3                              # every chapter title is an h3 (also just one)
+    for junk in ws.select(".landmark, ul.actions, div.actions, ul.navigation, form, div.series ul.series, "
+                          "#chapter_index, .chapter.navigation"):
+        if not any("userstuff" in (p.get("class") or []) for p in junk.parents):
+            junk.decompose()
+    keep = soup.new_tag("div")
+    keep["id"] = "bf-ao3-work"
+    if meta_dl is not None:
+        keep.append(_ao3_meta(soup, meta_dl))
+    keep.append(ws.extract())
+    for a in after:
+        keep.append(a.extract())
+    soup.body.clear()
+    soup.body.append(keep)
+    return info
+
+
+def _page_css(soup, path, ao3):
+    """The page's own styles. An AO3 work page: only its work skin (AO3 starts every work-skin rule with
+    #workskin) - never the site's own skin, so site colours (light or dark) don't become printed text colours."""
+    sheets = [st.get_text() for st in soup.find_all("style")]
+    if ao3 is not None:
+        return "\n".join(c for c in sheets if "#workskin" in c)
+    css = "\n".join(sheets)
+    for ln in soup.find_all("link", rel=lambda v: v and "stylesheet" in (v if isinstance(v, list) else [v])):
+        href = (ln.get("href") or "").split("?")[0].split("#")[0]
+        if re.match(r"^[a-z][a-z0-9+.-]*:", href, re.I):
+            continue                                       # (remote: never fetched)
+        cp = os.path.normpath(os.path.join(os.path.dirname(path), _unquote(href)))
+        if os.path.isfile(cp):
+            css += "\n" + open(cp, encoding="utf-8", errors="ignore").read()
+    return css
+
+
+def _unquote(p):
+    import urllib.parse
+    return urllib.parse.unquote(p)
+
+
+def html_picture(src, base_dir):
+    """(bytes, name, problem) for an <img src>: a picture file next to the page (a relative path, URL-encoded
+    or file://, like a browser's "Save Page As, complete" folder) or one embedded in the page (data:). Pictures
+    on the internet are never downloaded: problem says so."""
+    import base64
+    import urllib.parse
+    src = (src or "").strip()
+    if not src:
+        return None, "", "a picture without a source"
+    if src.lower().startswith("data:"):
+        m = re.match(r"data:([^;,]*)(;base64)?,(.*)$", src, re.S | re.I)
+        if not m:
+            return None, "", "an embedded picture that can't be read"
+        try:
+            data = base64.b64decode(m.group(3)) if m.group(2) else urllib.parse.unquote_to_bytes(m.group(3))
+        except Exception:
+            return None, "", "an embedded picture that can't be read"
+        return data, "", ""
+    low = src.lower()
+    if low.startswith(("http://", "https://", "//", "ftp://")):
+        return None, src, "on the internet (BookForge never downloads pictures by itself)"
+    if low.startswith("file:"):
+        p = urllib.parse.urlparse(src).path
+        if re.match(r"^/[A-Za-z]:", p):
+            p = p[1:]                                      # file:///C:/... on Windows
+        p = _unquote(p)
+    else:
+        p = _unquote(src.split("?")[0].split("#")[0])
+        if not os.path.isabs(p):
+            p = os.path.join(base_dir, p)
+    p = os.path.normpath(p)
+    if not os.path.isfile(p):
+        alt = os.path.normpath(os.path.join(base_dir, src))       # a file name with a real "%" in it
+        if not os.path.isfile(alt):
+            return None, os.path.basename(p) or src, "missing (not next to the page)"
+        p = alt
+    try:
+        with open(p, "rb") as f:
+            return f.read(), os.path.basename(p), ""
+    except OSError as e:
+        return None, os.path.basename(p), f"can't be read ({e.strerror or e})"
+
+
+def parse_html_file(path, s, log=None):
+    log = log or (lambda m: None)
     raw = open(path, "rb").read()
     soup = BeautifulSoup(raw, "html.parser")
-    events = []
+    # (with "Remove Gutenberg / Standard Ebooks / AO3 boilerplate" unticked the page is read whole, as before)
+    ao3 = ao3_work_page(soup) if s.get("strip_gutenberg", True) else None
+    if ao3 is not None:
+        log("AO3 work page: only the work was read (the site's menus, kudos, comments and footer were left out).")
+    import bf_keepfmt
+    css = _page_css(soup, path, ao3)
+    rules = bf_keepfmt.css_rules(css)
+    bf_keepfmt.set_layout(bf_keepfmt.Context(rules, bf_keepfmt.css_selectors(css, layout=True)))   # (BF-013)
     if s.get("keep_format"):
-        import os
-        import bf_keepfmt
-        css = "\n".join(st.get_text() for st in soup.find_all("style"))
-        for ln in soup.find_all("link", rel=lambda v: v and "stylesheet" in (v if isinstance(v, list) else [v])):
-            cp = os.path.normpath(os.path.join(os.path.dirname(path), ln.get("href", "")))
-            if os.path.isfile(cp):
-                css += "\n" + open(cp, encoding="utf-8", errors="ignore").read()
-        bf_keepfmt.set_current(bf_keepfmt.Context(bf_keepfmt.css_rules(css)))
+        bf_keepfmt.set_current(bf_keepfmt.Context(rules, bf_keepfmt.css_selectors(css), inherit=True))
+    events = []
+    PICTURES_IN_PLACE[:] = [True] if s.get("include_images") else []
     try:
         walk(soup.body or soup, events, s.get("strip_gutenberg", True))
     finally:
-        if s.get("keep_format"):
-            import bf_keepfmt
-            bf_keepfmt.set_current(None)
+        PICTURES_IN_PLACE[:] = []
+        bf_keepfmt.set_current(None)
+        bf_keepfmt.set_layout(None)
     meta = {"title": (soup.title.get_text().strip() if soup.title else "")}
     h1 = soup.find("h1")
     h1t = " ".join(h1.get_text(" ").split()) if h1 else ""
     if h1t and meta["title"].startswith(h1t) and len(h1t) < len(meta["title"]):
         meta["title"] = h1t           # e.g. AO3: "<Title> - <Author> - <Fandom>" -> "<Title>"
+    if ao3 is not None:
+        meta["title"] = ao3["title"] or meta["title"]
+        meta["author"] = ao3["author"]
+        meta["chapter_level"] = ao3["chapter_level"]
     images = {}
-    if s.get("include_images"):
-        import os
-        d = os.path.dirname(path)
-        for e in events:
-            if e[0] == "image":
-                p = os.path.normpath(os.path.join(d, e[1]))
-                if os.path.exists(p):
-                    images[e[1]] = open(p, "rb").read()
-    return events_to_book(events, s, meta, images)
+    base_dir = os.path.dirname(path)
+    pics = [i for i, e in enumerate(events) if e[0] == "image"]
+    if pics and not s.get("include_images"):
+        log(f"This page has {len(pics)} picture(s). They aren't printed: tick \u201cInclude pictures from the "
+            "source\u201d on the Import Book step to print them.")
+    elif pics:
+        import bf_pictures
+        problems = []
+        for k, i in enumerate(pics, 1):
+            src = events[i][1]
+            data, name, problem = html_picture(src, base_dir)
+            if data is not None:
+                try:
+                    data, name = bf_pictures.normalise(data, name or f"picture {k}.png")
+                except ValueError as e:
+                    data, problem = None, str(e)
+            if data is None:
+                problems.append(f"{name or src[:60]}: {problem}")
+                events[i] = ("image", src)
+                continue
+            key = name if name not in images else f"{k} {name}"
+            images[key] = data
+            events[i] = ("image", key)
+        if problems:
+            log(f"WARNING: {len(problems)} picture(s) couldn't be included: " + "; ".join(problems[:5]) +
+                ("..." if len(problems) > 5 else ""))
+    return events_to_book(events, s, meta, images, log)
 
 
-def parse_docx(path, s):
+# Word's Insert > Symbol characters (w:sym): the Symbol font's codes as Unicode letters (BF-018). Wingdings has
+# no full Unicode equivalent: only the common bullets, boxes, ticks and faces are converted (others are named in
+# a warning instead of disappearing silently).
+SYMBOL_FONT = dict(zip(range(0x20, 0x7F), (
+    " !\u2200#\u2203%&\u220b()\u2217+,\u2212./0123456789:;<=>?\u2245\u0391\u0392\u03a7\u0394\u0395\u03a6\u0393"
+    "\u0397\u0399\u03d1\u039a\u039b\u039c\u039d\u039f\u03a0\u0398\u03a1\u03a3\u03a4\u03a5\u03c2\u03a9"
+    "\u039e\u03a8\u0396[\u2234]\u22a5_\u203e\u03b1\u03b2\u03c7\u03b4\u03b5\u03c6\u03b3\u03b7\u03b9\u03d5"
+    "\u03ba\u03bb\u03bc\u03bd\u03bf\u03c0\u03b8\u03c1\u03c3\u03c4\u03c5\u03d6\u03c9\u03be\u03c8\u03b6{|}\u223c")))
+SYMBOL_FONT.update(zip(range(0xA0, 0xFF), (
+    "\u20ac\u03d2\u2032\u2264\u2044\u221e\u0192\u2663\u2666\u2665\u2660\u2194\u2190\u2191\u2192\u2193"
+    "\u00b0\u00b1\u2033\u2265\u00d7\u221d\u2202\u2022\u00f7\u2260\u2261\u2248\u2026\u23d0\u23af\u21b5"
+    "\u2135\u2111\u211c\u2118\u2297\u2295\u2205\u2229\u222a\u2283\u2287\u2284\u2282\u2286\u2208\u2209"
+    "\u2220\u2207\u00ae\u00a9\u2122\u220f\u221a\u22c5\u00ac\u2227\u2228\u21d4\u21d0\u21d1\u21d2\u21d3"
+    "\u25ca\u27e8\u00ae\u00a9\u2122\u2211\u239b\u239c\u239d\u23a1\u23a2\u23a3\u23a7\u23a8\u23a9\u23aa"
+    "\u0000\u27e9\u222b\u2320\u23ae\u2321\u239e\u239f\u23a0\u23a4\u23a5\u23a6\u23ab\u23ac\u23ad")))
+WINGDINGS = {0x4A: "\u263a", 0x4B: "\U0001f610", 0x4C: "\u2639", 0x6C: "\u25cf", 0x6E: "\u25a0", 0x6F: "\u25a1",
+             0x71: "\u2751", 0x76: "\u2756", 0xA7: "\u25aa", 0xA8: "\u25fb", 0xD8: "\u27a2", 0xE8: "\u2794",
+             0xFB: "\u2718", 0xFC: "\u2714", 0xFD: "\u2612", 0xFE: "\u2611"}
+
+
+def word_symbol(font, code):
+    """The Unicode letter for a Word symbol (w:sym font + code; codes are often given as F0xx), or ''."""
+    c = code & 0xFF if 0xF000 <= code <= 0xF0FF else code
+    f = (font or "").strip().lower()
+    if f == "symbol":
+        ch = SYMBOL_FONT.get(c, "")
+        return "" if ch == "\u0000" else ch
+    if f == "wingdings":
+        return WINGDINGS.get(c, "")
+    if not f.startswith(("wingdings", "webdings", "zapf", "marlett", "mt extra")) and code < 0xF000:
+        return chr(code)                                  # an ordinary font: the code is the letter
+    return ""
+
+
+def parse_docx(path, s, log=None):
     import docx
     from docx.oxml.ns import qn
+    from collections import Counter
+    log = log or (lambda m: None)
     d = docx.Document(path)
     numbering = None
     try:
@@ -1274,13 +1948,112 @@ def parse_docx(path, s):
                 pass
         return out
 
+    # ---- run text (BF-018): python-docx's r.text leaves out Insert > Symbol characters, footnote / endnote
+    # references and page breaks; this reads them too. Footnote numbers come out as superscripts and the notes
+    # follow their paragraph; endnotes go to the end of the book; a page break starts a new paragraph.
+    W_T, W_TAB, W_PTAB, W_BR, W_CR = qn("w:t"), qn("w:tab"), qn("w:ptab"), qn("w:br"), qn("w:cr")
+    W_NBH, W_SYM, W_FNREF, W_ENREF = qn("w:noBreakHyphen"), qn("w:sym"), qn("w:footnoteReference"), \
+        qn("w:endnoteReference")
+    PAGE, SUP_ON, SUP_OFF = "\ue000", "\ue001", "\ue002"
+    lost_symbols = Counter()
+    notes_src = {"fn": {}, "en": {}}
+    note_fmt = {"fn": "decimal", "en": "lowerRoman"}
+    for kind, rel, tag in (("fn", "footnotes", "w:footnote"), ("en", "endnotes", "w:endnote")):
+        try:
+            part = next(pt for rid, pt in d.part.related_parts.items()
+                        if d.part.rels[rid].reltype.endswith("/" + rel))
+            from docx.oxml import parse_xml
+            root = parse_xml(part.blob)
+            for el in root.findall(qn(tag)):
+                if el.get(qn("w:type")) in (None, "normal"):
+                    notes_src[kind][el.get(qn("w:id"))] = el.findall(qn("w:p"))
+        except (StopIteration, Exception):
+            pass
+    try:
+        settings_el = d.settings.element
+        for kind, tag in (("fn", "w:footnotePr"), ("en", "w:endnotePr")):
+            pr = settings_el.find(qn(tag))
+            nf = pr.find(qn("w:numFmt")) if pr is not None else None
+            if nf is not None and nf.get(qn("w:val")):
+                note_fmt[kind] = nf.get(qn("w:val"))
+    except Exception:
+        pass
+    note_seq = {"fn": 0, "en": 0}
+    refs_here = []                      # the notes referenced in the paragraph (or table) being read
+    endnotes_out = []
+
+    def note_number(n, fmt):
+        if fmt == "chicago":
+            return "*\u2020\u2021\u00a7"[(n - 1) % 4] * ((n - 1) // 4 + 1)
+        return fmt_number(n, fmt).rstrip(".") if fmt != "decimal" else str(n)
+
+    def run_caps(r):
+        try:
+            if r.font.all_caps:
+                return True
+            if r.font.all_caps is None and r.style is not None and r.style.name != "Default Paragraph Font":
+                return bool(chain(r.style, lambda st: st.font.all_caps))
+        except Exception:
+            pass
+        return False
+
+    def run_text(r, marks=True):
+        """The run's text as Word shows it (capitals applied); note references as SUP_ON n SUP_OFF."""
+        caps = run_caps(r)
+        out = []
+        for el in r._r:
+            tag = el.tag
+            if tag == W_T:
+                out.append((el.text or "").upper() if caps else (el.text or ""))
+            elif tag in (W_TAB, W_PTAB):
+                out.append("\t")
+            elif tag == W_BR:
+                typ = el.get(qn("w:type"))
+                out.append("\n" if typ in (None, "textWrapping") else PAGE if typ == "page" else "")
+            elif tag == W_CR:
+                out.append("\n")
+            elif tag == W_NBH:
+                out.append("-")
+            elif tag == W_SYM:
+                try:
+                    code = int(el.get(qn("w:char")) or "0", 16)
+                except ValueError:
+                    code = 0
+                ch = word_symbol(el.get(qn("w:font")), code)
+                if not ch:
+                    lost_symbols[el.get(qn("w:font")) or "?"] += 1
+                out.append(ch)
+            elif tag in (W_FNREF, W_ENREF):
+                kind = "fn" if tag == W_FNREF else "en"
+                note_seq[kind] += 1
+                mark = "" if el.get(qn("w:customMarkFollows")) in ("1", "true", "on") else \
+                    note_number(note_seq[kind], note_fmt[kind])
+                refs_here.append((kind, el.get(qn("w:id")), mark))
+                if marks and mark:
+                    out.append(SUP_ON + mark + SUP_OFF)
+        return "".join(out)
+
+    def plain_text(r):
+        return re.sub(SUP_ON + ".*?" + SUP_OFF, "", run_text(r)).replace(PAGE, " ")
+
     def styled(r):
-        t = esc(r.text).replace("\n", "<br/>")
+        raw = run_text(r)
+        t = esc(raw).replace("\n", "<br/>").replace(SUP_ON, "<super>").replace(SUP_OFF, "</super>")
         if not t:
             return ""
         if keep:
             o, c = kept_font(r)
             t = o + t + c
+        try:
+            va = r.font.superscript, r.font.subscript
+            if va == (None, None) and r.style is not None and r.style.name != "Default Paragraph Font":
+                va = (chain(r.style, lambda st: st.font.superscript), chain(r.style, lambda st: st.font.subscript))
+        except Exception:
+            va = (None, None)
+        if va[0] and SUP_ON not in raw and raw.strip():
+            t = f"<super>{t}</super>"
+        elif va[1] and raw.strip():
+            t = f"<sub>{t}</sub>"
         if r.font.strike or r.font.double_strike:
             t = f"<strike>{t}</strike>"
         if r.underline:
@@ -1312,29 +2085,58 @@ def parse_docx(path, s):
 
     counters = {}
     events = []
-    for p in body_items():
-        if isinstance(p, Table):
-            # Like tables in web pages and EPUBs: each row becomes a line, cells separated by a wide space.
-            for tr in p._tbl.iter(qn("w:tr")):
-                if tr.getparent() is not p._tbl:
-                    continue                      # rows of a table inside a cell go with that cell
-                cells = [x for x in (cell_text(tc) for tc in tr.findall(qn("w:tc"))) if x]
-                if cells:
-                    events.append(("para", "\u2003".join(cells)))
-            if s.get("include_images"):
-                for r in p._tbl.iter(W_R):
-                    events.extend(("image", n) for n in run_pictures(Run(r, None)))
-            continue
+    W_TXBX, MC_FALLBACK = qn("w:txbxContent"), "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
+
+    def note_events():
+        """The footnotes referenced since the last call, as paragraphs (their number as a superscript, then
+        their text with its look); endnotes are kept for the end of the book."""
+        out = []
+        for kind, nid, mark in list(refs_here):
+            paras = notes_src[kind].get(nid) or []
+            texts = []
+            for np_ in paras:
+                bits = [styled(r) for r in runs_of(Paragraph(np_, None))
+                        if r._r.find(qn("w:footnoteRef")) is None and r._r.find(qn("w:endnoteRef")) is None]
+                bit = norm_ws("".join(bits))
+                if bit:
+                    texts.append(bit)
+            if not texts:
+                continue
+            lead = f"<super>{esc(mark)}</super> " if mark else ""
+            note = {"note": mark or "*"} if kind == "fn" else {}
+            evs = [("para", lead + texts[0], note)] + [("para", x, note) for x in texts[1:]]
+            (out if kind == "fn" else endnotes_out).extend(evs)
+        refs_here.clear()
+        return out
+
+    def text_boxes(p_el):
+        """The paragraphs of the text boxes anchored in a paragraph (the drawing's own text, not the copy Word
+        keeps for older programs); boxes inside boxes are found from their own box."""
+        out = []
+        for box in p_el.iter(W_TXBX):
+            up = box.getparent()
+            nested = fallback = False
+            while up is not None and up is not p_el:
+                if up.tag == W_TXBX:
+                    nested = True
+                if up.tag == MC_FALLBACK:
+                    fallback = True
+                up = up.getparent()
+            if not nested and not fallback:
+                out.extend(c for c in box if c.tag == qn("w:p"))
+        return out
+
+    def do_paragraph(p):
         runs = runs_of(p)
         sty = (p.style.name or "").lower() if p.style is not None else ""
         if sty.startswith("heading") or sty == "title":
             lvl = 1 if sty == "title" else int(re.sub(r"\D", "", sty) or 1)
-            text = "".join(r.text for r in runs).strip()
+            text = norm_ws("".join(plain_text(r) for r in runs).replace("\n", " "))
             if text:
                 events.append(("head", lvl, text))
             for r in runs:
                 events.extend(("image", n) for n in run_pictures(r))
-            continue
+            return
         parts, pics = [], []          # pics: (where in parts the picture sits, picture name)
         for r in runs:
             pics.extend((len(parts), n) for n in run_pictures(r))
@@ -1349,19 +2151,20 @@ def parse_docx(path, s):
             # Pictures in an ordinary paragraph: the text before each picture, the picture, the rest.
             cut = 0
             for pos, name in pics:
-                seg = norm_ws("".join(parts[cut:pos]))
+                seg = norm_ws("".join(parts[cut:pos]).replace(PAGE, " "))
                 if seg:
                     events.append(("para", seg))
                 events.append(("image", name))
                 cut = pos
-            seg = norm_ws("".join(parts[cut:]))
+            seg = norm_ws("".join(parts[cut:]).replace(PAGE, " "))
             if seg:
                 events.append(("para", seg))
-            continue
-        if not m:
+            return
+        if not m.replace(PAGE, "").strip():
             events.extend(("image", name) for _pos, name in pics)
-            continue
+            return
         if is_item:
+            m = norm_ws(m.replace(PAGE, " "))
             num_id = numpr.numId.val if numpr is not None and numpr.numId is not None else sty
             ilvl = numpr.ilvl.val if numpr is not None and numpr.ilvl is not None else 0
             fmt = num_format(num_id, ilvl) if numpr is not None else (
@@ -1379,9 +2182,43 @@ def parse_docx(path, s):
             events.extend(("image", name) for _pos, name in pics)
         else:
             pf = para_fmt(p) if keep else {}
-            events.append(("para", m, pf) if pf else ("para", m))
+            for seg in m.split(PAGE):              # a page break inside the paragraph: a new paragraph after it
+                seg = norm_ws(seg)
+                if seg:
+                    events.append(("para", seg, pf) if pf else ("para", seg))
+
+    boxes = 0
+    for p in body_items():
+        if isinstance(p, Table):
+            # Like tables in web pages and EPUBs: each row becomes a line, cells separated by a wide space.
+            for tr in p._tbl.iter(qn("w:tr")):
+                if tr.getparent() is not p._tbl:
+                    continue                      # rows of a table inside a cell go with that cell
+                cells = [x for x in (norm_ws(cell_text(tc).replace(PAGE, " ")) for tc in tr.findall(qn("w:tc")))
+                         if x]
+                if cells:
+                    events.append(("para", "\u2003".join(cells)))
+            if s.get("include_images"):
+                for r in p._tbl.iter(W_R):
+                    events.extend(("image", n) for n in run_pictures(Run(r, None)))
+            events.extend(note_events())
+            continue
+        do_paragraph(p)
+        events.extend(note_events())
+        for bp in text_boxes(p._p):             # text in text boxes: after the paragraph they're anchored to
+            boxes += 1
+            do_paragraph(Paragraph(bp, d._body))
+            events.extend(note_events())
+    events.extend(endnotes_out)
+    if lost_symbols:
+        log("WARNING: " + ", ".join(f"{n} symbol(s) of the {f} font" for f, n in lost_symbols.most_common()) +
+            " have no Unicode letter BookForge knows and were left out - check the text where Word showed them.")
+    n_fn, n_en = note_seq["fn"], note_seq["en"]
+    if n_fn or n_en:
+        log(f"Word: {n_fn} footnote(s) follow the paragraph with their number" +
+            (f"; {n_en} endnote(s) are at the end of the book" if n_en else "") + ".")
     cp = d.core_properties
-    return events_to_book(events, s, {"title": cp.title or "", "author": cp.author or ""}, pictures)
+    return events_to_book(events, s, {"title": cp.title or "", "author": cp.author or ""}, pictures, log)
 
 
 # --------------------------------------------------------------------------
@@ -1397,17 +2234,158 @@ MD_LIST_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+(\S.*)$")
 TXT_LIST_RE = re.compile(r"^(\s*)([\u2022\u25e6\u25aa\u2023\u00b7])\s+(\S.*)$")
 
 
+MD_TAGS = {"b": "b", "strong": "b", "i": "i", "em": "i", "u": "u", "s": "strike", "del": "strike",
+           "strike": "strike", "sup": "super", "sub": "sub"}
+
+
 def _md_inline(t):
+    """Markdown inline markup (on text already escaped) -> BookForge markup (BF-018): code spans and backslash
+    escapes stay as written, links keep their words, pictures inside a sentence their description, the simple
+    HTML tags BookForge has (<br>, <sup>, <sub>, <b>, <i>, <em>, <strong>, <u>, <s>, <del>) work, entities
+    (&eacute;) become letters; then strike, bold, italics (also ***both***)."""
+    held = []
+
+    def hold(s):
+        held.append(s)
+        return f"\ue010{len(held) - 1}\ue011"
+    t = re.sub(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", lambda m: hold(m.group(2).strip()), t)
+    t = re.sub(r"\\([\\`*_{}\[\]()#+\-.!|~])", lambda m: hold(m.group(1)), t)
+    t = re.sub(r"\\(&(?:lt|gt|amp);)", lambda m: hold(m.group(1)), t)
+    t = re.sub(r"!\[([^\]]*)\]\([^)\s]*(?:\s+\"[^\"]*\")?\)", r"\1", t)
+    t = re.sub(r"\[([^\]]+)\]\([^)\s]*(?:\s+\"[^\"]*\")?\)", r"\1", t)
+    t = re.sub(r"&lt;((?:https?|ftp)://[^\s&]+|mailto:[^\s&]+)&gt;", r"\1", t)
+    t = re.sub(r"&lt;br\s*/?&gt;", "<br/>", t, flags=re.I)
+    for tag, out in MD_TAGS.items():
+        t = re.sub(rf"&lt;{tag}&gt;(.+?)&lt;/{tag}&gt;", rf"<{out}>\1</{out}>", t, flags=re.I)
+    t = re.sub(r"&amp;(#\d{1,7}|#x[0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});",
+               lambda m: html.escape(html.unescape("&" + m.group(1) + ";"), quote=False), t)
     t = re.sub(r"~~(.+?)~~", r"<strike>\1</strike>", t)
+    t = re.sub(r"\*\*\*(?!\s)(.+?)(?<!\s)\*\*\*", r"<b><i>\1</i></b>", t)
+    t = re.sub(r"(?<![\w_])___(?!\s)(.+?)(?<!\s)___(?![\w_])", r"<b><i>\1</i></b>", t)
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
     t = re.sub(r"__(.+?)__", r"<b>\1</b>", t)
     t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<i>\1</i>", t)
     t = re.sub(r"(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?![\w_])", r"<i>\1</i>", t)
+    for _ in range(3):
+        t = re.sub("\ue010(\\d+)\ue011", lambda m: held[int(m.group(1))], t)
     return t
 
 
-def parse_text(text, s, is_md=False, meta=None):
+MD_FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+MD_QUOTE_RE = re.compile(r"^\s{0,3}>\s?(.*)$")
+MD_TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$|^\s*\|\s*:?-{2,}:?\s*\|\s*$")
+MD_IMAGE_LINE_RE = re.compile(r"^\s*!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)\s*$")
+
+
+def _md_setext(lines):
+    """Setext headings ("Title" over a line of === or ---) -> "# Title" / "## Title". A --- line under a
+    sentence (or under a paragraph of several lines) stays a section break, as before."""
+    out = list(lines)
+    for i in range(1, len(out)):
+        cur, prev = out[i], out[i - 1].strip()
+        if not prev or prev.startswith(("#", ">", "|", "```", "~~~")) or MD_LIST_RE.match(out[i - 1]):
+            continue
+        single = i < 2 or not out[i - 2].strip()
+        if re.fullmatch(r"\s{0,3}={3,}\s*", cur) and single:
+            out[i - 1], out[i] = "# " + prev, ""
+        elif re.fullmatch(r"\s{0,3}-{3,}\s*", cur) and single and len(prev) < 80 and \
+                not prev.endswith((".", ",", ";", ":", "!", "?", '"', "\u201d", "'", "\u2019")):
+            out[i - 1], out[i] = "## " + prev, ""
+    return out
+
+
+# A whole AO3 work page copied from the browser and pasted as plain text (BF-007): the site's own lines around the
+# work. Only recognised when several of the site's fixed lines are there, and only cut at the site's own blocks.
+AO3_PAGE_SIGNS = (r"Post Comment", r"[\d,]+ characters left", r"Footer", r"Kudos ♥|Kudos from .+", r"About the Archive",
+                  r"otwarchive v.*", r"Archive of Our Own( beta)?", r"Entire Work|Chapter Index", r"Work Search.*",
+                  r"Skip to content|Main Content")
+AO3_TAIL_CONTROLS = re.compile(r"^(↑ Top|Top|Bookmark|Kudos ♥|Kudos|Comments( \(\d[\d,]*\))?|Post Comment|"
+                               r"Hide Comments.*|Share|Kudos from .*|.* left kudos on this work!)$")
+AO3_HEAD_END = re.compile(r"^(Entire Work|Chapter Index|Next Chapter →|← Previous Chapter|HTML|Share|"
+                          r"Download|Mark for Later|Bookmark|Comments)$")
+AO3_STRUCT = re.compile(r"^(Summary:|Notes:|Chapter Text|Work Text:|Chapter Summary|Chapter Notes|End Notes|"
+                        r"Chapter End Notes|Notes|Summary)$", re.I)
+AO3_SITE_STATS = re.compile(r"^(comments|kudos|bookmarks|hits)\s*:", re.I)
+
+
+def ao3_page_text(text):
+    """Pasted text of a whole AO3 work page -> (the work's text, {"title", "author"}), or (text, None) when it isn't
+    one. Leaves out what comes before the work's tag list (the site's menus) and from the site's "Actions" block on
+    (kudos, comments, the comment box, the footer); puts AO3's own labels (Summary:, Notes:, Chapter Text) on lines
+    of their own so chapters, summaries and notes are found as in AO3's downloads. The story is not searched or
+    changed."""
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    norm = [l.strip() for l in lines]
+    found = sum(1 for p in AO3_PAGE_SIGNS if any(re.fullmatch(p, l) for l in norm))
+    if found < 3:
+        return text, None
+    end = len(lines)
+    for i, l in enumerate(norm):
+        if l == "Actions" and sum(1 for x in norm[i + 1:i + 14] if AO3_TAIL_CONTROLS.match(x)) >= 2:
+            end = i
+            break
+    else:
+        for i, l in enumerate(norm):
+            if re.fullmatch(r"Post Comment|Footer", l) and i > len(norm) // 2:
+                end = i
+                break
+    start = next((i for i, l in enumerate(norm[:end][:200]) if META_RE.match(l)), None)
+    if start is None:
+        heads = [i for i, l in enumerate(norm[:end][:120]) if AO3_HEAD_END.match(l)]
+        start = heads[-1] + 1 if heads else 0
+    body = lines[start:end]
+    info = {"title": "", "author": ""}
+    out, i, meta_done = [], 0, False
+    while i < len(body):
+        l = body[i].strip()
+        if not meta_done and META_RE.match(l):
+            if l.endswith(":"):                  # "Rating:" with its value on the next line
+                j = i + 1
+                while j < len(body) and not body[j].strip():
+                    j += 1
+                nxt = body[j].strip() if j < len(body) else ""
+                if not nxt or META_RE.match(nxt):
+                    i += 1                       # a label alone ("Stats:" before its own lines)
+                    continue
+                line, i = l + " " + nxt, j + 1
+            else:
+                line, i = l, i + 1
+            if not AO3_SITE_STATS.match(line):  # (the site's counters: not in AO3's own downloads either)
+                out += [line, ""]
+            continue
+        if not meta_done and out and l:
+            meta_done = True                    # the work's title and author follow its tag list
+            rest = [x.strip() for x in body[i:i + 3]]
+            if rest and rest[0] and not AO3_STRUCT.match(rest[0]):
+                info["title"] = rest[0]
+                if len(rest) > 1 and rest[1] and not AO3_STRUCT.match(rest[1]) and len(rest[1]) < 120:
+                    info["author"] = rest[1]
+                    out += ["", rest[0], "", "by " + rest[1], ""]
+                    i += 2
+                    continue
+                out += ["", rest[0], ""]
+                i += 1
+                continue
+        meta_done = meta_done or (bool(out) and bool(l))
+        if AO3_STRUCT.match(l):
+            out += ["", l, ""]
+        else:
+            out.append(body[i])
+        i += 1
+    return "\n".join(out), info
+
+
+# A line of its own that is a sentence, not a heading: "Chapter two was short, she said." - the keyword and a
+# number, then a word in small letters, and the line ends like a sentence (2.0, at Robert's request).
+SENTENCE_LINE_RE = re.compile(r"^\s*(?i:chapter|part|book|section)\s+(?i:\d+|[ivxlcdm]+|" + NUM_WORDS +
+                              r")\s+[a-z](?:[^\n]*[.!?,;\u2026][\"'\u201d\u2019)]*\s*|[^\n]*,\s+[a-z][^\n]*)$")
+CHAPTER_LINE_RE = re.compile(r"^\s*(chapter|part)\s+([ivxlcdm]+|\d+|" + NUM_WORDS + r")\s*([:.\-\u2013\u2014](\s*\S.*)?)?$",
+                             re.I)
+
+
+def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\ufeff", "")
+    s = with_language(s, text, meta, log)       # the book's content language and its chapter words (BF-002)
     lines = text.split("\n")
     if s.get("strip_gutenberg"):
         st = next((i for i, l in enumerate(lines) if START_RE.search(l)), -1)
@@ -1423,6 +2401,28 @@ def parse_text(text, s, is_md=False, meta=None):
             if j < len(lines) and lines[j].strip() and not META_RE.match(lines[j].strip()):
                 lines[i] = l.rstrip() + " " + lines[j].strip()
                 lines[j] = ""
+    code_lines, table_lines, table_seps = set(), set(), set()
+    if is_md:                                   # Markdown blocks (BF-018): code, tables, setext headings
+        lines = _md_setext(lines)
+        fence = None
+        for i, l in enumerate(lines):
+            fm = MD_FENCE_RE.match(l)
+            if fence is None and fm:
+                fence = fm.group(1)[0]
+                code_lines.add(i)
+            elif fence is not None:
+                code_lines.add(i)
+                if fm and fm.group(1)[0] == fence:
+                    fence = None
+        for i, l in enumerate(lines):
+            if i in code_lines or not MD_TABLE_SEP_RE.match(l) or i == 0 or "|" not in lines[i - 1]:
+                continue
+            table_seps.add(i)
+            table_lines.add(i - 1)
+            j = i + 1
+            while j < len(lines) and lines[j].strip() and "|" in lines[j] and j not in code_lines:
+                table_lines.add(j)
+                j += 1
     n = len(lines)
 
     def standalone(i):
@@ -1430,23 +2430,31 @@ def parse_text(text, s, is_md=False, meta=None):
         next_blank = i == n - 1 or not lines[i + 1].strip()
         return prev_blank and next_blank
 
+    kw_parts = []
     mode = s.get("split_mode", "Auto")
-    md_heads = [i for i, l in enumerate(lines) if re.match(r"^#{1,6}\s+\S", l)]
+    md_heads = [i for i, l in enumerate(lines) if re.match(r"^#{1,6}\s+\S", l) and i not in code_lines]
     kw_heads = [i for i, l in enumerate(lines) if len(l.strip()) < 80 and
-                (KEYWORD_RE.match(l) or NUM_RE.match(l)) and standalone(i) and not AO3_LABEL_RE.match(l)]
+                (KEYWORD_RE.match(l) or NUM_RE.match(l)) and standalone(i) and not AO3_LABEL_RE.match(l)
+                and not SENTENCE_LINE_RE.match(l)]
+    user_kind = {}                              # your own chapter / part words (BF-001), any language
+    if any(_all_words(s)):
+        user_kind = {i: k for i, k in ((i, user_heading(l, s)) for i, l in enumerate(lines)
+                                       if i not in code_lines and standalone(i)) if k}
     # When the chapter lines are numbered ("Chapter 12: ..."), an un-numbered "Chapter ..." line
     # (e.g. "Chapter triggers!" in an author's note) is ordinary text, not a chapter.
     chap_lines = [i for i in kw_heads if re.match(r"^\s*chapter\b", lines[i], re.I)]
     numbered = [i for i in chap_lines if re.match(r"^\s*chapter\s+([ivxlcdm]+\b|\d+|" + NUM_WORDS + r"\b)",
                                                  lines[i], re.I)]
     if len(numbered) >= 2 and len(numbered) > len(chap_lines) / 2:
-        kw_heads = [i for i in kw_heads if i not in chap_lines or i in numbered]
+        kw_heads = [i for i in kw_heads if i not in chap_lines or i in numbered or i in user_kind]
+    if user_kind:
+        kw_heads = sorted(set(kw_heads) | set(user_kind))
     caps_heads = [i for i, l in enumerate(lines) if 3 < len(l.strip()) <= 60 and standalone(i)
                   and l.strip() == l.strip().upper() and re.search(r"[A-Z]{3}", l)
                   and not l.strip().endswith(("!", "?", ",")) and not SCENE_RE.match(l)]
     custom = []
     if mode == "Custom pattern" and s.get("custom_regex"):
-        rx = re.compile(s["custom_regex"], re.I)
+        rx = custom_pattern(s["custom_regex"])
         custom = [i for i, l in enumerate(lines) if rx.search(l)]
 
     if mode == "Markdown # headings" or (mode == "Auto" and md_heads and (is_md or len(md_heads) >= 2)):
@@ -1492,11 +2500,65 @@ def parse_text(text, s, is_md=False, meta=None):
             note["open"], note["left"] = False, None
 
     seen_head = False
+    md = {"code": None, "quote": [], "pics": []}
+    hard_break = False
+
+    def flush_quote():
+        if md["quote"]:
+            q = norm_ws(" ".join(md["quote"]))
+            if q:
+                events.append(("quote", q))
+            md["quote"] = []
     for i, raw in enumerate(lines):
         if i in skip_next:
             continue
         l = raw.rstrip()
         st = l.strip()
+        if is_md:                                  # Markdown blocks (BF-018)
+            if i in code_lines:                    # a fenced code block: its lines exactly as written
+                if MD_FENCE_RE.match(l) and (md["code"] is None or MD_FENCE_RE.match(l).group(1)[0] == md["code"][0]):
+                    if md["code"] is None:
+                        flush()
+                        flush_quote()
+                        md["code"] = (MD_FENCE_RE.match(l).group(1)[0], [])
+                    else:
+                        code = md["code"][1]
+                        md["code"] = None
+                        if code:
+                            events.append(("verse", code))
+                    continue
+                if md["code"] is not None:
+                    lead = len(l) - len(l.lstrip(" "))
+                    md["code"][1].append("&#160;" * lead + esc(l.lstrip(" ")) if l.strip() else "")
+                    continue
+            qm = MD_QUOTE_RE.match(l)
+            if qm and i not in head_set:           # a quoted block ("> ..."): a quotation
+                flush()
+                if qm.group(1).strip():
+                    md["quote"].append(_md_inline(esc(qm.group(1).strip())))
+                else:
+                    flush_quote()
+                continue
+            flush_quote()
+            if i in table_seps:
+                continue
+            if i in table_lines:                   # a table row: its cells on one line, apart
+                flush()
+                cells = [c.strip() for c in re.split(r"(?<!\\)\|", st.strip().strip("|"))]
+                row = "\u2003".join(norm_ws(_md_inline(esc(c))) for c in cells if c)
+                if row:
+                    events.append(("para", row))
+                continue
+            im = MD_IMAGE_LINE_RE.match(l)
+            if im:                                 # a picture on a line of its own
+                flush()
+                md["pics"].append(len(events))
+                events.append(("image", im.group(2), im.group(1)))
+                continue
+            hard_break = bool(st) and (raw.endswith("  ") or (l.endswith("\\") and not l.endswith("\\\\")))
+            if hard_break and l.endswith("\\"):
+                l = l[:-1].rstrip()                # (a line ending in two spaces or a backslash: a line break)
+                st = l.strip()
         if st and standalone(i) and AO3_LABEL_RE.match(st) and kind != "md":
             close_note()
             flush()
@@ -1515,7 +2577,10 @@ def parse_text(text, s, is_md=False, meta=None):
             if note["left"] <= 0:
                 close_note()
             continue
-        if i in head_set:
+        if i in head_set and note["open"] and kind == "kw" and not CHAPTER_LINE_RE.match(st) and \
+                i not in user_kind and (st.endswith((".", "!", "?", ",", ";")) or len(st.split()) > 8):
+            pass        # a sentence in an author's note that starts with "Chapter one ...": text, not a chapter
+        elif i in head_set:
             close_note()
             seen_head = seen_head or not FIC_FRONT_RE.match(st)
             flush()
@@ -1525,9 +2590,16 @@ def parse_text(text, s, is_md=False, meta=None):
                                .replace("<i>", "").replace("</i>", "").replace("<b>", "").replace("</b>", "")))
             else:
                 lvl = 1
-                if kind == "kw" and re.match(r"^\s*(part|book)\b", l, re.I) and \
-                        any(re.match(r"^\s*chapter\b", lines[j], re.I) for j in head_idx):
+                if kind == "kw" and re.match(r"^\s*(part|book)\b", l, re.I) and i not in user_kind and \
+                        any(re.match(r"^\s*chapter\b", lines[j], re.I) or user_kind.get(j) == "chapter"
+                            for j in head_idx):
                     lvl = 0
+                elif kind == "kw" and user_kind.get(i) == "part" and \
+                        any(user_kind.get(j) == "chapter" or re.match(r"^\s*chapter\b", lines[j], re.I)
+                            for j in head_idx):
+                    lvl = 0
+                if lvl == 0:
+                    kw_parts.append(i)            # (a part line: kept as a part even when it's the only one)
                 title = l.strip()
                 # "Chapter 1" + short title line underneath -> one heading
                 j = i + 1
@@ -1537,9 +2609,11 @@ def parse_text(text, s, is_md=False, meta=None):
                 while k2 < n and not lines[k2].strip():
                     k2 += 1
                 has_body = k2 < n and k2 not in head_set     # text must follow, or it isn't a title
-                if kind == "kw" and LABEL_RE.match(title) and j < n and j not in head_set and has_body:
+                if kind == "kw" and is_label(title, s) and j < n and j not in head_set and has_body:
                     cand = lines[j].strip()
                     after_blank = j + 1 >= n or not lines[j + 1].strip()
+                    if AO3_LABEL_RE.match(cand):
+                        cand = ""                 # "Notes:" / "Summary:" under a chapter line: not its title
                     if cand and len(cand) < 70 and after_blank and not cand.endswith((".", ",", ";")) \
                             or (cand and cand.isupper() and len(cand) < 70 and after_blank):
                         events.append(("head", 2 if lvl == 1 else 1, title))
@@ -1567,7 +2641,7 @@ def parse_text(text, s, is_md=False, meta=None):
             continue
         t = esc(l)
         if is_md:
-            t = _md_inline(t)
+            t = _md_inline(t) + ("<br/>" if hard_break else "")
         if each_line:
             flush()
             para.append(t)
@@ -1576,13 +2650,48 @@ def parse_text(text, s, is_md=False, meta=None):
             para.append(t)
     close_note()
     flush()
+    if is_md:
+        flush_quote()
+        if md["code"] is not None and md["code"][1]:
+            events.append(("verse", md["code"][1]))          # a code block left open at the end
+    images = {}
+    if md["pics"]:                                            # Markdown pictures: like a web page's (BF-011)
+        log = log or (lambda m: None)
+        if not s.get("include_images"):
+            log(f"This file has {len(md['pics'])} picture(s). They aren't printed: tick \u201cInclude pictures "
+                "from the source\u201d on the Import Book step to print them.")
+            events = [e for k, e in enumerate(events) if k not in set(md["pics"])]
+        else:
+            import bf_pictures
+            problems = []
+            for k in md["pics"]:
+                src, alt = events[k][1], events[k][2]
+                data, name, problem = html_picture(src, base_dir or "")
+                if data is not None:
+                    try:
+                        data, name = bf_pictures.normalise(data, name or f"picture {k}.png")
+                    except ValueError as e:
+                        data, problem = None, str(e)
+                if data is None:
+                    problems.append(f"{name or src[:60]}: {problem}")
+                    events[k] = ("para", esc(alt)) if alt.strip() else None     # (its description stays)
+                    continue
+                key = name if name not in images else f"{k} {name}"
+                images[key] = data
+                events[k] = ("image", key)
+            events = [e for e in events if e is not None]
+            if problems:
+                log(f"WARNING: {len(problems)} picture(s) couldn't be included: " + "; ".join(problems[:5]) +
+                    ("..." if len(problems) > 5 else ""))
     s2 = dict(s)
     s2["_gut_cut_done"] = True
+    if kw_parts:
+        s2["_kw_parts"] = True
     if kind in ("kw", "caps", "custom"):
         s2["split_mode"] = "Auto"
     if kind == "none":
         s2["split_mode"] = "No chapters"
-    return events_to_book(events, s2, meta or {})
+    return events_to_book(events, s2, meta or {}, images or None)
 
 
 # --------------------------------------------------------------------------
@@ -1595,7 +2704,10 @@ def load_book(s, paste_text="", log=None):
         if not paste_text.strip():
             raise ValueError("The paste box is empty.")
         is_md = bool(re.search(r"^#{1,6}\s", paste_text, re.M))
-        book = parse_text(paste_text, s, is_md=is_md)
+        work, info = ao3_page_text(paste_text) if s.get("strip_gutenberg", True) else (paste_text, None)
+        if info is not None:
+            log("AO3 work page: only the work was read (the site's menus, kudos, comments and footer were left out).")
+        book = parse_text(work, s, is_md=is_md and info is None, meta=info, log=log)
     else:
         p = s.get("source_path", "")
         if not p or not os.path.exists(p):
@@ -1604,9 +2716,9 @@ def load_book(s, paste_text="", log=None):
         if ext == ".epub":
             book = parse_epub(p, s)
         elif ext in (".html", ".htm", ".xhtml"):
-            book = parse_html_file(p, s)
+            book = parse_html_file(p, s, log)
         elif ext == ".docx":
-            book = parse_docx(p, s)
+            book = parse_docx(p, s, log)
         elif ext == ".pdf":
             import bf_pdfin
             if s.get("pdf_mode", PDF_MODES[0]) != PDF_MODES[1]:
@@ -1615,18 +2727,90 @@ def load_book(s, paste_text="", log=None):
                             fixed_pages=meta["pages"])
             else:
                 events, meta, images = bf_pdfin.pdf_events(p, s, log)
-                book = events_to_book(events, s, meta, images)
+                book = events_to_book(events, s, meta, images, log)
         else:
             raw = open(p, "rb").read()
-            for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
-                try:
-                    txt = raw.decode(enc)
-                    break
-                except UnicodeDecodeError:
-                    continue
+            txt, enc = decode_text(raw)
+            if enc:
+                log(f"This text file isn't saved as UTF-8: it was read as {enc}. If letters look wrong, save it "
+                    "as UTF-8 (\u201cSave As\u201d > Encoding: UTF-8 in most editors) and read it again.")
             book = parse_text(txt, s, is_md=ext in (".md", ".markdown"),
-                              meta={"title": os.path.splitext(os.path.basename(p))[0]})
+                              meta={"title": os.path.splitext(os.path.basename(p))[0]},
+                              base_dir=os.path.dirname(os.path.abspath(p)), log=log)
     return book
+
+
+# 8-bit text files that aren't Western European (BF-018): the code page whose letters make the most sense.
+# Each with the letters most used in its language (lowercase).
+LEGACY_TEXT = (("cp1251", "Windows Cyrillic (cp1251)", "оеаинтсрвлкмдпуяыьгзбчйхж"),
+               ("koi8_r", "KOI8-R Cyrillic", "оеаинтсрвлкмдпуяыьгзбчйхж"),
+               ("cp1253", "Windows Greek (cp1253)", "αοειτνσρηυπκμλωδγςάέήίόύώχθ"))
+
+
+def _accent_heavy(text):
+    """True when words with accented letters are mostly made of them - Cyrillic or Greek read with the
+    Western code page ("Ãëàâà") - instead of a few accents in Latin words ("café")."""
+    words = [w for w in re.findall(r"\w+", text) if any(ord(c) > 127 for c in w)]
+    letters = sum(len(w) for w in words)
+    if len(words) < 3 or not letters:
+        return False
+    return sum(1 for w in words for c in w if ord(c) > 127) / letters > 0.6
+
+
+def _language_score(text, common):
+    letters = [c for c in text if c.isalpha() and ord(c) > 127]
+    if len(letters) < 5:
+        return 0.0
+    usual = sum(1 for c in letters if c.lower() in common) / len(letters)
+    lower = sum(1 for c in letters if c.islower()) / len(letters)
+    return usual * (1.0 if lower >= 0.6 else 0.5)
+
+
+def decode_text(raw):
+    """A text file's bytes -> (text, what it was read as - None for UTF-8). UTF-8 (with or without its mark) as
+    before; UTF-16 / UTF-32 (Notepad's "Unicode"), also without the mark; other files with the Western code page
+    as before, unless their letters only make sense as Cyrillic or Greek (cp1251, KOI8-R, cp1253)."""
+    import codecs
+    if raw.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        try:
+            return raw.decode("utf-32"), "UTF-32"
+        except UnicodeDecodeError:
+            pass
+    if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        try:
+            return raw.decode("utf-16"), "UTF-16"
+        except UnicodeDecodeError:
+            pass
+    if len(raw) >= 4 and raw.count(b"\x00") > len(raw) * 0.2:
+        enc = "utf-16-le" if raw[1::2].count(0) > raw[0::2].count(0) else "utf-16-be"
+        try:
+            return raw.decode(enc), "UTF-16"
+        except UnicodeDecodeError:
+            pass
+    for enc in ("utf-8-sig", "utf-8"):
+        try:
+            return raw.decode(enc), None
+        except UnicodeDecodeError:
+            continue
+    try:
+        western = raw.decode("cp1252")
+    except UnicodeDecodeError:
+        western = None
+    if western is None or _accent_heavy(western):
+        best = None
+        for enc, label, common in LEGACY_TEXT:
+            try:
+                txt = raw.decode(enc)
+            except UnicodeDecodeError:
+                continue
+            sc = _language_score(txt, common)
+            if best is None or sc > best[0]:
+                best = (sc, txt, label)
+        if best is not None and best[0] >= 0.5:
+            return best[1], best[2]
+    if western is not None:
+        return western, "Windows Western (cp1252)"
+    return raw.decode("latin-1"), "Latin-1"
 
 
 def apply_info(book, s):

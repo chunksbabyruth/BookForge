@@ -883,3 +883,161 @@ PAGE field in the footer (header for Top...), nothing else. EPUB / web page / te
       on the Output tab froze BookForge - two wrapping hint labels side by side kept changing each other's column
       width (BookForge.wrap_to_width rewrapped them back and forth forever). wrap_to_width no longer goes back up
       to the width a label just left (it keeps the narrower wrapping). Checked at 19 window sizes.
+
+## Master Development Spec, Phase 1 (BF-017, BF-021) — feature branch phase1-bf017-reliability (not released)
+Spec: BookForge Master Development Spec BF-001 - BF-021 (2026-11-11). Tracker: docs/COMMUNITY_FEATURE_BACKLOG.md.
+- [x] BF-017 investigated (UI -> worker thread -> load_book -> build_preview / run_build -> bf_pdf.build_pdf ->
+      ReportLab multiBuild): no infinite loop and no blocked window found (the work runs in a thread and the window
+      stays responsive). Reproduced: a very slow operation on long paragraphs - ReportLab re-wraps the whole rest of
+      a paragraph on every page it continues on (Paragraph.split -> P2 re-broken), so time AND memory grow with the
+      square of the paragraph's length: one paragraph of 80,000 words 344 s / 2.2 GB; a chat log of 12,000 lines
+      joined with <br/> 456 s / 4.8 GB (verse blocks are such paragraphs too); a 200,000-letter word with no spaces
+      129 s; 80,000 CJK characters without spaces 65 s. Normal books are linear (20,000 paragraphs, 10,782 pages:
+      43 s). Repeating a build in one session doesn't slow down.
+- [x] Fix: bf_pdf.LongParagraph (paragraphs with more than 3,000 characters of markup). When it continues on a new
+      page, its rest is handed on as pieces of 80 lines made by ReportLab's own split code from the lines it has
+      just worked out (only at the text frame's width; not for paragraphs whose lines have different heights -
+      words set bigger than the text - which stay as before). Pieces from the middle have no space above/below,
+      no widow/orphan rule at their joins, and justify their last line; the line break ReportLab puts at the start
+      of a continued rest is kept only where that rest would start (the top of a page). Result: every character,
+      line and picture at the same place (to 0.001 pt) and the same rendered pages; 80,000 words 9.9 s / 92 MB,
+      12,000 lines 10.3 s / 135 MB, the long word 5.3 s, the CJK text 7.8 s. Books without such paragraphs: the
+      same PDF drawing commands byte for byte.
+- [x] Progress and Cancel: bf_pdf.Progress (ReportLab's progress callback) -> the status line shows the step, the
+      page reached ("page 120", "page 7 of 120 (pass 2: ...)") and the time so far; a Cancel button (only while a
+      preview or build runs) stops typesetting at the next page (Cancelled). A cancelled preview removes its
+      temporary folder; a cancelled build has written nothing (ReportLab writes the PDF only when all pages are
+      done; a temporary print PDF and a folder made for the build are removed). Once the pages are finished
+      (progress.lock()) the files are saved without stopping. The worker only puts messages on the queue; poll()
+      changes the window. No time limit for real books.
+- [x] BF-021: "Typesetting pages (this can take a while for long books)...".
+- [x] tests/test_typesetting_reliability.py.
+- [!] Found, not changed in this phase (need a decision): pdfium used by the preview window and a PDF being read at
+      the same time can crash (1 of 7 stress runs); a link / word with no spaces longer than a line runs off the
+      page (pre-existing); continued line-break paragraphs (poems, chat logs) start each new page with an empty
+      line (pre-existing ReportLab behaviour, kept exactly); an editor indent wider than the text area puts one
+      word per line (thousands of pages); a chapter title longer than a page stops the build with ReportLab's
+      LayoutError.
+
+## Master Development Spec, Phase 2 (BF-007, BF-008, BF-011, BF-012, BF-013) + the five Phase 1 findings — feature branch phase2-ao3-html-notes (not released)
+Based on phase1-bf017-reliability. Tracker: docs/COMMUNITY_FEATURE_BACKLOG.md.
+- [x] Version 2.0.0 (approved: the 8 phases are the 2.0 update): APP_VERSION "2.0.0", BUILD_DATE "2026-11-12",
+      version_info.txt 2.0.0.0, README's version notes. Not released or tagged. The release notes written into
+      build-cross-platform.yml still describe v1.8.1 (workflows unchanged; to be updated at release time).
+- [x] Phase 1 findings fixed (tests/test_print_fixes.py):
+      pdfium only through bf_pdfin.PDFIUM_LOCK (open_pdf / render_page / page_count / close_pdf; the PDF source
+      reader a page at a time; bitmaps copied and freed under the lock) - the preview and page-placement windows
+      use it; 12 stress runs of thousands of overlapping calls without a crash (before: 1 crash in 7).
+      A link wider than a line: its paragraph is set without hyphenation (with it, ReportLab broke the link once
+      at "/" and left the rest on one line past the margin); the log says so. Ordinary paragraphs unchanged.
+      A paragraph with line breaks (poem, chat log) continued on a new page no longer starts it with an empty line
+      (BookParagraph drops the break ReportLab puts first); the source's own empty lines stay. The same lines in
+      the same order; such books get a few pages fewer (3,000-line chat log: 118 -> 114 pages).
+      Indents leaving less than 1 in of text (or the whole frame when it is narrower) are made smaller in
+      proportion (20 quotes: 264 -> 47 pages); the log says so. Ordinary indents unchanged.
+      A contents entry taller than a third of the page is shortened with "..." on the contents page (the chapter
+      keeps its whole title) instead of ReportLab's LayoutError stopping the build; the log says so.
+- [x] BF-007: bf_core.ao3_work_page (browser-saved AO3 work page: keep dl.work.meta as AO3's download has it,
+      #workskin and the afterword; leave out navigation, work menus, Actions, kudos, comments, the comment box,
+      bookmark form, series navigation and the footer; nothing inside .userstuff is touched; one-shots get one
+      chapter named as the work) and ao3_page_text (a whole page pasted as text: cut only at the site's own
+      blocks, recognised by several fixed lines). AO3's Download > HTML and ordinary pages are read as before.
+      Both follow the existing "Remove Gutenberg / Standard Ebooks / AO3 boilerplate" tick box (no new toggle).
+      Pasted text: a note sentence starting "Chapter one ..." stays in the note; "Notes:" under a chapter line
+      is not its subtitle.
+- [x] BF-011: bf_core.html_picture (relative / URL-encoded / file:// paths, data: URIs; remote pictures never
+      fetched); every picture normalised like other sources (WebP -> PNG/JPEG; GIF kept); pictures between the
+      words of a paragraph stay in their place (only with "Include pictures from the source" on - off, the
+      paragraph stays one paragraph as before); one WARNING names missing / remote / damaged pictures; with the
+      option off a note says how many pictures the page has. bf_pictures.is_animated / print_still: the print PDF
+      uses an animated picture's first frame that shows something; EPUB / web page keep the animation.
+- [x] BF-012: bf_keepfmt.css_selectors (class rules inside boxes, AO3 #workskin rules), Context.block_font /
+      inherited colours for boxes, the inner span's colour wins; a site's own colours (tag-only rules outside
+      #workskin, near-white text, an AO3 page's site skin) are never printed. Keep the source's formatting off:
+      no colours, typography as before.
+- [x] BF-013: layout-only CSS (display: block / flex / inline-block, float) separates names, times and header
+      lines shown on lines of their own (no more "Bob12:01Are you"); loose text in boxes keeps the box's look;
+      tables one line per row; nested boxes in order; inherited alignment and indents (keep format on).
+- [x] BF-008: Author's notes "Collect at the end of the book" (bf_matter.AN_COLLECT, notes_appendix): an
+      "Author's Notes" section after THE END (or the last chapter), each chapter's notes under its name, in book
+      order, labels and formatting kept, each note once; AO3's "See the end of the chapter" pointers left out
+      there; contents entry with its page (Edit contents can rename / hide it); chapters left out leave their
+      notes out. EPUB (own file, nav entry), Word, web page and text file the same; Word's contents list leaves
+      the entry out (no page reference). The three existing choices and the standard (Set apart) unchanged.
+- [x] Tests: test_print_fixes, test_ao3_pages, test_source_pictures, test_source_colours, test_html_layouts,
+      test_notes_appendix.
+- [!] Not done (decisions): rich clipboard paste (the paste box is plain text); EPUB sources don't get the new
+      layout / picture-placement handling (HTML files only); appendix heading, placement and grouping as
+      proposed; Word contents without the appendix entry.
+
+## Master Development Spec, Phase 3 (BF-014, BF-015, BF-016, BF-018) — feature branch phase3-pdf-ocr-footnotes (not released)
+Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEATURE_BACKLOG.md.
+- [x] Audit first (synthetic PDFs, Word, Markdown and text files; the code before Phase 3): OCR-layer scans
+      imported the page picture AND its text (also when the text is drawn under the picture); a picture cropped
+      in the PDF came in whole - the words hidden around it included - and split the paragraph above it; a picture
+      in a form XObject landed after the page's text; a pale page background came in as a full-page picture;
+      pages without text were dropped silently with pictures off; footnote markers stayed plain digits glued to
+      words, pdfium's line break after a raised marker split paragraphs (and moved text after the notes), notes
+      waited for the end of whatever paragraph was open, a note's second line became its own paragraph. Word:
+      superscript / subscript lost, w:caps text lowercase, Insert > Symbol characters (w:sym) dropped, footnotes,
+      endnotes and text boxes dropped silently, a page break glued two paragraphs. Markdown: underlined
+      headings, quotes, links, code, escapes, hard breaks, tables, code blocks, inline HTML and pictures printed
+      as raw markup. Text: UTF-16 files (Notepad "Unicode") read as NUL-filled garbage; Cyrillic / Greek code
+      page files as accented-Latin gibberish. Keep-as-is: fine (unchanged).
+- [x] BF-014 (bf_pdfin): _page_objects - every picture's box on the page (through form XObject matrices), the
+      part its clipping path shows, drawing order; text objects with their render mode; drawings. A picture with
+      hidden text over it (invisible OCR text, or text drawn before and covered by it) is a scan with OCR: its
+      text is read, the picture left out. Pictures are cropped to what shows and placed by their visible top. A
+      plain pale picture under most of a page with visible text on it is a page background (left out). Pictures
+      with words printed on them: both kept, a log note.
+- [x] BF-015: OCR text layers reported (check the text; pictures inside scans can't be separated: Keep as is);
+      text-less pages named in a WARNING with pictures off (before: silent), kept as pictures with them on (also
+      vector drawings); pages with vector drawings named (only their words come in). No OCR engine added.
+- [x] BF-016: raised smaller runs are superscripts (<super>); a line pdfium split after one is joined again;
+      notes at the page bottom are grouped (a note's next lines, a note going on to the next page) and each goes
+      right after the paragraph with its marker (same sign, this page first, then the pages before); a note
+      whose marker isn't found stays after its page's text with a WARNING.
+- [x] BF-018 (bf_core): Word - run text read with w:sym (Symbol font table, common Wingdings; others named in a
+      WARNING), footnote / endnote references (numbers raised; footnotes after their paragraph, endnotes at the
+      end; Word's number formats), page breaks (new paragraph), w:caps, superscript / subscript; text boxes after
+      their paragraph (not the old-Word copy). Markdown - setext headings, quotes, fenced code (verse lines,
+      indents kept), tables, pictures on a line of their own (BF-011 rules), hard breaks, escapes, code spans,
+      links' words, autolinks, simple HTML tags, entities, ***both***. Text - decode_text: UTF-16/32 with or
+      without BOM, cp1251 / KOI8-R / cp1253 when the Western reading is accent-only gibberish; the log says which.
+- [x] Keep the pages as they are: unchanged output (identical page streams). Found with the newest packages: pypdf
+      7 raises DeprecationError when a turned page's rotation is moved into its content (copy_pages) - the
+      GitHub workflows install the newest pypdf, so test_regressions_160 (and real turned pages) would fail. The
+      turn is now made on the page's copy in a writer of its own: identical streams with pypdf 6 and 7.
+- [x] Tests: test_pdf_rebuild_fidelity.py, test_docs_fidelity.py. Docs: help text, README (both).
+- [!] Found, not changed: with Tk 9.0 (newest standalone Python builds) 4 checks of test_matter_180 (typing in
+      Specific Text Edit's contents page) fail - also on 1.8.1; the workflows' Python 3.12 has Tk 8.6.
+- [!] Not done (decisions / limits): footnotes as true page-bottom notes or chapter endnotes (a choice); notes
+      print as ordinary paragraphs; pictures inside a scanned page; vector drawings (only words); small caps;
+      Word text boxes inside tables; Markdown nested quotes / lists inside quotes, indented code; other code pages.
+
+## 2.0.0 - Master Spec Phases 4-9, the UI redesign (UI Phases 0-11) and release preparation (2026-11-13 to 2026-11-30)
+- [x] Master Spec Phases 4-9: languages and writing systems (BF-001, BF-002, BF-009, BF-010), custom page-number
+      position and text flowing around it (BF-003, BF-004), guillotine and fore-edge marks (BF-005, BF-006),
+      typography presets and paper (BF-019, BF-020), drop-cap tails, shaping / right-to-left / CJK line breaking,
+      book words in the book's language, OCR with Tesseract, footnotes at the foot of the page. Status of every BF
+      item: docs/COMMUNITY_FEATURE_BACKLOG.md.
+- [x] UI redesign, branch ui-redesign from tag ui-baseline-2.0.0: design tokens and dark / light themes
+      (bf_ui_tokens, bf_theme, bf_ui_kit, bf_ui_shell), the window shell, the seven steps rebuilt (Import Book,
+      Book Details, Book Structure, Chapters & Contents, Page Design, Book Editor, Print & Export), Guided /
+      Advanced, the first-book walkthrough and help (bf_help), drag and drop (tkinterdnd2), the sidebar's sections,
+      the Find & replace emoji crash, printing files made all or nothing with a question before replacing files.
+      Engine logic unchanged apart from the approved bf_build.py change (tests/test_ui_freeze.py).
+- [x] Every 2.0 control kept on the same setting key; each screen compared with the 2.0 window by its own
+      test (tests/test_ui_*.py, records in tests/fixtures_ui/), including 40 projects saved by 1.5 to 1.8.1.
+- [x] Release preparation: tests print safely on a Windows console (cp1252); BUILD_DATE 2026-11-30; README,
+      docs/UI_DESIGN_GUIDE.md, docs/BUILD_INSTRUCTIONS.md, docs/KNOWN_ISSUES.md; the release text in
+      build-cross-platform.yml.
+- [!] Open: Windows / macOS checks listed in docs/KNOWN_ISSUES.md; Guided mode at first start (decision);
+      native review of the translations.
+- [x] 2026-12-01, Robert's request (three open known issues): File > Open project while BookForge is busy asks (in
+      BookForge's own question window, centred, like Replace existing files?) to stop the preview / printing files
+      and opens the project when stopped (tests/test_open_while_busy_200.py);
+      Title Case keeps Roman numerals and works in every alphabet (bf_pdf.title_case; tests/test_title_case_200.py);
+      the book's earlier extra signature files are removed with Replace existing files, put back if anything
+      fails (bf_build.stale_signatures; tests/test_output_overwrite.py). New texts translated; BUILD_DATE
+      2026-12-01; approved engine changes recorded in tests/ui_engine_hashes.json.

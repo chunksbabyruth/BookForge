@@ -1,0 +1,632 @@
+{
+ "note": "The 2.0.0 Output step: every control (in 2.0.0's order) with its setting, kind, label, choices (in order), number range and step, and the settings' standard values. Made by running the 2.0.0 window (scripts/output_inventory.py).",
+ "controls": [
+  {
+   "kind": "TEntry",
+   "key": "out_dir",
+   "label": ""
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Browse..."
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "open_when_done",
+   "label": "Open the folder when finished"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fmt_pdf",
+   "label": "Print-ready PDF (pages in reading order)"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fmt_impose",
+   "label": "Imposed PDF for binding (pages arranged on sheets to fold)"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fmt_cover",
+   "label": "Wraparound cover template PDF (front, spine, back)"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fmt_epub",
+   "label": "EPUB e-book"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fmt_docx",
+   "label": "Word document (.docx, editable)"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fmt_html",
+   "label": "Web page (.html)"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fmt_txt",
+   "label": "Plain text (.txt)"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "imp_layout",
+   "label": "Page layout",
+   "choices": [
+    "Folio - 2 pages per side",
+    "Quarto - 4 pages per side",
+    "Octavo - 8 pages per side",
+    "Sextodecimo - 16 pages per side",
+    "Small book: 6 per side (3-folio signature)",
+    "Petite: 16 per side (4-folio signatures x 2)",
+    "Single-sheet zine: 8 pages, one side",
+    "Small: 18 per side (3-folio strips x 3)",
+    "Little: 20 per side (3/3/4-folio signatures)",
+    "Tiny: 32 per side (4-folio strips x 4)",
+    "Mini: 60 per side (folio strips x 6)"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "sig_format",
+   "label": "Page layout",
+   "choices": [
+    "Standard signatures",
+    "Perfect bound (every sheet separate)",
+    "Booklet (one signature)",
+    "Custom signature sizes"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "sig_sheets",
+   "label": "Sheets per signature",
+   "lo": 1.0,
+   "hi": 40.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TEntry",
+   "key": "sig_custom",
+   "label": "Custom signature sizes"
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "flyleafs",
+   "label": "Flyleafs (blank leaves each end)",
+   "lo": 0.0,
+   "hi": 10.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TEntry",
+   "key": "imp_range",
+   "label": "Page range"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "imp_source_rot",
+   "label": "Rotate source pages",
+   "choices": [
+    "No rotation",
+    "Rotate 90° clockwise",
+    "Rotate 90° counter-clockwise",
+    "Odd 90° clockwise, even counter-clockwise (bound at bottom)",
+    "Odd 90° counter-clockwise, even clockwise (bound at top)"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "imp_files",
+   "label": "Files to make",
+   "choices": [
+    "Aggregated file only",
+    "Both aggregated & per-signature files",
+    "Signature files only"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "sheet_size",
+   "label": "Printer paper size",
+   "choices": [
+    "Letter",
+    "Legal",
+    "Tabloid / 11x17",
+    "Half Letter",
+    "Executive",
+    "Note",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "B4",
+    "B5",
+    "JIS B4",
+    "JIS B5",
+    "Postcard",
+    "Ledger (17 x 11)",
+    "US Foolscap (8.5 x 13)",
+    "Foolscap (9 x 13)",
+    "ANSI C (17 x 22)",
+    "ANSI D (22 x 34)",
+    "ANSI E (34 x 44)",
+    "Super B / A3+ (13 x 19)",
+    "SRA3",
+    "SRA4",
+    "A0",
+    "A1",
+    "A2",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "B6",
+    "B7",
+    "B8",
+    "B9",
+    "B10",
+    "JIS B0",
+    "JIS B1",
+    "JIS B2",
+    "JIS B3",
+    "JIS B6",
+    "JIS B7",
+    "JIS B8",
+    "JIS B9",
+    "JIS B10",
+    "Arch A",
+    "Arch B",
+    "Arch C",
+    "Arch D",
+    "Arch E",
+    "Arch E1 (30 x 42)",
+    "ID-1",
+    "ID-2",
+    "ID-3",
+    "Crown Quarto",
+    "Large Crown Quarto",
+    "Demy Quarto",
+    "Royal Quarto",
+    "Crown Octavo",
+    "Large Crown Octavo / Penguin Large Paperback",
+    "Demy Octavo",
+    "Royal Octavo",
+    "Small Paperback",
+    "Penguin Small Paperback",
+    "Custom"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": null,
+   "label": "Display unit for paper selection",
+   "choices": [
+    "Inches",
+    "Millimeters",
+    "Centimeters",
+    "Points"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": null,
+   "label": "Use a custom printer paper size"
+  },
+  {
+   "kind": "TEntry",
+   "key": null,
+   "label": "Custom printer paper size"
+  },
+  {
+   "kind": "TEntry",
+   "key": null,
+   "label": "Custom printer paper size"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "printer_type",
+   "label": "Printer",
+   "choices": [
+    "Duplex (two-sided printer)",
+    "Single-sided (fronts and backs files)",
+    "Single-sided, backs in reverse order"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "rotate_paper",
+   "label": "Rotate paper 90°"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "rotate_back",
+   "label": "Rotate back sides 180° (flip on the other edge)"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "imp_scaling",
+   "label": "Page scaling",
+   "choices": [
+    "Keep proportional",
+    "Stretch to fit",
+    "Original size"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCombobox",
+   "key": "imp_position",
+   "label": "Page scaling",
+   "choices": [
+    "Centered",
+    "Snug against binding edge"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "imp_fore",
+   "label": "Fore-edge margin (pt)",
+   "lo": 0.0,
+   "hi": 10000.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "imp_binding",
+   "label": "Binding margin (pt)",
+   "lo": 0.0,
+   "hi": 10000.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "imp_top",
+   "label": "Top margin (pt)",
+   "lo": 0.0,
+   "hi": 10000.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "imp_bottom",
+   "label": "Bottom margin (pt)",
+   "lo": 0.0,
+   "hi": 10000.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "imp_offset_x",
+   "label": "Offset toward fore-edge (pt)",
+   "lo": -10000.0,
+   "hi": 10000.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "imp_offset_y",
+   "label": "Offset toward top (pt)",
+   "lo": -10000.0,
+   "hi": 10000.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Adjust page placement…"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "wacky_spacing",
+   "label": "Small layouts: spacing",
+   "choices": [
+    "Packed",
+    "Distributed space"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "wacky_fore",
+   "label": "Small layouts: fore-edge padding (pt)",
+   "lo": 0.0,
+   "hi": 72.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fold_marks",
+   "label": "Fold lines"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "fold_side",
+   "label": "Fold lines printed on",
+   "choices": [
+    "Inside (recommended)",
+    "Outside",
+    "Both sides"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "cut_marks",
+   "label": "Cut lines / crop marks"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "edge_marks",
+   "label": "Page edge marks at the spine"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "guillotine_marks",
+   "label": "Guillotine marks (furthest safe cut)"
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "guillotine_clear",
+   "label": "Clearance from the ink (pt)",
+   "lo": 0.0,
+   "hi": 144.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fore_edge_ticks",
+   "label": "Page edge marks at the fore-edge"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "fore_edge_lines",
+   "label": "Head and tail cut lines across the sheet"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "sig_marks",
+   "label": "Signature order marks on the spine"
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "sewing_marks",
+   "label": "Sewing marks"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "sewing_where",
+   "label": "Sewing marks on",
+   "choices": [
+    "Center of every folio",
+    "Only on the spine (outside)",
+    "Only in the center of each signature",
+    "Spine and center of each signature"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "sewing_margin",
+   "label": "Distance from ends (pt)",
+   "lo": 0.0,
+   "hi": 300.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "sewing_count",
+   "label": "Sewing stations",
+   "lo": 0.0,
+   "hi": 12.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "sewing_tape",
+   "label": "Tape width (pt)",
+   "lo": 0.0,
+   "hi": 144.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TCombobox",
+   "key": "paper",
+   "label": "Paper weight (sets spine width)",
+   "choices": [
+    "20 lb / 75 gsm (0.0040 in)",
+    "21 lb / 80 gsm (0.0042 in)",
+    "24 lb / 90 gsm (0.0045 in)",
+    "28 lb / 105 gsm (0.0050 in)",
+    "32 lb / 120 gsm (0.0055 in)",
+    "Custom thickness (type it below)"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "paper_thickness",
+   "label": "Paper thickness (one sheet)",
+   "lo": 0.0,
+   "hi": 2.0,
+   "step": 0.0005
+  },
+  {
+   "kind": "TCombobox",
+   "key": "paper_thickness_unit",
+   "label": "Paper thickness (one sheet)",
+   "choices": [
+    "in",
+    "mm"
+   ],
+   "readonly": false
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "spine_width",
+   "label": "Spine width (inches)",
+   "lo": 0.0,
+   "hi": 4.0,
+   "step": 0.01
+  },
+  {
+   "kind": "TEntry",
+   "key": "cover_front_image",
+   "label": "Front cover picture"
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Browse..."
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Clear"
+  },
+  {
+   "kind": "TEntry",
+   "key": "cover_back_image",
+   "label": "Back cover picture"
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Browse..."
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Clear"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "cover_image_fit",
+   "label": "Pictures",
+   "choices": [
+    "Fill the panel (edges may be trimmed)",
+    "Fit inside the panel (whole picture shows)"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "cover_text_over_art",
+   "label": "Print the title and author over the front picture"
+  },
+  {
+   "kind": "TCombobox",
+   "key": "cover_align",
+   "label": "Cover title alignment",
+   "choices": [
+    "Same as title page",
+    "Centered",
+    "Left",
+    "Right"
+   ],
+   "readonly": true
+  },
+  {
+   "kind": "TSpinbox",
+   "key": "cover_pos",
+   "label": "Cover title position",
+   "lo": 5.0,
+   "hi": 85.0,
+   "step": 1.0
+  },
+  {
+   "kind": "TCheckbutton",
+   "key": "cover_art_in_book",
+   "label": "Also print the front picture as the first page of the book"
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Preview cover"
+  },
+  {
+   "kind": "Text",
+   "key": "blurb",
+   "label": ""
+  },
+  {
+   "kind": "TButton",
+   "key": null,
+   "label": "Edit with formatting..."
+  }
+ ],
+ "defaults": {
+  "blurb": "",
+  "cover_align": "Same as title page",
+  "cover_art_in_book": false,
+  "cover_back_image": "",
+  "cover_front_image": "",
+  "cover_image_fit": "Fill the panel (edges may be trimmed)",
+  "cover_pos": 32.0,
+  "cover_text_over_art": false,
+  "cut_marks": false,
+  "edge_marks": false,
+  "flyleafs": 0,
+  "fmt_cover": false,
+  "fmt_docx": false,
+  "fmt_epub": false,
+  "fmt_html": false,
+  "fmt_impose": true,
+  "fmt_pdf": true,
+  "fmt_txt": false,
+  "fold_marks": true,
+  "fold_side": "Inside (recommended)",
+  "fore_edge_lines": false,
+  "fore_edge_ticks": false,
+  "guillotine_clear": 9.0,
+  "guillotine_marks": false,
+  "imp_binding": 0.0,
+  "imp_bottom": 0.0,
+  "imp_files": "Aggregated file only",
+  "imp_fore": 0.0,
+  "imp_layout": "Folio - 2 pages per side",
+  "imp_offset_x": 0.0,
+  "imp_offset_y": 0.0,
+  "imp_position": "Centered",
+  "imp_range": "",
+  "imp_scaling": "Keep proportional",
+  "imp_source_rot": "No rotation",
+  "imp_top": 0.0,
+  "open_when_done": true,
+  "out_dir": "",
+  "paper": "20 lb / 75 gsm (0.0040 in)",
+  "paper_thickness": 0.004,
+  "paper_thickness_unit": "in",
+  "printer_type": "Duplex (two-sided printer)",
+  "rotate_back": false,
+  "rotate_paper": false,
+  "sewing_count": 3,
+  "sewing_margin": 72.0,
+  "sewing_marks": false,
+  "sewing_tape": 36.0,
+  "sewing_where": "Center of every folio",
+  "sheet_size": "Letter",
+  "sig_custom": "",
+  "sig_format": "Standard signatures",
+  "sig_marks": true,
+  "sig_sheets": 8,
+  "spine_width": 0.0,
+  "wacky_fore": 0.0,
+  "wacky_spacing": "Packed"
+ }
+}

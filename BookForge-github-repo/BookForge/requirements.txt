@@ -8,3 +8,6 @@ fonttools
 pypdfium2
 certifi
 pyinstaller
+uharfbuzz
+python-bidi
+tkinterdnd2

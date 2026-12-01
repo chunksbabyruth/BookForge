@@ -13,17 +13,71 @@ Two ways to use a PDF as the source of a book:
 import io
 import os
 import re
+import threading
 from collections import Counter
 
 class PdfProblem(ValueError):
     pass
 
 
+# --------------------------------------------------------------------------- the PDF engine and threads
+# pdfium must never be used by two threads at once: the preview window draws its pages in the window's thread
+# while a PDF source may be read in the background, and two at once can crash BookForge. Every use of pdfium goes
+# through this lock, a page at a time, so the window waits for one page at most. Pictures are copied out of
+# pdfium's bitmaps and the bitmaps / pages closed while the lock is held, so nothing of pdfium is freed later in
+# another thread.
+PDFIUM_LOCK = threading.RLock()
+
+
+def _one_at_a_time(n):
+    """range(n), holding PDFIUM_LOCK while the loop body runs for each item (released between items)."""
+    for i in range(n):
+        with PDFIUM_LOCK:
+            yield i
+
+
+def open_pdf(path):
+    """A pypdfium2 document for drawing pages (see render_page); close it with close_pdf."""
+    import pypdfium2 as pdfium
+    with PDFIUM_LOCK:
+        return pdfium.PdfDocument(path)
+
+
+def close_pdf(doc):
+    with PDFIUM_LOCK:
+        doc.close()
+
+
+def page_count(doc):
+    with PDFIUM_LOCK:
+        return len(doc)
+
+
+def render_page(doc, index, scale, **kw):
+    """Page `index` drawn as a PIL image: (image, (width, height) in points as shown, rotation). `scale` is a
+    number or a function of (width, height) giving one."""
+    with PDFIUM_LOCK:
+        page = doc[index]
+        try:
+            pw, ph = page.get_size()
+            rotation = page.get_rotation()
+            if rotation in (90, 270):
+                pw, ph = ph, pw
+            k = scale(pw, ph) if callable(scale) else scale
+            bm = page.render(scale=k, **kw)
+            img = bm.to_pil().copy()                  # (the copy owns its pixels: the bitmap is freed here)
+            del bm
+        finally:
+            page.close()
+        return img, (pw, ph), rotation
+
+
 # --------------------------------------------------------------------------- opening
 def _open(path):
     import pypdfium2 as pdfium
     try:
-        return pdfium.PdfDocument(path)
+        with PDFIUM_LOCK:
+            return pdfium.PdfDocument(path)
     except Exception as e:                                   # pdfium's own messages are technical
         msg = str(e).lower()
         if "password" in msg:
@@ -35,11 +89,12 @@ def _open(path):
 def pdf_meta(path):
     """{"title", "author", "pages"} from the PDF (title falls back to the file name)."""
     doc = _open(path)
-    try:
-        md = doc.get_metadata_dict(skip_empty=True)
-        n = len(doc)
-    finally:
-        doc.close()
+    with PDFIUM_LOCK:
+        try:
+            md = doc.get_metadata_dict(skip_empty=True)
+            n = len(doc)
+        finally:
+            doc.close()
     title = (md.get("Title") or "").strip()
     if not title or title.lower() in ("untitled", "microsoft word") or title.lower().endswith((".doc", ".docx", ".pdf")):
         title = os.path.splitext(os.path.basename(path))[0]
@@ -102,7 +157,12 @@ def copy_pages(path, out_path, log=print):
             writer.add_page(p)
             continue
         if (p.rotation or 0) % 360:
-            p.transfer_rotation_to_content()                  # the page's turn becomes part of its content
+            # the page's turn becomes part of its content. pypdf 7 only changes the contents of a page that
+            # belongs to a writer, so the turn is made on the page's copy in a writer of its own (the same
+            # result with pypdf 6, where this used to be done on the read page itself)
+            holder = PdfWriter()
+            p = holder.add_page(p)
+            p.transfer_rotation_to_content()
         l, b, r, t = _visible_box(p)
         p.trimbox = RectangleObject([l, b, r, t])              # merging clips to this, so cropped parts stay hidden
         w, h = r - l, t - b
@@ -130,6 +190,137 @@ _ROMAN = re.compile(r"^(?=[ivxlcdm]+$)m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|
 _DOTS = "\u2022\u25cf\u25aa\u25a0\u2023\u25e6\u2043\uf0b7\uf0a7\uf076\uf0d8\u00b7"
 _BULLET = re.compile(r"^([" + _DOTS + r"\-\u2013*]|\d{1,3}[.)]|[a-z][.)]|[ivx]{1,4}[.)])\s+\S")
 _LEADER = re.compile(r"(\.{3,}|…|\s{2,}|\t)\s*(\d+|[ivxlcdm]+)\s*$", re.I)
+# a footnote / endnote marker: a number, *, dagger, double dagger, section, pilcrow, or one small letter (BF-016)
+_MARK = re.compile(r"^(\d{1,3}|[*†‡§¶#]{1,3}|[a-z])$")
+_MARK_START = re.compile(r"^(\d{1,3}|[*†‡§¶]{1,3})[.)]?\s+(?=\S)")
+_HIDDEN_MODES = (3, 7)          # text render modes that draw nothing: invisible (OCR layers), clip only
+
+
+# --------------------------------------------------------------------------- where objects are on the page (BF-014)
+def _compose(outer, inner):
+    """The matrix that applies `inner`, then `outer` (PDF matrices as (a, b, c, d, e, f))."""
+    a1, b1, c1, d1, e1, f1 = inner
+    a2, b2, c2, d2, e2, f2 = outer
+    return (a2 * a1 + c2 * b1, b2 * a1 + d2 * b1, a2 * c1 + c2 * d1, b2 * c1 + d2 * d1,
+            a2 * e1 + c2 * f1 + e2, b2 * e1 + d2 * f1 + f2)
+
+
+def _through(m, box):
+    """A box (x0, y0, x1, y1) through matrix m: the box around its four corners."""
+    a, b, c, d, e, f = m
+    pts = [(a * x + c * y + e, b * x + d * y + f) for x in (box[0], box[2]) for y in (box[1], box[3])]
+    return (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+
+
+def _meet(p, q):
+    """The overlap of two boxes, or None."""
+    if p is None or q is None:
+        return None
+    b = (max(p[0], q[0]), max(p[1], q[1]), min(p[2], q[2]), min(p[3], q[3]))
+    return b if b[2] > b[0] and b[3] > b[1] else None
+
+
+def _area(b):
+    return 0.0 if b is None else max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+
+
+def _clip_box(obj):
+    """The box around an object's clipping path (in the object's own space), or None when it isn't clipped."""
+    import ctypes
+    import pypdfium2.raw as raw
+    try:
+        cp = raw.FPDFPageObj_GetClipPath(obj)
+        if not cp:
+            return None
+        box = None
+        for i in range(raw.FPDFClipPath_CountPaths(cp)):
+            xs, ys = [], []
+            for j in range(raw.FPDFClipPath_CountPathSegments(cp, i)):
+                seg = raw.FPDFClipPath_GetPathSegment(cp, i, j)
+                x, y = ctypes.c_float(), ctypes.c_float()
+                if seg and raw.FPDFPathSegment_GetPoint(seg, x, y):
+                    xs.append(x.value)
+                    ys.append(y.value)
+            if xs:
+                b = (min(xs), min(ys), max(xs), max(ys))
+                box = b if box is None else (_meet(box, b) or (b[0], b[1], b[0], b[1]))
+        return box
+    except Exception:
+        return None
+
+
+def _page_objects(page):
+    """The page's pictures, text objects and drawings with their boxes on the PAGE (pictures inside form
+    XObjects are moved by their forms' matrices) and their drawing order: pictures {"obj", "box" (the whole
+    picture), "vis" (the part its clipping path lets show), "z"}, texts [(box, hidden, z)], and the number and
+    the box of the drawings (lines and shapes) that are bigger than a rule."""
+    import pypdfium2.raw as raw
+    ident = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+    forms = {0: ident}                       # level -> the matrix from that level's space to the page
+    imgs, texts, drawn, dbox = [], [], 0, None
+    for z, obj in enumerate(page.get_objects(max_depth=3)):
+        lvl = getattr(obj, "level", 0) or 0
+        to_page = forms.get(lvl, ident)
+        try:
+            box = _through(to_page, obj.get_bounds())
+        except Exception:
+            continue
+        if obj.type == 5:                                   # a form XObject: its children are in its space
+            try:
+                forms[lvl + 1] = _compose(to_page, tuple(obj.get_matrix().get()))
+            except Exception:
+                forms[lvl + 1] = to_page
+        elif obj.type == 3:                                 # a picture
+            clip = _clip_box(obj)
+            vis = _meet(box, _through(to_page, clip)) if clip is not None else box
+            imgs.append({"obj": obj, "box": box, "vis": vis, "z": z})
+        elif obj.type == 1:                                 # text
+            try:
+                hidden = raw.FPDFTextObj_GetTextRenderMode(obj) in _HIDDEN_MODES
+            except Exception:
+                hidden = False
+            texts.append((box, hidden, z))
+        elif obj.type == 2 and max(box[2] - box[0], box[3] - box[1]) >= 20 and \
+                min(box[2] - box[0], box[3] - box[1]) >= 3:
+            drawn += 1
+            dbox = box if dbox is None else (min(dbox[0], box[0]), min(dbox[1], box[1]),
+                                             max(dbox[2], box[2]), max(dbox[3], box[3]))
+    return imgs, texts, drawn, dbox
+
+
+def _merge_split_lines(lines):
+    """pdfium ends a text line after a raised footnote marker (or any superscript) and starts the rest of the
+    same printed line as a new one, which then looked like a new, indented paragraph (BF-016): join them."""
+    out = []
+    for ln in lines:
+        prev = out[-1] if out else None
+        if prev is not None and prev["page"] == ln["page"] and prev.get("sup") and \
+                (len(prev["runs"]) - 1) in prev["sup"] and not prev.get("hyph") and \
+                ln["x0"] >= prev["x1"] - 1 and ln["x0"] - prev["x1"] < 2 * prev["size"] and \
+                min(prev["top"], ln["top"]) - max(prev["bot"], ln["bot"]) > 0.5 * min(prev["size"], ln["size"]):
+            k = len(prev["runs"])
+            prev["runs"] = prev["runs"] + ln["runs"]
+            prev["sup"] = set(prev["sup"]) | {k + i for i in ln.get("sup", ())}
+            prev["x1"] = max(prev["x1"], ln["x1"])
+            prev["top"], prev["bot"] = max(prev["top"], ln["top"]), min(prev["bot"], ln["bot"])
+            prev["sizes"] = prev["sizes"] + ln["sizes"]
+            prev["hyph"] = ln.get("hyph", False)
+            prev["text"] = "".join(t for t, _s in prev["runs"]).strip()
+            continue
+        out.append(ln)
+    return out
+
+
+def _superscripts(ln):
+    """The runs of a line set smaller and raised above its baseline (footnote markers, ordinals, powers)."""
+    size = ln["size"]
+    bots = ln.get("rbot") or []
+    base = [b for (t, st), b in zip(ln["runs"], bots) if st is not None and abs(st[4] - size) < 0.6 and b < 1e8]
+    if not base:
+        return set()
+    floor = min(base)
+    return {i for i, ((t, st), b) in enumerate(zip(ln["runs"], bots))
+            if st is not None and t.strip() and st[4] <= size * 0.85 and b < 1e8 and b > floor + 0.25 * size}
 
 
 def _read_lines(doc, log):
@@ -141,7 +332,9 @@ def _read_lines(doc, log):
     r_, g_, b_, a_ = (ctypes.c_uint() for _ in range(4))
     fl = ctypes.c_int()
     l, rr, bb, t = (ctypes.c_double() for _ in range(4))
-    for pi in range(len(doc)):
+    with PDFIUM_LOCK:
+        n_pages = len(doc)
+    for pi in _one_at_a_time(n_pages):              # (pdfium is used a page at a time, see PDFIUM_LOCK)
         page = doc[pi]
         pw, ph = page.get_size()
         tp = page.get_textpage()
@@ -188,17 +381,20 @@ def _read_lines(doc, log):
             gen = bool(raw.FPDFText_IsGenerated(tp, i))
             if cur is None:
                 cur = {"runs": [], "x0": 1e9, "x1": -1e9, "top": -1e9, "bot": 1e9, "sizes": Counter(),
-                       "page": pi, "pw": pw, "ph": ph, "hyph": False}
+                       "page": pi, "pw": pw, "ph": ph, "hyph": False, "rbot": []}
             if ch.strip() and not gen:
                 cur["x0"], cur["x1"] = min(cur["x0"], l.value), max(cur["x1"], rr.value)
                 cur["top"], cur["bot"] = max(cur["top"], t.value), min(cur["bot"], bb.value)
                 cur["sizes"][round(size * 2) / 2] += 1
+            low_edge = bb.value if ch.strip() and not gen else 1e9     # (each run's lowest glyph: BF-016)
             style = last_style if ch.strip() else None
             if cur["runs"] and (style is None or cur["runs"][-1][1] == style or cur["runs"][-1][1] is None):
                 txt, st = cur["runs"][-1]
                 cur["runs"][-1] = (txt + ch, st if st is not None else style)
+                cur["rbot"][-1] = min(cur["rbot"][-1], low_edge)
             else:
                 cur["runs"].append((ch, style))
+                cur["rbot"].append(low_edge)
         if cur is not None:
             lines.append(cur)
         out = []
@@ -208,28 +404,34 @@ def _read_lines(doc, log):
                 continue
             ln["text"] = text.strip()
             ln["size"] = ln["sizes"].most_common(1)[0][0] if ln["sizes"] else 10
+            ln["sup"] = _superscripts(ln)
             out.append(ln)
-        imgs = []
-        for obj in page.get_objects(max_depth=2):
-            if obj.type == 3:                                   # an image
-                try:
-                    x0, y0, x1, y1 = obj.get_bounds() if hasattr(obj, "get_bounds") else obj.get_pos()
-                except Exception:
-                    continue
-                imgs.append({"obj": obj, "box": (x0, y0, x1, y1)})
-        pages.append({"lines": out, "images": imgs, "w": pw, "h": ph, "page": page, "tp": tp})
+        out = _merge_split_lines(out)
+        imgs, texts, drawn, dbox = _page_objects(page)
+        pages.append({"lines": out, "images": imgs, "texts": texts, "drawn": drawn, "drawn_box": dbox,
+                      "w": pw, "h": ph, "page": page, "tp": tp})
     return pages
 
 
-def _markup(runs, base_size, keep, base_fam=""):
+def _markup(runs, base_size, keep, base_fam="", sup=()):
+    """Markup for a line's runs; runs whose index is in `sup` are superscripts (footnote markers...)."""
     from bf_core import esc
     import bf_keepfmt
     out = []
-    for text, st in runs:
+    for k, (text, st) in enumerate(runs):
         if st is None:
             out.append(esc(text))
             continue
         bold, italic, color, fam, size = st
+        if k in sup:                     # raised and smaller: a superscript (its own size isn't kept on top)
+            lead = text[:len(text) - len(text.lstrip())]
+            trail = text[len(text.rstrip()):]
+            m = f"{esc(lead)}<super>{esc(text.strip())}</super>{esc(trail)}"
+            if keep and color:
+                o, c = bf_keepfmt.font_open("", None, color)
+                m = o + m + c
+            out.append(m)
+            continue
         m = esc(text)
         if keep:
             kf = bf_keepfmt.usable_face(fam) if bf_keepfmt._key(fam) != bf_keepfmt._key(base_fam) else ""
@@ -318,22 +520,35 @@ def _is_contents_page(pg):
 
 def _page_picture(pg, dpi=150):
     """Render a page (one with no text: a scan or a drawing) as a JPEG."""
-    bm = pg["page"].render(scale=dpi / 72)
-    im = bm.to_pil().convert("RGB")
+    with PDFIUM_LOCK:
+        bm = pg["page"].render(scale=dpi / 72)
+        im = bm.to_pil().convert("RGB")             # (a copy: the bitmap is freed here, under the lock)
+        del bm
     out = io.BytesIO()
     im.save(out, "JPEG", quality=88)
     return out.getvalue()
 
 
-def _image_bytes(obj):
-    """An image object's picture as PNG/JPEG bytes, or None."""
-    try:
-        im = obj.get_bitmap(render=True).to_pil()
-    except Exception:
+def _image_bytes(obj, box=None, vis=None):
+    """An image object's picture as PNG/JPEG bytes, or None. With its box on the page and the part of it that
+    shows (vis, from its clipping path), only that part: a picture cropped in the PDF stays cropped - before,
+    the whole stored picture came in, words hidden around it and all (BF-014)."""
+    with PDFIUM_LOCK:
         try:
-            im = obj.get_bitmap(render=False).to_pil()
+            im = obj.get_bitmap(render=True).to_pil().copy()
         except Exception:
-            return None
+            try:
+                im = obj.get_bitmap(render=False).to_pil().copy()
+            except Exception:
+                return None
+    if box is not None and vis is not None and _area(vis) < _area(box) * 0.98:
+        bw, bh = box[2] - box[0], box[3] - box[1]
+        if bw > 0 and bh > 0:
+            cut = (int(round((vis[0] - box[0]) / bw * im.width)), int(round((box[3] - vis[3]) / bh * im.height)),
+                   int(round((vis[2] - box[0]) / bw * im.width)), int(round((box[3] - vis[1]) / bh * im.height)))
+            cut = (max(0, cut[0]), max(0, cut[1]), min(im.width, cut[2]), min(im.height, cut[3]))
+            if cut[2] - cut[0] >= 2 and cut[3] - cut[1] >= 2:
+                im = im.crop(cut)
     if im.width < 24 or im.height < 24:
         return None
     out = io.BytesIO()
@@ -344,6 +559,126 @@ def _image_bytes(obj):
     return out.getvalue()
 
 
+def _plain_picture(data):
+    """True for an even, pale picture (a paper colour or texture behind the text), not a picture to print."""
+    try:
+        from PIL import Image, ImageStat
+        im = Image.open(io.BytesIO(data)).convert("L")
+        im.thumbnail((200, 200))
+        st = ImageStat.Stat(im)
+        return st.stddev[0] <= 12 and st.mean[0] >= 170
+    except Exception:
+        return False
+
+
+def _covering_text(pg, im):
+    """How the page's text objects sit on a picture's visible part: (hidden, over) - text that can't be seen
+    (an OCR layer: invisible, or drawn before the picture and covered by it) and text drawn on top of it."""
+    hidden = over = 0
+    vis = im["vis"]
+    for box, invisible, z in pg.get("texts", ()):
+        if _area(_meet(box, vis)) < 0.5 * _area(box):
+            continue
+        if invisible or z < im["z"]:
+            hidden += 1
+        else:
+            over += 1
+    return hidden, over
+
+
+def scanned_pages(pages):
+    """The pages (0-based) that are scans: (almost) no text, and a picture over most of the page."""
+    out = []
+    for i, pg in enumerate(pages):
+        if sum(len(ln["text"]) for ln in pg["lines"]) >= 10:
+            continue
+        area = pg["w"] * pg["h"]
+        if any(_area(im.get("vis") or im["box"]) >= 0.4 * area for im in pg["images"]):
+            out.append(i)
+    return out
+
+
+_CJK = "\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef"
+_CJK_GAP = re.compile(f"(?<=[{_CJK}]) +(?=[{_CJK}])")
+
+
+def _join_cjk(pages, idxs):
+    """OCR puts a space after every word it finds, also between Chinese and Japanese words, which are written
+    without spaces, and before the Hindi and Bengali full stop (।): those spaces are taken out on the pages it
+    read."""
+    for i in idxs:
+        if i >= len(pages):
+            continue
+        for ln in pages[i]["lines"]:
+            runs = ln["runs"]
+            for k, (txt, st) in enumerate(runs):
+                txt = re.sub(" +(?=[\u0964\u0965])", "", _CJK_GAP.sub("", txt))
+                nxt = next((r[0] for r in runs[k + 1:] if r[0]), "")
+                if txt.endswith(" ") and nxt and _CJK_GAP.search(txt.rstrip(" ")[-1:] + " " + nxt[:1]):
+                    txt = txt.rstrip(" ")
+                runs[k] = (txt, st)
+            ln["text"] = "".join(r[0] for r in runs).strip()
+
+
+def _even_ocr_sizes(pages, idxs):
+    """OCR gives each line a type size from the height of its letters, so lines of one paragraph (or two chapter
+    titles) come out at different sizes - most of all in scripts with marks above and below the letters. On the
+    pages it read: lines within a quarter of the text's size are the text's size, and heading sizes within a fifth
+    of each other are one size."""
+    lines = [ln for i in idxs if i < len(pages) for ln in pages[i]["lines"]]
+    if not lines:
+        return
+    count = Counter()
+    for ln in lines:
+        count[ln["size"]] += len(ln["text"])
+    body = max(count, key=lambda z: sum(n for y, n in count.items() if abs(y - z) <= z * 0.25))
+    heads = sorted({ln["size"] for ln in lines if ln["size"] > body * 1.25}, reverse=True)
+    snap, group = {}, []
+    for z in heads + [None]:
+        if group and (z is None or z < group[0] * 0.8):
+            common = max(group, key=lambda y: count[y])
+            snap.update({y: common for y in group})
+            group = []
+        if z is not None:
+            group.append(z)
+    # pages with text of their own (a PDF partly scanned): their sizes are the true ones - the OCR pages' text and
+    # headings take the nearest of them, so a chapter title on a scanned page is the same heading as on the others
+    ref = Counter()
+    for i, pg in enumerate(pages):
+        if i not in idxs:
+            for ln in pg["lines"]:
+                ref[ln["size"]] += len(ln["text"])
+    rbody = ref.most_common(1)[0][0] if ref else body
+    rheads = [z for z in ref if z > rbody * 1.25]
+    for ln in lines:
+        if abs(ln["size"] - body) <= body * 0.25:
+            ln["size"] = rbody
+        else:
+            z = snap.get(ln["size"], ln["size"]) * rbody / body
+            near = min(rheads, key=lambda y: abs(y - z), default=None)
+            ln["size"] = near if near is not None and abs(near - z) <= near * 0.25 else z
+
+
+def scanned_problem(s):
+    """What to do with a PDF of scanned pages, which has no text to rebuild a book from (Phase 9: OCR)."""
+    import bf_ocr
+    from bf_i18n import N_
+    if s.get("pdf_ocr"):
+        return PdfProblem("This PDF looks like scanned pictures of pages, and OCR found no words on them. Choose "
+                          "“Keep the pages as they are” to print it as it is.")
+    if bf_ocr.find_tesseract(s) is not None:
+        e = PdfProblem(N_("This PDF looks like scanned pictures of pages, so there is no text in it to edit. "
+                          "Choose “Keep the pages as they are” to print it as it is, or tick “Recognize text in "
+                          "scanned pages (OCR)” on the Import Book step: Tesseract is installed on this computer and can "
+                          "read the words of the pages."))
+        e.ocr_offer = True
+        return e
+    return PdfProblem(f"This PDF looks like scanned pictures of pages, so there is no text in it to edit. Choose "
+                      f"“Keep the pages as they are” to print it as it is, or let BookForge read its words with "
+                      f"Tesseract, a free OCR program. {bf_ocr.install_help()} Then tick “Recognize text in scanned "
+                      f"pages (OCR)” on the Import Book step.")
+
+
 def pdf_events(path, s, log=print):
     """Read a PDF's text into events (see bf_core events_to_book). Returns (events, meta, images)."""
     keep = bool(s.get("keep_format"))
@@ -351,20 +686,30 @@ def pdf_events(path, s, log=print):
     try:
         meta = pdf_meta(path)
         pages = _read_lines(doc, log)
+        scans = scanned_pages(pages)
+        if scans and s.get("pdf_ocr"):
+            # Phase 9: the scanned pages' words, read by Tesseract into a copy of the PDF (bf_ocr) - read instead
+            import bf_ocr
+            ocr_path = bf_ocr.ocr_pdf(path, scans, s, log)
+            close_pdf(doc)
+            doc = None
+            doc = _open(ocr_path)
+            pages = _read_lines(doc, log)
+            _join_cjk(pages, scans)
+            _even_ocr_sizes(pages, scans)
         n = len(pages)
         total = sum(len(ln["text"]) for pg in pages for ln in pg["lines"])
         if n and total / n < 25:
-            raise PdfProblem("This PDF looks like scanned pictures of pages, so there is no text in it to edit. "
-                             "Choose “Keep the pages as they are” to print it as it is, or run it through "
-                             "an OCR program first (many PDF readers have “Recognize text”) and open the "
-                             "result.")
+            raise scanned_problem(s)
         removed = _strip_furniture(pages)
         if removed:
             log(f"PDF: left out {removed} running head / page number line(s).")
         events, images = [], {}
         outline = {}
         try:
-            for item in doc.get_toc(max_depth=4):
+            with PDFIUM_LOCK:
+                toc_items = list(doc.get_toc(max_depth=4))
+            for item in toc_items:
                 t = re.sub(r"\s+", " ", (item.title or "")).strip()
                 if t:
                     outline.setdefault(_norm(t), item.level + 1)
@@ -399,12 +744,18 @@ def pdf_events(path, s, log=print):
         if dropped:
             log(f"PDF: left out {dropped} running head(s) repeating a chapter title.")
         skip_contents = bool(s.get("skip_contents"))
-        para, para_fmt, pending_notes = None, {}, []
+        para, para_fmt = None, {}
         pic_n = 0
         left_now = [0.0]                     # the text's left edge on the page being read (for flush)
-        scanned_pages = 0
         book_started = False
         prev = None                          # the line before (it may be on the page before)
+        # footnotes (BF-016): the markers met in the text, each {"sym", "page", "ev" (its paragraph's event, once
+        # written), "done"}; the notes {"sym", "page", "parts"}; notes to write after a paragraph's event
+        marks, notes_after, last_note, note_total = [], {}, [None], [0]
+        unmatched = []
+        textless, ocr_pages, ocr_pics, backgrounds, overlaid = [], set(), 0, 0, 0
+        drawing_pages = []
+        include = bool(s.get("include_images"))
 
         def flush():
             nonlocal para
@@ -418,28 +769,94 @@ def pdf_events(path, s, log=print):
                         steps = __import__("bf_keepfmt").indent_steps(shift / 72)
                         if steps:
                             para_fmt["indent"] = steps
+                written = False
                 if text.strip() and para.get("item"):
                     events.append(("item", text) + para["item"])
+                    written = True
                 elif text.strip():
                     events.append(("para", text, para_fmt) if keep and para_fmt else ("para", text))
+                    written = True
+                if written:
+                    for m in para.get("marks", ()):
+                        m["ev"] = len(events) - 1
+                    notes_after.setdefault(len(events) - 1, []).extend(para.get("notes", ()))
+                else:
+                    for nd in para.get("notes", ()):
+                        events.append(("__note__", nd))
                 para = None
-            while pending_notes:
-                events.append(pending_notes.pop(0))
+
+        def note_line(ln, markup, pi):
+            """A line of the notes at the page bottom: a new note when it starts with a marker, else the next
+            line of the note before (also one going on from the page before)."""
+            runs = ln["runs"]
+            first = next((k for k, (tx, st) in enumerate(runs) if tx.strip()), None)
+            sym, rest = None, markup
+            if first is not None:
+                tx, st = runs[first]
+                small = st is not None and st[4] <= ln["size"] * 0.85
+                if (first in ln.get("sup", ()) or small) and _MARK.match(tx.strip()):
+                    sym = tx.strip()
+                    rest = _markup(runs[first + 1:], body, keep, base_fam,
+                                   {k - first - 1 for k in ln.get("sup", ()) if k > first}).strip()
+            if sym is None:
+                m = _MARK_START.match(ln["text"])
+                if m:
+                    sym = m.group(1)
+                    rest = re.sub(r"^((?:<[^>]+>)*)\s*" + re.escape(esc_(sym)) + r"[.)]?\s*", r"\1", markup, count=1)
+            if sym is None and last_note[0] is not None:
+                nd = last_note[0]
+                prev_t = nd["parts"][-1] if nd["parts"] else ""
+                if re.search(r"[A-Za-zÀ-ɏ]-$", prev_t) and re.match(r"[a-zß-ÿ]", ln["text"]):
+                    nd["parts"][-1] = prev_t[:-1] + rest
+                else:
+                    nd["parts"].append(rest)
+                return
+            nd = {"sym": sym, "page": pi, "parts": [rest]}
+            page_notes.append(nd)
+            note_total[0] += 1
+            last_note[0] = nd
+
+        def place_notes(pi):
+            """Each of this page's notes goes right after the paragraph with its marker: the first marker with the
+            same sign not yet used, on this page or (a note going on from there) the pages before. A note
+            whose marker isn't found stays after this page's text (as before) and is counted in a warning."""
+            for nd in page_notes:
+                m = None
+                if nd["sym"] is not None:
+                    here = [x for x in marks if not x["done"] and x["sym"] == nd["sym"] and x["page"] == pi]
+                    before = [x for x in marks if not x["done"] and x["sym"] == nd["sym"] and x["page"] < pi]
+                    m = here[0] if here else (before[-1] if before else None)
+                if m is not None:
+                    m["done"] = True
+                    if m["ev"] is not None:
+                        notes_after.setdefault(m["ev"], []).append(nd)
+                    else:
+                        m["para"].setdefault("notes", []).append(nd)
+                else:
+                    unmatched.append(nd)
+                    if para is not None:
+                        para.setdefault("notes", []).append(nd)
+                    else:
+                        events.append(("__note__", nd))
 
         for pi, pg in enumerate(pages):
             lines = pg["lines"]
+            page_notes = []
             if skip_contents and pi < max(3, n // 6) and _is_contents_page(pg):
                 log(f"PDF: page {pi + 1} looks like a contents page and was left out.")
                 continue
             if not lines:
-                if pg["images"] and s.get("include_images"):
-                    flush()
-                    pic_n += 1
-                    name = f"page{pi + 1:03d}.jpg"
-                    images[name] = _page_picture(pg)
-                    events.append(("image", name))
-                    scanned_pages += 1
+                if pg["images"] or pg.get("drawn"):
+                    textless.append(pi + 1)
+                    if include:
+                        flush()
+                        pic_n += 1
+                        name = f"page{pi + 1:03d}.jpg"
+                        images[name] = _page_picture(pg)
+                        events.append(("image", name))
                 continue
+            if pg.get("drawn", 0) >= 3 and _area(pg.get("drawn_box")) >= 0.1 * pg["w"] * pg["h"]:
+                drawing_pages.append(pi + 1)
             body_lines = [ln for ln in lines if abs(ln["size"] - body) < 0.6]
             left = Counter(round(ln["x0"]) for ln in body_lines).most_common(1)[0][0] if body_lines else \
                 min(ln["x0"] for ln in lines)
@@ -449,26 +866,49 @@ def pdf_events(path, s, log=print):
             gaps = [a["bot"] - b["top"] for a, b in zip(body_lines, body_lines[1:]) if 0 < a["bot"] - b["top"] < body * 3]
             gap = sorted(gaps)[len(gaps) // 2] if gaps else body * 0.3
             pics = []
-            if s.get("include_images"):
-                for im in pg["images"]:
-                    x0, y0, x1, y1 = im["box"]
-                    if (x1 - x0) < 20 or (y1 - y0) < 20:
-                        continue
-                    pics.append((y1, im))
+            page_area = pg["w"] * pg["h"]
+            for im in pg["images"]:
+                vis = im.get("vis") or im["box"]
+                hidden, over = _covering_text(pg, im)
+                if hidden >= 2 and hidden >= over:
+                    # a picture of text with its words in the PDF as a hidden layer (a scan with OCR): the
+                    # words are read as text, so the picture would only print them a second time (BF-014)
+                    ocr_pages.add(pi + 1)
+                    if include:
+                        ocr_pics += 1
+                    continue
+                if not include:
+                    continue
+                if (vis[2] - vis[0]) < 20 or (vis[3] - vis[1]) < 20:
+                    continue
+                im["over"] = over
+                pics.append((vis[3], im))
             pics.sort(key=lambda p: -p[0])
+
+            def take(im):
+                nonlocal pic_n, backgrounds, overlaid
+                data = _image_bytes(im["obj"], im["box"], im.get("vis"))
+                if not data:
+                    return
+                vis = im.get("vis") or im["box"]
+                if im.get("over") and _area(vis) >= 0.85 * page_area and _plain_picture(data):
+                    backgrounds += 1             # the page's paper colour / texture under its text
+                    return
+                if im.get("over"):
+                    overlaid += 1
+                flush()
+                pic_n += 1
+                name = f"picture{pic_n:03d}.{'png' if data[:4] == b'\x89PNG' else 'jpg'}"
+                images[name] = data
+                events.append(("image", name))
+
             for ln in lines:
                 while pics and pics[0][0] > ln["top"]:
-                    _y, im = pics.pop(0)
-                    data = _image_bytes(im["obj"])
-                    if data:
-                        flush()
-                        pic_n += 1
-                        name = f"picture{pic_n:03d}.{'png' if data[:4] == b'\x89PNG' else 'jpg'}"
-                        images[name] = data
-                        events.append(("image", name))
+                    take(pics.pop(0)[1])
                 text = ln["text"]
                 size = ln["size"]
-                markup = _markup(ln["runs"], body, keep, base_fam).strip()
+                sup = ln.get("sup", set())
+                markup = _markup(ln["runs"], body, keep, base_fam, sup).strip()
                 is_head = size in level_of or _norm(text) in outline
                 note = size <= body * 0.85 and ln["bot"] < pg["h"] * 0.3 and len(text) > 2
                 centred = abs((ln["x0"] - left) - (right - ln["x1"])) < body * 1.2 and (ln["x1"] - ln["x0"]) < width * 0.8
@@ -491,9 +931,9 @@ def pdf_events(path, s, log=print):
                     book_started = True
                     continue
                 if note:
-                    pending_notes.append(("para", markup))
+                    note_line(ln, markup, pi)
                     continue
-                bullet = _BULLET.match(text) if not re.fullmatch(r"[\s*\u2022\u00b7~#=\-\u2013\u2014]+", text) else None
+                bullet = _BULLET.match(text) if not re.fullmatch(r"[\s*•·~#=\-–—]+", text) else None
                 new = para is None or bool(bullet)
                 if not new and para.get("item") and ln["x0"] - left > body * 0.5 and prev is not None and \
                         prev["page"] == ln["page"] and prev["bot"] - ln["top"] < gap + body * 0.6:
@@ -520,7 +960,7 @@ def pdf_events(path, s, log=print):
                     para_fmt = {}
                     if bullet:
                         mark = bullet.group(1)
-                        mark = "\u2022" if mark in _DOTS else mark
+                        mark = "•" if mark in _DOTS else mark
                         depth = max(0, min(3, int((ln["x0"] - left) // (body * 1.8))))
                         para = {"text": re.sub(r"^((?:<[^>]+>)*)\s*" + re.escape(esc_(bullet.group(1))) + r"\s*", r"\1",
                                                markup, count=1), "item": (mark, depth)}
@@ -538,24 +978,72 @@ def pdf_events(path, s, log=print):
                         para["text"] = re.sub(r"[-­‐\x02]$", "", t) + markup
                     elif re.search(r"[A-Za-zÀ-ɏ]-$", t) and re.match(r"[a-zß-ÿ]", text):
                         para["text"] = t[:-1] + markup
+                    elif _CJK_GAP.search(re.sub(r"<[^>]*>", "", t)[-1:] + " " + text[:1]):
+                        para["text"] = t + markup          # (Chinese and Japanese lines join without a space)
                     else:
                         para["text"] = t + " " + markup
+                for k in sorted(sup):                          # footnote markers in this line (BF-016)
+                    mt = ln["runs"][k][0].strip()
+                    if _MARK.match(mt):
+                        mk = {"sym": mt, "page": pi, "ev": None, "done": False, "para": para}
+                        marks.append(mk)
+                        para.setdefault("marks", []).append(mk)
                 ln["centred"] = centred
                 prev = ln
             while pics:
-                _y, im = pics.pop(0)
-                data = _image_bytes(im["obj"])
-                if data:
-                    flush()
-                    pic_n += 1
-                    name = f"picture{pic_n:03d}.{'png' if data[:4] == b'\x89PNG' else 'jpg'}"
-                    images[name] = data
-                    events.append(("image", name))
+                take(pics.pop(0)[1])
+            place_notes(pi)
         flush()
-        if scanned_pages:
-            log(f"PDF: {scanned_pages} page(s) had no text (scans or drawings) and were kept as pictures.")
+        # the notes go after the paragraphs with their markers
+        out = []
+        for k, ev in enumerate(events):
+            if ev[0] != "__note__":
+                out.append(ev)
+            for nd in ([ev[1]] if ev[0] == "__note__" else []) + notes_after.get(k, []):
+                body_t = " ".join(p for p in nd["parts"] if p).strip()
+                mark = f"<super>{esc_(nd['sym'])}</super> " if nd["sym"] else ""
+                if body_t or mark:
+                    out.append(("para", mark + body_t, {"note": nd["sym"] or "*"}))    # (a footnote: Block.note)
+        events = out
+        if note_total[0]:
+            placed = sum(1 for m in marks if m["done"])
+            msg = f"PDF: {placed} footnote(s) placed after the paragraph with their marker."
+            if unmatched:                       # (one whole message, so it can be translated - BF-002)
+                pages_u = sorted({nd["page"] + 1 for nd in unmatched})
+                where = ", ".join(map(str, pages_u[:8])) + ("..." if len(pages_u) > 8 else "")
+                msg = (f"PDF: {placed} footnote(s) placed after the paragraph with their marker. WARNING: "
+                       f"{len(unmatched)} note(s) whose marker wasn't found in the text (page(s) {where}) stay after "
+                       "that page's text - check them.")
+            log(msg)
+        if ocr_pages:
+            log(f"PDF: the text of {len(ocr_pages)} page(s) comes from OCR (a hidden text layer over scanned "
+                "pages). BookForge used that text" + (f" and left the {ocr_pics} page scan(s) out, so the words "
+                "aren't printed twice" if ocr_pics else "") + ". OCR can misread letters - check the text. "
+                "Pictures that are part of a scanned page can't be taken out of it: choose “Keep the pages "
+                "as they are” to print such pages exactly as they look.")
+        if backgrounds:
+            log(f"PDF: {backgrounds} page background(s) (an even paper colour or texture under the text) left out.")
+        if overlaid:
+            log(f"PDF: {overlaid} picture(s) have words printed on them in the PDF; those words follow the "
+                "picture as text - check them.")
+        if textless:
+            where = ", ".join(map(str, textless[:10])) + ("..." if len(textless) > 10 else "")
+            if include:
+                log(f"PDF: {len(textless)} page(s) had no text (scans or drawings) and were kept as pictures: "
+                    f"page(s) {where}.")
+            else:
+                log(f"WARNING: {len(textless)} page(s) of this PDF have no text - scans or drawings - and are "
+                    f"left out of the book: page(s) {where}. Tick “Include pictures from the source” "
+                    "to keep them as pictures, run the PDF through an OCR program to get their words, or "
+                    "choose “Keep the pages as they are”.")
+        if drawing_pages:
+            where = ", ".join(map(str, drawing_pages[:10])) + ("..." if len(drawing_pages) > 10 else "")
+            log(f"PDF: drawings made of lines and shapes (charts, diagrams, table borders) on page(s) {where} "
+                "aren't brought into the book - only their words are. Choose “Keep the pages as they "
+                "are” to print such pages exactly.")
         log(f"PDF: read {n} pages{f', {pic_n} picture(s)' if pic_n else ''}. Check the chapters and text - "
             "PDFs don't store paragraphs, so BookForge rebuilt them from the line positions.")
         return events, meta, images
     finally:
-        doc.close()
+        if doc is not None:
+            close_pdf(doc)                      # (closes its pages and text too, under the lock)

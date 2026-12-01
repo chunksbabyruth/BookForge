@@ -717,6 +717,7 @@ if have_display:
     for k in ("askyesno", "askyesnocancel", "showinfo", "showerror", "showwarning", "askokcancel"):
         setattr(messagebox, k, (lambda kind: (lambda title="", message="", **kw: SAID.append((kind, message)) or True))(k))
     import BookForge as BF
+    import bf_theme as th
     app = BF.App()
     app._no_save = True
     errors = []
@@ -962,8 +963,8 @@ if have_display:
     app.var("imp_fore").set("abc")
     settle(w)
     check("isn't a number" in w.error and w.drawn == [] and "isn't a number" in app.placement_msg.cget("text") and
-          str(app.placement_msg.cget("foreground")) == "#D9534F",
-          "a margin that isn't a number: the window says so and draws no out-of-date sheet; the Output step too")
+          str(app.placement_msg.cget("foreground")).upper() == th.C["state.error"].upper(),
+          "a margin that isn't a number: the window says so and draws no out-of-date sheet; the Print & Export step too")
     check("Fore-edge margin" in (app.settings_problem(app.collect()) or ""),
           "and Preview book / Generate are stopped with the same message")
     app.var("imp_fore").set(0)

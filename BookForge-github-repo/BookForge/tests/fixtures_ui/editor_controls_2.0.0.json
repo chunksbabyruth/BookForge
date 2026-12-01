@@ -1,0 +1,1053 @@
+{
+ "note": "The 2.0.0 Book Editor: every control (in 2.0.0's order) on a chapter, the dedication and the contents, the list's rows for the same book, the text box's key bindings, the window's Ctrl shortcuts, the Find & replace and Picture settings windows. Made by running the 2.0.0 window (scripts/editor_inventory.py).",
+ "pages": {
+  "chapter": {
+   "controls": [
+    {
+     "kind": "entry",
+     "var": "title_var"
+    },
+    {
+     "kind": "button",
+     "text": "Add chapter",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Delete chapter",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Move up",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Move down",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Back to automatic",
+     "on": true
+    },
+    {
+     "kind": "combo",
+     "var": "style_var",
+     "values": [
+      "Normal text",
+      "Heading",
+      "Chapter subtitle",
+      "Quotation",
+      "List item",
+      "Poetry line",
+      "Section break",
+      "Author's note",
+      "Picture"
+     ]
+    },
+    {
+     "kind": "combo",
+     "var": "font_var",
+     "values": [
+      "(default font)",
+      "Times (built-in)",
+      "Helvetica (built-in)",
+      "Courier (built-in)",
+      "... (every font BookForge offers)"
+     ]
+    },
+    {
+     "kind": "combo",
+     "var": "size_var",
+     "values": [
+      "(default)",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "16",
+      "18",
+      "20",
+      "24",
+      "28",
+      "32",
+      "36",
+      "48",
+      "60"
+     ]
+    },
+    {
+     "kind": "button",
+     "text": "Insert picture...",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "B",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "I",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "U",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "S",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "x²",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "x₂",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Colour",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Clear",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Left",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Centre",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Right",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Justify",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Auto",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Indent −",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Indent +",
+     "on": true
+    },
+    {
+     "kind": "combo",
+     "var": "space_var",
+     "values": [
+      "0",
+      "6",
+      "12",
+      "18",
+      "24",
+      "36"
+     ]
+    },
+    {
+     "kind": "button",
+     "text": "Undo",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Redo",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Find & replace",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Section break",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Line break",
+     "on": true
+    },
+    {
+     "kind": "text"
+    },
+    {
+     "kind": "button",
+     "text": "Preview this chapter",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Save project...",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Open project...",
+     "on": true
+    }
+   ],
+   "rows": [
+    [
+     "head",
+     "FRONT PAGES",
+     "FRONT PAGES"
+    ],
+    [
+     "sec",
+     "title",
+     "Title page"
+    ],
+    [
+     "sec",
+     "bookplate",
+     "Bookplate"
+    ],
+    [
+     "sec",
+     "dedication",
+     "Dedication"
+    ],
+    [
+     "sec",
+     "note",
+     "Extra front page   (empty)"
+    ],
+    [
+     "sec",
+     "contents",
+     "Contents"
+    ],
+    [
+     "head",
+     "CHAPTERS",
+     "CHAPTERS"
+    ],
+    [
+     "ch",
+     "0",
+     "Chapter 1"
+    ],
+    [
+     "ch",
+     "1",
+     "Chapter 2"
+    ],
+    [
+     "ch",
+     "2",
+     "Chapter 3"
+    ],
+    [
+     "head",
+     "BACK PAGES",
+     "BACK PAGES"
+    ],
+    [
+     "sec",
+     "the_end",
+     "THE END"
+    ],
+    [
+     "sec",
+     "end_matter",
+     "End pages (afterword, notes...)   (empty)"
+    ],
+    [
+     "sec",
+     "notes_page",
+     "Notes pages   (off)"
+    ],
+    [
+     "sec",
+     "blurb",
+     "Back-cover blurb   (cover)"
+    ]
+   ],
+   "status": "Chapter 1 of 3  ·  28 words  ·  Fonts show in their printed shape in the preview"
+  },
+  "dedication": {
+   "controls": [
+    {
+     "kind": "entry",
+     "var": "title_var"
+    },
+    {
+     "kind": "button",
+     "text": "Add chapter",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Delete chapter",
+     "on": false
+    },
+    {
+     "kind": "button",
+     "text": "Move up",
+     "on": false
+    },
+    {
+     "kind": "button",
+     "text": "Move down",
+     "on": false
+    },
+    {
+     "kind": "button",
+     "text": "Back to automatic",
+     "on": false
+    },
+    {
+     "kind": "combo",
+     "var": "style_var",
+     "values": [
+      "Dedication",
+      "Normal text",
+      "Heading"
+     ]
+    },
+    {
+     "kind": "combo",
+     "var": "font_var",
+     "values": [
+      "(default font)",
+      "Times (built-in)",
+      "Helvetica (built-in)",
+      "Courier (built-in)",
+      "... (every font BookForge offers)"
+     ]
+    },
+    {
+     "kind": "combo",
+     "var": "size_var",
+     "values": [
+      "(default)",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "16",
+      "18",
+      "20",
+      "24",
+      "28",
+      "32",
+      "36",
+      "48",
+      "60"
+     ]
+    },
+    {
+     "kind": "button",
+     "text": "Insert picture...",
+     "on": false
+    },
+    {
+     "kind": "button",
+     "text": "B",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "I",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "U",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "S",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "x²",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "x₂",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Colour",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Clear",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Left",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Centre",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Right",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Justify",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Auto",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Indent −",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Indent +",
+     "on": true
+    },
+    {
+     "kind": "combo",
+     "var": "space_var",
+     "values": [
+      "0",
+      "6",
+      "12",
+      "18",
+      "24",
+      "36"
+     ]
+    },
+    {
+     "kind": "button",
+     "text": "Undo",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Redo",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Find & replace",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Section break",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Line break",
+     "on": true
+    },
+    {
+     "kind": "text"
+    },
+    {
+     "kind": "button",
+     "text": "Preview the book",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Save project...",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Open project...",
+     "on": true
+    }
+   ],
+   "rows": [
+    [
+     "head",
+     "FRONT PAGES",
+     "FRONT PAGES"
+    ],
+    [
+     "sec",
+     "title",
+     "Title page"
+    ],
+    [
+     "sec",
+     "bookplate",
+     "Bookplate"
+    ],
+    [
+     "sec",
+     "dedication",
+     "Dedication"
+    ],
+    [
+     "sec",
+     "note",
+     "Extra front page   (empty)"
+    ],
+    [
+     "sec",
+     "contents",
+     "Contents"
+    ],
+    [
+     "head",
+     "CHAPTERS",
+     "CHAPTERS"
+    ],
+    [
+     "ch",
+     "0",
+     "Chapter 1"
+    ],
+    [
+     "ch",
+     "1",
+     "Chapter 2"
+    ],
+    [
+     "ch",
+     "2",
+     "Chapter 3"
+    ],
+    [
+     "head",
+     "BACK PAGES",
+     "BACK PAGES"
+    ],
+    [
+     "sec",
+     "the_end",
+     "THE END"
+    ],
+    [
+     "sec",
+     "end_matter",
+     "End pages (afterword, notes...)   (empty)"
+    ],
+    [
+     "sec",
+     "notes_page",
+     "Notes pages   (off)"
+    ],
+    [
+     "sec",
+     "blurb",
+     "Back-cover blurb   (cover)"
+    ]
+   ],
+   "status": "Dedication  ·  2 words  ·  automatic: made from your settings"
+  },
+  "contents": {
+   "controls": [
+    {
+     "kind": "entry",
+     "var": "title_var"
+    },
+    {
+     "kind": "button",
+     "text": "Add chapter",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Delete chapter",
+     "on": false
+    },
+    {
+     "kind": "button",
+     "text": "Move up",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Move down",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Back to automatic",
+     "on": false
+    },
+    {
+     "kind": "combo",
+     "var": "style_var",
+     "values": [
+      "Contents entry"
+     ]
+    },
+    {
+     "kind": "combo",
+     "var": "font_var",
+     "values": [
+      "(default font)",
+      "Times (built-in)",
+      "Helvetica (built-in)",
+      "Courier (built-in)",
+      "... (every font BookForge offers)"
+     ]
+    },
+    {
+     "kind": "combo",
+     "var": "size_var",
+     "values": [
+      "(default)",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "16",
+      "18",
+      "20",
+      "24",
+      "28",
+      "32",
+      "36",
+      "48",
+      "60"
+     ]
+    },
+    {
+     "kind": "button",
+     "text": "Insert picture...",
+     "on": false
+    },
+    {
+     "kind": "button",
+     "text": "B",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "I",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "U",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "S",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "x²",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "x₂",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Colour",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Clear",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Left",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Centre",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Right",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Justify",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Auto",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Indent −",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Indent +",
+     "on": true
+    },
+    {
+     "kind": "combo",
+     "var": "space_var",
+     "values": [
+      "0",
+      "6",
+      "12",
+      "18",
+      "24",
+      "36"
+     ]
+    },
+    {
+     "kind": "button",
+     "text": "Undo",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Redo",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Find & replace",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Section break",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Line break",
+     "on": true
+    },
+    {
+     "kind": "text"
+    },
+    {
+     "kind": "button",
+     "text": "Preview the book",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Save project...",
+     "on": true
+    },
+    {
+     "kind": "button",
+     "text": "Open project...",
+     "on": true
+    }
+   ],
+   "rows": [
+    [
+     "head",
+     "FRONT PAGES",
+     "FRONT PAGES"
+    ],
+    [
+     "sec",
+     "title",
+     "Title page"
+    ],
+    [
+     "sec",
+     "bookplate",
+     "Bookplate"
+    ],
+    [
+     "sec",
+     "dedication",
+     "Dedication"
+    ],
+    [
+     "sec",
+     "note",
+     "Extra front page   (empty)"
+    ],
+    [
+     "sec",
+     "contents",
+     "Contents"
+    ],
+    [
+     "head",
+     "CHAPTERS",
+     "CHAPTERS"
+    ],
+    [
+     "ch",
+     "0",
+     "Chapter 1"
+    ],
+    [
+     "ch",
+     "1",
+     "Chapter 2"
+    ],
+    [
+     "ch",
+     "2",
+     "Chapter 3"
+    ],
+    [
+     "head",
+     "BACK PAGES",
+     "BACK PAGES"
+    ],
+    [
+     "sec",
+     "the_end",
+     "THE END"
+    ],
+    [
+     "sec",
+     "end_matter",
+     "End pages (afterword, notes...)   (empty)"
+    ],
+    [
+     "sec",
+     "notes_page",
+     "Notes pages   (off)"
+    ],
+    [
+     "sec",
+     "blurb",
+     "Back-cover blurb   (cover)"
+    ]
+   ],
+   "status": "Contents  ·  6 words  ·  automatic: made from your settings and the source"
+  }
+ },
+ "txt_bindings": [
+  "<<Copy>>",
+  "<<Cut>>",
+  "<<Paste>>",
+  "<ButtonRelease-1>",
+  "<Control-Key-b>",
+  "<Control-Key-f>",
+  "<Control-Key-h>",
+  "<Control-Key-i>",
+  "<Control-Key-u>",
+  "<Control-Key-y>",
+  "<Control-Key-z>",
+  "<Double-Button-1>",
+  "<Key>",
+  "<KeyRelease>"
+ ],
+ "app_bindings": [
+  "<Control-Key-1>",
+  "<Control-Key-2>",
+  "<Control-Key-3>",
+  "<Control-Key-4>",
+  "<Control-Key-5>",
+  "<Control-Key-6>",
+  "<Control-Key-7>",
+  "<Control-Key-Tab>",
+  "<Control-Key-s>"
+ ],
+ "find_dialog": [
+  {
+   "kind": "entry",
+   "var": "(dialog)"
+  },
+  {
+   "kind": "entry",
+   "var": "(dialog)"
+  },
+  {
+   "kind": "check",
+   "text": "Match capitals"
+  },
+  {
+   "kind": "button",
+   "text": "Find next",
+   "on": true
+  },
+  {
+   "kind": "button",
+   "text": "Replace",
+   "on": true
+  },
+  {
+   "kind": "button",
+   "text": "Replace all",
+   "on": true
+  }
+ ],
+ "picture_dialog": [
+  {
+   "kind": "check",
+   "text": "Automatic"
+  },
+  {
+   "kind": "spin",
+   "from": 5.0,
+   "to": 100.0,
+   "inc": 5.0
+  },
+  {
+   "kind": "combo",
+   "var": "(dialog)",
+   "values": [
+    "Left",
+    "Centre",
+    "Right"
+   ]
+  },
+  {
+   "kind": "radio",
+   "text": "In the text",
+   "value": "In the text"
+  },
+  {
+   "kind": "radio",
+   "text": "On a page of its own",
+   "value": "On a page of its own"
+  },
+  {
+   "kind": "radio",
+   "text": "Full page, edge to edge",
+   "value": "Full page, edge to edge"
+  },
+  {
+   "kind": "button",
+   "text": "Replace picture...",
+   "on": true
+  },
+  {
+   "kind": "button",
+   "text": "Remove picture",
+   "on": true
+  },
+  {
+   "kind": "button",
+   "text": "Cancel",
+   "on": true
+  },
+  {
+   "kind": "button",
+   "text": "OK",
+   "on": true
+  }
+ ],
+ "sizes": [
+  "(default)",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "16",
+  "18",
+  "20",
+  "24",
+  "28",
+  "32",
+  "36",
+  "48",
+  "60"
+ ],
+ "spaces": [
+  "0",
+  "6",
+  "12",
+  "18",
+  "24",
+  "36"
+ ],
+ "styles": [
+  [
+   "para",
+   "Normal text"
+  ],
+  [
+   "head",
+   "Heading"
+  ],
+  [
+   "subtitle",
+   "Chapter subtitle"
+  ],
+  [
+   "quote",
+   "Quotation"
+  ],
+  [
+   "item",
+   "List item"
+  ],
+  [
+   "verse",
+   "Poetry line"
+  ],
+  [
+   "scene",
+   "Section break"
+  ],
+  [
+   "anote",
+   "Author's note"
+  ],
+  [
+   "image",
+   "Picture"
+  ]
+ ]
+}

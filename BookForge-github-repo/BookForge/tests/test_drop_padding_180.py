@@ -29,6 +29,10 @@ import copy
 import io
 import os
 import sys
+try:
+    sys.stdout.reconfigure(errors="backslashreplace")     # (a Windows console can't show every letter printed)
+except Exception:
+    pass
 import tempfile
 import time
 
@@ -426,6 +430,9 @@ if have_display:
         setattr(messagebox, kk, (lambda kind: (lambda title="", message="", **kw: SAID.append((kind, title, message))
                                                or True))(kk))
     import BookForge as BF
+    # (UI Phase 11: Generate asks before it replaces earlier files; these builds replace their own, as
+    #  before - tests/test_output_overwrite.py checks the question)
+    BF.App._ask_replace = lambda self, paths, folder: "replace"
 
     app = BF.App()
     app._no_save = True
@@ -464,7 +471,7 @@ if have_display:
     idle()
     pump(0.2)
     said = SAID[n:]
-    check(len(said) == 1 and "“4.5”" in said[0][2] and "(Output step, Binding layout.)" in said[0][2] and
+    check(len(said) == 1 and "“4.5”" in said[0][2] and "(Print & Export → Binding & imposition)" in said[0][2] and
           not getattr(app, "preview_win", None),
           "the window: Preview with “4.5, 6” says what to type, on which step, and makes nothing")
     app.var("sig_custom").set("4, 4, 6, 6")

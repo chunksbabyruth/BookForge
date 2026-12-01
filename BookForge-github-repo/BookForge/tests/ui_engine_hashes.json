@@ -1,0 +1,68 @@
+{
+ "note": "SHA-256 of the engine modules (line endings normalised). 'logic' = the code with every text blanked, recorded at tag ui-baseline-2.0.0: the UI redesign must never change it. 'files' = the exact files; they changed once, with Robert's approval (2026-11-18, decision D-2: the seven steps renamed in shown texts only). The logic of bf_build.py changed once, as Robert's Phase 11 brief asked (2026-11-30: the printing files are made in a temporary folder and moved in place when all are finished - 'approved_logic_changes'). bf_core.py changed once more for the 2.0.0 release (2026-11-30): BUILD_DATE, a text only. On 2026-12-01, at Robert's request (the open known issues), bf_pdf.py's Title Case and bf_build.py's putting the files in place (the earlier extra signature files) changed, and BUILD_DATE was set to the new build date.",
+ "approved_text_changes": {
+  "2026-11-18 D-2 step names": [
+   "bf_build.py",
+   "bf_core.py",
+   "bf_ocr.py",
+   "bf_pdf.py",
+   "bf_pdfin.py"
+  ],
+  "2026-11-30 2.0.0 release: BUILD_DATE set to the release build date": [
+   "bf_core.py"
+  ],
+  "2026-12-01 2.0.0 rebuild: BUILD_DATE set to the new build date": [
+   "bf_core.py"
+  ]
+ },
+ "files": {
+  "bf_core.py": "32a5c86c8f8ffa5692889e2bfde836f91adf141b53fc7d00a2def4ef198f1fe3",
+  "bf_pdf.py": "91fcdaa725e12f62d9dff58d220d120a10e61c23fc610ef6207971da0a649c8a",
+  "bf_impose.py": "f30893c4a429393de965f7f4756b84f67527b3d46e38c547284f4d75e12ce1b7",
+  "bf_export.py": "2136f58aac8a81d5bc93cb3fc40c517cd496a98c57666082fd38b91f6af2e00d",
+  "bf_build.py": "000de42dd65c66095be4aae3413c35d02c69ee1cdedb44a72f926fbd543d0cec",
+  "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
+  "bf_folio.py": "7678a01b0f303471b243f649314a6baab431b89eff91cb852f42c78487ae39dd",
+  "bf_fonts.py": "0c08090298ec4c0161bcb2901ffd170a5b3341161dc3444fb26b8283b0975230",
+  "bf_script.py": "f6ce39ef73539d0730549dc142ba4fa9360128627d8c6cc106b273872ee09bef",
+  "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
+  "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
+  "bf_edit.py": "f84e3ab78b0a35033490f5a8e5480cfd1734a399c9584f0bd52a58aa851cec96",
+  "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
+  "bf_matter.py": "beb936916c46d9ba41b81c6d0607dab976c32243e2d7c2ae59c2556ae347f0f8",
+  "bf_pictures.py": "6a0aed72383f4f1424bcd04f1e9a377aec182a3267e05d139e9c346d14cd9f10",
+  "bf_update.py": "6d94c8766e29946715e159fa935c3e1c895cc8226a9403f589ba520763dc3d64"
+ },
+ "logic": {
+  "bf_core.py": "b8affa6d265a9b3ab69275da1a12ed67fa204d11469a567ec6adf81f4c840ebe",
+  "bf_pdf.py": "ee837876a083151547b19117020e3be78027d090455d7466171344d0f0d91001",
+  "bf_impose.py": "8c0ee607e777ef09ba4d9f7c75c208387b4ccc4469e026f2d89366af12e6a300",
+  "bf_export.py": "6cf4d7e8d4d6540092d4946aeaa6bcd61f346a810e7f7f2ecb47b846251908c0",
+  "bf_build.py": "bd7106879bfe0a4aff32934f8b89efe669b5af0aa46c97820b665a142abd9429",
+  "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
+  "bf_folio.py": "7406713a6e629031024a605f57c9d442413eabbef1242021cc9b47dd7087425c",
+  "bf_fonts.py": "396130a0b14c4834796507dbe472eec2521bcf3aa4dcf8d9d513700b0fafdbf3",
+  "bf_script.py": "d3f860f40a1e887ddc0599a66f4d7a5be1505ca89041c5dc943f8957e70110d0",
+  "bf_keepfmt.py": "7fbb6bb46243d708818bad41c0923bc693cf334227993bb419c7aefd2fe94e29",
+  "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
+  "bf_edit.py": "fdd898eea975bb63f812461bbb2f270a1819a0e5c438e390dffd0ad85ce4740d",
+  "bf_ocr.py": "db095a263fa5e863e304fa0071262c5e9ccb596b8a75bda37db2a50d212d182a",
+  "bf_matter.py": "64868d0c6fe0ad1019be2cebfaec20c64f88b7f7bb41e0c39747b6cc8195a963",
+  "bf_pictures.py": "b3de2b1f306fd0c8e32ac5ad82c40fa90396ba12003c2c984373a89b6751ee50",
+  "bf_update.py": "803f6fbd4b6cea00477489955309440cd5dcae1f66de75a88b872a4ba7eb5ace"
+ },
+ "approved_logic_changes": {
+  "2026-11-30 Phase 11 task 3 (Robert's brief): printing files made in a temporary folder and put in place safely, never replacing without asking": [
+   "bf_build.py"
+  ],
+  "2026-11-30 Robert's confirmation: all or nothing - staged outside the output folder, every requested file checked, the failed step named": [
+   "bf_build.py"
+  ],
+  "2026-12-01 Robert's request (open known issues): Title Case keeps Roman numerals (\"Chapter III\", not \"Chapter Iii\") and works in every alphabet": [
+   "bf_pdf.py"
+  ],
+  "2026-12-01 Robert's request (open known issues): the book's signature files from an earlier build that a new build doesn't make are removed with Replace existing files": [
+   "bf_build.py"
+  ]
+ }
+}

@@ -1,0 +1,42 @@
+**BookForge 2.0.0 — known issues and what still needs checking**
+
+Updated 2026-12-01, for the 2.0.0 release. Problems that were found and fixed are in the changelog; this list is
+what is still open. Please report anything else through GitHub Issues.
+
+
+**Still needs a check on Windows or macOS** (the 2.0.0 tests and builds were run on Linux)
+- The whole test suite and the Windows and macOS builds: the GitHub workflows run them on every platform. The
+  tests were checked to print safely on a Windows console, but they have not yet run on real Windows or macOS.
+- Find & replace with an emoji in the text: fixed and tested with Tk 8.6 on Linux; the Windows and macOS builds
+  have their own Tk.
+- Generate printing files while one of the PDFs is open in a PDF viewer on Windows: BookForge should say the file
+  couldn't be replaced and leave the folder unchanged (tested on Linux by making the file impossible to replace).
+- Drag and drop of a file onto Import Book in the Windows and macOS programs (the Linux program was checked; the
+  Windows build has no automatic check of the drag-and-drop library).
+- The sidebar, the steps bar and the long labels at Windows' 125 %, 150 % and 175 % display scaling (checked at
+  125 %, 150 % and 200 % on Linux).
+- Windows high-DPI awareness and the macOS Quit menu (the same code as before 2.0; only checkable there).
+- Bengali in the interface on Windows (Hindi, Bengali and the other scripts need a font with their letters).
+
+**Open decisions**
+- On a fresh install the window starts in **Advanced** mode (as BookForge always did). Starting new users in
+  Guided mode is waiting for a decision.
+- The interface translations are machine-drafted and still need a native speaker's review in all 10 languages.
+
+**Known limits** (not bugs; the same as or explained in earlier versions)
+- Other writing systems need a font with their letters on the computer; CFF fonts (such as Noto CJK) can't be
+  used by the PDF engine. The contents page isn't mirrored for right-to-left books.
+- OCR needs Tesseract installed and can misread letters; pictures inside a scanned page can't be separated from
+  it.
+- Title Case follows English rules for the small words it keeps small (a, the, of, and…); in other languages
+  every word starts with a capital. Choose "As written" to keep titles exactly as typed.
+- Footnotes print as ordinary smaller paragraphs (at the foot of the page, or after their paragraph); vector
+  drawings in rebuilt PDFs keep only their words; small caps aren't kept from Word files.
+- With Tk 9 (not used by the BookForge downloads, which have Tk 8.6), 4 checks of the contents-page editing test
+  fail, as in 1.8.1.
+- If the computer stops during Generate (a power cut), a `BookForge-making-…` folder can be left in the
+  computer's temporary-files folder; your output folder and earlier files are untouched. It is safe to delete.
+- The macOS program is not signed with a paid Apple Developer ID (see the README for how to open it), and Windows
+  may show "Windows protected your PC" for an unsigned program.
+- The interface uses the computer's own fonts (Segoe UI on Windows); BookForge doesn't install fonts for its own
+  window.

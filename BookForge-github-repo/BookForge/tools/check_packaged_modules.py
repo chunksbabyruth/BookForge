@@ -14,6 +14,14 @@ REQUIRED = [
     # BookForge itself
     "bf_build", "bf_core", "bf_edit", "bf_export", "bf_fonts", "bf_impose", "bf_pdf", "bf_theme",
     "bf_pictures", "bf_pdfin", "bf_keepfmt", "bf_update", "bf_placement", "bf_matter", "bf_folio",
+    "bf_emoji", "bf_i18n", "bf_script", "bf_ocr",
+    # the UI redesign: design tokens, components (Phase 1) and the window shell (redesign)
+    "bf_ui_tokens", "bf_ui_kit", "bf_ui_shell",
+    # the help: bookbinding terms, the ? explanations, the Help window (UI Phase 10)
+    "bf_help",
+    # the interface languages (2.0)
+    "locales", "locales.en", "locales.zh_Hans", "locales.es", "locales.hi", "locales.pt", "locales.bn",
+    "locales.ru", "locales.ja", "locales.pa_Arab_PK", "locales.tr", "locales.vi",
     # PDF reading and the update check (secure connections in the packaged app)
     "pypdfium2.raw", "certifi", "urllib.request", "ssl", "webbrowser",
     # window, preview and the link between Pillow and Tk
@@ -22,7 +30,25 @@ REQUIRED = [
     # typesetting, imposition and exports
     "reportlab.platypus", "reportlab.pdfbase.ttfonts", "pypdf", "bs4", "docx", "pyphen",
     "fontTools.ttLib", "fontTools.varLib.instancer",
+    # shaping (Hindi, Bengali, Arabic...) and right-to-left order in the PDF (2.0, Phase 9)
+    "uharfbuzz", "bidi.algorithm",
+    # dropping a file on the Import Book step (UI Phase 3); its tkdnd library is checked below
+    "tkinterdnd2", "tkinterdnd2.TkinterDnD",
 ]
+
+
+def tkdnd_files(exe, toc_names):
+    """The tkdnd library (drag and drop) that tkinterdnd2's PyInstaller hook bundles: in the folder next to the
+    executable (--onedir; on macOS in the app's Resources / Frameworks) or inside a --onefile executable."""
+    names = [n.replace("\\", "/") for n in toc_names]
+    found = [n.split("tkinterdnd2/tkdnd/")[1].split("/")[0] for n in names if "tkinterdnd2/tkdnd/" in n]
+    base = os.path.dirname(os.path.abspath(exe))
+    for root in (base, os.path.join(base, "_internal"), os.path.join(base, "..", "Resources"),
+                 os.path.join(base, "..", "Frameworks")):
+        d = os.path.join(root, "tkinterdnd2", "tkdnd")
+        if os.path.isdir(d):
+            found += [f for f in os.listdir(d) if os.path.isdir(os.path.join(d, f))]
+    return sorted(set(f for f in found if f))
 
 
 def main():
@@ -57,6 +83,11 @@ def main():
     if missing:
         raise SystemExit("FAIL: modules missing from the packaged app: " + ", ".join(missing))
     print(f"PASS: all {len(REQUIRED)} required modules are inside the packaged app ({len(modules)} modules in total)")
+    dnd = tkdnd_files(exe, list(arch.toc))
+    if not dnd:
+        raise SystemExit("FAIL: the tkdnd library (dropping files on the Import Book step) is missing from the "
+                         "packaged app - is tkinterdnd2 installed where PyInstaller ran?")
+    print(f"PASS: the drag-and-drop library (tkdnd) is inside the packaged app ({', '.join(dnd)})")
 
 
 if __name__ == "__main__":

@@ -16,9 +16,12 @@ Top outside, None) and Top left / center / right, Bottom left / right, Middle ou
 margin halfway down: on the left of left-hand pages, on the right of right-hand pages; left / right-hand is the
 page's place in the book, never its place on a printer sheet).
 """
+import bf_script  # noqa: F401  (before ReportLab's text drawing - see bf_script)
 import io
 import os
 import re
+
+import bf_i18n
 
 ARABIC = "Arabic numerals (1, 2, 3)"
 ROMAN_LOWER = "Lowercase Roman (i, ii, iii)"
@@ -28,10 +31,19 @@ WHOLE_IMAGES = "Custom whole-number images"
 NUMERALS = [ARABIC, ROMAN_LOWER, ROMAN_UPPER, DIGIT_IMAGES, WHOLE_IMAGES]
 PICTURE_MODES = (DIGIT_IMAGES, WHOLE_IMAGES)
 
+CUSTOM = "Custom position"
 POSITIONS = ["Bottom center", "Bottom left", "Bottom right", "Bottom outside",
              "Top center", "Top left", "Top right", "Top outside",
-             "Middle outside edge", "None"]
+             "Middle outside edge", CUSTOM, "None"]
 MIDDLE = "Middle outside edge"
+# "Custom position" (BF-003): where the middle of the page number sits, in % of the finished (trimmed) book page:
+#   across = from the page's spine (fold) edge: 0 = at the spine, 100 = at the outside (fore-) edge;
+#   down   = from the top edge: 0 = top, 100 = bottom.
+# Mirrored (the standard): measured from the spine on every page, so left- and right-hand pages are mirror
+# images. Not mirrored: measured from the LEFT edge of every page, so the number is at the same place on the
+# paper of every page (on right-hand pages the left edge is the spine). Left / right-hand is the page's place in
+# the book (odd pages are right-hand pages), never its place on a printing sheet.
+CUSTOM_DEFAULT = (50.0, 96.0)
 
 ROMAN_MAX = 3999                  # MMMCMXCIX: the largest number written the usual way
 WHOLE_MAX = 9999                  # the largest number one Cistercian glyph shows
@@ -147,16 +159,18 @@ def describe_numbers(numbers):
     if not numbers:
         return "no pictures with that file-name pattern"
     lo, hi = min(numbers), max(numbers)
-    text = f"{lo}–{hi} ({len(numbers):,} picture{'s' if len(numbers) != 1 else ''})"
+    # (whole clauses with "; " between them, so each can be translated - BF-002)
+    lines = []
+    lines.append(f"{lo}–{hi} (1 picture)" if len(numbers) == 1 else f"{lo}–{hi} ({len(numbers):,} pictures)")
     if lo != 1:
-        text += "; there is no picture for 1"
+        lines.append("there is no picture for 1")
     else:
         n = 1
         while n in numbers:
             n += 1
         if n <= hi:
-            text += f"; the first missing number is {n}"
-    return text
+            lines.append(f"the first missing number is {n}")
+    return "; ".join(lines)
 
 
 # --------------------------------------------------------------------------- pictures
@@ -208,8 +222,11 @@ def digit_files(folder):
     best = max(groups.values(), key=lambda g: (len(g), "0" in g))
     missing = [d for d in "0123456789" if d not in best]
     if missing:
-        return best, ("Missing digit picture" + ("s" if len(missing) > 1 else "") + ": " + ", ".join(missing) +
-                      " (the folder needs a picture for each digit, 0.png to 9.png).")
+        if len(missing) == 1:              # (whole sentences, so each can be translated - BF-002)
+            return best, (f"Missing digit picture: {missing[0]} (the folder needs a picture for each digit, 0.png "
+                          "to 9.png).")
+        return best, (f"Missing digit pictures: {', '.join(missing)} (the folder needs a picture for each digit, "
+                      "0.png to 9.png).")
     return best, None
 
 
@@ -279,9 +296,106 @@ def compose_preview(images, height_px, gap_px, colour=None):
 
 
 # --------------------------------------------------------------------------- the PDF: numbers on the pages
-def anchor(pos, odd, W, H, mi, mo, mt, mb, fw, fh, nsize):
+def parse_percent(text, label):
+    """A typed percentage ("12", "12.5", "12,5", "12 %") -> float 0..100, or ValueError with a plain message."""
+    t = str(text if text is not None else "").strip().replace("%", "").replace(",", ".").strip()
+    if not t:
+        raise ValueError(f"{label}: type a number from 0 to 100.")
+    try:
+        v = float(t)
+    except ValueError:
+        raise ValueError(f"{label}: \u201c{str(text).strip()}\u201d isn't a number. Type a number from 0 to 100.") from None
+    if v != v or v in (float("inf"), float("-inf")) or not 0.0 <= v <= 100.0:
+        raise ValueError(f"{label}: {t} is outside the page. Type a number from 0 to 100.")
+    return v
+
+
+def custom_values(s):
+    """(across %, down %, mirrored) of the Custom position, from the settings (ValueError when not usable)."""
+    x = parse_percent(s.get("pn_custom_x", CUSTOM_DEFAULT[0]), "Page number, across")
+    y = parse_percent(s.get("pn_custom_y", CUSTOM_DEFAULT[1]), "Page number, down")
+    return x, y, bool(s.get("pn_custom_mirror", True))
+
+
+def custom_point(custom, odd, W, H):
+    """The Custom position on one finished page, in points from the page's bottom left corner: the point the
+    middle of the number sits on. odd = a right-hand page (its spine is its left edge)."""
+    x, y, mirror = custom
+    across = W * x / 100.0
+    px = across if (odd or not mirror) else W - across
+    return px, H - H * y / 100.0
+
+
+def custom_in_text(custom, W, H, mi, mo, mt, mb, pad=0.0):
+    """Whether the Custom position's point is inside the text area on left- or right-hand pages (the number
+    would then print over the text: BookForge does not move the text out of its way)."""
+    for odd in (True, False):
+        px, py = custom_point(custom, odd, W, H)
+        left = mi if odd else mo
+        right = W - (mo if odd else mi)
+        if left - pad < px < right + pad and mb - pad < py < H - mt + pad:
+            return True
+    return False
+
+
+WRAP_CLEAR_MAX = 72.0           # BF-004: clearance around the number (pt), 0..72
+WRAP_MIN_RANGE = (0.5, 6.0)     # narrowest text beside the number (in)
+
+
+def wrap_zone(px, py, bw, bh, area, clear, lead, min_w):
+    """BF-004: the part of the text area the text flows around, for a number whose box (bw x bh pt) is centred
+    on (px, py). area = the text area (x0, y0, x1, y1). The box grows by `clear` on every side and, like a CSS
+    float, reaches to the nearer side of the text area, so the text runs on the wider side only (never in two
+    columns). Its top and bottom move outward onto the body text's line grid (`lead`, from the top of the text
+    area), so the lines beside it keep their baselines. min_w: the narrowest text beside it (pt) - less, and
+    no text goes beside it (it continues below). Returns None when the box doesn't reach into the text area,
+    else {"zone": (x0, y0, x1, y1), "side": (x0, x1) of the text beside it or None, "right": zone on the right}."""
+    import math
+    x0, y0, x1, y1 = area
+    bx0, bx1 = px - bw / 2 - clear, px + bw / 2 + clear
+    by0, by1 = py - bh / 2 - clear, py + bh / 2 + clear
+    if bx1 <= x0 or bx0 >= x1 or by1 <= y0 or by0 >= y1:
+        return None
+    right = (x1 - px) <= (px - x0)
+    zx0, zx1 = (max(x0, bx0), x1) if right else (x0, min(x1, bx1))
+    lead = max(1.0, float(lead))
+    zy1 = y1 - math.floor(max(0.0, y1 - by1) / lead + 1e-9) * lead
+    zy0 = max(y0, y1 - math.ceil((y1 - by0) / lead - 1e-9) * lead)
+    side = (x0, zx0) if right else (zx1, x1)
+    if side[1] - side[0] < min_w:
+        side = None
+    return {"zone": (zx0, zy0, zx1, zy1), "side": side, "right": right}
+
+
+def wrap_settings(s):
+    """(clearance pt, narrowest text beside the number in pt) for BF-004, kept in range."""
+    def num(k, d, lo, hi):
+        try:
+            v = float(s.get(k, d))
+        except (TypeError, ValueError):
+            return d
+        return d if v != v else max(lo, min(hi, v))
+    return num("pn_wrap_clear", 6.0, 0.0, WRAP_CLEAR_MAX), num("pn_wrap_min", 1.5, *WRAP_MIN_RANGE) * 72.0
+
+
+def custom_note(custom, W, H):
+    """The Custom position in plain words, with its distances in inches."""
+    x, y, mirror = custom
+    ax, ay = f"{W * x / 7200.0:.2f}", f"{H * y / 7200.0:.2f}"
+    if mirror:                                   # (whole sentences, so each can be translated)
+        return (f"The middle of the number sits {ax} in ({x:g} % of the page width) from the spine on every page - "
+                f"left and right pages mirror each other - and {ay} in ({y:g} % of the page height) from the top.")
+    return (f"The middle of the number sits {ax} in ({x:g} % of the page width) from the left edge of every page - "
+            f"not mirrored - and {ay} in ({y:g} % of the page height) from the top.")
+
+
+def anchor(pos, odd, W, H, mi, mo, mt, mb, fw, fh, nsize, custom=None):
     """Where a page number's text goes: (x, baseline y, "left" | "center" | "right"). The four positions of
-    earlier versions are worked out exactly as they always were."""
+    earlier versions are worked out exactly as they always were. custom: (across %, down %, mirrored) for the
+    Custom position."""
+    if pos == CUSTOM and custom is not None:
+        px, py = custom_point(custom, odd, W, H)
+        return px, py - nsize * 0.35, "center"
     if pos == MIDDLE:                     # outside margin, halfway down the text area
         return (W - mo / 2 if odd else mo / 2), mb + fh / 2 - nsize * 0.35, "center"
     y = H - mt * 0.55 if pos.startswith("Top") else mb * 0.5
@@ -303,6 +417,7 @@ class Folio:
         s = s or {}
         self.mode = numerals(s)
         self.notes = []                   # plain warnings for the log, printing notes and preview
+        self.infos = []                   # plain notes (what was done as asked: not warnings)
         self.text_pages = set()           # numbers printed as Arabic text instead (Roman range, missing picture)
         self.shrunk = False
         self.height = _num(s.get("pn_img_height"), 0.0, 0.0, IMG_HEIGHT_MAX)
@@ -315,7 +430,7 @@ class Folio:
             if problems:
                 copies = getattr(book, "pn_digits", None) or {}
                 try:
-                    imgs = {d: load_picture(copies[d], f"{d} (saved in the project)") for d in "0123456789"}
+                    imgs = {d: load_picture(copies[d], bf_i18n.N_(f"{d} (saved in the project)")) for d in "0123456789"}
                     self.notes.append("Page numbers: the digit pictures' folder can't be used (" + problems[0] +
                                       ") - the copies saved in the project were used.")
                 except (KeyError, ValueError):
@@ -333,12 +448,12 @@ class Folio:
             self.pattern = (s.get("pn_glyph_pattern") or PATTERNS[0]).strip()
             problem = pattern_problem(self.pattern)
             if not self.folder:
-                problem = "no folder of number pictures was chosen"
+                problem = "No folder of number pictures was chosen."
             elif not os.path.isdir(self.folder):
-                problem = f"the number pictures' folder isn't there ({self.folder})"
-            if problem:
-                self.notes.append(f"Page numbers: {problem[0].lower() + problem[1:]}".rstrip(".") +
-                                  " - the page numbers were printed in Arabic numerals (1, 2, 3) instead.")
+                problem = f"The number pictures' folder isn't there ({self.folder})."
+            if problem:                         # (whole sentences, so each can be translated - BF-002)
+                self.notes.append("Page numbers: " + problem.rstrip(".") + "." +
+                                  " The page numbers were printed in Arabic numerals (1, 2, 3) instead.")
                 self.mode = ARABIC
 
     @property
@@ -437,28 +552,37 @@ class Folio:
                               "page margin (choose a smaller picture height or a bigger margin).")
         return out
 
-    def note_once(self, key, msg):
+    def note_once(self, key, msg, info=False):
+        """msg once in the notes. info=True: a plain note about what was done (shown as "Note:"), not a warning."""
         if key not in self._said:
             self._said.add(key)
-            self.notes.append(msg)
+            (self.infos if info else self.notes).append(msg)
 
     def report(self):
         """The warnings to show after the book was typeset."""
-        out = list(self.notes)
+        lines = list(self.notes)
         if self.text_pages:
             nums = sorted(self.text_pages)
-            what = ", ".join(map(str, nums[:12])) + (f" and {len(nums) - 12} more" if len(nums) > 12 else "")
+            what = ", ".join(map(str, nums[:12])) + (", \u2026" if len(nums) > 12 else "")
+            many = len(nums) > 1                # (whole sentences, so each can be translated - BF-002)
+            name = "" if self.mode in (ROMAN_LOWER, ROMAN_UPPER) else pattern_name(self.pattern, nums[0])
             if self.mode in (ROMAN_LOWER, ROMAN_UPPER):
-                out.append(f"Page numbers: Roman numerals go up to {ROMAN_MAX} (MMMCMXCIX), so page number"
-                           f"{'s' if len(nums) > 1 else ''} {what} {'were' if len(nums) > 1 else 'was'} "
-                           "printed in Arabic numerals.")
+                lines.append(f"Page numbers: Roman numerals go up to {ROMAN_MAX} (MMMCMXCIX), so page numbers {what} "
+                           "were printed in Arabic numerals." if many else
+                           f"Page numbers: Roman numerals go up to {ROMAN_MAX} (MMMCMXCIX), so page number {what} "
+                           "was printed in Arabic numerals.")
+            elif nums[-1] > WHOLE_MAX:
+                lines.append(f"Page numbers: no usable picture for page numbers {what} (file name like \u201c{name}\u201d "
+                           f"in {self.folder}; pictures go up to {WHOLE_MAX}) - they were printed in Arabic numerals."
+                           if many else
+                           f"Page numbers: no usable picture for page number {what} (file name like \u201c{name}\u201d "
+                           f"in {self.folder}; pictures go up to {WHOLE_MAX}) - it was printed in Arabic numerals.")
             else:
-                out.append(f"Page numbers: no usable picture for page number{'s' if len(nums) > 1 else ''} {what} "
-                           f"(file name like “{pattern_name(self.pattern, nums[0])}” in "
-                           f"{self.folder}"
-                           + (f"; pictures go up to {WHOLE_MAX}" if nums[-1] > WHOLE_MAX else "") +
-                           f") - {'they were' if len(nums) > 1 else 'it was'} printed in Arabic numerals.")
-        return out
+                lines.append(f"Page numbers: no usable picture for page numbers {what} (file name like \u201c{name}\u201d "
+                           f"in {self.folder}) - they were printed in Arabic numerals." if many else
+                           f"Page numbers: no usable picture for page number {what} (file name like \u201c{name}\u201d "
+                           f"in {self.folder}) - it was printed in Arabic numerals.")
+        return lines
 
 
 def _num(v, default, lo, hi):
@@ -520,22 +644,39 @@ def word_alignment(s):
     return "left" if pos.endswith("left") else ("right" if pos.endswith("right") else "center")
 
 
+def word_in_header(s):
+    """Whether the Word document's page number goes in the header (top positions, and a Custom position in the
+    top half of the page) rather than the footer."""
+    pos = s.get("pn_position") or "Bottom center"
+    if pos == CUSTOM:
+        try:
+            return custom_values(s)[1] < 50.0
+        except ValueError:
+            return False
+    return pos.startswith("Top")
+
+
 def word_note(s):
     """What the Word document does differently from the page-number settings (the printing notes say it rather
     than leave it out quietly), or None."""
     pos = s.get("pn_position") or "Bottom center"
     if pos == "None":
         return None
-    bits = []
+    lines = []
     mode = numerals(s)
     if mode in PICTURE_MODES:
-        bits.append("its page numbers are Arabic numerals (Word can't print pictures as page numbers)")
-    if pos == MIDDLE:
-        bits.append("they are centred at the bottom of the page (Word puts page numbers in the header or "
+        lines.append("its page numbers are Arabic numerals (Word can't print pictures as page numbers)")
+    if pos == CUSTOM:
+        lines.append("they are centred at the top of the page (Word puts page numbers in the header or footer, so "
+                    "not at a custom position)" if word_in_header(s) else
+                    "they are centred at the bottom of the page (Word puts page numbers in the header or footer, so "
+                    "not at a custom position)")
+    elif pos == MIDDLE:
+        lines.append("they are centred at the bottom of the page (Word puts page numbers in the header or "
                     "footer, so not halfway down the outside edge)")
     elif pos.endswith("outside"):
-        bits.append(f"they are centred at the {'top' if pos.startswith('Top') else 'bottom'} of the page "
-                    "(not on the outside edge)")
-    if not bits:
+        lines.append("they are centred at the top of the page (not on the outside edge)" if pos.startswith("Top")
+                    else "they are centred at the bottom of the page (not on the outside edge)")
+    if not lines:
         return None
-    return "Word document: " + "; ".join(bits) + ". The print PDF and the printing sheets have them as chosen."
+    return "Word document: " + "; ".join(lines) + ". The print PDF and the printing sheets have them as chosen."

@@ -1,0 +1,5173 @@
+{
+ "_defaults": {
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "split_mode": "Auto"
+  }
+ },
+ "action_merge": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "The Second Night",
+     true,
+     2,
+     "8d1656ff9945"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     2,
+     "f8cd75e41871"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4",
+     true,
+     2,
+     "3e1ff96842ce"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     true,
+     5,
+     "18be1f66c4d8"
+    ],
+    [
+     1,
+     "",
+     "Chapter 6",
+     true,
+     2,
+     "9d9ab47857f6"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheSecondNight4Chapter15Chapter46Chapter37Chapter62"
+   ],
+   "hash": "266b74be3606cec63435bf446984b239",
+   "pages": 7
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Six Chapters\n\nSix Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "action_move_up_down": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "The Second Night",
+     true,
+     2,
+     "8d1656ff9945"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     2,
+     "f8cd75e41871"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4",
+     true,
+     2,
+     "3e1ff96842ce"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     true,
+     2,
+     "1e9c2ec0cffe"
+    ],
+    [
+     1,
+     "",
+     "Chapter 5",
+     true,
+     2,
+     "b66612e075e9"
+    ],
+    [
+     1,
+     "",
+     "Chapter 6",
+     true,
+     2,
+     "9d9ab47857f6"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheSecondNight4Chapter15Chapter46Chapter37Chapter58Chapter62"
+   ],
+   "hash": "2cd04a2773cc47f45d268e5d27a1424a",
+   "pages": 8
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Six Chapters\n\nSix Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "action_rename": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     2,
+     "f8cd75e41871"
+    ],
+    [
+     1,
+     "",
+     "The Second Night",
+     true,
+     2,
+     "8d1656ff9945"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     true,
+     2,
+     "1e9c2ec0cffe"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4",
+     true,
+     2,
+     "3e1ff96842ce"
+    ],
+    [
+     1,
+     "",
+     "Chapter 5",
+     true,
+     2,
+     "b66612e075e9"
+    ],
+    [
+     1,
+     "",
+     "Chapter 6",
+     true,
+     2,
+     "9d9ab47857f6"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Chapter14TheSecondNight5Chapter36Chapter47Chapter58Chapter62"
+   ],
+   "hash": "094432b2cb44b88410107d3d9723efa0",
+   "pages": 8
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Six Chapters\n\nSix Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "action_skip": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     2,
+     "f8cd75e41871"
+    ],
+    [
+     1,
+     "",
+     "The Second Night",
+     true,
+     2,
+     "8d1656ff9945"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     false,
+     2,
+     "1e9c2ec0cffe"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4",
+     true,
+     2,
+     "3e1ff96842ce"
+    ],
+    [
+     1,
+     "",
+     "Chapter 5",
+     true,
+     2,
+     "b66612e075e9"
+    ],
+    [
+     1,
+     "",
+     "Chapter 6",
+     true,
+     2,
+     "9d9ab47857f6"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Chapter14TheSecondNight5Chapter46Chapter57Chapter62"
+   ],
+   "hash": "8db5b04790a212b6b17be4a58d521922",
+   "pages": 7
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Six Chapters\n\nSix Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "action_skip_two": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "The Second Night",
+     true,
+     2,
+     "8d1656ff9945"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1",
+     false,
+     2,
+     "f8cd75e41871"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4",
+     true,
+     2,
+     "3e1ff96842ce"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     false,
+     5,
+     "18be1f66c4d8"
+    ],
+    [
+     1,
+     "",
+     "Chapter 6",
+     true,
+     2,
+     "9d9ab47857f6"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheSecondNight4Chapter45Chapter62"
+   ],
+   "hash": "71d9865bfb8e3f5b446bfac61ff17e95",
+   "pages": 5
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Six Chapters\n\nSix Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "action_undo_all": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     2,
+     "f8cd75e41871"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2",
+     true,
+     2,
+     "8d1656ff9945"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     true,
+     2,
+     "1e9c2ec0cffe"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4",
+     true,
+     2,
+     "3e1ff96842ce"
+    ],
+    [
+     1,
+     "",
+     "Chapter 5",
+     true,
+     2,
+     "b66612e075e9"
+    ],
+    [
+     1,
+     "",
+     "Chapter 6",
+     true,
+     2,
+     "9d9ab47857f6"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Chapter14Chapter25Chapter36Chapter47Chapter58Chapter62"
+   ],
+   "hash": "d47418def34b524987a3b6d2ae944523",
+   "pages": 8
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Six Chapters\n\nSix Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "contents_cancel_keeps_before": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     2,
+     "17c4076551b0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER II. THE WALL",
+     true,
+     2,
+     "37f8af11b563"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     2,
+     "9f2af1051b7e"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VI. THE KEEPER",
+     true,
+     2,
+     "6a8de3a1fa29"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheLampIsLit7ChapterII.theWall7ChapterV.theGulls6ChapterIV.theBoats8ChapterVI.theKeeper9ChapterVII.Night30AMapoftheCoast10ChapterVIII.Morning11ChapterIX.theLetter12ChapterX.theBell13ChapterXI.Fog14ChapterXII.HomeAgain2"
+   ],
+   "hash": "ff49da0d543f4242f4fe1c11850575b4",
+   "pages": 14
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": "The Lamp Is Lit",
+    "uid": "chapter 0"
+   },
+   {
+    "level": null,
+    "page": "7",
+    "show": true,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 2"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 4"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   },
+   {
+    "level": 1,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 5"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 6"
+   },
+   {
+    "custom": true,
+    "level": 0,
+    "page": "30",
+    "show": true,
+    "title": "A Map of the Coast",
+    "uid": "-"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 7"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 8"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 9"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 10"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 11"
+   }
+  ]
+ },
+ "contents_edits": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     2,
+     "17c4076551b0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER II. THE WALL",
+     true,
+     2,
+     "37f8af11b563"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     2,
+     "9f2af1051b7e"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VI. THE KEEPER",
+     true,
+     2,
+     "6a8de3a1fa29"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheLampIsLit7ChapterII.theWall7ChapterV.theGulls6ChapterIV.theBoats8ChapterVI.theKeeper9ChapterVII.Night30AMapoftheCoast10ChapterVIII.Morning11ChapterIX.theLetter12ChapterX.theBell13ChapterXI.Fog14ChapterXII.HomeAgain2"
+   ],
+   "hash": "ff49da0d543f4242f4fe1c11850575b4",
+   "pages": 14
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": "The Lamp Is Lit",
+    "uid": "chapter 0"
+   },
+   {
+    "level": null,
+    "page": "7",
+    "show": true,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 2"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 4"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   },
+   {
+    "level": 1,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 5"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 6"
+   },
+   {
+    "custom": true,
+    "level": 0,
+    "page": "30",
+    "show": true,
+    "title": "A Map of the Coast",
+    "uid": "-"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 7"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 8"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 9"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 10"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 11"
+   }
+  ]
+ },
+ "contents_follow_merge": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     5,
+     "b8fc202449c2"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     2,
+     "9f2af1051b7e"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VI. THE KEEPER",
+     true,
+     2,
+     "6a8de3a1fa29"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS7TheLampIsLit6ChapterVI.theKeeper5ChapterIV.theBoats7ChapterV.theGulls8ChapterVII.Night9ChapterVIII.Morning10ChapterIX.theLetter11ChapterX.theBell12ChapterXI.Fog13ChapterXII.HomeAgain2"
+   ],
+   "hash": "91cb426cd3c3a9faf2b571bf91fd72ae",
+   "pages": 13
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "7",
+    "show": true,
+    "title": "The Lamp Is Lit",
+    "uid": "chapter 0"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": 1,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 2"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 4"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 5"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 6"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 7"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 8"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 9"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 10"
+   }
+  ]
+ },
+ "contents_follow_move": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     2,
+     "17c4076551b0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER II. THE WALL",
+     true,
+     2,
+     "37f8af11b563"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     2,
+     "9f2af1051b7e"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VI. THE KEEPER",
+     true,
+     2,
+     "6a8de3a1fa29"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheLampIsLit7ChapterII.theWall7ChapterVI.theKeeper6ChapterIV.theBoats8ChapterV.theGulls9ChapterVII.Night10ChapterVIII.Morning11ChapterIX.theLetter12ChapterX.theBell13ChapterXI.Fog14ChapterXII.HomeAgain2"
+   ],
+   "hash": "204768d0532a9b98f2922922cd9db445",
+   "pages": 14
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": "The Lamp Is Lit",
+    "uid": "chapter 0"
+   },
+   {
+    "level": null,
+    "page": "7",
+    "show": true,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 2"
+   },
+   {
+    "level": 1,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 4"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 5"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 6"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 7"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 8"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 9"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 10"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 11"
+   }
+  ]
+ },
+ "contents_follow_skip": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     2,
+     "17c4076551b0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER II. THE WALL",
+     true,
+     2,
+     "37f8af11b563"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     2,
+     "9f2af1051b7e"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VI. THE KEEPER",
+     true,
+     2,
+     "6a8de3a1fa29"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     false,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheLampIsLit7ChapterII.theWall7ChapterVI.theKeeper6ChapterIV.theBoats8ChapterV.theGulls9ChapterVII.Night10ChapterVIII.Morning11ChapterX.theBell12ChapterXI.Fog13ChapterXII.HomeAgain2"
+   ],
+   "hash": "91fe79f9e76d929c3c06595a9f0bbddf",
+   "pages": 13
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": "The Lamp Is Lit",
+    "uid": "chapter 0"
+   },
+   {
+    "level": null,
+    "page": "7",
+    "show": true,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 2"
+   },
+   {
+    "level": 1,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 4"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 5"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 6"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 7"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 8"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 9"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 10"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 11"
+   }
+  ]
+ },
+ "contents_forty_excluded_reordered": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     2,
+     "fc3adb1815ff"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2",
+     true,
+     2,
+     "8975ea66b4b2"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     true,
+     2,
+     "2cb8a772bbaa"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4",
+     true,
+     2,
+     "c203101593df"
+    ],
+    [
+     1,
+     "",
+     "Chapter 5",
+     true,
+     2,
+     "3629ecb797af"
+    ],
+    [
+     1,
+     "",
+     "Chapter 7",
+     true,
+     2,
+     "25a5fb7b9e3e"
+    ],
+    [
+     1,
+     "",
+     "Chapter 6",
+     true,
+     2,
+     "bfbb4d3bfba3"
+    ],
+    [
+     1,
+     "",
+     "Chapter 8",
+     true,
+     2,
+     "d934b8216f1d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 9",
+     true,
+     2,
+     "db465b326d4d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 10",
+     true,
+     2,
+     "726b0153e1c5"
+    ],
+    [
+     1,
+     "",
+     "Chapter 11",
+     true,
+     2,
+     "76149f2b109a"
+    ],
+    [
+     1,
+     "",
+     "Chapter 12",
+     true,
+     2,
+     "bc6aa96540bd"
+    ],
+    [
+     1,
+     "",
+     "Chapter 13",
+     true,
+     2,
+     "6eb5fddf54cb"
+    ],
+    [
+     1,
+     "",
+     "Chapter 14",
+     true,
+     2,
+     "1830d22864b0"
+    ],
+    [
+     1,
+     "",
+     "Chapter 15",
+     true,
+     2,
+     "51b935802354"
+    ],
+    [
+     1,
+     "",
+     "Chapter 16",
+     true,
+     2,
+     "298f5db8f11f"
+    ],
+    [
+     1,
+     "",
+     "Chapter 17",
+     true,
+     2,
+     "04da7d21d976"
+    ],
+    [
+     1,
+     "",
+     "Chapter 18",
+     true,
+     2,
+     "40e253ea31c8"
+    ],
+    [
+     1,
+     "",
+     "Chapter 19",
+     true,
+     2,
+     "cfbe9db1428b"
+    ],
+    [
+     1,
+     "",
+     "Chapter 20",
+     true,
+     2,
+     "dd70bcb611cf"
+    ],
+    [
+     1,
+     "",
+     "Chapter 21",
+     true,
+     2,
+     "ebfddad07e3b"
+    ],
+    [
+     1,
+     "",
+     "Chapter 22",
+     true,
+     2,
+     "74de8a9ab5a7"
+    ],
+    [
+     1,
+     "",
+     "Chapter 23",
+     true,
+     2,
+     "5574d230039f"
+    ],
+    [
+     1,
+     "",
+     "Chapter 24",
+     true,
+     2,
+     "2bf105d09ed0"
+    ],
+    [
+     1,
+     "",
+     "Chapter 25",
+     true,
+     2,
+     "e3b93b49e630"
+    ],
+    [
+     1,
+     "",
+     "Chapter 26",
+     true,
+     2,
+     "bd4914ea6a21"
+    ],
+    [
+     1,
+     "",
+     "Chapter 27",
+     true,
+     2,
+     "f09529b5c2d0"
+    ],
+    [
+     1,
+     "",
+     "Chapter 28",
+     true,
+     2,
+     "fc3adb1815ff"
+    ],
+    [
+     1,
+     "",
+     "Chapter 29",
+     true,
+     2,
+     "8975ea66b4b2"
+    ],
+    [
+     1,
+     "",
+     "Chapter 30",
+     true,
+     2,
+     "2cb8a772bbaa"
+    ],
+    [
+     1,
+     "",
+     "Chapter 31",
+     false,
+     2,
+     "c203101593df"
+    ],
+    [
+     1,
+     "",
+     "Chapter 32",
+     true,
+     2,
+     "3629ecb797af"
+    ],
+    [
+     1,
+     "",
+     "Chapter 33",
+     true,
+     2,
+     "bfbb4d3bfba3"
+    ],
+    [
+     1,
+     "",
+     "Chapter 34",
+     true,
+     2,
+     "25a5fb7b9e3e"
+    ],
+    [
+     1,
+     "",
+     "Chapter 35",
+     true,
+     2,
+     "d934b8216f1d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 36",
+     true,
+     2,
+     "db465b326d4d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 37",
+     true,
+     2,
+     "726b0153e1c5"
+    ],
+    [
+     1,
+     "",
+     "Chapter 38",
+     true,
+     2,
+     "76149f2b109a"
+    ],
+    [
+     1,
+     "",
+     "Chapter 39",
+     true,
+     2,
+     "bc6aa96540bd"
+    ],
+    [
+     1,
+     "",
+     "Chapter 40",
+     true,
+     2,
+     "6eb5fddf54cb"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS4Chapter15Chapter26Chapter37Chapter48Chapter59Chapter710Chapter611Chapter812Chapter913Chapter1017Chapter1418Chapter1519Chapter1620Chapter1721Chapter1822Chapter19100Chapter2024Chapter2125Chapter2226Chapter2327Chapter2428Chapter2529Chapter2630Chapter2731Chapter282"
+   ],
+   "hash": "51e854285ff1a06eee262e54c4b5ddcc",
+   "pages": 42
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Forty Chapters\n\nForty Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 0"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 2"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 4"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 5"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 6"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 7"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 8"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 9"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 10"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 11"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 12"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 13"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 14"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 15"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 16"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 17"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 18"
+   },
+   {
+    "level": null,
+    "page": "100",
+    "show": true,
+    "title": null,
+    "uid": "chapter 19"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 20"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 21"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 22"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 23"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 24"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 25"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 26"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 27"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 28"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 29"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 30"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 31"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 32"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 33"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 34"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 35"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 36"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 37"
+   },
+   {
+    "level": null,
+    "page": "200",
+    "show": true,
+    "title": null,
+    "uid": "chapter 38"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 39"
+   }
+  ]
+ },
+ "contents_forty_typed_hidden": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     2,
+     "fc3adb1815ff"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2",
+     true,
+     2,
+     "8975ea66b4b2"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     true,
+     2,
+     "2cb8a772bbaa"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4",
+     true,
+     2,
+     "c203101593df"
+    ],
+    [
+     1,
+     "",
+     "Chapter 5",
+     true,
+     2,
+     "3629ecb797af"
+    ],
+    [
+     1,
+     "",
+     "Chapter 6",
+     true,
+     2,
+     "bfbb4d3bfba3"
+    ],
+    [
+     1,
+     "",
+     "Chapter 7",
+     true,
+     2,
+     "25a5fb7b9e3e"
+    ],
+    [
+     1,
+     "",
+     "Chapter 8",
+     true,
+     2,
+     "d934b8216f1d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 9",
+     true,
+     2,
+     "db465b326d4d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 10",
+     true,
+     2,
+     "726b0153e1c5"
+    ],
+    [
+     1,
+     "",
+     "Chapter 11",
+     true,
+     2,
+     "76149f2b109a"
+    ],
+    [
+     1,
+     "",
+     "Chapter 12",
+     true,
+     2,
+     "bc6aa96540bd"
+    ],
+    [
+     1,
+     "",
+     "Chapter 13",
+     true,
+     2,
+     "6eb5fddf54cb"
+    ],
+    [
+     1,
+     "",
+     "Chapter 14",
+     true,
+     2,
+     "1830d22864b0"
+    ],
+    [
+     1,
+     "",
+     "Chapter 15",
+     true,
+     2,
+     "51b935802354"
+    ],
+    [
+     1,
+     "",
+     "Chapter 16",
+     true,
+     2,
+     "298f5db8f11f"
+    ],
+    [
+     1,
+     "",
+     "Chapter 17",
+     true,
+     2,
+     "04da7d21d976"
+    ],
+    [
+     1,
+     "",
+     "Chapter 18",
+     true,
+     2,
+     "40e253ea31c8"
+    ],
+    [
+     1,
+     "",
+     "Chapter 19",
+     true,
+     2,
+     "cfbe9db1428b"
+    ],
+    [
+     1,
+     "",
+     "Chapter 20",
+     true,
+     2,
+     "dd70bcb611cf"
+    ],
+    [
+     1,
+     "",
+     "Chapter 21",
+     true,
+     2,
+     "ebfddad07e3b"
+    ],
+    [
+     1,
+     "",
+     "Chapter 22",
+     true,
+     2,
+     "74de8a9ab5a7"
+    ],
+    [
+     1,
+     "",
+     "Chapter 23",
+     true,
+     2,
+     "5574d230039f"
+    ],
+    [
+     1,
+     "",
+     "Chapter 24",
+     true,
+     2,
+     "2bf105d09ed0"
+    ],
+    [
+     1,
+     "",
+     "Chapter 25",
+     true,
+     2,
+     "e3b93b49e630"
+    ],
+    [
+     1,
+     "",
+     "Chapter 26",
+     true,
+     2,
+     "bd4914ea6a21"
+    ],
+    [
+     1,
+     "",
+     "Chapter 27",
+     true,
+     2,
+     "f09529b5c2d0"
+    ],
+    [
+     1,
+     "",
+     "Chapter 28",
+     true,
+     2,
+     "fc3adb1815ff"
+    ],
+    [
+     1,
+     "",
+     "Chapter 29",
+     true,
+     2,
+     "8975ea66b4b2"
+    ],
+    [
+     1,
+     "",
+     "Chapter 30",
+     true,
+     2,
+     "2cb8a772bbaa"
+    ],
+    [
+     1,
+     "",
+     "Chapter 31",
+     true,
+     2,
+     "c203101593df"
+    ],
+    [
+     1,
+     "",
+     "Chapter 32",
+     true,
+     2,
+     "3629ecb797af"
+    ],
+    [
+     1,
+     "",
+     "Chapter 33",
+     true,
+     2,
+     "bfbb4d3bfba3"
+    ],
+    [
+     1,
+     "",
+     "Chapter 34",
+     true,
+     2,
+     "25a5fb7b9e3e"
+    ],
+    [
+     1,
+     "",
+     "Chapter 35",
+     true,
+     2,
+     "d934b8216f1d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 36",
+     true,
+     2,
+     "db465b326d4d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 37",
+     true,
+     2,
+     "726b0153e1c5"
+    ],
+    [
+     1,
+     "",
+     "Chapter 38",
+     true,
+     2,
+     "76149f2b109a"
+    ],
+    [
+     1,
+     "",
+     "Chapter 39",
+     true,
+     2,
+     "bc6aa96540bd"
+    ],
+    [
+     1,
+     "",
+     "Chapter 40",
+     true,
+     2,
+     "6eb5fddf54cb"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS4Chapter15Chapter26Chapter37Chapter48Chapter59Chapter610Chapter711Chapter812Chapter913Chapter1017Chapter1418Chapter1519Chapter1620Chapter1721Chapter1822Chapter19100Chapter2024Chapter2125Chapter2226Chapter2327Chapter2428Chapter2529Chapter2630Chapter2731Chapter282"
+   ],
+   "hash": "bcc751d9560e79803539712040d06c38",
+   "pages": 43
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Forty Chapters\n\nForty Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 0"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 2"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 4"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 5"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 6"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 7"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 8"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 9"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 10"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 11"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 12"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 13"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 14"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 15"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 16"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 17"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 18"
+   },
+   {
+    "level": null,
+    "page": "100",
+    "show": true,
+    "title": null,
+    "uid": "chapter 19"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 20"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 21"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 22"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 23"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 24"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 25"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 26"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 27"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 28"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 29"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 30"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 31"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 32"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 33"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 34"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 35"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 36"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 37"
+   },
+   {
+    "level": null,
+    "page": "200",
+    "show": true,
+    "title": null,
+    "uid": "chapter 38"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 39"
+   }
+  ]
+ },
+ "contents_merge_choose_number": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     5,
+     "b8fc202449c2"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     5,
+     "5b392a2274d6"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS7TheLampIsLit11ChapterIV.theBoats6ChapterV.theGulls7ChapterVII.Night8ChapterVIII.Morning9ChapterIX.theLetter10ChapterX.theBell11ChapterXI.Fog12ChapterXII.HomeAgain2"
+   ],
+   "hash": "b18a79212e536d27ce7ce56fe1dedcce",
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "7",
+    "show": true,
+    "title": "The Lamp Is Lit",
+    "uid": "chapter 0"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "11",
+    "show": true,
+    "title": null,
+    "uid": "chapter 2"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 4"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 5"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 6"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 7"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 8"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 9"
+   }
+  ]
+ },
+ "contents_remove_custom": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     2,
+     "17c4076551b0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER II. THE WALL",
+     true,
+     2,
+     "37f8af11b563"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     2,
+     "9f2af1051b7e"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VI. THE KEEPER",
+     true,
+     2,
+     "6a8de3a1fa29"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheLampIsLit7ChapterII.theWall7ChapterV.theGulls6ChapterIV.theBoats8ChapterVI.theKeeper9ChapterVII.Night10ChapterVIII.Morning11ChapterIX.theLetter12ChapterX.theBell13ChapterXI.Fog14ChapterXII.HomeAgain2"
+   ],
+   "hash": "da9b7687f24f58a4257e3709a3093867",
+   "pages": 14
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": "The Lamp Is Lit",
+    "uid": "chapter 0"
+   },
+   {
+    "level": null,
+    "page": "7",
+    "show": true,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": false,
+    "title": null,
+    "uid": "chapter 2"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 4"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   },
+   {
+    "level": 1,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 5"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 6"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 7"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 8"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 9"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 10"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 11"
+   }
+  ]
+ },
+ "contents_roman_front_matter": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     5,
+     "b8fc202449c2"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     5,
+     "5b392a2274d6"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS1ChapterI.theLamp2ChapterIII.theStorm3ChapterIV.theBoats4ChapterV.theGulls5ChapterVII.Night6ChapterVIII.Morning7ChapterIX.theLetter8ChapterX.theBell9ChapterXI.Fog10ChapterXII.HomeAgainii"
+   ],
+   "hash": "e6aa24e3d5ea864932953b15dae8d54f",
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Roman front matter, 1 on first chapter",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "contents_start_at_first_chapter": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     5,
+     "b8fc202449c2"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     5,
+     "5b392a2274d6"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS1ChapterI.theLamp2ChapterIII.theStorm3ChapterIV.theBoats4ChapterV.theGulls5ChapterVII.Night6ChapterVIII.Morning7ChapterIX.theLetter8ChapterX.theBell9ChapterXI.Fog10ChapterXII.HomeAgain"
+   ],
+   "hash": "e4fd844295189c832b31f25f3422c064",
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Start at 1 on first chapter",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "contents_undo_all": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     5,
+     "b8fc202449c2"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     5,
+     "5b392a2274d6"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3ChapterI.theLamp4ChapterIII.theStorm5ChapterIV.theBoats6ChapterV.theGulls7ChapterVII.Night8ChapterVIII.Morning9ChapterIX.theLetter10ChapterX.theBell11ChapterXI.Fog12ChapterXII.HomeAgain2"
+   ],
+   "hash": "b0cb6350988347f84f7ec48bac5c0b72",
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_forty_auto": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     2,
+     "fc3adb1815ff"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2",
+     true,
+     2,
+     "8975ea66b4b2"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     true,
+     2,
+     "2cb8a772bbaa"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4",
+     true,
+     2,
+     "c203101593df"
+    ],
+    [
+     1,
+     "",
+     "Chapter 5",
+     true,
+     2,
+     "3629ecb797af"
+    ],
+    [
+     1,
+     "",
+     "Chapter 6",
+     true,
+     2,
+     "bfbb4d3bfba3"
+    ],
+    [
+     1,
+     "",
+     "Chapter 7",
+     true,
+     2,
+     "25a5fb7b9e3e"
+    ],
+    [
+     1,
+     "",
+     "Chapter 8",
+     true,
+     2,
+     "d934b8216f1d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 9",
+     true,
+     2,
+     "db465b326d4d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 10",
+     true,
+     2,
+     "726b0153e1c5"
+    ],
+    [
+     1,
+     "",
+     "Chapter 11",
+     true,
+     2,
+     "76149f2b109a"
+    ],
+    [
+     1,
+     "",
+     "Chapter 12",
+     true,
+     2,
+     "bc6aa96540bd"
+    ],
+    [
+     1,
+     "",
+     "Chapter 13",
+     true,
+     2,
+     "6eb5fddf54cb"
+    ],
+    [
+     1,
+     "",
+     "Chapter 14",
+     true,
+     2,
+     "1830d22864b0"
+    ],
+    [
+     1,
+     "",
+     "Chapter 15",
+     true,
+     2,
+     "51b935802354"
+    ],
+    [
+     1,
+     "",
+     "Chapter 16",
+     true,
+     2,
+     "298f5db8f11f"
+    ],
+    [
+     1,
+     "",
+     "Chapter 17",
+     true,
+     2,
+     "04da7d21d976"
+    ],
+    [
+     1,
+     "",
+     "Chapter 18",
+     true,
+     2,
+     "40e253ea31c8"
+    ],
+    [
+     1,
+     "",
+     "Chapter 19",
+     true,
+     2,
+     "cfbe9db1428b"
+    ],
+    [
+     1,
+     "",
+     "Chapter 20",
+     true,
+     2,
+     "dd70bcb611cf"
+    ],
+    [
+     1,
+     "",
+     "Chapter 21",
+     true,
+     2,
+     "ebfddad07e3b"
+    ],
+    [
+     1,
+     "",
+     "Chapter 22",
+     true,
+     2,
+     "74de8a9ab5a7"
+    ],
+    [
+     1,
+     "",
+     "Chapter 23",
+     true,
+     2,
+     "5574d230039f"
+    ],
+    [
+     1,
+     "",
+     "Chapter 24",
+     true,
+     2,
+     "2bf105d09ed0"
+    ],
+    [
+     1,
+     "",
+     "Chapter 25",
+     true,
+     2,
+     "e3b93b49e630"
+    ],
+    [
+     1,
+     "",
+     "Chapter 26",
+     true,
+     2,
+     "bd4914ea6a21"
+    ],
+    [
+     1,
+     "",
+     "Chapter 27",
+     true,
+     2,
+     "f09529b5c2d0"
+    ],
+    [
+     1,
+     "",
+     "Chapter 28",
+     true,
+     2,
+     "fc3adb1815ff"
+    ],
+    [
+     1,
+     "",
+     "Chapter 29",
+     true,
+     2,
+     "8975ea66b4b2"
+    ],
+    [
+     1,
+     "",
+     "Chapter 30",
+     true,
+     2,
+     "2cb8a772bbaa"
+    ],
+    [
+     1,
+     "",
+     "Chapter 31",
+     true,
+     2,
+     "c203101593df"
+    ],
+    [
+     1,
+     "",
+     "Chapter 32",
+     true,
+     2,
+     "3629ecb797af"
+    ],
+    [
+     1,
+     "",
+     "Chapter 33",
+     true,
+     2,
+     "bfbb4d3bfba3"
+    ],
+    [
+     1,
+     "",
+     "Chapter 34",
+     true,
+     2,
+     "25a5fb7b9e3e"
+    ],
+    [
+     1,
+     "",
+     "Chapter 35",
+     true,
+     2,
+     "d934b8216f1d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 36",
+     true,
+     2,
+     "db465b326d4d"
+    ],
+    [
+     1,
+     "",
+     "Chapter 37",
+     true,
+     2,
+     "726b0153e1c5"
+    ],
+    [
+     1,
+     "",
+     "Chapter 38",
+     true,
+     2,
+     "76149f2b109a"
+    ],
+    [
+     1,
+     "",
+     "Chapter 39",
+     true,
+     2,
+     "bc6aa96540bd"
+    ],
+    [
+     1,
+     "",
+     "Chapter 40",
+     true,
+     2,
+     "6eb5fddf54cb"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS4Chapter15Chapter26Chapter37Chapter48Chapter59Chapter610Chapter711Chapter812Chapter913Chapter1014Chapter1115Chapter1216Chapter1317Chapter1418Chapter1519Chapter1620Chapter1721Chapter1822Chapter1923Chapter2024Chapter2125Chapter2226Chapter2327Chapter2428Chapter252"
+   ],
+   "hash": "46ce0720de28a387291d5c5677688100",
+   "pages": 43
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Forty Chapters\n\nForty Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_levels_auto": {
+  "book": {
+   "chapters": [
+    [
+     0,
+     "",
+     "Part 1",
+     true,
+     0,
+     "d75171398898"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1.1",
+     true,
+     3,
+     "a7148c2b3550"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1.2",
+     true,
+     3,
+     "923e7ebfa130"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1.3",
+     true,
+     3,
+     "243747a105d2"
+    ],
+    [
+     0,
+     "",
+     "Part 2",
+     true,
+     0,
+     "d75171398898"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2.1",
+     true,
+     3,
+     "6f8cfa7c01ed"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2.2",
+     true,
+     3,
+     "584efd9b9b06"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2.3",
+     true,
+     3,
+     "c4e7ed3d554f"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Part14Chapter1.15Chapter1.26Chapter1.37Part28Chapter2.19Chapter2.210Chapter2.32"
+   ],
+   "hash": "e9e61c48c891f61ae82fe79589d3c499",
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Heading Levels\n\nHeading Levels - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_levels_heading1": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Part 1",
+     true,
+     12,
+     "f60eaad03ec7"
+    ],
+    [
+     1,
+     "",
+     "Part 2",
+     true,
+     12,
+     "6451144682c7"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Part14Part22"
+   ],
+   "hash": "336999624a44fa33afddb700200dd3c3",
+   "pages": 4
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Heading Levels\n\nHeading Levels - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Heading level 1",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_levels_heading2": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Chapter 1.1",
+     true,
+     3,
+     "a7148c2b3550"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1.2",
+     true,
+     3,
+     "923e7ebfa130"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1.3",
+     true,
+     4,
+     "446507fc5eb7"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2.1",
+     true,
+     3,
+     "6f8cfa7c01ed"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2.2",
+     true,
+     3,
+     "584efd9b9b06"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2.3",
+     true,
+     3,
+     "c4e7ed3d554f"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Chapter1.14Chapter1.25Chapter1.36Chapter2.17Chapter2.28Chapter2.32"
+   ],
+   "hash": "442ea8a55392761fb40e529a33810529",
+   "pages": 8
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Heading Levels\n\nHeading Levels - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Heading level 2",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_levels_heading3": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Scene 1a",
+     true,
+     3,
+     "70f20faf9d1a"
+    ],
+    [
+     1,
+     "",
+     "Scene 2a",
+     true,
+     3,
+     "7b01580bfcbc"
+    ],
+    [
+     1,
+     "",
+     "Scene 3a",
+     true,
+     4,
+     "5def46e565f3"
+    ],
+    [
+     1,
+     "",
+     "Scene 1a",
+     true,
+     3,
+     "518d3a9f3bee"
+    ],
+    [
+     1,
+     "",
+     "Scene 2a",
+     true,
+     3,
+     "059dbc2897f6"
+    ],
+    [
+     1,
+     "",
+     "Scene 3a",
+     true,
+     1,
+     "640e4088f6c0"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Scene1A4Scene2A5Scene3A6Scene1A7Scene2A8Scene3A2"
+   ],
+   "hash": "a8a80f532ac6d117159e705b43a85727",
+   "pages": 8
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Heading Levels\n\nHeading Levels - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Heading level 3",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_long_auto": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Chapter 1: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters",
+     true,
+     2,
+     "34e7495e2336"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters Continued",
+     true,
+     2,
+     "b3ae5742eafe"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters ContinuedContinued",
+     true,
+     2,
+     "260ed2b37cb3"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters ContinuedContinuedContinued",
+     true,
+     2,
+     "19a20bb8ad48"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Chapter1:theRemarkableandHithertoUntoldHistoryoftheLighthouseKeeper'sDaughterandtheLongWinterofEighteenHundredandEighty-Four,asToldbyHerselfinLetters4Chapter2:theRemarkableandHithertoUntoldHistoryoftheLighthouseKeeper'sDaughterandtheLongWinterofEighteenHundredandEighty-Four,asToldbyHerselfinLettersContinued5Chapter3:theRemarkableandHithertoUntoldHistoryoftheLighthouseKeeper'sDaughterandtheLongWinterofEighteenHundredandEighty-Four,asToldbyHerselfinLettersContinuedcontinued6Chapter4:theRemarkableandHithertoUntoldHistoryoftheLighthouseKeeper'sDaughterandtheLongWinterofEighteenHundredandEighty-Four,asToldbyHerselfinLettersContinuedcontinuedcontinued2"
+   ],
+   "hash": "08d65b335980be7baf3d1ec9bab18f35",
+   "pages": 6
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Long Titles\n\nLong Titles - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_pattern_auto": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Book 1 - Spring",
+     true,
+     2,
+     "6d3d8c6c19e0"
+    ],
+    [
+     1,
+     "",
+     "Book 2 - Summer",
+     true,
+     2,
+     "faaa59445615"
+    ],
+    [
+     1,
+     "",
+     "Book 3 - Autumn",
+     true,
+     2,
+     "aa50719b925e"
+    ],
+    [
+     1,
+     "",
+     "Book 4 - Winter",
+     true,
+     2,
+     "6e068f5e4ba0"
+    ],
+    [
+     1,
+     "",
+     "Book 5 - The Year After",
+     true,
+     2,
+     "b3bd74a04292"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Book1-Spring4Book2-Summer5Book3-Autumn6Book4-Winter7Book5-theYearAfter2"
+   ],
+   "hash": "f1aa8898965c131b586b2f8a56a516ac",
+   "pages": 7
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Custom Pattern\n\nCustom Pattern - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_pattern_custom": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Book 1 - Spring",
+     true,
+     2,
+     "6d3d8c6c19e0"
+    ],
+    [
+     1,
+     "",
+     "Book 2 - Summer",
+     true,
+     2,
+     "faaa59445615"
+    ],
+    [
+     1,
+     "",
+     "Book 3 - Autumn",
+     true,
+     2,
+     "aa50719b925e"
+    ],
+    [
+     1,
+     "",
+     "Book 4 - Winter",
+     true,
+     2,
+     "6e068f5e4ba0"
+    ],
+    [
+     1,
+     "",
+     "Book 5 - The Year After",
+     true,
+     2,
+     "b3bd74a04292"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Book1-Spring4Book2-Summer5Book3-Autumn6Book4-Winter7Book5-theYearAfter2"
+   ],
+   "hash": "f1aa8898965c131b586b2f8a56a516ac",
+   "pages": 7
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Custom Pattern\n\nCustom Pattern - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "^Book \\d+",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Custom pattern",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_roman_auto": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     2,
+     "17c4076551b0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER II. THE WALL",
+     true,
+     2,
+     "37f8af11b563"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     2,
+     "9f2af1051b7e"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VI. THE KEEPER",
+     true,
+     2,
+     "6a8de3a1fa29"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3ChapterI.theLamp4ChapterII.theWall5ChapterIII.theStorm6ChapterIV.theBoats7ChapterV.theGulls8ChapterVI.theKeeper9ChapterVII.Night10ChapterVIII.Morning11ChapterIX.theLetter12ChapterX.theBell13ChapterXI.Fog14ChapterXII.HomeAgain2"
+   ],
+   "hash": "7496ca54f0039dd030a2685d9f7ffd8e",
+   "pages": 14
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_roman_each_line": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER I. THE LAMP",
+     true,
+     2,
+     "17c4076551b0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER II. THE WALL",
+     true,
+     2,
+     "37f8af11b563"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER III. THE STORM",
+     true,
+     2,
+     "27f48a1b6046"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IV. THE BOATS",
+     true,
+     2,
+     "9f2af1051b7e"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER V. THE GULLS",
+     true,
+     2,
+     "6f4a2995e2f0"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VI. THE KEEPER",
+     true,
+     2,
+     "6a8de3a1fa29"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VII. NIGHT",
+     true,
+     2,
+     "4cee362712e5"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER VIII. MORNING",
+     true,
+     2,
+     "28ced404c88b"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER IX. THE LETTER",
+     true,
+     2,
+     "7c7560f140c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER X. THE BELL",
+     true,
+     2,
+     "496c0b3471c9"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XI. FOG",
+     true,
+     2,
+     "6f69e0346c58"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER XII. HOME AGAIN",
+     true,
+     2,
+     "c4dca1525e8d"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3ChapterI.theLamp4ChapterII.theWall5ChapterIII.theStorm6ChapterIV.theBoats7ChapterV.theGulls8ChapterVI.theKeeper9ChapterVII.Night10ChapterVIII.Morning11ChapterIX.theLetter12ChapterX.theBell13ChapterXI.Fog14ChapterXII.HomeAgain2"
+   ],
+   "hash": "7496ca54f0039dd030a2685d9f7ffd8e",
+   "pages": 14
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Roman Chapters\n\nRoman Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Each line is a paragraph",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_untitled_auto": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "The First Night",
+     true,
+     4,
+     "0c011000694f"
+    ],
+    [
+     1,
+     "",
+     "The Third Night",
+     true,
+     3,
+     "0e710b5c5720"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheFirstNight4TheThirdNight2"
+   ],
+   "hash": "ca9830cd40a5178e797afc1d7058f378",
+   "pages": 4
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Untitled Chapters\n\nUntitled Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_unusual_auto": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Prologue",
+     true,
+     1,
+     "387c53c6d974"
+    ],
+    [
+     0,
+     "",
+     "Part One",
+     true,
+     0,
+     "d75171398898"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     1,
+     "9f9e33d953a9"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2",
+     true,
+     1,
+     "7f4d3e85fef6"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     true,
+     1,
+     "61d40b1d8904"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3 (continued)",
+     true,
+     1,
+     "ce32ec128002"
+    ],
+    [
+     0,
+     "",
+     "PART TWO",
+     true,
+     0,
+     "d75171398898"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER FOUR",
+     true,
+     3,
+     "fbb0cb3cf130"
+    ],
+    [
+     1,
+     "",
+     "Chapter 5",
+     true,
+     1,
+     "956ecadefeac"
+    ],
+    [
+     1,
+     "",
+     "Epilogue",
+     true,
+     1,
+     "80c8bb19eca5"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Prologue4PartOne5Chapter16Chapter27Chapter38Chapter3(Continued)9PartTwo10ChapterFour11Chapter512Epilogue2"
+   ],
+   "hash": "d83f58aefcc88f9e828edc036c1469df",
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Unusual Boundaries\n\nUnusual Boundaries - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_unusual_mode1": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Prologue",
+     true,
+     1,
+     "387c53c6d974"
+    ],
+    [
+     0,
+     "",
+     "Part One",
+     true,
+     0,
+     "d75171398898"
+    ],
+    [
+     1,
+     "",
+     "Chapter 1",
+     true,
+     1,
+     "9f9e33d953a9"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2",
+     true,
+     1,
+     "7f4d3e85fef6"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3",
+     true,
+     1,
+     "61d40b1d8904"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3 (continued)",
+     true,
+     1,
+     "ce32ec128002"
+    ],
+    [
+     0,
+     "",
+     "PART TWO",
+     true,
+     0,
+     "d75171398898"
+    ],
+    [
+     1,
+     "",
+     "CHAPTER FOUR",
+     true,
+     3,
+     "fbb0cb3cf130"
+    ],
+    [
+     1,
+     "",
+     "Chapter 5",
+     true,
+     1,
+     "956ecadefeac"
+    ],
+    [
+     1,
+     "",
+     "Epilogue",
+     true,
+     1,
+     "80c8bb19eca5"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3Prologue4PartOne5Chapter16Chapter27Chapter38Chapter3(Continued)9PartTwo10ChapterFour11Chapter512Epilogue2"
+   ],
+   "hash": "d83f58aefcc88f9e828edc036c1469df",
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Unusual Boundaries\n\nUnusual Boundaries - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Chapter / Part lines",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_unusual_mode2": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Unusual Boundaries",
+     true,
+     20,
+     "4f8125acd4a4"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3UnusualBoundaries2"
+   ],
+   "hash": "5fb2c4e7d16a2b23891021d84cc9005c",
+   "pages": 4
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Unusual Boundaries\n\nUnusual Boundaries - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Markdown # headings",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_unusual_mode3": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "CHAPTER FOUR",
+     true,
+     1,
+     "6c2312dbf09d"
+    ],
+    [
+     1,
+     "",
+     "A LINE IN CAPITALS",
+     true,
+     5,
+     "5e6e9c85c62a"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3ChapterFour4ALineinCapitals2"
+   ],
+   "hash": "4c08ead072363bd2b5dc1a304e529828",
+   "pages": 4
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Unusual Boundaries\n\nUnusual Boundaries - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "ALL-CAPS lines",
+   "toc": true
+  },
+  "toc": []
+ },
+ "detect_unusual_no_chapters": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "Unusual Boundaries",
+     true,
+     20,
+     "4f8125acd4a4"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": false,
+  "pdf": {
+   "contents": [
+    "CONTENTS3UnusualBoundaries2"
+   ],
+   "hash": "5fb2c4e7d16a2b23891021d84cc9005c",
+   "pages": 4
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Unusual Boundaries\n\nUnusual Boundaries - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "No chapters",
+   "toc": true
+  },
+  "toc": []
+ },
+ "project_before_save": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "The Box of Letters",
+     true,
+     2,
+     "34e7495e2336"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters Continued",
+     true,
+     2,
+     "b3ae5742eafe"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters ContinuedContinued",
+     false,
+     2,
+     "260ed2b37cb3"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters ContinuedContinuedContinued",
+     true,
+     2,
+     "19a20bb8ad48"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheBoxofLettersAnAfterword5Chapter2:theRemarkableandHithertoUntoldHistoryoftheLighthouseKeeper'sDaughterandtheLongWinterofEighteenHundredandEighty-Four,asToldbyHerselfinLettersContinued5Chapter4:theRemarkableandHithertoUntoldHistoryoftheLighthouseKeeper'sDaughterandtheLongWinterofEighteenHundredandEighty-Four,asToldbyHerselfinLettersContinuedcontinuedcontinued2"
+   ],
+   "hash": "edc703fa0cc3cb28f1476c6fd2ad6c1f",
+   "pages": 5
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Long Titles\n\nLong Titles - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 0"
+   },
+   {
+    "custom": true,
+    "level": 0,
+    "page": "",
+    "show": true,
+    "title": "An Afterword",
+    "uid": "-"
+   },
+   {
+    "level": null,
+    "page": "5",
+    "show": true,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   }
+  ]
+ },
+ "project_reopened": {
+  "book": {
+   "chapters": [
+    [
+     1,
+     "",
+     "The Box of Letters",
+     true,
+     2,
+     "34e7495e2336"
+    ],
+    [
+     1,
+     "",
+     "Chapter 2: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters Continued",
+     true,
+     2,
+     "b3ae5742eafe"
+    ],
+    [
+     1,
+     "",
+     "Chapter 3: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters ContinuedContinued",
+     false,
+     2,
+     "260ed2b37cb3"
+    ],
+    [
+     1,
+     "",
+     "Chapter 4: The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself in Letters ContinuedContinuedContinued",
+     true,
+     2,
+     "19a20bb8ad48"
+    ]
+   ],
+   "front": "d75171398898"
+  },
+  "edited": true,
+  "pdf": {
+   "contents": [
+    "CONTENTS3TheBoxofLettersAnAfterword5Chapter2:theRemarkableandHithertoUntoldHistoryoftheLighthouseKeeper'sDaughterandtheLongWinterofEighteenHundredandEighty-Four,asToldbyHerselfinLettersContinued5Chapter4:theRemarkableandHithertoUntoldHistoryoftheLighthouseKeeper'sDaughterandtheLongWinterofEighteenHundredandEighty-Four,asToldbyHerselfinLettersContinuedcontinuedcontinued2"
+   ],
+   "hash": "edc703fa0cc3cb28f1476c6fd2ad6c1f",
+   "pages": 5
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Long Titles\n\nLong Titles - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "custom_regex": "",
+   "line_paragraphs": "Auto",
+   "pn_mode": "Every page (title page = 1)",
+   "split_mode": "Auto",
+   "toc": true
+  },
+  "toc": [
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 0"
+   },
+   {
+    "custom": true,
+    "level": 0,
+    "page": "",
+    "show": true,
+    "title": "An Afterword",
+    "uid": "-"
+   },
+   {
+    "level": null,
+    "page": "5",
+    "show": true,
+    "title": null,
+    "uid": "chapter 1"
+   },
+   {
+    "level": null,
+    "page": "",
+    "show": true,
+    "title": null,
+    "uid": "chapter 3"
+   }
+  ]
+ }
+}

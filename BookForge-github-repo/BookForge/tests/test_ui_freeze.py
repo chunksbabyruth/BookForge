@@ -1,0 +1,55 @@
+"""UI redesign safety check: the engine modules - reading, typesetting, imposition, exports, projects - keep exactly the
+logic they had at the UI-redesign baseline (tag ui-baseline-2.0.0): the code with every text blanked is unchanged. The
+exact files are recorded too; their changes so far are the approved renaming of the steps in shown texts (D-2) and, in
+UI Phase 11 (Robert's brief, 2026-11-30), bf_build.py making the printing files in a temporary folder and putting them
+in place safely (recorded under "approved_logic_changes" in ui_engine_hashes.json), and on 2026-12-01, at Robert's
+request, bf_pdf.py's Title Case (Roman numerals, every alphabet) and bf_build.py removing the earlier extra signature
+files with the files it replaces.
+Run: python tests/test_ui_freeze.py"""
+import ast
+import hashlib
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+FAILS = []
+
+
+def check(ok, msg):
+    print(("PASS  " if ok else "FAIL  ") + msg)
+    if not ok:
+        FAILS.append(msg)
+
+
+def _canon(node):
+    """The code of a module with every text blanked, in a form that is the same on Python 3.10-3.13."""
+    if isinstance(node, ast.AST):
+        parts = [type(node).__name__]
+        for f in node._fields:
+            v = getattr(node, f, None)
+            if f == "kind" or v is None or v == []:
+                continue
+            if isinstance(node, ast.Constant) and f == "value" and isinstance(v, str):
+                v = ""
+            parts.append(f + "=" + _canon(v))
+        return "(" + " ".join(parts) + ")"
+    if isinstance(node, list):
+        return "[" + ",".join(_canon(x) for x in node) + "]"
+    return repr(node)
+
+
+def logic_hash(path):
+    return hashlib.sha256(_canon(ast.parse(open(path, encoding="utf-8").read())).encode()).hexdigest()
+
+
+rec = json.load(open(os.path.join(HERE, "ui_engine_hashes.json"), encoding="utf-8"))
+for name, want in sorted(rec["files"].items()):
+    with open(os.path.join(ROOT, name), "rb") as f:
+        got = hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()
+    check(logic_hash(os.path.join(ROOT, name)) == rec["logic"][name],
+          f"{name}: the code is exactly the baseline's (texts aside)")
+    check(got == want, f"{name}: the file is exactly as recorded (baseline, plus approved text changes only)")
+print(f"\n{len(FAILS)} failure(s)")
+sys.exit(1 if FAILS else 0)

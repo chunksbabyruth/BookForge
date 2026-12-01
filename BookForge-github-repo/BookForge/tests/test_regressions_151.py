@@ -9,6 +9,10 @@ import io
 import os
 import re
 import sys
+try:
+    sys.stdout.reconfigure(errors="backslashreplace")     # (a Windows console can't show every letter printed)
+except Exception:
+    pass
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))

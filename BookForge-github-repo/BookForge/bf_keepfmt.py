@@ -160,18 +160,139 @@ def css_length_in(v):
             "%": n / 100 * 4.5}[unit]
 
 
+def _compound(s):
+    """'div#a.b.c' -> (tag, id, classes); None for anything this reader doesn't understand (attribute selectors,
+    pseudo-classes such as :hover or ::before)."""
+    m = re.fullmatch(r"([a-zA-Z][\w-]*|\*)?((?:[#.][\w-]+)*)", s)
+    if not m or not (m.group(1) or m.group(2)):
+        return None
+    ids = re.findall(r"#([\w-]+)", m.group(2))
+    if len(ids) > 1:
+        return None
+    tag = (m.group(1) or "").lower()
+    return ("" if tag == "*" else tag), (ids[0] if ids else ""), frozenset(re.findall(r"\.([\w-]+)", m.group(2)))
+
+
+LAYOUT_PROPS = ("display", "float")
+
+
+def css_selectors(css, layout=False):
+    """The rules css_rules leaves out because their selector is more than one class: '#workskin .speaker',
+    '.chat .name', 'div.thread p'... ([compound, ...], declarations) in stylesheet order. A child '>' counts as
+    any descendant. Only rules whose last part has a class are kept, or - for an AO3 work skin, whose selectors
+    all start with #workskin - any rule, so a site's own (e.g. dark-mode) colours for whole tags are never used.
+    layout=True: any rule, but only its display / float (where text goes, never how it looks)."""
+    out = []
+    css = re.sub(r"/\*.*?\*/", "", css or "", flags=re.S)
+    css = re.sub(r"@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}", r"\1", css)
+    for sel, body in re.findall(r"([^{}@]+)\{([^{}]*)\}", css):
+        d = _decls(body)
+        if layout:
+            d = {k: v for k, v in d.items() if k in LAYOUT_PROPS}
+        if not d:
+            continue
+        for one in sel.split(","):
+            one = one.strip()
+            if not one or re.fullmatch(r"[a-zA-Z0-9]*\.([\w-]+)", one):
+                continue                                  # (a simple class: css_rules has it)
+            parts = [_compound(x) for x in re.sub(r"\s*>\s*", " ", one).split()]
+            if not parts or any(x is None for x in parts):
+                continue
+            if not layout and not parts[-1][2] and parts[0][1] != "workskin":
+                continue
+            out.append((parts, d))
+    return out
+
+
+def _fits(tag, part):
+    t, i, cls = part
+    if t and (tag.name or "").lower() != t:
+        return False
+    if i and tag.get("id") != i:
+        return False
+    return not cls or cls <= set(tag.get("class") or [])
+
+
+def _matches(tag, parts):
+    if not _fits(tag, parts[-1]):
+        return False
+    rest, node = parts[:-1], tag.parent
+    while rest and node is not None and getattr(node, "name", None) not in (None, "[document]"):
+        if _fits(node, rest[-1]):
+            rest = rest[:-1]
+        node = node.parent
+    return not rest
+
+
+BLOCK_DISPLAY = {"block", "flex", "grid", "list-item", "table", "table-row", "flow-root"}
+
+
 class Context:
     """The styles of one source file (or one EPUB): turns tags into kept fonts and paragraph formatting."""
 
-    def __init__(self, rules=None):
+    def __init__(self, rules=None, selectors=None, inherit=False):
         self.rules = rules or {}
+        self.selectors = selectors or []
+        self.inherit = inherit          # (web pages) alignment and indents of enclosing boxes count too
+        self._cache = {}
+        self._wrap = {}
 
     def _style(self, tag):
+        key = id(tag)
+        if key in self._cache and self._cache[key][0] is tag:
+            return self._cache[key][1]
         d = {}
         for c in tag.get("class") or []:
             d.update(self.rules.get(c, {}))
+        for parts, decl in self.selectors:
+            if _matches(tag, parts):
+                d.update(decl)
         d.update(_decls(tag.get("style") or ""))
+        self._cache[key] = (tag, d)
         return d
+
+    WRAPPER_SHARE = 0.5     # a box holding more than this share of the page's text is the page's own frame
+
+    def wrapper(self, node):
+        """True for a box that holds most of the page's (or the EPUB file's) text - a site's or e-book's frame
+        around everything. What it sets is the source's NORMAL look (which BookForge's own layout settings
+        replace), never a look to keep: not its colour, font, alignment or indent (a dark-mode site's light grey,
+        a sidebar's margin)."""
+        key = id(node)
+        hit = self._wrap.get(key)
+        if hit is not None and hit[0] is node:
+            return hit[1]
+        root = node
+        while root.parent is not None and getattr(root, "name", None) not in ("body", "[document]"):
+            root = root.parent
+        rk = id(root)
+        if rk not in self._wrap or self._wrap[rk][0] is not root:
+            self._wrap[rk] = (root, len(" ".join(root.get_text(" ").split())))
+        total = self._wrap[rk][1]
+        if node is root:
+            big = True
+        else:
+            big = total > 0 and len(" ".join(node.get_text(" ").split())) > self.WRAPPER_SHARE * total
+        self._wrap[key] = (node, big)
+        return big
+
+    def inherited(self, tag):
+        """The colour and font a tag gets from the nearest enclosing tags that set them (CSS passes both on to
+        what is inside), leaving out the page's frame (see wrapper): ('#rrggbb' or '', 'Face' or '')."""
+        col = fam = None
+        node = tag
+        while node is not None and getattr(node, "name", None) not in (None, "[document]", "body", "html"):
+            if self.wrapper(node):
+                break                                    # (it and every box around it: the page's frame)
+            d = self._style(node)
+            if col is None and d.get("color"):
+                col = colour(d["color"])
+            if fam is None and d.get("font-family"):
+                fam = usable_face(d["font-family"])
+            if col is not None and fam is not None:
+                break
+            node = node.parent
+        return col or "", fam or ""
 
     def span_font(self, tag):
         """('<font ...>', '</font>') for an inline tag's own font, size and colour, or ('', '')."""
@@ -182,17 +303,49 @@ class Context:
         size = None if size is None or 90 <= size <= 111 else max(40, min(round(size), 400))
         return font_open(usable_face(d.get("font-family", "")), size, colour(d.get("color", "")))
 
-    def block_fmt(self, tag):
-        """{'align', 'indent'} for a paragraph-level tag, only what differs from normal text."""
-        d = self._style(tag)
+    def block_font(self, tag, box=False):
+        """('<font ...>', '</font>') for a paragraph: its own font, size and colour, with the colour and font it
+        gets from enclosing tags (a chat message's speaker colour set on the message box) where it sets none.
+        box=True: for text sitting loose in the box `tag` (no size; nothing from the page's frame)."""
+        d = {} if box else self._style(tag)
+        col, fam = self.inherited(tag)
+        size = css_size(d.get("font-size", ""))
+        size = None if size is None or 90 <= size <= 111 else max(40, min(round(size), 400))
+        return font_open(usable_face(d.get("font-family", "")) or fam, size, colour(d.get("color", "")) or col)
+
+    def block_fmt(self, tag, box=False):
+        """{'align', 'indent'} for a paragraph-level tag, only what differs from normal text. For a web page
+        (inherit) the alignment comes from the nearest enclosing box that sets one (CSS passes it on) and the
+        indents of enclosing boxes add up (a quoted e-mail inside an indented box); never from the page's frame
+        (see wrapper). box=True: for text sitting loose in the box `tag` (a frame gives it nothing either)."""
+        d = {} if box and self.wrapper(tag) else self._style(tag)
         out = {}
         al = (d.get("text-align") or "").lower()
+        left = css_length_in(d.get("margin-left") or d.get("padding-left") or "")
+        if self.inherit:
+            node = tag.parent
+            while node is not None and getattr(node, "name", None) not in (None, "[document]", "body", "html"):
+                if self.wrapper(node):
+                    break
+                nd = self._style(node)
+                if not al and nd.get("text-align"):
+                    al = nd["text-align"].lower()
+                left += max(0.0, css_length_in(nd.get("margin-left") or nd.get("padding-left") or ""))
+                node = node.parent
         if al in ("center", "right"):
             out["align"] = al
-        ind = indent_steps(css_length_in(d.get("margin-left") or d.get("padding-left") or ""))
+        ind = indent_steps(left)
         if ind:
             out["indent"] = ind
         return out
+
+    def is_block(self, tag):
+        """True when the stylesheet shows an inline tag (a span...) on lines of its own: display block, flex...,
+        or floated (chat names, time stamps, message boxes)."""
+        d = self._style(tag)
+        disp = (d.get("display") or "").lower().split()
+        flt = (d.get("float") or "").lower()
+        return bool(disp and disp[0] in BLOCK_DISPLAY) or flt in ("left", "right")
 
 
 _local = threading.local()
@@ -205,3 +358,13 @@ def current():
 
 def set_current(ctx):
     _local.ctx = ctx
+
+
+def layout():
+    """The Context of the HTML file being read, for its LAYOUT only (which inline tags are shown on lines of
+    their own) - used whether "keep formatting" is on or off; None when there is none."""
+    return getattr(_local, "lay", None)
+
+
+def set_layout(ctx):
+    _local.lay = ctx

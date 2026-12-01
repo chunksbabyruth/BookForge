@@ -1,0 +1,3068 @@
+{
+ "_defaults": {
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  }
+ },
+ "ao3_defaults": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.2",
+    "CONTENTS4Chapter1:Seeds5Chapter2:Bells3",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "front": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.2",
+    "CONTENTS4Chapter1:Seeds5Chapter2:Bells3",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "hash": "a1273a8f577efe0a6f8f0c829f07bc68",
+   "look": [
+    "ae8a3affcf63",
+    "b30971726094",
+    "229ea9e842b3",
+    "324767acd6e1",
+    "1ced0eb0b7ba",
+    "b30971726094",
+    "229ea9e842b3",
+    "324767acd6e1",
+    "1ced0eb0b7ba"
+   ],
+   "pages": 5
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Glass Orchard\n\nThe Glass Orchard - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "ao3_no_summary": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "front": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "hash": "5cc4aa5b651c8e4f6b0452f444070da3",
+   "look": [
+    "ae8a3affcf63",
+    "85c7b656abad",
+    "07ee305d30af",
+    "d86dee9ab9b6",
+    "ebe292833b23",
+    "419ce342c9bf",
+    "07ee305d30af",
+    "d86dee9ab9b6",
+    "ebe292833b23",
+    "419ce342c9bf"
+   ],
+   "pages": 6
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Glass Orchard\n\nThe Glass Orchard - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Add a work info page",
+   "fic_summary": "Leave out",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "ao3_notes_2": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "front": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "hash": "37c4f34069055889e8f91bd9ee590500",
+   "look": [
+    "ae8a3affcf63",
+    "85c7b656abad",
+    "e14780f52003",
+    "d86dee9ab9b6",
+    "20939a7fdee1",
+    "1928988c3267",
+    "e14780f52003",
+    "d86dee9ab9b6",
+    "20939a7fdee1",
+    "1928988c3267"
+   ],
+   "pages": 6
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Glass Orchard\n\nThe Glass Orchard - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Keep as written",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Add a work info page",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "ao3_notes_3": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsChapter1paragraph1:Marawalkedbetweentheglasstreesandlistenedtothemringinthew",
+    "Chapter2:BellsChapter2paragraph1:Marawalkedbetweentheglasstreesandlistenedtothemringinthew"
+   ],
+   "front": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsChapter1paragraph1:Marawalkedbetweentheglasstreesandlistenedtothemringinthew",
+    "Chapter2:BellsChapter2paragraph1:Marawalkedbetweentheglasstreesandlistenedtothemringinthew"
+   ],
+   "hash": "a73bd4da9c707cca61da397b44a039e6",
+   "look": [
+    "ae8a3affcf63",
+    "85c7b656abad",
+    "4a7be986552d",
+    "d86dee9ab9b6",
+    "4794cf1ee102",
+    "14fb898b2735",
+    "4a7be986552d",
+    "d86dee9ab9b6",
+    "4794cf1ee102",
+    "14fb898b2735"
+   ],
+   "pages": 6
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Glass Orchard\n\nThe Glass Orchard - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Leave out",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Add a work info page",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "ao3_notes_4": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells7Author'sNotes4",
+    "Chapter1:SeedsChapter1paragraph1:Marawalkedbetweentheglasstreesandlistenedtothemringinthew",
+    "Chapter2:BellsChapter2paragraph1:Marawalkedbetweentheglasstreesandlistenedtothemringinthew",
+    "Author'sNotesChapter1:SeedsNotesStartnoteforchapter1.Endnoteforchapter1.Chapter2:BellsNote"
+   ],
+   "front": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells7Author'sNotes4",
+    "Chapter1:SeedsChapter1paragraph1:Marawalkedbetweentheglasstreesandlistenedtothemringinthew",
+    "Chapter2:BellsChapter2paragraph1:Marawalkedbetweentheglasstreesandlistenedtothemringinthew",
+    "Author'sNotesChapter1:SeedsNotesStartnoteforchapter1.Endnoteforchapter1.Chapter2:BellsNote"
+   ],
+   "hash": "0aaaea2e7dbb6fb2bfcfd2a1d9851692",
+   "look": [
+    "ae8a3affcf63",
+    "85c7b656abad",
+    "e14780f52003",
+    "34e94316fdc9",
+    "4794cf1ee102",
+    "14fb898b2735",
+    "34e94316fdc9",
+    "4794cf1ee102",
+    "14fb898b2735",
+    "9141a34b57e4"
+   ],
+   "pages": 7
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Glass Orchard\n\nThe Glass Orchard - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Collect at the end of the book",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Add a work info page",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "ao3_work_info": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "front": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "hash": "37c4f34069055889e8f91bd9ee590500",
+   "look": [
+    "ae8a3affcf63",
+    "85c7b656abad",
+    "e14780f52003",
+    "d86dee9ab9b6",
+    "ebe292833b23",
+    "419ce342c9bf",
+    "e14780f52003",
+    "d86dee9ab9b6",
+    "ebe292833b23",
+    "419ce342c9bf"
+   ],
+   "pages": 6
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Glass Orchard\n\nThe Glass Orchard - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Add a work info page",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "ao3_work_info_formatted": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": true,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "front": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "hash": "37c4f34069055889e8f91bd9ee590500",
+   "look": [
+    "ae8a3affcf63",
+    "95a207f35ee4",
+    "e14780f52003",
+    "d86dee9ab9b6",
+    "ebe292833b23",
+    "419ce342c9bf",
+    "e14780f52003",
+    "d86dee9ab9b6",
+    "ebe292833b23",
+    "419ce342c9bf"
+   ],
+   "pages": 6
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Glass Orchard\n\nThe Glass Orchard - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Add a work info page",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "ao3_work_info_formatted_off_and_on": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": true,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "front": [
+    "TheGlassOrchardExampleAuthorThisBookBelongsTo1",
+    "WorkInfoRating:GeneralAudiencesFandom:OriginalWorkAdditionalTags:Orchards,GlassLanguage:En",
+    "SummaryAsyntheticsummaryaboutanorchardofglasstrees.NotesAsyntheticworknotefromtheauthor.3",
+    "CONTENTS5Chapter1:Seeds6Chapter2:Bells4",
+    "Chapter1:SeedsNotesStartnoteforchapter1.Chapter1paragraph1:Marawalkedbetweentheglasstreesa",
+    "Chapter2:BellsNotesStartnoteforchapter2.Chapter2paragraph1:Marawalkedbetweentheglasstreesa"
+   ],
+   "hash": "37c4f34069055889e8f91bd9ee590500",
+   "look": [
+    "ae8a3affcf63",
+    "95a207f35ee4",
+    "e14780f52003",
+    "d86dee9ab9b6",
+    "ebe292833b23",
+    "419ce342c9bf",
+    "e14780f52003",
+    "d86dee9ab9b6",
+    "ebe292833b23",
+    "419ce342c9bf"
+   ],
+   "pages": 6
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Glass Orchard\n\nThe Glass Orchard - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Add a work info page",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "blank_pages_end_3": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa",
+    "",
+    "",
+    ""
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "c37fc6422dc68b644090b5d7830653e0",
+   "look": [
+    "5d792f5e4006",
+    "ec5de8086d6c",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "c208ce1f7801",
+    "a2880f180791",
+    "a2880f180791",
+    "a2880f180791"
+   ],
+   "pages": 13
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 3,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "blank_pages_start_2": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "",
+    "",
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs"
+   ],
+   "hash": "97de3e8eefedff1cd1b64387504d7232",
+   "look": [
+    "a2880f180791",
+    "a2880f180791",
+    "5d792f5e4006",
+    "ec5de8086d6c",
+    "6761123077c9",
+    "9128f24f24c4",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 2,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "bookplate_none": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthor1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "060ea2742189010d6b734e028b93ea6b",
+   "look": [
+    "00801d76f2a3",
+    "ec5de8086d6c",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "None",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "bookplate_separate_page": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthor1",
+    "ThisBookBelongsTo2",
+    "CONTENTS4Chapter16Chapter28Chapter310Chapter43",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm"
+   ],
+   "hash": "ab533e508f6ae57bc5d57b6c5b01e00e",
+   "look": [
+    "00801d76f2a3",
+    "24455b54b6e5",
+    "51789888e23c",
+    "d914044f1edd",
+    "64cfe7b0fd88",
+    "6c0aafdac448",
+    "7ec8b4441f92",
+    "ab0b1d8cb255",
+    "512dca78a5ce",
+    "e4b06f762fe7"
+   ],
+   "pages": 11
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "Separate page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "bookplate_separate_title_page_off": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "ExLibris:Robert'sShelf1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "94c1895c093def2115c065e33556531e",
+   "look": [
+    "8917eb54a146",
+    "5b158ca0b1ff",
+    "b4c4161e447a",
+    "196abb7289ba",
+    "e91c97acf61c",
+    "5317e043cfff",
+    "132aee9c1cc3",
+    "158c0c83be50",
+    "642f98a5763a",
+    "2a901a4dc9e0"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "Separate page",
+   "bookplate_text": "Ex Libris: Robert's Shelf",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": false,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "bookplate_wording_on_title_page": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorExLibris:Robert'sShelf1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "731683916d3c1b206aafb9be0d58d915",
+   "look": [
+    "b41ceb6a2957",
+    "ec5de8086d6c",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "Ex Libris: Robert's Shelf",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "bookplate_wording_separate_page": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthor1",
+    "ExLibris:Robert'sShelf2",
+    "CONTENTS4Chapter16Chapter28Chapter310Chapter43",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm"
+   ],
+   "hash": "fba7681351653d9089dd8442ae9aadee",
+   "look": [
+    "00801d76f2a3",
+    "6363ce73e510",
+    "51789888e23c",
+    "d914044f1edd",
+    "64cfe7b0fd88",
+    "6c0aafdac448",
+    "7ec8b4441f92",
+    "ab0b1d8cb255",
+    "512dca78a5ce",
+    "e4b06f762fe7"
+   ],
+   "pages": 11
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "Separate page",
+   "bookplate_text": "Ex Libris: Robert's Shelf",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "contents_case_as_written": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "WHAT'SINSIDE3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "58f9c8dd58d59f8e5a9c752c2cb1d0ae",
+   "look": [
+    "5d792f5e4006",
+    "60a77f46bde6",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "As written",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "WHAT'S INSIDE"
+  },
+  "toc": []
+ },
+ "contents_case_upper": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "WHAT'SINSIDE3CHAPTER15CHAPTER27CHAPTER39CHAPTER42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "e864ce2dd27b17bce603d626dd48b1db",
+   "look": [
+    "5d792f5e4006",
+    "36203ce44b7f",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "UPPERCASE",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "WHAT'S INSIDE"
+  },
+  "toc": []
+ },
+ "contents_custom_entries": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "CONTENTS3TheFirstNight5Chapter29Chapter49MapoftheCoast2",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "64158ad5649d9e9cbfa7ad4fe1f7ba61",
+   "look": [
+    "5d792f5e4006",
+    "75db5fbd4e5d",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": [
+   [
+    "The First Night",
+    true,
+    false
+   ],
+   [
+    null,
+    true,
+    false
+   ],
+   [
+    null,
+    false,
+    false
+   ],
+   [
+    null,
+    true,
+    false
+   ],
+   [
+    "Map of the Coast",
+    true,
+    true
+   ]
+  ]
+ },
+ "contents_custom_entries_kept": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "Inside...........................................3TheFirstNight...........................",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "23e9a80a2fd96df79bb46daff63e9ce9",
+   "look": [
+    "5d792f5e4006",
+    "d37041c3d7cf",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "UPPERCASE",
+   "toc_dots": true,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "Inside"
+  },
+  "toc": [
+   [
+    "The First Night",
+    true,
+    false
+   ],
+   [
+    null,
+    true,
+    false
+   ],
+   [
+    null,
+    false,
+    false
+   ],
+   [
+    null,
+    true,
+    false
+   ],
+   [
+    "Map of the Coast",
+    true,
+    true
+   ]
+  ]
+ },
+ "contents_custom_entries_off_and_on": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "Inside...........................................3TheFirstNight...........................",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "23e9a80a2fd96df79bb46daff63e9ce9",
+   "look": [
+    "5d792f5e4006",
+    "d37041c3d7cf",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "UPPERCASE",
+   "toc_dots": true,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "Inside"
+  },
+  "toc": [
+   [
+    "The First Night",
+    true,
+    false
+   ],
+   [
+    null,
+    true,
+    false
+   ],
+   [
+    null,
+    false,
+    false
+   ],
+   [
+    null,
+    true,
+    false
+   ],
+   [
+    "Map of the Coast",
+    true,
+    true
+   ]
+  ]
+ },
+ "contents_dot_leaders": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "WHAT'SINSIDE..............................................3Chapter1.......................",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "ede41c41cabbd5087f2ae7db69bdeb2d",
+   "look": [
+    "5d792f5e4006",
+    "07d1bd62da22",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "As written",
+   "toc_dots": true,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "WHAT'S INSIDE"
+  },
+  "toc": []
+ },
+ "contents_heading": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "WHAT'SINSIDE3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "58f9c8dd58d59f8e5a9c752c2cb1d0ae",
+   "look": [
+    "5d792f5e4006",
+    "60a77f46bde6",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "WHAT'S INSIDE"
+  },
+  "toc": []
+ },
+ "contents_numbers_chapter_n": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "WHAT'SINSIDE3Chapter1:Chapter15Chapter2:Chapter27Chapter3:Chapter39Chapter4:Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "03e4a7994a1ca0e42b174e1109fed4d1",
+   "look": [
+    "5d792f5e4006",
+    "dfe09bfc1126",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "Chapter N:",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "WHAT'S INSIDE"
+  },
+  "toc": []
+ },
+ "contents_numbers_number": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "WHAT'SINSIDE31.Chapter152.Chapter273.Chapter394.Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "7c80e2f12c27234ba40c0649c97b7e81",
+   "look": [
+    "5d792f5e4006",
+    "bee5bad53a45",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "Number (1.)",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "WHAT'S INSIDE"
+  },
+  "toc": []
+ },
+ "contents_off": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "62c85fc33ff656008137e4a21d67e6e9",
+   "look": [
+    "5d792f5e4006",
+    "865f9bff7779",
+    "4e8520a753fe",
+    "43278a3c5789",
+    "a3112997435d",
+    "e0cf276cc55e",
+    "e0cf276cc55e",
+    "770f999c3f59",
+    "1a59dc1e0d94",
+    "7bd9eae4c2f8"
+   ],
+   "pages": 9
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": false,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "defaults": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "b0221739d072f1d86b7ed25de5dc63a4",
+   "look": [
+    "5d792f5e4006",
+    "ec5de8086d6c",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "c208ce1f7801"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "everything_together": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa",
+    "Notes12",
+    "Notes13",
+    "",
+    "",
+    ""
+   ],
+   "front": [
+    "",
+    "TheLanternKeeperTestAuthor1",
+    "ThisBookBelongsTo2",
+    "CONTENTS4Chapter16Chapter28Chapter310Chapter43",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs"
+   ],
+   "hash": "2cd3839d7287badf34b561ebc906fe58",
+   "look": [
+    "a2880f180791",
+    "00801d76f2a3",
+    "24455b54b6e5",
+    "51789888e23c",
+    "d914044f1edd",
+    "64cfe7b0fd88",
+    "219dd837fa73",
+    "a2880f180791",
+    "a2880f180791",
+    "a2880f180791"
+   ],
+   "pages": 17
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 3,
+   "blank_pages_start": 1,
+   "bookplate": "Separate page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 2,
+   "the_end": true,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "formatted_bookplate_on_title_page": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa",
+    "NotesIdeas,quotesandplacestoremember.11",
+    "Notes12"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "085dfb67ed82221773e7c03ef89b5898",
+   "look": [
+    "fa9db0a9e4a1",
+    "6ccb1e763868",
+    "58fec6239db2",
+    "9cf3affea4ba",
+    "51b48e4b0535",
+    "7bf15b838611",
+    "db4cc65a4304",
+    "5ce9ceb12e90",
+    "b0fca0bf8bb8",
+    "729f12922e7a"
+   ],
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 2,
+   "the_end": true,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "formatted_pages": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa",
+    "NotesIdeas,quotesandplacestoremember.12",
+    "Notes13"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthor1",
+    "ThisBookBelongsTo2",
+    "CONTENTS4Chapter16Chapter28Chapter310Chapter43",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm"
+   ],
+   "hash": "ceff2c6ffa9f9418fe4ab1092195908e",
+   "look": [
+    "d006d6702397",
+    "b49c79a66050",
+    "778b2cc08878",
+    "ac29391fb8d2",
+    "803444bb0cd9",
+    "afdde248f5e7",
+    "e0370d0f033d",
+    "85f1a81fd769",
+    "05eefe50e585",
+    "fbfecbe506e7"
+   ],
+   "pages": 13
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "Separate page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 2,
+   "the_end": true,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "formatted_pages_after_switching": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa",
+    "NotesIdeas,quotesandplacestoremember.12",
+    "Notes13"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthor1",
+    "ThisBookBelongsTo2",
+    "CONTENTS4Chapter16Chapter28Chapter310Chapter43",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm"
+   ],
+   "hash": "ceff2c6ffa9f9418fe4ab1092195908e",
+   "look": [
+    "d006d6702397",
+    "b49c79a66050",
+    "778b2cc08878",
+    "ac29391fb8d2",
+    "803444bb0cd9",
+    "afdde248f5e7",
+    "e0370d0f033d",
+    "85f1a81fd769",
+    "05eefe50e585",
+    "fbfecbe506e7"
+   ],
+   "pages": 13
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "Separate page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 2,
+   "the_end": true,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "long_contents_defaults": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter35Thekeeperwalkedthestairsforthe35thnightandcountedthestepsagain.38",
+    "Chapter36Thekeeperwalkedthestairsforthe36thnightandcountedthestepsagain.39",
+    "Chapter37Thekeeperwalkedthestairsforthe37thnightandcountedthestepsagain.40",
+    "Chapter38Thekeeperwalkedthestairsforthe38thnightandcountedthestepsagain.41",
+    "Chapter39Thekeeperwalkedthestairsforthe39thnightandcountedthestepsagain.42",
+    "Chapter40Thekeeperwalkedthestairsforthe40thnightandcountedthestepsagain.43"
+   ],
+   "front": [
+    "FortyChaptersThisBookBelongsTo1",
+    "CONTENTS4Chapter15Chapter26Chapter37Chapter48Chapter59Chapter610Chapter711Chapter812Chapte",
+    "29Chapter2630Chapter2731Chapter2832Chapter2933Chapter3034Chapter3135Chapter3236Chapter3337",
+    "Chapter1Thekeeperwalkedthestairsforthe1thnightandcountedthestepsagain.4",
+    "Chapter2Thekeeperwalkedthestairsforthe2thnightandcountedthestepsagain.5",
+    "Chapter3Thekeeperwalkedthestairsforthe3thnightandcountedthestepsagain.6",
+    "Chapter4Thekeeperwalkedthestairsforthe4thnightandcountedthestepsagain.7",
+    "Chapter5Thekeeperwalkedthestairsforthe5thnightandcountedthestepsagain.8",
+    "Chapter6Thekeeperwalkedthestairsforthe6thnightandcountedthestepsagain.9",
+    "Chapter7Thekeeperwalkedthestairsforthe7thnightandcountedthestepsagain.10"
+   ],
+   "hash": "e8abe8e9a65ae32b04b958b022da3876",
+   "look": [
+    "e1d0248eaf57",
+    "62aed431d9e0",
+    "91edbd945d27",
+    "7686fcce8de9",
+    "bf960ecf86a3",
+    "dcad1377c3de",
+    "d7aef4fd10f4",
+    "ddb4f6cede99",
+    "b01175ed5807",
+    "77f925e1e9ec"
+   ],
+   "pages": 43
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Forty Chapters\n\nForty Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "long_contents_fit_dots_numbers": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter35Thekeeperwalkedthestairsforthe35thnightandcountedthestepsagain.37",
+    "Chapter36Thekeeperwalkedthestairsforthe36thnightandcountedthestepsagain.38",
+    "Chapter37Thekeeperwalkedthestairsforthe37thnightandcountedthestepsagain.39",
+    "Chapter38Thekeeperwalkedthestairsforthe38thnightandcountedthestepsagain.40",
+    "Chapter39Thekeeperwalkedthestairsforthe39thnightandcountedthestepsagain.41",
+    "Chapter40Thekeeperwalkedthestairsforthe40thnightandcountedthestepsagain.42"
+   ],
+   "front": [
+    "FortyChaptersThisBookBelongsTo1",
+    "CONTENTS........................................3Chapter1:Chapter1........................",
+    "Chapter1Thekeeperwalkedthestairsforthe1thnightandcountedthestepsagain.3",
+    "Chapter2Thekeeperwalkedthestairsforthe2thnightandcountedthestepsagain.4",
+    "Chapter3Thekeeperwalkedthestairsforthe3thnightandcountedthestepsagain.5",
+    "Chapter4Thekeeperwalkedthestairsforthe4thnightandcountedthestepsagain.6",
+    "Chapter5Thekeeperwalkedthestairsforthe5thnightandcountedthestepsagain.7",
+    "Chapter6Thekeeperwalkedthestairsforthe6thnightandcountedthestepsagain.8",
+    "Chapter7Thekeeperwalkedthestairsforthe7thnightandcountedthestepsagain.9",
+    "Chapter8Thekeeperwalkedthestairsforthe8thnightandcountedthestepsagain.10"
+   ],
+   "hash": "b157add3fdf0ca0e8499ddf558ee4d05",
+   "look": [
+    "e1d0248eaf57",
+    "45f881d31212",
+    "dcb8fa18c18c",
+    "d4811e0a0c00",
+    "0d4db641c11d",
+    "ae8a529a5524",
+    "3ddf876119fb",
+    "296b0a8f3645",
+    "c3e5e5b30bc8",
+    "6e11315d344c"
+   ],
+   "pages": 42
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Forty Chapters\n\nForty Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": true,
+   "toc_numbers": "Chapter N:",
+   "toc_one_page": true,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "long_contents_fit_one_page": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter35Thekeeperwalkedthestairsforthe35thnightandcountedthestepsagain.37",
+    "Chapter36Thekeeperwalkedthestairsforthe36thnightandcountedthestepsagain.38",
+    "Chapter37Thekeeperwalkedthestairsforthe37thnightandcountedthestepsagain.39",
+    "Chapter38Thekeeperwalkedthestairsforthe38thnightandcountedthestepsagain.40",
+    "Chapter39Thekeeperwalkedthestairsforthe39thnightandcountedthestepsagain.41",
+    "Chapter40Thekeeperwalkedthestairsforthe40thnightandcountedthestepsagain.42"
+   ],
+   "front": [
+    "FortyChaptersThisBookBelongsTo1",
+    "CONTENTS3Chapter14Chapter25Chapter36Chapter47Chapter58Chapter69Chapter710Chapter811Chapter",
+    "Chapter1Thekeeperwalkedthestairsforthe1thnightandcountedthestepsagain.3",
+    "Chapter2Thekeeperwalkedthestairsforthe2thnightandcountedthestepsagain.4",
+    "Chapter3Thekeeperwalkedthestairsforthe3thnightandcountedthestepsagain.5",
+    "Chapter4Thekeeperwalkedthestairsforthe4thnightandcountedthestepsagain.6",
+    "Chapter5Thekeeperwalkedthestairsforthe5thnightandcountedthestepsagain.7",
+    "Chapter6Thekeeperwalkedthestairsforthe6thnightandcountedthestepsagain.8",
+    "Chapter7Thekeeperwalkedthestairsforthe7thnightandcountedthestepsagain.9",
+    "Chapter8Thekeeperwalkedthestairsforthe8thnightandcountedthestepsagain.10"
+   ],
+   "hash": "0d49e8e93e0b6b543bd6863ea01a21c1",
+   "look": [
+    "e1d0248eaf57",
+    "192c5a4f9749",
+    "dcb8fa18c18c",
+    "d4811e0a0c00",
+    "0d4db641c11d",
+    "ae8a529a5524",
+    "3ddf876119fb",
+    "296b0a8f3645",
+    "c3e5e5b30bc8",
+    "6e11315d344c"
+   ],
+   "pages": 42
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Forty Chapters\n\nForty Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": true,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "long_contents_spacing_compact": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter35Thekeeperwalkedthestairsforthe35thnightandcountedthestepsagain.38",
+    "Chapter36Thekeeperwalkedthestairsforthe36thnightandcountedthestepsagain.39",
+    "Chapter37Thekeeperwalkedthestairsforthe37thnightandcountedthestepsagain.40",
+    "Chapter38Thekeeperwalkedthestairsforthe38thnightandcountedthestepsagain.41",
+    "Chapter39Thekeeperwalkedthestairsforthe39thnightandcountedthestepsagain.42",
+    "Chapter40Thekeeperwalkedthestairsforthe40thnightandcountedthestepsagain.43"
+   ],
+   "front": [
+    "FortyChaptersThisBookBelongsTo1",
+    "CONTENTS4Chapter15Chapter26Chapter37Chapter48Chapter59Chapter610Chapter711Chapter812Chapte",
+    "40Chapter3741Chapter3842Chapter3943Chapter403",
+    "Chapter1Thekeeperwalkedthestairsforthe1thnightandcountedthestepsagain.4",
+    "Chapter2Thekeeperwalkedthestairsforthe2thnightandcountedthestepsagain.5",
+    "Chapter3Thekeeperwalkedthestairsforthe3thnightandcountedthestepsagain.6",
+    "Chapter4Thekeeperwalkedthestairsforthe4thnightandcountedthestepsagain.7",
+    "Chapter5Thekeeperwalkedthestairsforthe5thnightandcountedthestepsagain.8",
+    "Chapter6Thekeeperwalkedthestairsforthe6thnightandcountedthestepsagain.9",
+    "Chapter7Thekeeperwalkedthestairsforthe7thnightandcountedthestepsagain.10"
+   ],
+   "hash": "2ef65458d3f9e1b98d56f39c425b0a43",
+   "look": [
+    "e1d0248eaf57",
+    "230f4b4d939a",
+    "63086c28d81b",
+    "7686fcce8de9",
+    "bf960ecf86a3",
+    "dcad1377c3de",
+    "d7aef4fd10f4",
+    "ddb4f6cede99",
+    "b01175ed5807",
+    "77f925e1e9ec"
+   ],
+   "pages": 43
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Forty Chapters\n\nForty Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Compact",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "long_contents_spacing_normal": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter35Thekeeperwalkedthestairsforthe35thnightandcountedthestepsagain.38",
+    "Chapter36Thekeeperwalkedthestairsforthe36thnightandcountedthestepsagain.39",
+    "Chapter37Thekeeperwalkedthestairsforthe37thnightandcountedthestepsagain.40",
+    "Chapter38Thekeeperwalkedthestairsforthe38thnightandcountedthestepsagain.41",
+    "Chapter39Thekeeperwalkedthestairsforthe39thnightandcountedthestepsagain.42",
+    "Chapter40Thekeeperwalkedthestairsforthe40thnightandcountedthestepsagain.43"
+   ],
+   "front": [
+    "FortyChaptersThisBookBelongsTo1",
+    "CONTENTS4Chapter15Chapter26Chapter37Chapter48Chapter59Chapter610Chapter711Chapter812Chapte",
+    "29Chapter2630Chapter2731Chapter2832Chapter2933Chapter3034Chapter3135Chapter3236Chapter3337",
+    "Chapter1Thekeeperwalkedthestairsforthe1thnightandcountedthestepsagain.4",
+    "Chapter2Thekeeperwalkedthestairsforthe2thnightandcountedthestepsagain.5",
+    "Chapter3Thekeeperwalkedthestairsforthe3thnightandcountedthestepsagain.6",
+    "Chapter4Thekeeperwalkedthestairsforthe4thnightandcountedthestepsagain.7",
+    "Chapter5Thekeeperwalkedthestairsforthe5thnightandcountedthestepsagain.8",
+    "Chapter6Thekeeperwalkedthestairsforthe6thnightandcountedthestepsagain.9",
+    "Chapter7Thekeeperwalkedthestairsforthe7thnightandcountedthestepsagain.10"
+   ],
+   "hash": "e8abe8e9a65ae32b04b958b022da3876",
+   "look": [
+    "e1d0248eaf57",
+    "62aed431d9e0",
+    "91edbd945d27",
+    "7686fcce8de9",
+    "bf960ecf86a3",
+    "dcad1377c3de",
+    "d7aef4fd10f4",
+    "ddb4f6cede99",
+    "b01175ed5807",
+    "77f925e1e9ec"
+   ],
+   "pages": 43
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Forty Chapters\n\nForty Chapters - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Normal",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "notes_pages_3": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa",
+    "Notes11",
+    "Notes12",
+    "Notes13"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "1876780cd2538d6e37470ca8188fb456",
+   "look": [
+    "5d792f5e4006",
+    "ec5de8086d6c",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "c208ce1f7801",
+    "fc1fa57ba8c7",
+    "729f12922e7a",
+    "219dd837fa73"
+   ],
+   "pages": 13
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 3,
+   "the_end": false,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "project_reopened": {
+  "edited": {
+   "bookplate": true,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": true,
+   "summary": false,
+   "the_end": true,
+   "title": true,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa",
+    "NotesIdeas,quotesandplacestoremember.12",
+    "Notes13",
+    "",
+    ""
+   ],
+   "front": [
+    "",
+    "TheLanternKeeperTestAuthor1",
+    "FromtheLibraryofM.2",
+    "Inside...........................................41.CHAPTER1..............................",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs"
+   ],
+   "hash": "2be53e69ebe30c109281954f6dfebddd",
+   "look": [
+    "a2880f180791",
+    "d006d6702397",
+    "1795bbecb429",
+    "464dfc3aabdb",
+    "ac29391fb8d2",
+    "803444bb0cd9",
+    "05eefe50e585",
+    "fbfecbe506e7",
+    "a2880f180791",
+    "a2880f180791"
+   ],
+   "pages": 16
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 2,
+   "blank_pages_start": 1,
+   "bookplate": "Separate page",
+   "bookplate_text": "From the Library of M.",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 2,
+   "the_end": true,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "UPPERCASE",
+   "toc_dots": true,
+   "toc_numbers": "Number (1.)",
+   "toc_one_page": true,
+   "toc_spacing": "Compact",
+   "toc_title": "Inside"
+  },
+  "toc": []
+ },
+ "the_end_on": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "2464ae71516826e1394f5ea53c172ff7",
+   "look": [
+    "5d792f5e4006",
+    "ec5de8086d6c",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906",
+    "6abe694f81dd",
+    "4cc3eb1b9eda",
+    "5d8854c64f56",
+    "f183e28addf5"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": true,
+   "title_page": true,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ },
+ "title_page_off": {
+  "edited": {
+   "bookplate": false,
+   "contents": false,
+   "end_matter": false,
+   "front_text": false,
+   "notes_page": false,
+   "summary": false,
+   "the_end": false,
+   "title": false,
+   "work_info": false,
+   "work_notes": false
+  },
+  "pdf": {
+   "back": [
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "front": [
+    "CONTENTS2Chapter14Chapter26Chapter38Chapter41",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwoul",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowat",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnot",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthatthey",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdi",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirs",
+    "Chapter4Madefirsttowewhichlittleuselittlebuthisletterhowyourharbourhas.Firstlanternhiswasm",
+    "Withalanternyourweallherlanternonverylanternitssheoverothertoashe.Werenodownanownotwherewa"
+   ],
+   "hash": "faac2d073fc3ba1f7b02b6abf00c1968",
+   "look": [
+    "fcb8dac70578",
+    "865f9bff7779",
+    "4e8520a753fe",
+    "43278a3c5789",
+    "a3112997435d",
+    "e0cf276cc55e",
+    "e0cf276cc55e",
+    "770f999c3f59",
+    "1a59dc1e0d94",
+    "7bd9eae4c2f8"
+   ],
+   "pages": 9
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "an_mode": "Set apart (smaller, indented)",
+   "blank_pages_end": 0,
+   "blank_pages_start": 0,
+   "bookplate": "On title page",
+   "bookplate_text": "This Book Belongs To",
+   "fic_info": "Leave out",
+   "fic_summary": "Add a summary page",
+   "notes_pages": 0,
+   "the_end": false,
+   "title_page": false,
+   "toc": true,
+   "toc_case": "Title Case",
+   "toc_dots": false,
+   "toc_numbers": "None",
+   "toc_one_page": false,
+   "toc_spacing": "Automatic (avoid a nearly empty last page)",
+   "toc_title": "CONTENTS"
+  },
+  "toc": []
+ }
+}

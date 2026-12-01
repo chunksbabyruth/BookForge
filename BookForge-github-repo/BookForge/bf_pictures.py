@@ -70,6 +70,40 @@ def normalise(data, name="picture"):
     return out.getvalue(), f"{base}.{ext}"
 
 
+def is_animated(data):
+    """True for a picture with several frames (an animated GIF, WebP or PNG)."""
+    if not data:
+        return False
+    Image, _ = _pil()
+    try:
+        im = Image.open(io.BytesIO(data))
+        return getattr(im, "n_frames", 1) > 1
+    except Exception:
+        return False
+
+
+def print_still(data):
+    """The picture to print: an animated picture's first frame that shows something (the first frame of some GIFs
+    is empty or a single colour), as PNG; any other picture as it is. E-books and web pages keep the animation."""
+    if not is_animated(data):
+        return data
+    Image, _ = _pil()
+    im = Image.open(io.BytesIO(data))
+    chosen = None
+    for k in range(min(getattr(im, "n_frames", 1), 200)):
+        im.seek(k)
+        fr = im.convert("RGBA")
+        if chosen is None:
+            chosen = fr
+        lo, hi = fr.convert("L").getextrema()
+        if fr.getchannel("A").getextrema()[1] > 0 and hi - lo > 8:
+            chosen = fr
+            break
+    out = io.BytesIO()
+    chosen.save(out, "PNG")
+    return out.getvalue()
+
+
 def read_picture(path):
     """A picture file -> (bytes, file name). Raises ValueError with a plain message."""
     try:

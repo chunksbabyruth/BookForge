@@ -9,6 +9,7 @@ import zipfile
 from datetime import datetime, timezone
 
 from bf_core import PAPERS, page_size_inches, plain, esc
+import bf_core
 from bf_pdf import font_roles, apply_case, auto_label, LABELISH, title_layout, _num
 import bf_folio
 import bf_matter
@@ -240,9 +241,19 @@ def build_cover(book, s, out_path, n_pages):
             "measured": float(s.get("spine_width") or 0) > 0, "art": sorted(arts)}
 
 
+def spine_extra_pages(info):
+    """The blank pages an imposition binds in besides the book's own (BF-020): the padding that completes the
+    last sheet or signature and the flyleafs at both ends. 0 for small-format layouts (folded, not spine-bound)."""
+    if not info or not info.get("signatures"):
+        return 0
+    return int(info.get("blanks") or 0) + 2 * int(info.get("flyleaf_pages") or 0)
+
+
 def estimated_spine(s, n_pages):
-    """Spine width in inches worked out from the page count and the paper's thickness."""
-    return math.ceil(n_pages / 2) * PAPERS.get(s["paper"], 0.004)
+    """Spine width in inches worked out from the pages that are bound (the book's own, plus the blank pages the
+    imposition adds - s["_spine_extra"], set by the build) and the paper's thickness (the list, or the custom
+    thickness: bf_core.paper_thickness_in)."""
+    return math.ceil((n_pages + int(s.get("_spine_extra") or 0)) / 2) * bf_core.paper_thickness_in(s)
 
 
 # --------------------------------------------------------------------------
@@ -250,6 +261,8 @@ def estimated_spine(s, n_pages):
 # --------------------------------------------------------------------------
 def chapter_heads(book, s):
     """Yield (chapter, label, title) with the same labelling rules as the PDF."""
+    label_lang = bf_core.label_language(s)            # the book's chosen language names chapter lines (BF-002)
+    s_lang = dict(s, _lang_words=bf_core.CHAPTER_WORD_PRESETS.get(label_lang, ("", ""))) if label_lang else s
     n = 0
     for ch in book.active():
         title = apply_case(ch.title, s["title_case"])
@@ -258,20 +271,25 @@ def chapter_heads(book, s):
             continue
         n += 1
         lbl = ch.label
-        if not lbl and s["chapter_label"] not in ("None", "") and not LABELISH.match(ch.title + " "):
-            lbl = auto_label(s["chapter_label"], n)
+        if not lbl and s["chapter_label"] not in ("None", "") and not LABELISH.match(ch.title + " ") and \
+                not (label_lang and bf_core.user_heading(ch.title, s_lang)):
+            lbl = auto_label(s["chapter_label"], n, label_lang)
         yield ch, lbl, title
 
 
 def contents_list(book, s, heads, sep=" \u2014 "):
     """The contents list for EPUB, HTML and plain text: [(chapter number in heads or None, text)].
     Follows "Edit contents" (renamed, hidden, moved and added entries). Page numbers are left out
-    because these formats reflow. With no edits this is the plain list of chapter headings."""
+    because these formats reflow. With no edits this is the plain list of chapter headings.
+    The author's notes collected at the end (BF-008) are the entry (NOTES, text)."""
     items = [(i, f"{lbl}{sep}{title}" if lbl and title else (title or lbl))
              for i, (_ch, lbl, title) in enumerate(heads, 1)]
-    if not getattr(book, "toc", None):
-        return items
     from bf_pdf import contents_entries, apply_contents_edits
+    if not getattr(book, "toc", None):
+        if bf_matter.notes_appendix(book, s) is not None:
+            items += [(NOTES, e["text"]) for e in contents_entries(book, s)
+                      if e["uid"] == bf_matter.NOTES_APPENDIX_UID]
+        return items
     by_uid = {ch.uid: n for n, (ch, _l, _t) in enumerate(heads, 1)}
     out = []
     for e in apply_contents_edits(contents_entries(book, s), book.toc):
@@ -280,7 +298,12 @@ def contents_list(book, s, heads, sep=" \u2014 "):
         elif e["uid"] in by_uid:
             n = by_uid[e["uid"]]
             out.append((n, e["text"] if e.get("edited") else items[n - 1][1]))
+        elif e["uid"] == bf_matter.NOTES_APPENDIX_UID:
+            out.append((NOTES, e["text"]))
     return out
+
+
+NOTES = "notes"     # contents_list's entry for the collected author's notes
 
 
 MATTER_LINES = ("btitle", "bsub", "bauth", "bcred", "plate")
@@ -288,6 +311,19 @@ MATTER_LINES = ("btitle", "bsub", "bauth", "bcred", "plate")
 
 def an_mode(s):
     return s.get("an_mode", "Set apart (smaller, indented)")
+
+
+def chapter_notes_off(s):
+    """Chapters print without their author's notes: left out, or collected at the end (bf_matter.notes_appendix)."""
+    return an_mode(s).startswith(("Leave", "Collect"))
+
+
+APPENDIX_S = {"an_mode": "Set apart (smaller, indented)"}    # the collected notes themselves print set apart
+
+
+def chapter_s(s):
+    """The settings a chapter's blocks are written with: its notes left out when they are collected at the end."""
+    return dict(s, an_mode="Leave out") if an_mode(s).startswith("Collect") else s
 
 
 def scene_text(b, s):
@@ -368,7 +404,15 @@ def img_type(data):
     return None, None
 
 
+def RTL_DIR(lang):
+    """' dir="rtl"' for a book in a right-to-left language (Western Punjabi in Shahmukhi...); each paragraph
+    also takes the direction of its own first letter (unicode-bidi: plaintext in CSS)."""
+    return ' dir="rtl"' if (lang or "").split("-")[0] in ("ar", "fa", "he", "ur", "ps", "sd", "ug", "yi") or \
+        (lang or "").lower().startswith("pa-arab") else ""
+
+
 CSS = """body{font-family:Georgia,'Times New Roman',serif;line-height:1.55;margin:0 6%;}
+p,h1,h2,h3,li,blockquote{unicode-bidi:plaintext;}
 p{text-indent:1.5em;margin:0 0 .45em;text-align:justify;}
 .label{text-align:center;margin:3em 0 .3em;font-size:1.1em;letter-spacing:.05em;}
 h1,h2{text-align:center;margin:.3em 0 1.2em;}
@@ -533,7 +577,7 @@ def build_epub(book, s, out_path):
     def page(title, body):
         return ('<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n'
                 f'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" '
-                f'xml:lang="{lang}" lang="{lang}"><head><meta charset="utf-8" /><title>{esc(title)}</title>'
+                f'xml:lang="{lang}" lang="{lang}"{RTL_DIR(lang)}><head><meta charset="utf-8" /><title>{esc(title)}</title>'
                 '<link rel="stylesheet" type="text/css" href="style.css" /></head>'
                 f"<body>\n{body}\n</body></html>")
 
@@ -599,7 +643,7 @@ def build_epub(book, s, out_path):
             body = "".join(f"<h2>{esc(h)}</h2>" + "".join(
                 f'<p class="{"meta" if c == "meta" else "quote"}">{to_xhtml(m)}</p>' for c, m in items)
                 for h, items, _b in fic)
-        files["OEBPS/info.xhtml"] = page("About this work", body)
+        files["OEBPS/info.xhtml"] = page(bf_core.book_word(s, "About this work"), body)
         manifest.append('<item id="info" href="info.xhtml" media-type="application/xhtml+xml"/>')
         spine.append("info")
     note_ed = edited(book, s, "note")
@@ -641,15 +685,23 @@ def build_epub(book, s, out_path):
             parts.append(f'<h{1 if ch.level == 0 else 2}>{esc(title)}</h{1 if ch.level == 0 else 2}>')
         if wrap:
             parts.append("</div>")
-        parts.append(blocks_html(ch.blocks, imgmap, s))
+        parts.append(blocks_html(ch.blocks, imgmap, chapter_s(s)))
         if i == len(heads) and s.get("the_end"):
             end_ed = edited(book, s, "the_end")
-            parts.append(blocks_html(end_ed, imgmap, s) if end_ed is not None else '<p class="end">THE END</p>')
+            parts.append(blocks_html(end_ed, imgmap, s) if end_ed is not None else
+                     '<p class="end">' + html.escape(bf_core.book_word(s, "THE END")) + '</p>')
         files["OEBPS/" + fn] = page(title or lbl, "\n".join(parts))
         manifest.append(f'<item id="c{i}" href="{fn}" media-type="application/xhtml+xml"/>')
         spine.append(f"c{i}")
         disp = f"{lbl} \u2014 {title}" if lbl and title else (title or lbl)
         navitems.append((fn, disp))
+    appendix = bf_matter.notes_appendix(book, s)
+    if appendix is not None:
+        files["OEBPS/authornotes.xhtml"] = page(appendix[0], f"<h2>{esc(appendix[0])}</h2>" +
+                                                blocks_html(appendix[1], imgmap, dict(s, **APPENDIX_S)))
+        manifest.append('<item id="authornotes" href="authornotes.xhtml" media-type="application/xhtml+xml"/>')
+        spine.append("authornotes")
+        navitems.append(("authornotes.xhtml", appendix[0]))
     xm = edited(book, s, "end_matter")
     xhead = bf_matter.section_heading(book, s, "end_matter")
     if xm is not None and (bf_matter.has_text(xm) or xhead):
@@ -657,10 +709,11 @@ def build_epub(book, s, out_path):
                                              blocks_html(xm, imgmap, s))
         manifest.append('<item id="endpages" href="endpages.xhtml" media-type="application/xhtml+xml"/>')
         spine.append("endpages")
-    nav = ("<nav epub:type=\"toc\" id=\"toc\"><h2>" + esc(s.get("toc_title") or "Contents") + "</h2><ol>" +
-           "".join(f'<li><a href="{navitems[n - 1][0]}">{esc(t)}</a></li>' if n else f"<li><span>{esc(t)}</span></li>"
+    nav = ("<nav epub:type=\"toc\" id=\"toc\"><h2>" + esc(bf_core.setting_word(s, "toc_title") or bf_core.book_word(s, "Contents")) + "</h2><ol>" +
+           "".join(f'<li><a href="authornotes.xhtml">{esc(t)}</a></li>' if n == NOTES else
+                   f'<li><a href="{navitems[n - 1][0]}">{esc(t)}</a></li>' if n else f"<li><span>{esc(t)}</span></li>"
                    for n, t in contents_list(book, s, heads)) + "</ol></nav>")
-    files["OEBPS/nav.xhtml"] = page("Contents", nav)
+    files["OEBPS/nav.xhtml"] = page(bf_core.book_word(s, "Contents"), nav)
     manifest.append('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>')
     if s.get("toc"):
         spine.insert(nav_at, "nav")
@@ -863,14 +916,14 @@ def build_docx(book, s, out_path):
                    "plate": (float(s["sub_size"]), False, True, 0, 6), "ded": (None, False, True, 0, 8),
                    "endline": (None, False, False, 24, 6)}
 
-    def add_blocks(blocks):
+    def add_blocks(blocks, notes=True):
         """Paragraphs for blocks: the chapter styles and the front/back page ones (title page lines...)."""
         prev_label = None
         for b in blocks:
             if b.kind != "anote":
                 prev_label = None
             if b.kind == "anote":
-                if an_mode(s).startswith("Leave"):
+                if not notes or an_mode(s).startswith("Leave"):
                     continue
                 keep = an_mode(s).startswith("Keep")
                 if b.label and b.label != prev_label:
@@ -971,7 +1024,7 @@ def build_docx(book, s, out_path):
         if plate_ed is not None:
             page_of(plate_ed, before=before, brk=brk)
         else:
-            center(s["bookplate_text"], float(s["sub_size"]), italic=True, before=before, brk=brk)
+            center(bf_core.setting_word(s, "bookplate_text"), float(s["sub_size"]), italic=True, before=before, brk=brk)
 
     if s["title_page"]:
         # The title block starts tp_pos % down the text area, with the title page alignment (the PDF's place;
@@ -1030,11 +1083,12 @@ def build_docx(book, s, out_path):
         return "bf_" + re.sub(r"\W", "", str(uid))[:30]
 
     def contents_page():
-        center(s["toc_title"], ts, bold=True, after=18, brk=True, align=tl["ch_align"])
+        center(bf_core.setting_word(s, "toc_title"), ts, bold=True, after=18, brk=True, align=tl["ch_align"])
         if not getattr(book, "toc", None):           # automatic: Word builds it from the chapter headings
             p = d.add_paragraph()
             p.paragraph_format.first_line_indent = Inches(0)
-            field(p, 'TOC \\o "1-2" \\h \\z \\u', "Press F9 (or right-click > Update Field) to build the contents.")
+            field(p, 'TOC \\o "1-2" \\h \\z \\u',
+                  bf_core.book_word(s, "Press F9 (or right-click > Update Field) to build the contents."))
             return
         # Changed in Edit contents: those entries, in that order, with their words and formatting; a typed page
         # number as typed, otherwise the chapter's real page in this document (a PAGEREF field Word fills in).
@@ -1042,6 +1096,8 @@ def build_docx(book, s, out_path):
         from bf_pdf import contents_entries, apply_contents_edits
         width = Inches(pw - float(s["margin_inner"]) - float(s["margin_outer"]))
         for e in apply_contents_edits(contents_entries(book, s), book.toc):
+            if e.get("uid") == bf_matter.NOTES_APPENDIX_UID:
+                continue                              # (the collected author's notes: no page reference in Word)
             p = d.add_paragraph()
             pf = p.paragraph_format
             pf.first_line_indent = Inches(0)
@@ -1133,13 +1189,17 @@ def build_docx(book, s, out_path):
             bm_end = OxmlElement("w:bookmarkEnd")
             bm_end.set(qn("w:id"), str(i + 1))
             h._p.append(bm_end)
-        add_blocks(ch.blocks)
+        add_blocks(ch.blocks, notes=not bf_matter.collects_notes(s))   # (collected: at the end)
         if i == len(heads) - 1 and s.get("the_end"):
             end_ed = edited(book, s, "the_end")
             if end_ed is not None:
                 add_blocks(end_ed)
             else:
-                center("THE END", before=24)
+                center(bf_core.book_word(s, "THE END"), before=24)
+    appendix = bf_matter.notes_appendix(book, s)
+    if appendix is not None:
+        center(appendix[0], float(s["sub_size"]), bold=True, brk=True, after=12, align=tl["ch_align"])
+        add_blocks(appendix[1])
     xm = edited(book, s, "end_matter")                 # end pages (afterword, notes...)
     xhead = bf_matter.section_heading(book, s, "end_matter")
     if xm is not None and (bf_matter.has_text(xm) or xhead):
@@ -1148,7 +1208,7 @@ def build_docx(book, s, out_path):
         page_of(xm, brk=not xhead)
 
     if s["pn_position"] != "None":
-        fp = sec.footer.paragraphs[0] if not s["pn_position"].startswith("Top") else sec.header.paragraphs[0]
+        fp = sec.footer.paragraphs[0] if not bf_folio.word_in_header(s) else sec.header.paragraphs[0]
         # left / right as chosen; centred for the centre, the outside edge and the middle of the edge (Word keeps
         # page numbers in the header or footer - the printing notes say so, see bf_folio.word_note)
         fp.alignment = {"left": WD_ALIGN_PARAGRAPH.LEFT, "right": WD_ALIGN_PARAGRAPH.RIGHT}.get(
@@ -1197,7 +1257,7 @@ def build_html(book, s, out_path):
         ext, mt = img_type(b.image)
         if ext:
             imgmap[id(b)] = f"data:{mt};base64," + base64.b64encode(b.image).decode()
-    out = [f'<!DOCTYPE html><html lang="{book.language or "en"}"><head><meta charset="utf-8">'
+    out = [f'<!DOCTYPE html><html lang="{book.language or "en"}"{RTL_DIR(book.language)}><head><meta charset="utf-8">'
            f"<title>{esc(book.title)}</title><style>{CSS}{title_css(s)}"
            " body{max-width:40em;margin:0 auto;padding:2em}"
            "</style></head><body>"]
@@ -1230,9 +1290,10 @@ def build_html(book, s, out_path):
     if s.get("note_place") == "Before contents":
         note()
     if s["toc"]:
-        out.append(f"<h2>{esc(s['toc_title'])}</h2><ol>")
+        out.append(f"<h2>{esc(bf_core.setting_word(s, 'toc_title'))}</h2><ol>")
         for i, disp in contents_list(book, s, heads):
-            out.append(f'<li><a href="#c{i}">{esc(disp)}</a></li>' if i else f"<li>{esc(disp)}</li>")
+            out.append(f'<li><a href="#authornotes">{esc(disp)}</a></li>' if i == NOTES else
+                       f'<li><a href="#c{i}">{esc(disp)}</a></li>' if i else f"<li>{esc(disp)}</li>")
         out.append("</ol>")
     if s.get("note_place") != "Before contents":
         note()
@@ -1248,10 +1309,15 @@ def build_html(book, s, out_path):
             if title:
                 out.append(f"<h2>{esc(title)}</h2>")
             out.append("</div>")
-        out.append(blocks_html(ch.blocks, imgmap, s))
+        out.append(blocks_html(ch.blocks, imgmap, chapter_s(s)))
     if s.get("the_end"):
         end_ed = edited(book, s, "the_end")
-        out.append(blocks_html(end_ed, imgmap, s) if end_ed is not None else '<p class="end">THE END</p>')
+        out.append(blocks_html(end_ed, imgmap, s) if end_ed is not None else
+                   '<p class="end">' + html.escape(bf_core.book_word(s, "THE END")) + '</p>')
+    appendix = bf_matter.notes_appendix(book, s)
+    if appendix is not None:
+        out.append(f'<hr><h2 id="authornotes">{esc(appendix[0])}</h2>' +
+                   blocks_html(appendix[1], imgmap, dict(s, **APPENDIX_S)))
     xm = edited(book, s, "end_matter")
     xhead = bf_matter.section_heading(book, s, "end_matter")
     if xm is not None and (bf_matter.has_text(xm) or xhead):
@@ -1287,7 +1353,7 @@ def build_txt(book, s, out_path):
     if s.get("note_place") == "Before contents":
         note()
     if s["toc"]:
-        out.append(s["toc_title"])
+        out.append(bf_core.setting_word(s, "toc_title"))
         for _i, disp in contents_list(book, s, heads, sep=" - "):
             out.append("  " + disp)
         out.append("")
@@ -1307,7 +1373,7 @@ def build_txt(book, s, out_path):
             if b.kind in ("para", "quote", "head", "subtitle"):
                 out.append(plain(b.text))
                 out.append("")
-            elif b.kind == "anote" and not an_mode(s).startswith("Leave"):
+            elif b.kind == "anote" and not chapter_notes_off(s):
                 out += [("[" + b.label + "] " if b.label else "") + plain(b.text), ""]
             elif b.kind == "item":
                 out.append("  " * b.depth + (b.bullet + " " if b.bullet else "  ") + plain(b.text))
@@ -1319,7 +1385,10 @@ def build_txt(book, s, out_path):
                 out += blocks_text([b], s)
     if s.get("the_end"):
         end_ed = edited(book, s, "the_end")
-        out += blocks_text(end_ed, s) if end_ed is not None else ["THE END"]
+        out += blocks_text(end_ed, s) if end_ed is not None else [bf_core.book_word(s, "THE END")]
+    appendix = bf_matter.notes_appendix(book, s)
+    if appendix is not None:
+        out += ["", "", appendix[0], ""] + blocks_text(appendix[1], dict(s, **APPENDIX_S))
     xm = edited(book, s, "end_matter")
     xhead = bf_matter.section_heading(book, s, "end_matter")
     if xm is not None and (bf_matter.has_text(xm) or xhead):

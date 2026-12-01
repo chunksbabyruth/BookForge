@@ -32,6 +32,10 @@ import os
 import re
 import shutil
 import sys
+try:
+    sys.stdout.reconfigure(errors="backslashreplace")     # (a Windows console can't show every letter printed)
+except Exception:
+    pass
 import tempfile
 import time
 import zipfile
@@ -878,7 +882,7 @@ if have_display:
     pump(1.5)
     faulthandler.cancel_dump_traceback_later()
     check(app.var("pn_numerals").get() == bf_folio.ARABIC,
-          "switching light/dark twice at 1400 x 1000 on the Output tab doesn't freeze the window and keeps the settings")
+          "switching light/dark twice at 1400 x 1000 on the Print & Export step doesn't freeze the window and keeps the settings")
     check(not errors, f"no window errors {errors[:1]}")
     idle()
     app.destroy()

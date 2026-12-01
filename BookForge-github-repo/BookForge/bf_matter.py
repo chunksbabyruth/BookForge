@@ -24,6 +24,7 @@ import dataclasses
 import re
 
 from bf_core import Block, esc, plain
+import bf_core
 
 # key: (list name, "front"/"back", default heading (None = the section has no heading), editor styles,
 #       pictures allowed, comes from the source (lost when the source is read again))
@@ -50,6 +51,35 @@ FRONT = [k for k, v in SECTIONS.items() if v[1] == "front"]
 BACK = [k for k, v in SECTIONS.items() if v[1] == "back"]
 USER_KEYS = [k for k, v in SECTIONS.items() if not v[5]]       # kept when the source is read again
 TITLE_LINES = (("btitle", "title"), ("bsub", "subtitle"), ("bauth", "author"), ("bcred", "credit"))
+
+
+# --------------------------------------------------------------------------- author's notes at the end (BF-008)
+AN_COLLECT = "Collect at the end of the book"
+NOTES_APPENDIX_UID = "bf-notes-appendix"       # its entry in the contents (Edit contents can rename / hide it)
+NOTES_APPENDIX_TITLE = "Author's Notes"
+
+
+def collects_notes(s):
+    return str(s.get("an_mode", "")).startswith("Collect")
+
+
+def notes_appendix(book, s):
+    """Author's notes "Collect at the end of the book": (heading, blocks) for the appendix after the story, or None.
+    Every chapter's notes (the ones at its start and its end, and the work's end notes, which belong to the last
+    chapter), in book order, each chapter's under its own name; the notes keep their labels, text and formatting.
+    The chapters then print without them, so no note is printed twice. Notes of chapters left out aren't included.
+    AO3's pointers "(See the end of the chapter for more notes)" are left out here: the end notes follow."""
+    if not collects_notes(s):
+        return None
+    from bf_core import SEE_END_RE
+    out = []
+    for ch in book.active():
+        notes = [b for b in ch.blocks if b.kind == "anote" and not SEE_END_RE.match(plain(b.text or "").strip())]
+        if not notes:
+            continue
+        out.append(Block("head", esc(ch.display() or "Untitled")))
+        out.extend(copy.copy(b) for b in notes)
+    return (bf_core.book_word(s, NOTES_APPENDIX_TITLE), out) if out else None
 
 
 # --------------------------------------------------------------------------- stored edits
@@ -161,7 +191,7 @@ def auto_blocks(book, s, key):
                 out.append(Block(kind, esc(getattr(book, field))))
         return out
     if key == "bookplate":
-        return [Block("plate", esc(s.get("bookplate_text") or ""))]
+        return [Block("plate", esc(bf_core.setting_word(s, "bookplate_text") or ""))]
     if key == "dedication":
         return [Block("ded", esc(p).replace("\n", "<br/>")) for p in _paras(s.get("dedication"))]
     if key == "note":
@@ -175,7 +205,7 @@ def auto_blocks(book, s, key):
     if key == "front_text":
         return [copy.copy(b) for b in book.front_blocks if b.kind == "para"]
     if key == "the_end":
-        return [Block("endline", "THE END")]
+        return [Block("endline", bf_core.book_word(s, "THE END"))]
     if key == "blurb":
         return [Block("para", esc(" ".join(p.split()))) for p in _paras(s.get("blurb"))]
     return []                       # end_matter, notes_page: nothing until something is written
@@ -190,7 +220,7 @@ def section_blocks(book, s, key):
     if key == "title":
         return _synced(ov, {k: getattr(book, f, "") for k, f in TITLE_LINES})
     if key == "bookplate":
-        return _synced(ov, {"plate": s.get("bookplate_text") or ""})
+        return _synced(ov, {"plate": bf_core.setting_word(s, "bookplate_text") or ""})
     return ov
 
 
@@ -199,17 +229,17 @@ def section_heading(book, s, key):
     if key == "note":
         return (s.get("note_title") or "").strip()
     if key == "contents":
-        return s.get("toc_title") or ""
+        return bf_core.setting_word(s, "toc_title") or ""
     if SECTIONS[key][2] is None:
         return ""
     h = heading_override(book, key)
     if h is not None:
         return h
     if key == "summary" and book.fic_summary:
-        return book.fic_summary[0].label or "Summary"
+        return book.fic_summary[0].label or bf_core.book_word(s, "Summary")
     if key == "work_notes" and book.fic_notes:
-        return book.fic_notes[0].label or "Notes"
-    return SECTIONS[key][2]
+        return book.fic_notes[0].label or bf_core.book_word(s, "Notes")
+    return bf_core.book_word(s, SECTIONS[key][2])
 
 
 def has_text(blocks):

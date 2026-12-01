@@ -1,43 +1,45 @@
-"""BookForge look: tabs are book spines on a shelf, each in its own bookcloth colour.
+"""BookForge look: the ttk styles of the window, made from the design tokens (bf_ui_tokens) for the dark and light themes.
 
-Colours are muted (no neon, no pure black on pure white) and every text/background
-pair meets WCAG AA contrast, so it stays colourful without being hard on the eyes.
+Every text/background pair meets WCAG AA contrast (see bf_ui_tokens.audit). The window's drawn pieces (steps bar,
+sidebar, rounded cards, icons) are in bf_ui_shell.
 """
 import tkinter as tk
 from tkinter import ttk
 
-LIGHT = dict(PAPER="#F2F4F7", CARD="#FFFFFF", INK="#2B3440", MUTED="#5E6976", LINE="#D3DAE2",
-             TROUGH="#E6EAF0", FIELD_OFF="#F1F3F6", LOG="#E9EDF2", BASE="#FFFFFF", DEEP_MIX="#000000",
-             DEEP_T=0.18, SCROLL="#CDD5DE", SCROLL_TROUGH="#EEF1F5", SCROLL_ACT="#B7C1CC", DISABLED="#9AA3AD")
-# Dark: soft charcoal (not black), off-white text, the same bookcloth colours toned down
-DARK = dict(PAPER="#15181E", CARD="#1F242C", INK="#E1E6EC", MUTED="#9AA5B1", LINE="#3A434E",
-            TROUGH="#2A3039", FIELD_OFF="#191D23", LOG="#191D23", BASE="#1F242C", DEEP_MIX="#FFFFFF",
-            DEEP_T=0.55, SCROLL="#3A434E", SCROLL_TROUGH="#191D23", SCROLL_ACT="#4B5562", DISABLED="#6B7480")
+import bf_ui_tokens as tokens
+
+# The palettes come from the design tokens (bf_ui_tokens, UI redesign Phase 1); the names are the ones this module has
+# always handed out, so every style and window that uses them keeps working.
+LIGHT = tokens.legacy_palette("light")
+DARK = tokens.legacy_palette("dark")
 MODE = "light"
 PAPER, CARD, INK, MUTED, LINE, TROUGH = (LIGHT[k] for k in ("PAPER", "CARD", "INK", "MUTED", "LINE", "TROUGH"))
 P = dict(LIGHT)
+C = dict(tokens.COLORS["light"])        # every colour token of the current theme ("bg.app", "accent.primary"...)
+BUILD, BUILD_HOVER, BUILD_DOWN = (C[k] for k in ("accent.button", "accent.button_hover", "accent.button_pressed"))
 
 
 def set_mode(dark):
     """Switch every colour this module hands out between the light and dark palettes."""
-    global MODE, P, PAPER, CARD, INK, MUTED, LINE, TROUGH
+    global MODE, P, C, PAPER, CARD, INK, MUTED, LINE, TROUGH, BUILD, BUILD_HOVER, BUILD_DOWN
     MODE = "dark" if dark else "light"
     P = dict(DARK if dark else LIGHT)
+    C = dict(tokens.COLORS[MODE])
     PAPER, CARD, INK, MUTED, LINE, TROUGH = (P[k] for k in ("PAPER", "CARD", "INK", "MUTED", "LINE", "TROUGH"))
-BUILD = "#227C79"      # build button (deep teal)
-BUILD_HOVER = "#1C6866"
-BUILD_DOWN = "#175553"
+    BUILD, BUILD_HOVER, BUILD_DOWN = (C[k] for k in ("accent.button", "accent.button_hover", "accent.button_pressed"))
+
 
 # (key, tab label, spine colour) -- one bookcloth colour per tab, in the order of the steps.
 # The keys never change (code and saved settings refer to them); only the order and labels may.
+tr = lambda text: text      # the interface language's text for an English one (set by BookForge: bf_i18n.T)
 TABS = [
-    ("src", "Source", "#4A6FA5"),        # slate blue
-    ("info", "Book info", "#7D5A8E"),    # dusty plum
-    ("front", "Front & back", "#94691F"),  # ochre
-    ("chap", "Chapters", "#3F7F86"),     # sea green
-    ("lay", "Layout", "#5E7F3A"),        # moss green
-    ("edit", "Specific Text Edit", "#6A79C2"),   # periwinkle
-    ("out", "Output", "#B0505C"),        # rose madder
+    ("src", "Import Book", "#4A6FA5"),   # slate blue
+    ("info", "Book Details", "#7D5A8E"),    # dusty plum
+    ("front", "Book Structure", "#94691F"),  # ochre
+    ("chap", "Chapters & Contents", "#3F7F86"),  # sea green
+    ("lay", "Page Design", "#5E7F3A"),   # moss green
+    ("edit", "Book Editor", "#6A79C2"),   # periwinkle
+    ("out", "Print & Export", "#B0505C"),  # rose madder
 ]
 
 
@@ -45,8 +47,29 @@ def tab_index(key):
     """The position of a step in the tab bar."""
     return [k for k, _l, _c in TABS].index(key)
 
-UI = "Segoe UI"
+UI = "Segoe UI"                       # the interface font family; resolved for this computer by apply()
 UI_SEMI = ("Segoe UI Semibold", 10)
+DISPLAY = "Georgia"                   # serif for the BookForge name and display headings
+MONO = "Consolas"
+_SEMI_FAMILY = "Segoe UI Semibold"    # (Windows); elsewhere the UI family in bold
+
+
+def semi(size):
+    """The interface's semibold font at this size (Segoe UI Semibold on Windows, the UI family in bold elsewhere)."""
+    return (_SEMI_FAMILY, size) if _SEMI_FAMILY else (UI, size, "bold")
+
+
+def resolve_fonts(root):
+    """Pick the interface fonts this computer has (tokens.UI_STACK...). On Windows they stay Segoe UI, as before."""
+    global UI, UI_SEMI, DISPLAY, MONO, _SEMI_FAMILY
+    try:
+        import tkinter.font as tkfont
+        fams = list(tkfont.families(root))
+    except Exception:
+        fams = []
+    f = tokens.fonts(fams)
+    UI, DISPLAY, MONO, _SEMI_FAMILY = f["ui"], f["display"], f["mono"], f["ui_semibold"]
+    UI_SEMI = semi(10)
 
 
 def mix(hex_color, other="#FFFFFF", t=0.85):
@@ -57,6 +80,14 @@ def mix(hex_color, other="#FFFFFF", t=0.85):
 
 
 def colors(key):
+    """Colours for a step's page, cards and controls: the same neutral token colours on every step (the design system).
+    "spine" is the accent (ticks, focus, arrows); the step's own bookcloth colour is kept for the tab bar (spine_colors)."""
+    return {"spine": C["accent.primary"], "page": C["bg.app"], "soft": C["bg.button"], "mid": C["border.strong"],
+            "deep": C["text.primary"], "hover": C["bg.hover"], "pressed": C["bg.pressed"]}
+
+
+def spine_colors(key):
+    """The tab bar's bookcloth colours for a step (unchanged until the navigation is redesigned)."""
     spine = dict((k, c) for k, _l, c in TABS)[key]
     if MODE == "dark":
         return {"spine": spine, "page": mix(spine, PAPER, 0.88), "soft": mix(spine, CARD, 0.70),
@@ -68,30 +99,33 @@ def colors(key):
 _IMAGES = []
 
 
-def _indicator_images(spine, mid, radio):
-    """Soft rounded checkbox / radio images, drawn at 4x and scaled down for smooth edges."""
+def _indicator_images(spine, mid, radio, tick="#FFFFFF", scale=1.0):
+    """Soft rounded checkbox / radio images, drawn at 4x and scaled down for smooth edges (scale: the screen's
+    scaling, so the boxes grow with the text on a high-DPI screen)."""
     from PIL import Image, ImageDraw, ImageTk
-    S, k = 18, 4
+    S = max(18, int(round(18 * scale)))      # the drawing below is in units of an 18-pixel box (k = 4 x per unit)
+    f = S / 18.0
+    k = 4 * f
     out = {}
     for state in ("off", "on", "hover"):
-        im = Image.new("RGBA", ((S + 7) * k, S * k), (0, 0, 0, 0))
+        im = Image.new("RGBA", (int((18 + 7) * k), int(18 * k)), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        box = (1 * k, 1 * k, (S - 1) * k, (S - 1) * k)
+        box = (1 * k, 1 * k, (18 - 1) * k, (18 - 1) * k)
         on = state == "on"
-        fill = spine if on else (mix(spine, CARD, 0.80) if state == "hover" else CARD)
+        fill = spine if on else (mix(spine, CARD, 0.80) if state == "hover" else C["bg.input"])
         edge = spine if on or state == "hover" else mid
         if radio:
             d.ellipse(box, fill=fill if not on else CARD, outline=edge, width=int(1.6 * k))
             if on:
                 r = 4.2 * k
-                c = S * k / 2
+                c = 18 * k / 2
                 d.ellipse((c - r, c - r, c + r, c + r), fill=spine)
         else:
             d.rounded_rectangle(box, radius=3.5 * k, fill=fill, outline=edge, width=int(1.6 * k))
             if on:
-                d.line([(4.6 * k, 9.4 * k), (7.6 * k, 12.4 * k), (13.6 * k, 5.6 * k)], fill="#FFFFFF",
+                d.line([(4.6 * k, 9.4 * k), (7.6 * k, 12.4 * k), (13.6 * k, 5.6 * k)], fill=tick,
                        width=int(2.2 * k), joint="curve")
-        im = im.resize((S + 7, S), Image.LANCZOS)
+        im = im.resize((int(round(25 * f)), S), Image.LANCZOS)
         out[state] = ImageTk.PhotoImage(im)
     _IMAGES.append(out)
     return out
@@ -100,26 +134,28 @@ def _indicator_images(spine, mid, radio):
 def apply(root):
     st = ttk.Style(root)
     st.theme_use("clam")
+    resolve_fonts(root)
     root.configure(background=PAPER)
-    # Selected text: a soft teal that suits the palette (the light-mode tint was used in dark mode too,
-    # which left a white box with unreadable text in dropdowns after clicking away).
-    sel_bg = mix(BUILD, CARD, 0.8 if MODE == "light" else 0.45)
+    # Selected text: the token selection colour (readable in both themes; never a pale box with light text).
+    sel_bg = C["selection.bg"]
+    # focuscolor: the focus ring of buttons and tick boxes is the accent, so keyboard focus can be seen (Phase 1)
     st.configure(".", background=PAPER, foreground=INK, font=(UI, 10), bordercolor=LINE,
-                 lightcolor=CARD, darkcolor=LINE, troughcolor=TROUGH, focuscolor=PAPER,
-                 selectbackground=sel_bg, selectforeground=INK)
+                 lightcolor=CARD, darkcolor=LINE, troughcolor=TROUGH, focuscolor=C["border.focus"],
+                 selectbackground=sel_bg, selectforeground=C["selection.fg"])
     # The clam theme shows text that stays selected in a widget without focus on light grey; in dark mode
     # that is a pale box with light, unreadable text. Use the palette's own selection colour instead.
     st.map(".", selectbackground=[("!focus", sel_bg)], selectforeground=[("!focus", INK)])
     st.configure("Paper.TFrame", background=PAPER)
     st.configure("Paper.TLabel", background=PAPER, foreground=INK)
     st.configure("PaperHint.TLabel", background=PAPER, foreground=MUTED)
-    st.configure("Brand.TLabel", background=PAPER, foreground=INK, font=("Georgia", 17, "bold"))
+    st.configure("Brand.TLabel", background=PAPER, foreground=INK, font=(DISPLAY, 17, "bold"))
     st.configure("Maker.TLabel", background=PAPER, foreground=MUTED, font=(UI, 10, "italic"))
-    st.configure("Treeview", background=CARD, fieldbackground=CARD, foreground=INK, bordercolor=LINE,
-                 lightcolor=CARD, darkcolor=CARD, rowheight=22)
-    st.map("Treeview", background=[("selected", mix(BUILD, CARD, 0.35))], foreground=[("selected", INK)])
-    st.configure("Treeview.Heading", background=TROUGH, foreground=INK, bordercolor=LINE, relief="flat",
-                 lightcolor=TROUGH, darkcolor=TROUGH, font=UI_SEMI)
+    st.configure("Treeview", background=CARD, fieldbackground=CARD, foreground=INK, bordercolor=C["border.subtle"],
+                 lightcolor=CARD, darkcolor=CARD, rowheight=30, font=(UI, 10))
+    st.map("Treeview", background=[("selected", sel_bg)], foreground=[("selected", C["selection.fg"])])
+    st.configure("Treeview.Heading", background=C["bg.surface_alt"], foreground=MUTED, bordercolor=C["border.subtle"],
+                 relief="flat", lightcolor=C["bg.surface_alt"], darkcolor=C["bg.surface_alt"], font=semi(9),
+                 padding=(6, 5))
     st.map("Treeview.Heading", background=[("active", P["SCROLL"])])
     st.configure("Header.TButton", background=TROUGH, foreground=INK, bordercolor=LINE, lightcolor=TROUGH,
                  darkcolor=TROUGH, font=UI_SEMI, padding=(10, 4))
@@ -127,37 +163,53 @@ def apply(root):
     st.configure("Tool.TButton", background=TROUGH, foreground=INK, bordercolor=LINE, lightcolor=TROUGH,
                  darkcolor=TROUGH, font=(UI, 9), padding=(5, 2), width=-1)
     st.map("Tool.TButton", background=[("active", P["SCROLL"]), ("pressed", P["SCROLL_ACT"])])
-    st.configure("Build.TButton", background=BUILD, foreground="#FFFFFF", bordercolor=BUILD,
+    st.configure("Build.TButton", background=BUILD, foreground=C["text.on_button"], bordercolor=BUILD,
                  lightcolor=BUILD, darkcolor=BUILD, font=(UI, 12, "bold"), padding=(22, 9))
     st.map("Build.TButton",
-           background=[("disabled", "#A9C7C5"), ("pressed", BUILD_DOWN), ("active", BUILD_HOVER)],
+           background=[("disabled", C["accent.button_disabled"]), ("pressed", BUILD_DOWN), ("active", BUILD_HOVER)],
            lightcolor=[("pressed", BUILD_DOWN), ("active", BUILD_HOVER)],
            darkcolor=[("pressed", BUILD_DOWN), ("active", BUILD_HOVER)],
-           foreground=[("disabled", "#F4F8F8")])
-    st.configure("Build.Horizontal.TProgressbar", background=BUILD, troughcolor=TROUGH,
-                 bordercolor=TROUGH, lightcolor=BUILD, darkcolor=BUILD)
+           foreground=[("disabled", C["text.on_button"])])
+    st.configure("Build.Horizontal.TProgressbar", background=C["accent.primary"], troughcolor=C["bg.head"],
+                 bordercolor=C["bg.head"], lightcolor=C["accent.primary"], darkcolor=C["accent.primary"], thickness=4)
     st.configure("Vertical.TScrollbar", background=P["SCROLL"], troughcolor=P["SCROLL_TROUGH"],
                  bordercolor=P["SCROLL_TROUGH"], arrowcolor=MUTED, lightcolor=P["SCROLL"], darkcolor=P["SCROLL"])
     st.map("Vertical.TScrollbar", background=[("active", P["SCROLL_ACT"])])
 
+    import bf_ui_shell as shell
+    shell.register_styles(st, root)
+    surface, raised = C["bg.surface"], C["bg.surface_alt"]
     for key, _label, _c in TABS:
         c = colors(key)
         sp = c["spine"]
-        st.configure(f"{key}.Page.TFrame", background=c["page"])
-        st.configure(f"{key}.PageHint.TLabel", background=c["page"], foreground=MUTED)
-        st.configure(f"{key}.TLabelframe", background=CARD, bordercolor=c["mid"], relief="solid",
+        st.configure(f"{key}.Page.TFrame", background=PAPER)
+        st.configure(f"{key}.PageHint.TLabel", background=PAPER, foreground=MUTED, font=shell.ui(11.5))
+        st.configure(f"{key}.PageText.TLabel", background=PAPER, foreground=INK, font=shell.ui(12.5))
+        st.configure(f"{key}.TLabelframe", background=CARD, bordercolor=C["border.card"], relief="solid",
                      lightcolor=CARD, darkcolor=CARD)
-        st.configure(f"{key}.TLabelframe.Label", background=CARD, foreground=c["deep"], font=UI_SEMI)
+        st.configure(f"{key}.TLabelframe.Label", background=CARD, foreground=INK, font=shell.ui(15, True))
         st.configure(f"{key}.Card.TFrame", background=CARD)
-        st.configure(f"{key}.Card.TLabel", background=CARD, foreground=INK)
-        st.configure(f"{key}.CardHint.TLabel", background=CARD, foreground=MUTED)
+        st.configure(f"{key}.Raised.TFrame", background=raised)
+        st.configure(f"{key}.Card.TLabel", background=CARD, foreground=MUTED, font=shell.ui(11.4, True))
+        st.configure(f"{key}.CardText.TLabel", background=CARD, foreground=INK, font=shell.ui(12.2))
+        st.configure(f"{key}.CardStrong.TLabel", background=CARD, foreground=INK, font=shell.ui(12.2, True))
+        st.configure(f"{key}.CardHint.TLabel", background=CARD, foreground=MUTED, font=shell.ui(11.5))
+        st.configure(f"{key}.CardSmall.TLabel", background=CARD, foreground=C["text.faint"], font=shell.ui(10.5, True))
+        st.configure(f"{key}.CardAccent.TLabel", background=CARD, foreground=C["text.accent"], font=shell.ui(11, True))
+        st.configure(f"{key}.CardTitle.TLabel", background=CARD, foreground=INK, font=shell.ui(15, True))
+        st.configure(f"{key}.RaisedText.TLabel", background=raised, foreground=INK, font=shell.ui(12.2, True))
+        st.configure(f"{key}.RaisedHint.TLabel", background=raised, foreground=MUTED, font=shell.ui(11.5))
+        st.configure(f"{key}.Notice.TFrame", background=C["bg.selected"])
+        st.configure(f"{key}.NoticeTitle.TLabel", background=C["bg.selected"], foreground=INK, font=shell.ui(12, True))
+        st.configure(f"{key}.NoticeText.TLabel", background=C["bg.selected"], foreground=MUTED, font=shell.ui(11.7))
         for w, radio in (("TCheckbutton", False), ("TRadiobutton", True)):
             base = w[1:]
             name = f"{key}.Card.{w}"
-            el = f"{key}.{base}.indicator.{MODE}"
+            isc = shell.scaling(root)
+            el = f"{key}.{base}.indicator.{MODE}" + (f".x{int(round(isc * 100))}" if isc > 1.01 else "")
             try:
                 if el not in st.element_names():
-                    imgs = _indicator_images(sp, c["mid"], radio)
+                    imgs = _indicator_images(sp, C["text.faint"], radio, C["text.on_accent"], isc)
                     st.element_create(el, "image", imgs["off"], ("selected", imgs["on"]),
                                       ("active", imgs["hover"]))
                 st.layout(name, [(f"{base}.padding", {"sticky": "nswe", "children": [
@@ -166,33 +218,51 @@ def apply(root):
                         (f"{base}.label", {"sticky": "nswe"})]})]})])
             except Exception:
                 pass
-            st.configure(name, background=CARD, foreground=INK, focuscolor=CARD, padding=(1, 2))
+            st.configure(name, background=CARD, foreground=INK, focuscolor=C["border.focus"], padding=(1, 3),
+                         font=shell.ui(12))
             st.map(name, background=[("active", CARD)], foreground=[("disabled", P["DISABLED"])])
         for w in ("TEntry", "TCombobox", "TSpinbox"):
-            st.configure(f"{key}.{w}", fieldbackground=CARD, foreground=INK, bordercolor=LINE,
-                         lightcolor=CARD, darkcolor=CARD, arrowcolor=sp, background=c["page"],
-                         insertcolor=INK, padding=3)
+            st.configure(f"{key}.{w}", fieldbackground=C["bg.input"], foreground=INK, bordercolor=LINE,
+                         lightcolor=C["bg.input"], darkcolor=C["bg.input"], arrowcolor=C["text.muted"],
+                         background=C["bg.input"], insertcolor=INK, padding=3)
             st.map(f"{key}.{w}", bordercolor=[("focus", sp)], lightcolor=[("focus", sp)],
-                   fieldbackground=[("readonly", CARD), ("disabled", P["FIELD_OFF"])],
+                   fieldbackground=[("readonly", C["bg.input"]), ("disabled", P["FIELD_OFF"])],
                    foreground=[("disabled", P["DISABLED"])],
                    # The chosen value stays selected after a dropdown closes; once the field loses focus the
                    # selection must not show (no light box behind the text), in both light and dark mode.
-                   selectbackground=[("readonly", "focus", c["soft"]), ("focus", c["soft"]),
-                                     ("disabled", P["FIELD_OFF"]), ("!focus", CARD)],
-                   selectforeground=[("disabled", P["DISABLED"]), ("focus", INK), ("!focus", INK)],
-                   background=[("active", c["soft"])])
-        st.configure(f"{key}.TButton", background=c["soft"], foreground=c["deep"], bordercolor=c["mid"],
-                     lightcolor=c["soft"], darkcolor=c["soft"], font=UI_SEMI, padding=(10, 4))
-        st.map(f"{key}.TButton", background=[("pressed", c["mid"]), ("active", mix(sp, t=0.70))],
-               lightcolor=[("pressed", c["mid"]), ("active", mix(sp, t=0.70))],
-               darkcolor=[("pressed", c["mid"]), ("active", mix(sp, t=0.70))],
-               foreground=[("disabled", P["DISABLED"])])
+                   selectbackground=[("readonly", "focus", sel_bg), ("focus", sel_bg),
+                                     ("disabled", P["FIELD_OFF"]), ("!focus", C["bg.input"])],
+                   selectforeground=[("disabled", P["DISABLED"]), ("focus", INK), ("!focus", INK)])
+        shell.field_styles(root, key)
+        shell.alias_button(st, root, f"{key}.TButton", "secondary", CARD, small=True)
+        shell.alias_button(st, root, f"{key}.Page.TButton", "secondary", PAPER, small=True)
+    shell.alias_button(st, root, "Tool.TButton", "secondary", CARD, small=True)
+    st.configure("Tool.TButton", padding=(int(8 * shell.scaling(root)), int(3 * shell.scaling(root))))
+    shell.alias_button(st, root, "Header.TButton", "secondary", C["bg.head"], small=True)
+    shell.alias_button(st, root, "Build.TButton", "primary", C["bg.head"])
+    shell.alias_button(st, root, "Footer.TButton", "secondary", C["bg.head"])
+    shell.alias_button(st, root, "Ghost.TButton", "ghost", C["bg.head"])
+    shell.alias_button(st, root, "CardPrimary.TButton", "primary", CARD)
+    shell.alias_button(st, root, "CardSecondary.TButton", "secondary", CARD)
+    shell.alias_button(st, root, "AppPrimary.TButton", "primary", PAPER)
     # dropdown lists of comboboxes
-    root.option_add("*TCombobox*Listbox.background", CARD)
+    root.option_add("*TCombobox*Listbox.background", C["bg.input"])
     root.option_add("*TCombobox*Listbox.foreground", INK)
-    root.option_add("*TCombobox*Listbox.selectBackground", mix(BUILD, CARD, 0.65))
-    root.option_add("*TCombobox*Listbox.selectForeground", INK)
+    root.option_add("*TCombobox*Listbox.selectBackground", sel_bg)
+    root.option_add("*TCombobox*Listbox.selectForeground", C["selection.fg"])
     root.option_add("*TCombobox*Listbox.font", (UI, 10))
+    # menus: the menu bar on Linux, its menus, Recent projects and right-click menus (UI Phase 10). Windows and macOS
+    # draw their own menu bar; these colours are for the menus Tk draws itself.
+    for opt, val in (("background", C["bg.surface"]), ("foreground", C["text.primary"]),
+                     ("activeBackground", C["selection.bg"]), ("activeForeground", C["selection.fg"]),
+                     ("disabledForeground", C["text.disabled"]), ("selectColor", C["accent.primary"]),
+                     ("relief", "flat"), ("activeBorderWidth", 0), ("borderWidth", 1)):
+        root.option_add("*Menu.%s" % opt, val)
+    try:                                   # the reusable components' styles (bf_ui_kit), rebuilt with the theme
+        import bf_ui_kit
+        bf_ui_kit.register_styles(st, root)
+    except ImportError:
+        pass
     return st
 
 
@@ -200,7 +270,7 @@ def style_text(widget, key):
     c = colors(key)
     widget.configure(background=CARD, foreground=INK, relief="flat",
                      highlightthickness=1, highlightbackground=LINE, highlightcolor=c["spine"],
-                     selectbackground=c["soft"], selectforeground=INK)
+                     selectbackground=C["selection.bg"], selectforeground=C["selection.fg"])
     if isinstance(widget, tk.Text):
         widget.configure(insertbackground=INK)
 
@@ -286,9 +356,14 @@ class Shelf(tk.Canvas):
         self.boxes = []
         w = max(self.winfo_width(), 400)
         gap, x = 6, 10
-        font = ("Segoe UI Semibold", 10)
-        texts = [f"{i + 1}  {label}" for i, (_k, label, _s) in enumerate(TABS)]
-        widths = [max(110, len(t) * 8 + 34) for t in texts]
+        font = semi(10)
+        texts = [f"{i + 1}  {tr(label)}" for i, (_k, label, _s) in enumerate(TABS)]
+        try:                                   # (translated names: room for what they really measure)
+            import tkinter.font as tkfont
+            measure = tkfont.Font(root=self, font=font).measure
+        except Exception:
+            measure = lambda t: 0
+        widths = [max(110, len(t) * 8 + 34, measure(t) + 24) for t in texts]
         room = w - 2 * x - gap * (len(TABS) - 1)
         if sum(widths) > room:                 # narrow window: tighter tabs so every step stays visible
             widths = [max(64, len(t) * 7 + 12) for t in texts]
@@ -296,7 +371,7 @@ class Shelf(tk.Canvas):
                 k = room / sum(widths)
                 widths = [max(40, int(wd * k)) for wd in widths]
         for i, (key, label, spine) in enumerate(TABS):
-            c = colors(key)
+            c = spine_colors(key)
             text = texts[i]
             tw = widths[i]
             active = i == self.current

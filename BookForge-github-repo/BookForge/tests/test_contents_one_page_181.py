@@ -22,6 +22,10 @@ import copy
 import os
 import re
 import sys
+try:
+    sys.stdout.reconfigure(errors="backslashreplace")     # (a Windows console can't show every letter printed)
+except Exception:
+    pass
 import tempfile
 import time
 
@@ -361,7 +365,7 @@ for name, b_, s_ in (("short", b10, S_ON), ("medium", b30, S_ON), ("many", b46, 
     est_ok.append(e is not None and e["fits"] == real["fits"] and e["step"] == real["step"] and
                   abs(e["size"] - real["size"]) < 0.01 and (real["fits"] or e["pages"] == real["pages"] ==
                                                              len(contents(_p, s_))))
-check(all(est_ok), f"the estimate shown on Front & back agrees with the PDF {est_ok}")
+check(all(est_ok), f"the estimate shown on Book Structure agrees with the PDF {est_ok}")
 pages_ok = []                              # option off: "The contents take about N pages" = the PDF's pages
 for name, b_, s_ in (("medium", b30, S_OFF), ("huge", b120, S_OFF), ("long", bl, S_OFF),
                      ("compact", b120, settings(toc_spacing="Compact")), ("normal", b46, settings(toc_spacing="Normal")),
@@ -423,7 +427,7 @@ if have_display:
     app.var("page_size").set(DIGEST)
     app.scan(force=True)
     idle(60)
-    app.shelf.select(th.tab_index("front"))
+    app.shelf.select(th.tab_index("front"))         # (UI Phase 5: the contents page settings are on Book Structure)
     pump(0.6)
     boxes = []
     todo = [app.pages[th.tab_index("front")]]
@@ -433,7 +437,7 @@ if have_display:
         if w.winfo_class() == "TCheckbutton" and str(w.cget("text")) == "Fit contents on one page":
             boxes.append(w)
     check(boxes and app.var("toc_one_page").get() is False and "Tick to fit them on one page" in label(),
-          f"Front & back: the “Fit contents on one page” box (off) and the estimate ({label()[:60]}...)")
+          f"Book Structure: the “Fit contents on one page” box (off) and the estimate ({label()[:60]}...)")
     boxes[0].invoke() if boxes else app.var("toc_one_page").set(True)
     pump(0.6)
     check(app.var("toc_one_page").get() is True and label().startswith("The contents fit on one page"),

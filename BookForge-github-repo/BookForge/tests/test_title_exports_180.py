@@ -491,6 +491,9 @@ if have_display:
     filedialog.askopenfilename = lambda **kw: PICK.pop(0) if PICK else ""
     filedialog.asksaveasfilename = lambda **kw: PICK.pop(0) if PICK else ""
     import BookForge as BF
+    # (UI Phase 11: Generate asks before it replaces earlier files; these builds replace their own, as
+    #  before - tests/test_output_overwrite.py checks the question)
+    BF.App._ask_replace = lambda self, paths, folder: "replace"
     import bf_theme as th
     app = BF.App()
     app._no_save = True

@@ -1,0 +1,718 @@
+{
+ "_defaults": {
+  "settings": {
+   "author": "",
+   "credit": "",
+   "dedication": "",
+   "note_place": "After contents",
+   "note_text": "",
+   "note_title": "",
+   "subtitle": "",
+   "title": ""
+  }
+ },
+ "blank_lines": {
+  "box_state": {
+   "dedication": "normal",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": false,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 0,
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdid.Sosailwaterhowbeenthatsoawecandlepeopleveryyourletterotherpeople.Ver",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirst.Whattheysaidcalledwhencouldamostto.Willmakeeachstonewasthanwordshimt"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "5d792f5e4006",
+    "ec5de8086d6c",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906"
+   ],
+   "hash": "b0221739d072f1d86b7ed25de5dc63a4",
+   "meta": [
+    "The Lantern Keeper",
+    "Test Author"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "",
+   "credit": "",
+   "dedication": "",
+   "note_place": "After contents",
+   "note_text": "",
+   "note_title": "",
+   "subtitle": "",
+   "title": ""
+  }
+ },
+ "dedication_formatted": {
+  "box_state": {
+   "dedication": "disabled",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": true,
+   "note": false,
+   "title": false
+  },
+  "opened": [
+   true,
+   "dedication"
+  ],
+  "pdf": {
+   "first_chapter_page": 0,
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "Forthosewhofindadventurebetweenthepages.AndforM.,whokeptthelamplit.2",
+    "CONTENTS4Chapter16Chapter28Chapter310Chapter43",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdid.Sosailwaterhowbeenthatsoawecandlepeopleveryyourletterotherpeople.Ver"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-BoldItalic",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "5d792f5e4006",
+    "d645aab7f0db",
+    "51789888e23c",
+    "d914044f1edd",
+    "64cfe7b0fd88",
+    "6c0aafdac448"
+   ],
+   "hash": "68985f4c5e38a627ce6e7c7b86c36f34",
+   "meta": [
+    "The Lantern Keeper",
+    "Test Author"
+   ],
+   "pages": 11
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "",
+   "credit": "",
+   "dedication": "For those who find adventure between the pages.\n\nAnd for M., who kept the lamp lit.",
+   "note_place": "After contents",
+   "note_text": "",
+   "note_title": "",
+   "subtitle": "",
+   "title": ""
+  }
+ },
+ "dedication_plain": {
+  "box_state": {
+   "dedication": "normal",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": false,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 0,
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "Forthosewhofindadventurebetweenthepages.AndforM.,whokeptthelamplit.2",
+    "CONTENTS4Chapter16Chapter28Chapter310Chapter43",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdid.Sosailwaterhowbeenthatsoawecandlepeopleveryyourletterotherpeople.Ver"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "5d792f5e4006",
+    "13e5fb71d3e4",
+    "51789888e23c",
+    "d914044f1edd",
+    "64cfe7b0fd88",
+    "6c0aafdac448"
+   ],
+   "hash": "68985f4c5e38a627ce6e7c7b86c36f34",
+   "meta": [
+    "The Lantern Keeper",
+    "Test Author"
+   ],
+   "pages": 11
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "",
+   "credit": "",
+   "dedication": "For those who find adventure between the pages.\n\nAnd for M., who kept the lamp lit.",
+   "note_place": "After contents",
+   "note_text": "",
+   "note_title": "",
+   "subtitle": "",
+   "title": ""
+  }
+ },
+ "long_lines": {
+  "box_state": {
+   "dedication": "normal",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": false,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 1,
+   "front": [
+    "TheRemarkableandHithertoUntoldHistoryoftheLighthouseKeeper'sDaughterandtheLongWinterofEighteenHundredandEighty-Four,asToldbyHerselfBeingaFaithfulAccountoftheSto",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdid.Sosailwaterhowbeenthatsoawecandlepeopleveryyourletterotherpeople.Ver",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirst.Whattheysaidcalledwhencouldamostto.Willmakeeachstonewasthanwordshimt"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "ba3b60348706",
+    "275334cc73ab",
+    "b7c8d780213e",
+    "0e21bb6b00da",
+    "b53f787c9015",
+    "7bc624e98fe0"
+   ],
+   "hash": "986ac888fc42c2309974cc3e965ecfbc",
+   "meta": [
+    "The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself",
+    "Wilhelmina Augusta Ffoulkes-Montgomery-Throckmorton and Bartholomew Q. Featherstonehaugh III"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter a\n\nThe Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter a - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "Wilhelmina Augusta Ffoulkes-Montgomery-Throckmorton and Bartholomew Q. Featherstonehaugh III",
+   "credit": "With Illustrations, Maps and Marginal Notes by the Members of the Northern Lights Historical Society",
+   "dedication": "",
+   "note_place": "After contents",
+   "note_text": "",
+   "note_title": "",
+   "subtitle": "Being a Faithful Account of the Storms, the Shipwrecks, the Letters, the Lamps and the Quiet Courage of an Ordinary Household on a Very Ordinary Rock in the Middle of the Sea",
+   "title": "The Remarkable and Hitherto Untold History of the Lighthouse Keeper's Daughter and the Long Winter of Eighteen Hundred and Eighty-Four, as Told by Herself"
+  }
+ },
+ "note_after_contents": {
+  "box_state": {
+   "dedication": "disabled",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": true,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 0,
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "Forthosewhofindadventurebetweenthepages.AndforM.,whokeptthelamplit.2",
+    "CONTENTS5Chapter17Chapter29Chapter311Chapter43",
+    "AboutThisEditionThiseditionfollowsthefirstprintingof1883.Spellinghasbeenmodernised;themapsareredrawnfromtheoriginals.4",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-BoldItalic",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "5d792f5e4006",
+    "d645aab7f0db",
+    "81059ce62253",
+    "e5739ce8a7a2",
+    "62a33dc0748e",
+    "4e3decf2169c"
+   ],
+   "hash": "cc8d417ff4e607853fb4440ba48f018a",
+   "meta": [
+    "The Lantern Keeper",
+    "Test Author"
+   ],
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "",
+   "credit": "",
+   "dedication": "For those who find adventure between the pages.\n\nAnd for M., who kept the lamp lit.",
+   "note_place": "After contents",
+   "note_text": "This edition follows the first printing of 1883.\n\nSpelling has been modernised; the maps are redrawn from the originals.",
+   "note_title": "About This Edition",
+   "subtitle": "",
+   "title": ""
+  }
+ },
+ "note_before_contents": {
+  "box_state": {
+   "dedication": "disabled",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": true,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 0,
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "Forthosewhofindadventurebetweenthepages.AndforM.,whokeptthelamplit.2",
+    "AboutThisEditionThiseditionfollowsthefirstprintingof1883.Spellinghasbeenmodernised;themapsareredrawnfromtheoriginals.3",
+    "CONTENTS5Chapter17Chapter29Chapter311Chapter44",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-BoldItalic",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "5d792f5e4006",
+    "d645aab7f0db",
+    "424de14e0424",
+    "582fc2a06d1c",
+    "62a33dc0748e",
+    "4e3decf2169c"
+   ],
+   "hash": "2976c3aa7ceb2b60462636704d27cac0",
+   "meta": [
+    "The Lantern Keeper",
+    "Test Author"
+   ],
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "",
+   "credit": "",
+   "dedication": "For those who find adventure between the pages.\n\nAnd for M., who kept the lamp lit.",
+   "note_place": "Before contents",
+   "note_text": "This edition follows the first printing of 1883.\n\nSpelling has been modernised; the maps are redrawn from the originals.",
+   "note_title": "About This Edition",
+   "subtitle": "",
+   "title": ""
+  }
+ },
+ "note_empty": {
+  "box_state": {
+   "dedication": "disabled",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": true,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 0,
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "Forthosewhofindadventurebetweenthepages.AndforM.,whokeptthelamplit.2",
+    "CONTENTS4Chapter16Chapter28Chapter310Chapter43",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdid.Sosailwaterhowbeenthatsoawecandlepeopleveryyourletterotherpeople.Ver"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-BoldItalic",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "5d792f5e4006",
+    "d645aab7f0db",
+    "51789888e23c",
+    "d914044f1edd",
+    "64cfe7b0fd88",
+    "6c0aafdac448"
+   ],
+   "hash": "68985f4c5e38a627ce6e7c7b86c36f34",
+   "meta": [
+    "The Lantern Keeper",
+    "Test Author"
+   ],
+   "pages": 11
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "",
+   "credit": "",
+   "dedication": "For those who find adventure between the pages.\n\nAnd for M., who kept the lamp lit.",
+   "note_place": "After contents",
+   "note_text": "",
+   "note_title": "",
+   "subtitle": "",
+   "title": ""
+  }
+ },
+ "note_heading_only": {
+  "box_state": {
+   "dedication": "disabled",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": true,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 0,
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "Forthosewhofindadventurebetweenthepages.AndforM.,whokeptthelamplit.2",
+    "AboutThisEdition3",
+    "CONTENTS5Chapter17Chapter29Chapter311Chapter44",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-BoldItalic",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "5d792f5e4006",
+    "d645aab7f0db",
+    "010abe069d6c",
+    "582fc2a06d1c",
+    "62a33dc0748e",
+    "4e3decf2169c"
+   ],
+   "hash": "65b2a263432b7706306511596de18042",
+   "meta": [
+    "The Lantern Keeper",
+    "Test Author"
+   ],
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "",
+   "credit": "",
+   "dedication": "For those who find adventure between the pages.\n\nAnd for M., who kept the lamp lit.",
+   "note_place": "Before contents",
+   "note_text": "",
+   "note_title": "About This Edition",
+   "subtitle": "",
+   "title": ""
+  }
+ },
+ "project_reopened": {
+  "box_state": {
+   "dedication": "disabled",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": true,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 3,
+   "front": [
+    "MyOwnTitleALighthouseStoryTestAuthorEditedbyA.ReaderThisBookBelongsTo1",
+    "Forthosewhofindadventurebetweenthepages.AndforM.,whokeptthelamplit.2",
+    "ANoteontheTextSavedandopenedagain.3",
+    "CONTENTS5Chapter17Chapter29Chapter311Chapter44",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-BoldItalic",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "06bc0221919d",
+    "3701d42522f5",
+    "c5521381082a",
+    "504f4511f311",
+    "dd793e713036",
+    "2c57822fd708"
+   ],
+   "hash": "94566abfa1b974ef9daa7c9228206293",
+   "meta": [
+    "My Own Title",
+    "Test Author"
+   ],
+   "pages": 12
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/My Own Title\n\nMy Own Title - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "Test Author",
+   "credit": "Edited by A. Reader",
+   "dedication": "For those who find adventure between the pages.\n\nAnd for M., who kept the lamp lit.",
+   "note_place": "Before contents",
+   "note_text": "Saved and opened again.",
+   "note_title": "A Note on the Text",
+   "subtitle": "A Lighthouse Story",
+   "title": "My Own Title"
+  }
+ },
+ "reread_typed_title_kept": {
+  "box_state": {
+   "dedication": "disabled",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": true,
+   "note": false,
+   "title": false
+  },
+  "pdf": null,
+  "said": [],
+  "settings": {
+   "author": "",
+   "credit": "",
+   "dedication": "For those who find adventure between the pages.\n\nAnd for M., who kept the lamp lit.",
+   "note_place": "After contents",
+   "note_text": "",
+   "note_title": "",
+   "subtitle": "",
+   "title": "My Own Title"
+  }
+ },
+ "source_derived": {
+  "box_state": {
+   "dedication": "normal",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": false,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 0,
+   "front": [
+    "TheLanternKeeperTestAuthorThisBookBelongsTo1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdid.Sosailwaterhowbeenthatsoawecandlepeopleveryyourletterotherpeople.Ver",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirst.Whattheysaidcalledwhencouldamostto.Willmakeeachstonewasthanwordshimt"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "5d792f5e4006",
+    "ec5de8086d6c",
+    "6761123077c9",
+    "9128f24f24c4",
+    "ac67f9e48ad6",
+    "0e1767d86906"
+   ],
+   "hash": "b0221739d072f1d86b7ed25de5dc63a4",
+   "meta": [
+    "The Lantern Keeper",
+    "Test Author"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/The Lantern Keeper\n\nThe Lantern Keeper - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "Test Author",
+   "credit": "",
+   "dedication": "",
+   "note_place": "After contents",
+   "note_text": "",
+   "note_title": "",
+   "subtitle": "",
+   "title": "The Lantern Keeper"
+  }
+ },
+ "typed": {
+  "box_state": {
+   "dedication": "normal",
+   "note_text": "normal"
+  },
+  "edited": {
+   "dedication": false,
+   "note": false,
+   "title": false
+  },
+  "pdf": {
+   "first_chapter_page": 1,
+   "front": [
+    "TreasureIslandATaleofPiratesandAdventureRobertLouisStevensonIllustrationsbyN.C.WyethThisBookBelongsTo1",
+    "CONTENTS3Chapter15Chapter27Chapter39Chapter42",
+    "Chapter1Tootherseemyofbutlikequiettimeshipyourwatercandlebytothantime.Itweharbouroutinwouldherdownupthenwouldwhichship.Cantwofromaftersaidlongouthertwomorningwh",
+    "sailfirstthatwastohadwhendid.Riverlikewillhasoverstonenotthan.Usetheircouldthelonghetwowateryourthesewho.Anlongfirstlittlehowtheythenofthemseeyourmaycandletwowo",
+    "Chapter2Bridgemorningatcanveryuseroadforwillmythisathesetheseitonhisdo.Mademorethesebutnotdofindaftereacheachothershefindthancandle.Sohebutmywetonotforhehadther",
+    "Wouldwordswouldusewhichseestonewhatgardenhim.Ornofirstwhenbridgetheofthemmadeotherthattheygardenkeeperwerewere.Intolanternmorningtheseonlyhastoeach.Couldwordswi",
+    "Chapter3Candletheironlyawaywatershipbutthereissomethenmayherhelike.Thanweaitbystonequietdid.Sosailwaterhowbeenthatsoawecandlepeopleveryyourletterotherpeople.Ver",
+    "someoutdidwebutmostwhatwould.Longwhowasisstoneorupherbuttheystonegardenthenashelanternfirst.Whattheysaidcalledwhencouldamostto.Willmakeeachstonewasthanwordshimt"
+   ],
+   "front_fonts": [
+    "/Helvetica",
+    "/Times-Bold",
+    "/Times-Italic",
+    "/Times-Roman"
+   ],
+   "front_look": [
+    "39f125a2c71b",
+    "275334cc73ab",
+    "b7c8d780213e",
+    "0e21bb6b00da",
+    "b53f787c9015",
+    "7bc624e98fe0"
+   ],
+   "hash": "4fbe3cb9fc85a9ca88d7d04ddb00bb8d",
+   "meta": [
+    "Treasure Island",
+    "Robert Louis Stevenson"
+   ],
+   "pages": 10
+  },
+  "said": [
+   [
+    "showinfo",
+    "Book finished",
+    "Saved to:\n<TMP>/out_X/Treasure Island\n\nTreasure Island - Print.pdf\n\nPrinting tips are in 'READ ME - printing notes.txt'."
+   ]
+  ],
+  "settings": {
+   "author": "Robert Louis Stevenson",
+   "credit": "Illustrations by N. C. Wyeth",
+   "dedication": "",
+   "note_place": "After contents",
+   "note_text": "",
+   "note_title": "",
+   "subtitle": "A Tale of Pirates and Adventure",
+   "title": "Treasure Island"
+  }
+ }
+}

@@ -47,7 +47,8 @@ def close(a, b, tol=0.01):
 # ---------------------------------------------------------------- 1. the seven steps
 import bf_theme as th                                                 # noqa: E402
 check([label for _k, label, _c in th.TABS] ==
-      ["Source", "Book info", "Front & back", "Chapters", "Layout", "Specific Text Edit", "Output"],
+      ["Import Book", "Book Details", "Book Structure", "Chapters & Contents", "Page Design", "Book Editor",
+       "Print & Export"],
       "the seven steps are in the new order with the new label")
 check([k for k, _l, _c in th.TABS] == ["src", "info", "front", "chap", "lay", "edit", "out"] and
       th.tab_index("edit") == 5 and th.tab_index("chap") == 3, "the steps keep their internal names")
@@ -400,6 +401,9 @@ if have_display:
     for k in ("askyesno", "askyesnocancel", "showinfo", "showerror", "showwarning", "askokcancel"):
         setattr(messagebox, k, (lambda kind: (lambda title="", message="", **kw: SAID.append((kind, message)) or True))(k))
     import BookForge as BF
+    # (UI Phase 11: Generate asks before it replaces earlier files; these builds replace their own, as
+    #  before - tests/test_output_overwrite.py checks the question)
+    BF.App._ask_replace = lambda self, paths, folder: "replace"
     app = BF.App()
     errors = []
     app.report_callback_exception = lambda *a: errors.append(a[1])

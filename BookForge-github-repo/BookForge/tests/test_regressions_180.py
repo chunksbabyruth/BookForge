@@ -295,6 +295,9 @@ if have_display:
     filedialog.askopenfilename = lambda **kw: PICK.pop(0) if PICK else ""
     filedialog.asksaveasfilename = lambda **kw: PICK.pop(0) if PICK else ""
     import BookForge as BF
+    # (UI Phase 11: Generate asks before it replaces earlier files; these builds replace their own, as
+    #  before - tests/test_output_overwrite.py checks the question)
+    BF.App._ask_replace = lambda self, paths, folder: "replace"
     import bf_theme as th
     app = BF.App()
     app._no_save = True
@@ -565,7 +568,7 @@ if have_display:
 
     # ---------------------------------------------------------------- 2. source and book
     tab("src")
-    check(str(app.reread_btn.cget("text")).endswith("Re-read source"), "the Source tab has a Re-read source button")
+    check(str(app.reread_btn.cget("text")).endswith("Re-read source"), "the Import Book step has a Re-read source button")
     paste_source(BOOK3)
     read_now()
     check(len(app.book.chapters) == 3 and not app.edited, "reading the pasted text: 3 chapters")
@@ -582,7 +585,7 @@ if have_display:
     t.insert("1.0", "EDITED ")
     ed.dirty = True
     tab("src")
-    check(app.edited, "an edit in Specific Text Edit marks the book as edited")
+    check(app.edited, "an edit in Book Editor marks the book as edited")
     ANSWER["askyesno"] = False
     n = len(SAID)
     app.reread_source()
@@ -645,7 +648,7 @@ if have_display:
     res, said = preview()
     bf_edit.paras_to_blocks = real
     check(stayed and any(k == "showerror" and "Edit" == ti for k, ti, _m in SAID[n:]),
-          "an editor commit that fails: stays in Specific Text Edit with the message, edits still there")
+          "an editor commit that fails: stays in Book Editor with the message, edits still there")
     check(not any(x[1] == "Problem" for x in said) and not app.busy, "... and Preview doesn't start on stale text")
     ed.commit()
 

@@ -198,7 +198,7 @@ txt = "\n".join(page_texts(ed_pdf))
 tl = find(ed_pdf, "Edited Book Title")
 check(tl and font_has(tl, "Italic", "Oblique") and abs(tl[0][1]["x0"] - area(tl[0][0], s1)[0]) < 2 and
       "Matter Title" not in txt,
-      "title page: the words follow Book info (new title), the line keeps its italics and its own left alignment")
+      "title page: the words follow Book Details (new title), the line keeps its italics and its own left alignment")
 au = find(ed_pdf, "Matter Author")
 check(au and all(tuple(round(c, 2) for c in w["non_stroking_color"]) == (0.8, 0.0, 0.0) for _p, w in au),
       "title page: a colour set on the author line prints")
@@ -422,6 +422,9 @@ if have_display:
     filedialog.askopenfilename = lambda **kw: PICK.pop(0) if PICK else ""
     filedialog.asksaveasfilename = lambda **kw: PICK.pop(0) if PICK else ""
     import BookForge as BF
+    # (UI Phase 11: Generate asks before it replaces earlier files; these builds replace their own, as
+    #  before - tests/test_output_overwrite.py checks the question)
+    BF.App._ask_replace = lambda self, paths, folder: "replace"
     import bf_theme as th
     app = BF.App()
     app._no_save = True
@@ -481,7 +484,7 @@ if have_display:
     names = [ed._item_text(r).strip() for r in ed.rows]
     check(names[0] == "FRONT PAGES" and "CHAPTERS" in names and "BACK PAGES" in names and
           len(ed.chapter_rows()) == 3 and any(n.startswith("Title page") for n in names) and
-          any(n.startswith("THE END") for n in names), "Specific Text Edit lists the front pages, chapters and back pages")
+          any(n.startswith("THE END") for n in names), "Book Editor lists the front pages, chapters and back pages")
     res, said = preview()
     before = chars(res["pdf"]) if res else None
     for key in ("title", "bookplate", "dedication", "contents", "the_end"):
@@ -497,17 +500,17 @@ if have_display:
     # ---- title page: words <-> Book info, formatting kept
     ed.select_section("title")
     pump(0.05)
-    check(shown().split("\n")[:2] == ["Window Book", "Window Author"], "the title page shows the Book info words")
+    check(shown().split("\n")[:2] == ["Window Book", "Window Author"], "the title page shows the Book Details words")
     t.tag_add("f_i", "1.0", "1.end")
     t.delete("1.0", "1.end")
     t.insert("1.0", "Edited In Editor", ("f_i",))
     ed.dirty = True
     tab("info")
-    check(app.var("title").get() == "Edited In Editor", "changing the title line changes the Title on Book info")
+    check(app.var("title").get() == "Edited In Editor", "changing the title line changes the Title on Book Details")
     app.var("author").set("Changed Author")
     tab("edit")
     check(ed.sec == "title" and shown().split("\n")[:2] == ["Edited In Editor", "Changed Author"] and
-          "f_i" in t.tag_names("1.2"), "an author changed on Book info shows on the edited title page; italics stay")
+          "f_i" in t.tag_names("1.2"), "an author changed on Book Details shows on the edited title page; italics stay")
     check(app.unsaved and app.section_edited("title"), "an edited page counts as an unsaved edit")
 
     # ---- dedication: formatted here, the plain box can't be typed in
@@ -519,7 +522,7 @@ if have_display:
     box = app.texts["dedication"]
     check(str(box.cget("state")) == "disabled" and box.get("1.0", "end-1c") == "For the first reader" and
           "<b>" in bf_matter.override(app.book, "dedication")[0].text,
-          "a formatted dedication: kept with the book; the Book info box shows its words and can't be typed in")
+          "a formatted dedication: kept with the book; the Book Details box shows its words and can't be typed in")
     t.delete("1.0", "end")
     t.insert("1.0", "The Very End")
     t.tag_add("f_b", "1.0", "1.end")
@@ -646,7 +649,7 @@ if have_display:
     pump(0.5)
     ed, t = app.editor, app.editor.txt
     check(ed.cur == 1 and shown() == first and first.startswith("Paragraph 2.1"),
-          "light/dark: a chapter shown in Specific Text Edit is shown again (its text box is no longer empty)")
+          "light/dark: a chapter shown in Book Editor is shown again (its text box is no longer empty)")
     for key in ("src", "info", "front", "chap", "lay", "out", "edit"):
         tab(key)
     check(str(app.texts["dedication"].cget("state")) == "disabled" and
@@ -689,7 +692,7 @@ if have_display:
     ed.back_to_automatic()
     check(str(app.texts["dedication"].cget("state")) == "normal" and not app.section_edited("dedication") and
           app.texts["dedication"].get("1.0", "end-1c") == "For the first reader",
-          "Back to automatic: the dedication is plain text in the Book info box again")
+          "Back to automatic: the dedication is plain text in the Book Details box again")
 
     # ---- fanfic pages from a real (AO3-style) download: edited, kept in projects, replaced (after asking) when
     # the source is read again; a chapter's own notes stay with the chapter

@@ -1,4 +1,5 @@
 """BookForge PDF typesetter (reportlab)."""
+import bf_script  # noqa: F401  (first: shaping and right-to-left text for ReportLab - see bf_script)
 import io
 import os
 import re
@@ -21,6 +22,9 @@ from reportlab.platypus.tableofcontents import TableOfContents, drawPageNumbers
 from reportlab.platypus import TableStyle, Table
 
 from bf_core import page_size_inches, plain, esc, blank_pages
+import bf_core
+import bf_fonts
+import bf_i18n
 import bf_matter
 import bf_folio
 
@@ -30,6 +34,7 @@ GREY = HexColor("#555555")
 # Fonts
 # --------------------------------------------------------------------------
 from bf_fonts import BUILTIN_NAMES, SAME_BODY, SAME_HEAD, resolve, migrate
+import bf_emoji
 
 
 def _font_index():
@@ -195,7 +200,46 @@ FALLBACKS = [
      "dejavuserif-bolditalic.ttf"),
     ("DejaVu Sans", "dejavusans.ttf", "dejavusans-bold.ttf", "dejavusans-oblique.ttf",
      "dejavusans-boldoblique.ttf"),
+    # Phase 9: fonts for Indic, Arabic-script, Hebrew, Chinese and Japanese text on Windows, macOS and Linux
+    # (TrueType outlines only: ReportLab can't embed the other kind, so e.g. Noto Sans CJK isn't listed)
+    ("Microsoft Sans Serif", "micross.ttf", "", "", ""),
+    ("Urdu Typesetting", "urdtype.ttf", "urdtypeb.ttf", "", ""),
+    ("Mangal", "mangal.ttf", "mangalb.ttf", "", ""),
+    ("Vrinda", "vrinda.ttf", "vrindab.ttf", "", ""),
+    ("Meiryo", "meiryo.ttc", "meiryob.ttc", "", ""),
+    ("MS Mincho", "msmincho.ttc", "", "", ""),
+    ("SimSun", "simsun.ttc", "", "", ""),
+    ("Microsoft JhengHei", "msjh.ttc", "msjhbd.ttc", "", ""),
+    ("Leelawadee UI", "leelawui.ttf", "leelauib.ttf", "", ""),
+    ("Arial Unicode MS (Mac)", "arial unicode.ttf", "", "", ""),
+    ("Devanagari Sangam MN", "devanagari sangam mn.ttc", "", "", ""),
+    ("Bangla Sangam MN", "bangla sangam mn.ttc", "", "", ""),
+    ("Geeza Pro", "geezapro.ttc", "", "", ""),
+    ("Noto Serif Devanagari", "notoserifdevanagari-regular.ttf", "notoserifdevanagari-bold.ttf", "", ""),
+    ("Noto Sans Devanagari", "notosansdevanagari-regular.ttf", "notosansdevanagari-bold.ttf", "", ""),
+    ("Noto Serif Bengali", "notoserifbengali-regular.ttf", "notoserifbengali-bold.ttf", "", ""),
+    ("Noto Sans Bengali", "notosansbengali-regular.ttf", "notosansbengali-bold.ttf", "", ""),
+    ("Noto Nastaliq Urdu", "notonastaliqurdu-regular.ttf", "notonastaliqurdu-bold.ttf", "", ""),
+    ("Noto Naskh Arabic", "notonaskharabic-regular.ttf", "notonaskharabic-bold.ttf", "", ""),
+    ("Noto Sans Arabic", "notosansarabic-regular.ttf", "notosansarabic-bold.ttf", "", ""),
+    ("Noto Serif Hebrew", "notoserifhebrew-regular.ttf", "notoserifhebrew-bold.ttf", "", ""),
+    ("Lohit Devanagari", "lohit-devanagari.ttf", "", "", ""),
+    ("Lohit Bengali", "lohit-bengali.ttf", "", "", ""),
+    ("WenQuanYi Zen Hei", "wqy-zenhei.ttc", "", "", ""),
+    ("WenQuanYi Micro Hei", "wqy-microhei.ttc", "", "", ""),
+    ("AR PL UMing", "uming.ttc", "", "", ""),
+    ("Droid Sans Fallback", "droidsansfallbackfull.ttf", "", "", ""),
+    ("Droid Sans Japanese", "droidsansjapanese.ttf", "", "", ""),
 ]
+# Which of those suit a book's language best (they go first for that language: Japanese text in a Japanese font,
+# Urdu-style Shahmukhi in a Nastaliq or Naskh font...)
+FALLBACK_PREFER = {
+    "ja": ("Yu Gothic", "Meiryo", "MS Mincho", "Droid Sans Japanese"),
+    "zh-Hans": ("Microsoft YaHei", "SimSun", "WenQuanYi Zen Hei", "WenQuanYi Micro Hei", "AR PL UMing"),
+    "hi": ("Nirmala UI", "Noto Serif Devanagari", "Noto Sans Devanagari", "Devanagari Sangam MN", "Mangal"),
+    "bn": ("Nirmala UI", "Noto Serif Bengali", "Noto Sans Bengali", "Bangla Sangam MN", "Vrinda"),
+    "pa-Arab-PK": ("Noto Nastaliq Urdu", "Urdu Typesetting", "Noto Naskh Arabic", "Segoe UI", "Geeza Pro"),
+}
 _CMAPS = {}
 RTL_RUN = re.compile(r"[\u0590-\u05ff\ufb1d-\ufb4f](?:[\u0590-\u05ff\ufb1d-\ufb4f\s'\"\u05f3\u05f4]*"
                      r"[\u0590-\u05ff\ufb1d-\ufb4f])?")
@@ -210,12 +254,105 @@ def _cmap(fontname):
     return _CMAPS[fontname]
 
 
+FALLBACK_NAMES = {}      # registered font name -> the name shown in the log ("Segoe UI Symbol", your fonts)
+FALLBACK_NOTES = {}      # registered name of one of your fonts for missing characters -> its notes (missing styles)
+_FONT_SIZE_RE = re.compile(r'<font\b[^>]*\bsize="([\d.]+)"')
+
+
+def font_list(text):
+    """"Noto Sans CJK SC, Segoe UI Symbol" -> the names, in order (commas, semicolons or new lines)."""
+    out = []
+    for w in re.split(r"[,;\n]+", text or ""):
+        w = " ".join(w.split())
+        if w and w not in out:
+            out.append(w)
+    return out
+
+
+def user_fallbacks(s, log=print):
+    """Your "Fonts for missing characters" (BF-009), in order, as registered regular font names. A font that
+    can't be used is skipped with a WARNING (nothing is replaced by Times); a colour emoji font is kept for emoji
+    pictures. Returns (names, colour fonts as (path, index, name))."""
+    names, colour = [], []
+    for fam in font_list(s.get("fallback_fonts")):
+        notes = []
+        files = bf_fonts.family_files(fam, s)
+        if bf_fonts.colour_only(files.get("R")):
+            colour.append((files["R"][0], int(files["R"][1]) if len(files["R"]) > 1 else 0, fam))
+            continue
+        r = resolve(fam, s, lambda m: (log if m.startswith(("WARNING", "Prepared")) else notes.append)(m),
+                    or_times=False)
+        if r is None:
+            continue
+        if files.get("R") and bf_emoji.colour_font(files["R"][0], files["R"][1] if len(files["R"]) > 1 else 0,
+                                                   fam) is not None:
+            colour.append((files["R"][0], int(files["R"][1]) if len(files["R"]) > 1 else 0, fam))
+        FALLBACK_NAMES[r[0]] = fam
+        FALLBACK_NOTES[r[0]] = notes
+        if r[0] not in names:
+            names.append(r[0])
+    return names, colour
+
+
+def fallback_setup(book, s, regular, log=print):
+    """(your fonts for missing characters, the emoji Plan or None) for one PDF."""
+    Coverage.lang = (getattr(book, "language", "") if book is not None else "") or bf_core.content_language(s) or ""
+    fb_names, colour = user_fallbacks(s, log)
+    plan = None
+    mode = s.get("emoji_mode") or "Automatic"
+    if not mode.startswith("One colour") and book is not None and any(
+            bf_emoji.is_emoji(c) for t in bf_emoji.book_texts(book, s) if not t.isascii()
+            for _a, _b, c in bf_emoji.clusters(t)):
+        font = bf_emoji.find_colour_font(font_index(), colour)
+        if font is None:
+            log("Emoji: no colour emoji font was found on this computer, so emoji are drawn from fonts in one "
+                "colour (joined emoji as their parts).")
+        else:
+            plan = bf_emoji.plan_for(book, s, font, Coverage(regular, fb_names).covered)
+    return fb_names, plan
+
+
+def fallback_report(covs, plan, fb_names, log=print):
+    """The log lines about fonts for missing characters and emoji, after a PDF is made."""
+    used = sorted({f for c in covs.values() for f in c.choice.values() if f})
+    missing = set().union(*[c.missing for c in covs.values()]) if covs else set()
+    if used:
+        log("Some characters aren't in the chosen font, so they were drawn with: " +
+            ", ".join(sorted({FALLBACK_NAMES.get(u) or u.split("_", 1)[1].rsplit("-", 1)[0] for u in used})))
+        for u in used:
+            if u in fb_names:
+                for note in FALLBACK_NOTES.get(u, []):
+                    log(note)
+    if plan is not None and plan.used:
+        if plan.pictures_all or plan.mode == "Colour pictures":      # (whole sentences - BF-002)
+            log(f"Emoji: {len(plan.used)} different emoji drawn as colour pictures from {plan.font.name} (all of this "
+                "book's emoji).")
+        else:
+            log(f"Emoji: {len(plan.used)} different emoji drawn as colour pictures from {plan.font.name} (some).")
+    split = set().union(*[c.split for c in covs.values()]) if covs else set()
+    if split:
+        if plan is None:                  # (whole sentences, so each can be translated - BF-002)
+            log(f"Note: {len(split)} joined emoji (e.g. {sorted(split)[0]}) are drawn as their separate parts.")
+        else:
+            log(f"Note: {len(split)} joined emoji (e.g. {sorted(split)[0]}) are drawn as their separate parts - the "
+                "colour emoji font has no picture for them.")
+    if missing:
+        log(f"WARNING: {len(missing)} character(s) aren't in any installed font and may show as "
+            "boxes: " + " ".join(sorted(missing))[:120])
+
+
 class Coverage:
-    def __init__(self, regular):
+    """Which font draws each character: the chosen font when it has it, else your fonts for missing characters
+    (in your order), else the computer's own fallback fonts; emoji may be drawn as pictures (bf_emoji)."""
+
+    def __init__(self, regular, extra=(), emoji=None):
         self.regular = regular
         self.builtin = regular in BUILTIN_NAMES
+        self.extra = list(extra)
+        self.emoji = emoji
         self.choice = {}
         self.missing = set()
+        self.split = set()          # joined emoji drawn as their parts
         self._fbs = None
 
     def _base_has(self, ch):
@@ -227,11 +364,14 @@ class Coverage:
                 return False
         return ord(ch) in _cmap(self.regular)
 
+    lang = ""                    # the book's language (build_pdf): its best fonts are tried first
+
     def _fallbacks(self):
         if self._fbs is None:
-            self._fbs = []
+            self._fbs = [f for f in self.extra if f != self.regular]
             idx = font_index()
-            for fam, *files in FALLBACKS:
+            pref = FALLBACK_PREFER.get(Coverage.lang or "", ())
+            for fam, *files in sorted(FALLBACKS, key=lambda e: e[0] not in pref):
                 if files[0] not in idx:
                     continue
                 tag = "BFfb_" + re.sub(r"\W", "", fam)
@@ -245,7 +385,9 @@ class Coverage:
                     continue
                 registerFontFamily(r, normal=r, bold=names[1] or r, italic=names[2] or r,
                                    boldItalic=names[3] or names[2] or names[1] or r)
-                self._fbs.append(r)
+                FALLBACK_NAMES.setdefault(r, fam)
+                if r not in self._fbs:
+                    self._fbs.append(r)
         return self._fbs
 
     def font_for(self, ch):
@@ -260,9 +402,17 @@ class Coverage:
         self.choice[ch] = res
         return res
 
+    def covered(self, ch):
+        """Whether some font can draw ch (without noting it as missing)."""
+        return ch.isspace() or self._base_has(ch) or any(ord(ch) in _cmap(f) for f in self._fallbacks())
+
     @staticmethod
     def _rtl(part):
-        """PDF text is drawn left to right, so Hebrew runs are reversed (keeping vowel points)."""
+        """PDF text is drawn left to right, so Hebrew runs are reversed (keeping vowel points) - only without
+        right-to-left support (bf_script: with it, each paragraph is put in reading order as a whole)."""
+        if bf_script.BIDI:
+            return part
+
         def flip(m):
             clusters = []
             for ch in m.group(0):
@@ -273,27 +423,65 @@ class Coverage:
             return "".join(reversed(clusters))
         return RTL_RUN.sub(flip, part)
 
-    def apply(self, markup):
+    def _runs(self, part, out):
+        runs, cur, buf = [], None, []
+        prev = ""
+        for ch in part:
+            if ch in "\u200c\u200d" and prev and bf_script.COMPLEX.match(prev):
+                buf.append(ch)              # (a joiner / non-joiner in Indic or Arabic text: it changes the shapes)
+                continue
+            if ch in bf_emoji.JOINERS or "\U000e0020" <= ch <= "\U000e007f":
+                continue                    # (a joiner or emoji mark outside an emoji: nothing to draw)
+            prev = ch
+            if ch == " " or (cur is not None and unicodedata.category(ch)[0] in "MPN" and ord(ch) in _cmap(cur)):
+                # a vowel sign or mark stays in its letter's font (for shaping), and so do the punctuation and
+                # digits right after letters drawn with a font for missing characters (Hindi, Arabic...)
+                f = cur
+            else:
+                f = self.font_for(ch)
+            if f != cur:
+                if buf:
+                    runs.append((cur, "".join(buf)))
+                cur, buf = f, []
+            buf.append(ch)
+        if buf:
+            runs.append((cur, "".join(buf)))
+        for f, txt in runs:
+            out.append(f'<font face="{f}">{txt}</font>' if f else txt)
+
+    def apply(self, markup, size=None):
+        """Markup with every character in a font that has it. size: the paragraph's font size, for emoji
+        pictures (none without it)."""
         if markup.isascii():
             return markup
         out = []
+        sizes = [size]
         for part in re.split(r"(<[^>]+>|&#?\w+;)", markup):
             if not part or part[0] in "<&" or part.isascii():
+                if part.startswith("<font"):
+                    m = _FONT_SIZE_RE.match(part)
+                    sizes.append(float(m.group(1)) if m else sizes[-1])
+                elif part.startswith("</font") and len(sizes) > 1:
+                    sizes.pop()
                 out.append(part)
                 continue
             part = self._rtl(part)
-            runs, cur, buf = [], None, []
-            for ch in part:
-                f = cur if ch == " " else self.font_for(ch)
-                if f != cur:
-                    if buf:
-                        runs.append((cur, "".join(buf)))
-                    cur, buf = f, []
-                buf.append(ch)
-            if buf:
-                runs.append((cur, "".join(buf)))
-            for f, txt in runs:
-                out.append(f'<font face="{f}">{txt}</font>' if f else txt)
+            last = 0
+            for a, b, cl in bf_emoji.clusters(part):
+                pic = None
+                if self.emoji is not None and sizes[-1]:
+                    pic = self.emoji.markup(cl, sizes[-1], self.covered)
+                if pic is None and not any(ch in bf_emoji.JOINERS or bf_emoji.TAG_RE.match(ch) for ch in cl):
+                    continue                            # (an ordinary character, drawn below with its text)
+                self._runs(part[last:a], out)
+                if pic is not None:
+                    out.append(pic)
+                else:                                   # drawn from a font: without joiners, emoji marks or tags
+                    if bf_emoji.is_sequence(cl) and bf_emoji.is_emoji(cl):
+                        self.split.add(cl)
+                    self._runs(bf_emoji.glyph_text(cl), out)
+                last = b
+            self._runs(part[last:], out)
         return "".join(out)
 
 
@@ -329,17 +517,60 @@ def roman(n):
     return out
 
 
+ROMAN_RE = re.compile(r"M{0,4}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})")
+# Words in front of a chapter / part number ("Chapter iii" -> "Chapter III"); after them a Roman numeral is
+# always written in capitals, even one that is also a word ("Chapter LI", "Book MIX" is still read as 1009).
+NUMBER_WORDS = {"chapter", "chap", "part", "book", "volume", "vol", "section", "canto", "stave", "letter", "act",
+                "scene", "appendix", "no"}
+# Capital words that are also valid Roman numerals but are more often words or names ("THE MIX" -> "The Mix"):
+# kept as words unless a number word stands in front of them.
+ROMAN_WORDS = {"MIX", "MI", "DI", "LI", "DIX", "LIV", "DIV", "CIV"}
+
+
+def _roman_word(word, prev):
+    """Whether a run of letters from the original title is a Roman numeral to keep in capitals: a valid numeral
+    of two or more letters ("III", "XIV"; one letter comes out a capital anyway) that is in capitals in the
+    title or follows a number word ("chapter iii"); see ROMAN_WORDS."""
+    up = word.upper()
+    if len(word) < 2 or not ROMAN_RE.fullmatch(up):
+        return False
+    if prev in NUMBER_WORDS:
+        return True
+    return word.isupper() and up not in ROMAN_WORDS
+
+
+def _cap_first(p):
+    """One word (lower case) with its first letter in capitals, in any alphabet ("Ángel", "Глава", not "áNgel",
+    "глава"). A word that starts with a digit as before ("1A", "3D") - except an ordinal: "1st", "22nd" (not "1St")."""
+    if re.match(r"\W*\d", p):
+        if re.fullmatch(r"\W*\d+(?:st|nd|rd|th)\W*", p):
+            return p
+        return re.sub(r"^([^A-Za-z]*)([a-z])", lambda m: m.group(1) + m.group(2).upper(), p)
+    return re.sub(r"^(\W*)([^\W\d_])", lambda m: m.group(1) + m.group(2).upper(), p)
+
+
 def title_case(t):
     out = []
+    prev = ""
     for i, w in enumerate(t.split(" ")):
         lw = w.lower()
         if i and lw.strip("([\"'\u2018\u201c") in SMALL:
             out.append(lw)
+            prev = lw.strip("([\"'\u2018\u201c.,:;!?)]\u2019\u201d")
             continue
         parts = lw.split("-")
-        parts = [re.sub(r"^([^A-Za-z]*)([a-z])", lambda m: m.group(1) + m.group(2).upper(), p)
-                 for p in parts]
-        out.append("-".join(parts))
+        parts = [_cap_first(p) for p in parts]
+        res = "-".join(parts)
+        # Roman numerals stay in capitals ("CHAPTER III" -> "Chapter III", not "Chapter Iii")
+        orig = re.findall(r"[A-Za-z]+", w)
+        found = list(re.finditer(r"[A-Za-z]+", res))
+        if len(orig) == len(found):
+            for k in range(len(found) - 1, -1, -1):
+                if _roman_word(orig[k], prev if k == 0 else orig[k - 1].lower()):
+                    m = found[k]
+                    res = res[:m.start()] + m.group(0).upper() + res[m.end():]
+        out.append(res)
+        prev = lw.strip("([\"'\u2018\u201c.,:;!?)]\u2019\u201d")
     return " ".join(out)
 
 
@@ -355,7 +586,18 @@ LABELISH = re.compile(r"^\s*(chapter|chap\.|part|book|section|canto|stave|letter
                       r"prologue|epilogue|[ivxlcdm]+\.?\s|\d+\.?\s)", re.I)
 
 
-def auto_label(style, n):
+def auto_label(style, n, lang=None):
+    """The chapter number line. lang: the book's chosen non-English language (bf_core.label_language) - its own
+    word ("Глава 1", "第1章"); "Chapter One" is then written with the language's own numerals (第一章, अध्याय १) or,
+    where BookForge has none (Spanish, Russian...), with digits."""
+    if lang in bf_core.CHAPTER_LABELS:
+        fmt = bf_core.CHAPTER_LABELS[lang]
+        if style == "Chapter 1":
+            return fmt.format(n=n)
+        if style == "Chapter One":
+            return fmt.format(n=bf_core.native_number(n, lang))
+        if style == "CHAPTER I":
+            return fmt.format(n=roman(n)).upper()
     return {"Chapter 1": f"Chapter {n}", "Chapter One": f"Chapter {words(n)}",
             "CHAPTER I": f"CHAPTER {roman(n)}", "1": str(n), "I": roman(n)}.get(style, "")
 
@@ -376,6 +618,52 @@ class Marker(Flowable):
 
     def draw(self):
         self.fn(self.canv, self.canv._doctemplate)
+
+
+class FootnoteRef(Flowable):
+    """Footnotes at the bottom of the page (Phase 9): the notes of the paragraph before it (Word and PDF sources -
+    Block.note), printed at the foot of the page that paragraph ends on. It takes no room in the text: it raises
+    the bottom of the page's text area by the notes' height, and BookDoc draws them there when the page is done.
+    When the page has no room left for them, they go to the foot of the next page."""
+    _ZEROSIZE = True
+
+    def __init__(self, notes):
+        Flowable.__init__(self)
+        self.notes = list(notes)
+        self.width = self.height = 0
+
+    def wrap(self, aw, ah):
+        return 0, 0
+
+    def frameAction(self, frame):
+        self.canv._doctemplate.place_notes(frame, self.notes)
+
+    def draw(self):
+        pass
+
+
+FN_SEP = 9.0                           # the space for the short rule above a page's footnotes (pt)
+FN_PLACES = ("Bottom of the page", "After their paragraph")
+
+
+class FootnoteFlush(Flowable):
+    """Footnotes still waiting for room (FootnoteRef) are printed before what follows: at the end of a chapter that
+    starts a new page, and after the last chapter - on one more page when the last one has no room for them."""
+    _ZEROSIZE = True
+
+    def __init__(self):
+        Flowable.__init__(self)
+        self.width = self.height = 0
+
+    def wrap(self, aw, ah):
+        doc = getattr(getattr(self, "canv", None), "_doctemplate", None)
+        top = getattr(getattr(self, "_frame", None), "_atTop", 0)      # (an empty page: the notes go on as they are)
+        if doc is not None and doc.bf.get("fn_next") and doc.zone_fn is None and not top:
+            return 0, ah + 1                   # (doesn't fit: the next page begins, with the notes at its foot)
+        return 0, 0
+
+    def draw(self):
+        pass
 
 
 class Anchor(Marker):
@@ -513,6 +801,66 @@ def _block_height(flowables, width, height):
 
 DROP_RE = re.compile(r"^((?:<[^>]+>)*)((?:&\w+;|['\"\u2018\u201c\u201e\u00ab(\u00bf\u00a1])*)(\w)")
 
+# How far the letters that reach below their baseline go, in thousandths of the type size, for the PDF's own
+# fonts (from their Adobe metrics; letters going less than 40 below are left out: their round overshoot stays
+# inside the drop cap's space). Fonts from files are measured from the file itself (_glyph_bottom).
+_STD_BELOW = {
+    "Times-Roman": "Q178 g218 j218 p217 q217 y218 \u00c7215 \u00e7215 \u00d880 \u00f8112 \u00fd218 \u00fe217 \u00ff218 \u0192189",
+    "Times-Bold": "Q176 J96 g206 j203 p205 q205 y205 \u00c7218 \u00e7218 \u00d874 \u00f892 \u00fd205 \u00fe205 \u00ff205 \u0192155",
+    "Times-Italic": "Q182 f207 g206 j207 p205 q209 y206 z81 \u00c7217 \u00e7217 \u00d8105 \u00f8135 \u00df207 \u00fd206 "
+                    "\u00fe205 \u00ff206 \u017e81 \u0192182",
+    "Times-BoldItalic": "Q208 J99 f205 g203 j207 p205 q205 y205 z78 \u00c7218 \u00e7218 \u00d8125 \u00f8119 \u00df200 "
+                        "\u00fd205 \u00fe205 \u00ff205 \u017e78 \u0192156",
+    "Helvetica": "Q56 g220 j210 p207 q207 y214 \u00c7225 \u00e7225 \u00fd214 \u00fe207 \u00ff214 \u0192207",
+    "Helvetica-Bold": "Q52 g217 j214 p207 q207 y214 \u00c7228 \u00e7228 \u00fd214 \u00fe208 \u00ff214 \u0192210",
+    "Courier": "Q138 g157 j157 p157 q157 y157 \u00c7151 \u00e7151 \u00d880 \u00f880 \u00fd157 \u00fe157 \u00ff157 "
+               "\u015e151 \u015f151 \u0192143",
+    "Courier-Bold": "Q138 g146 j146 p142 q142 y142 \u00c7206 \u00e7206 \u00fd142 \u00fe142 \u00ff142 \u015e206 "
+                    "\u015f206 \u0192131",
+}
+for _k, _v in (("Helvetica-Oblique", "Helvetica"), ("Helvetica-BoldOblique", "Helvetica-Bold"),
+               ("Courier-Oblique", "Courier"), ("Courier-BoldOblique", "Courier-Bold")):
+    _STD_BELOW[_k] = _STD_BELOW[_v]
+_STD_BELOW = {k: {w[0]: int(w[1:]) / 1000.0 for w in v.split()} for k, v in _STD_BELOW.items()}
+_GLYPH_BOTTOMS = {}
+
+
+def _glyph_bottom(font_name, ch):
+    """How far the letter ch reaches below its baseline in font_name, as a fraction of the type size (0 when it
+    doesn't, or when the font can't be measured)."""
+    key = (font_name, ch)
+    if key in _GLYPH_BOTTOMS:
+        return _GLYPH_BOTTOMS[key]
+    out = 0.0
+    try:
+        if font_name in _STD_BELOW:
+            out = _STD_BELOW[font_name].get(ch, 0.0)
+        else:
+            face = pdfmetrics.getFont(font_name).face
+            path = getattr(face, "filename", None)
+            if path and os.path.isfile(path):
+                from fontTools.ttLib import TTFont as _FT, TTCollection
+                from fontTools.pens.boundsPen import BoundsPen
+                if getattr(face, "numSubfonts", 0):
+                    full = getattr(face, "fullName", b"")
+                    full = full.decode("utf-8", "replace") if isinstance(full, bytes) else str(full or "")
+                    fonts = TTCollection(path, lazy=True).fonts
+                    ft = next((f for f in fonts if f["name"].getDebugName(4) == full), fonts[0])
+                else:
+                    ft = _FT(path, lazy=True)
+                g = ft.getBestCmap().get(ord(ch))
+                if g:
+                    gs = ft.getGlyphSet()
+                    pen = BoundsPen(gs)
+                    gs[g].draw(pen)
+                    if pen.bounds:
+                        out = max(0.0, -pen.bounds[1] / float(ft["head"].unitsPerEm))
+    except Exception:
+        out = 0.0
+    _GLYPH_BOTTOMS[key] = out
+    return out
+
+
 
 class DropLetter(Flowable):
     """A big initial spanning `lines` lines of text (used with ImageAndFlowables).
@@ -539,6 +887,14 @@ class DropLetter(Flowable):
         self.qw = stringWidth(self.quote, self.qfont, self.qsize) if self.quote else 0
         self.width = self.lw + (self.qw + 1 if self.quote and quote_mode == "small" else 0)
         self.height = lead * lines - (lead - body_size) * 0.5
+        # A letter with a tail below its baseline (Q, J, g, Ç... in many fonts) reached into the line under the
+        # drop cap - or into the next paragraph when the paragraph is shorter than the drop cap. Its space now
+        # goes down to the bottom of the tail (with a little air), so the text goes round it. A letter that
+        # stays on its baseline (the round overshoot of O, C, S included) keeps exactly the old space.
+        base = self.height - body_size * 0.95 - lead * (lines - 1)
+        below = max(_glyph_bottom(font, c) for c in self.letter) * self.size
+        if below - base > body_size * 0.1:
+            self.height += below - base + body_size * 0.2
 
     def wrap(self, aw, ah):
         return self.width, self.height
@@ -611,6 +967,13 @@ class PagePicture(Flowable):
             canvas.clipPath(path, stroke=0, fill=0)
             doc.bf.setdefault("fullpage", {})[p] = True
         else:
+            area = getattr(doc, "_bf_text_area", None)
+            if area is not None and getattr(doc.frame, "role", "full") != "full":
+                # BF-004: a picture on a page of its own takes the whole text area, so that page has no number
+                # (and no number zone); what follows starts on the next page (EndPicturePage)
+                doc._zone_drop_number(p)
+                x, y, self.aw, self.ah = area(p)
+            doc._bf_pic_page = p
             top = y + self.ah
             bx, by, bw, bh = fit_box(self.iw, self.ih, x, top - self.ah, self.aw, self.ah - 1, fill=False)
             if self.pct:
@@ -641,13 +1004,14 @@ class PageForPicture(ActionFlowable):
 
 def picture_flowables(b, fw, fh):
     """The flowables for a picture block (see Block.img_width / img_place / align)."""
+    from bf_pictures import picture_scale, print_still
+    data = print_still(b.image)            # (an animated picture prints one frame that shows something)
     if b.img_place in ("page", "full"):
-        return [PageForPicture(), PagePicture(b.image, b.img_width, b.align, full=b.img_place == "full")]
-    from bf_pictures import picture_scale
-    ir = ImageReader(io.BytesIO(b.image))
+        return [PageForPicture(), PagePicture(data, b.img_width, b.align, full=b.img_place == "full")]
+    ir = ImageReader(io.BytesIO(data))
     iw, ih = ir.getSize()
     k = picture_scale(iw, ih, int(b.img_width or 0), "", fw, fh, fw, fh)
-    img = Image(io.BytesIO(b.image), width=iw * k, height=ih * k)
+    img = Image(io.BytesIO(data), width=iw * k, height=ih * k)
     img.hAlign = {"left": "LEFT", "right": "RIGHT"}.get(b.align, "CENTER")
     return [Spacer(1, 6), img, Gap(1, 8)]
 
@@ -672,8 +1036,289 @@ class WriteLines(Flowable):
 
 
 # --------------------------------------------------------------------------
+# Very long paragraphs (BF-017). ReportLab works out the lines of the WHOLE rest of a paragraph again every time
+# the paragraph goes on to a new page, so a paragraph of thousands of lines (a chat log or a poem joined with line
+# breaks, a rebuilt PDF chapter that became one paragraph) took time and memory that grew with the square of its
+# length - many minutes for a long one, which looked as if BookForge had hung. When such a paragraph goes on to a
+# new page, LongParagraph hands its rest on in pieces of LONG_PIECE lines, made by ReportLab's own split code from
+# the lines it has just worked out, so each page only works out one piece again. The lines, the pages and
+# everything drawn stay the same: a piece from the middle of a paragraph has no space above or below it, no
+# widow / orphan rule where pieces meet, and its last line justified like any line in the middle of a paragraph.
+# --------------------------------------------------------------------------
+LONG_PARA_CHARS = 3000      # paragraphs with more markup than this are made LongParagraphs
+MIN_TEXT_WIDTH = 1.0 * inch  # indents never leave a paragraph's text narrower than this (see build_pdf roomy)
+LINK_RE = re.compile(r"[a-z][a-z0-9.+-]*://\S+", re.I)
+LONG_PIECE = 80             # lines per piece
+
+
+def _break_word(w):
+    """A processed word (ReportLab's [width, (frag, text), ...]) that is only a line break."""
+    from reportlab.platypus.paragraph import _FK_BREAK
+    try:
+        return isinstance(w, list) and len(w) == 2 and w[1][0]._fkind == _FK_BREAK
+    except Exception:
+        return False
+
+
+def _empty_line(line):
+    """A line that is only a line break (an empty line). ReportLab keeps such a line's break with the text after it,
+    so a piece ending with one would lose that empty line (the next piece leaves out the line break it starts with,
+    see BookParagraph): pieces end only after a line with text."""
+    from reportlab.platypus.paragraph import _FK_BREAK
+    words = getattr(line, "words", None)
+    if words is None:                        # (a simple paragraph's line: (space, [text]) - never empty this way)
+        return False
+    for w in words:
+        if getattr(w, "_fkind", None) != _FK_BREAK and (getattr(w, "text", "") or "").strip():
+            return False
+    return True
+
+
+class BookParagraph(Paragraph):
+    """The paragraphs of the book (bf_pdf P()). When ReportLab continues a paragraph on the next page after a line
+    that ended with a line break (poems, chat logs, <br/>), it starts the rest with that line break, which printed
+    an empty line at the top of the next page. BookParagraph leaves that line break out (the line it ended is on
+    the page before)."""
+
+    def split(self, availWidth, availHeight):
+        fr = getattr(self, "_frame", None)
+        if getattr(fr, "more", False):
+            # BF-004: the text goes on beside / below the page number on the same page: the widow and orphan
+            # rules are for page breaks, and here they would only leave empty lines next to the number
+            saved = {k: self.__dict__[k] for k in ("allowWidows", "allowOrphans") if k in self.__dict__}
+            self.allowWidows = self.allowOrphans = 1
+            try:
+                parts = Paragraph.split(self, availWidth, availHeight)
+            finally:
+                for k in ("allowWidows", "allowOrphans"):
+                    if k in saved:
+                        setattr(self, k, saved[k])
+                    else:
+                        self.__dict__.pop(k, None)
+            if len(parts) == 2:
+                # the paragraph goes on in the next frame of this page: no paragraph space between its parts
+                parts[0].getSpaceAfter = lambda: 0.0
+        else:
+            parts = Paragraph.split(self, availWidth, availHeight)
+        if len(parts) == 2 and parts[1].frags and _break_word(parts[1].frags[0]):
+            rest = parts[1]
+            rest.frags = rest.frags[1:]
+            if hasattr(rest, "blPara"):
+                del rest.blPara
+        return parts
+
+
+class LongParagraph(BookParagraph):
+    """A BookParagraph whose rest, when it goes on to a new page, is handed on in pieces (see above). Only split at
+    the width of the page's text frame (_bf_width) - the width the pieces are later laid out at."""
+    _bf_width = None            # the text frame's width (set by build_pdf)
+    _bf_mid = False             # True: a piece from the middle of a paragraph (it doesn't end the paragraph)
+
+    def split(self, availWidth, availHeight):
+        parts = BookParagraph.split(self, availWidth, availHeight)
+        if len(parts) != 2:
+            return parts
+        p1, rest = parts
+        for p in parts:
+            p._bf_width = self._bf_width
+        if self._bf_mid:                     # the rest of a piece from the middle still doesn't end the paragraph
+            rest._bf_mid, rest.allowWidows = True, 1
+            rest._JustifyLast = getattr(self, "_JustifyLast", False)
+        blp = getattr(self, "blPara", None)
+        s = len(getattr(getattr(p1, "blPara", None), "lines", None) or [])
+        n = len(getattr(blp, "lines", None) or [])
+        auto = getattr(self, "autoLeading", getattr(self.style, "autoLeading", ""))
+        if (blp is None or not s or n - s < 2 * LONG_PIECE or self._bf_width is None
+                or abs(availWidth - self._bf_width) > 0.01 or self.style.wordWrap in ("CJK", "RTL", "LTR")
+                or auto not in ("", "off", None)):
+            # (lines of different heights - words set bigger than the text - place a paragraph's first line by
+            # its own height, so pieces would move lines slightly: such a paragraph is continued the usual way)
+            return parts
+        from copy import deepcopy
+        from reportlab.platypus.paragraph import FragLine
+        func = self._get_split_blParaFunc()
+        mid_style = deepcopy(rest.style)     # (ReportLab's style for the rest: no first-line indent)
+        mid_style.spaceBefore = mid_style.spaceAfter = 0
+        end_style = deepcopy(rest.style)
+        end_style.spaceBefore = 0
+        pieces, a = [], s
+        while a < n:
+            b = a + LONG_PIECE
+            while b < n and _empty_line(blp.lines[b - 1]):
+                b += 1                       # (a piece never ends with an empty line: see _empty_line)
+            if n - b < LONG_PIECE // 2:
+                b = n                        # the last piece is never a short one
+            last = b == n
+            frags = func(blp, a, b)
+            if frags and _break_word(frags[0]):
+                frags = frags[1:]            # (the line break that ended the line before: see BookParagraph)
+            q = self.__class__(None, end_style if last else mid_style, bulletText=None, frags=frags)
+            q._bf_width = self._bf_width
+            q.allowOrphans = 1               # (a piece never starts the paragraph)
+            if not last or self._bf_mid:
+                q._bf_mid, q.allowWidows = True, 1
+            if not last:
+                ln = blp.lines[b - 1]
+                q._JustifyLast = not (isinstance(ln, FragLine) and getattr(ln, "lineBreak", False))
+            elif self._bf_mid:
+                q._JustifyLast = getattr(self, "_JustifyLast", False)
+            if hasattr(self, "autoLeading"):
+                q.autoLeading = self.autoLeading
+            pieces.append(q)
+            a = b
+        return [p1] + pieces
+
+
+class Cancelled(Exception):
+    """The preview or the book was stopped with Cancel before it was finished."""
+
+
+class Progress:
+    """Typesetting progress for the window (ReportLab's progress events): report(text) is called at most every
+    `every` seconds with what is happening ("page 120", ...); stop() returning True stops the typesetting
+    (Cancelled) at the next page or paragraph. Both are called from the typesetting thread. lock() is called once
+    the files are being saved: from then on nothing stops them (so Cancel never leaves a folder with some new files
+    and some older ones), and on_lock() tells the window so."""
+
+    def __init__(self, report=None, stop=None, on_lock=None, every=0.25):
+        import time
+        self._time = time.monotonic
+        self.report, self.stop, self.on_lock, self.every = report, stop, on_lock, every
+        self.passes, self.page, self.last_pages, self._next = 0, 0, 0, 0.0
+        self.locked = False
+
+    def check(self):
+        if not self.locked and self.stop is not None and self.stop():
+            raise Cancelled()
+
+    def lock(self):
+        if not self.locked:
+            self.locked = True
+            if self.on_lock is not None:
+                self.on_lock()
+
+    def text(self):
+        if self.passes <= 1:
+            return f"page {self.page}"
+        return bf_i18n.N_(f"page {self.page} of {self.last_pages} (pass {self.passes}: putting the page numbers in "
+                          "the contents)")
+
+    def __call__(self, kind, value):
+        if kind == "PASS":
+            if self.passes:
+                self.last_pages = self.page
+            self.passes, self.page = int(value), 0
+        elif kind == "PAGE":
+            self.page = int(value)
+        self.check()
+        if self.report is not None and self.page:       # (from the first page on)
+            now = self._time()
+            if now >= self._next:
+                self._next = now + self.every
+                self.report(self.text())
+
+
+# --------------------------------------------------------------------------
 # Document
 # --------------------------------------------------------------------------
+# ---------------------------------------------------------------- BF-004: text flowing around the page number
+# With "Text flows around the number" (off as standard), a page whose number sits inside the text area gets up to
+# three text frames instead of one, in reading order: above the number's zone (full width), beside it (the width
+# that is left) and below it (full width) - see bf_folio.wrap_zone. ReportLab breaks each paragraph at the width of
+# the frame it is in and carries the rest on to the next frame, so the text runs beside the number and then at full
+# width again, nothing lost or reordered. Only running text goes beside a number; pictures, tables, drop caps,
+# notes lines and the like keep their size and go below it. With the option off none of this is used.
+class ZoneFrame(Frame):
+    """One of the frames of a page with a number zone. role: "above", "beside" or "below"; follows: a frame
+    comes before it on the page (then the space before a paragraph at its top is kept: it isn't a page top);
+    more: another frame follows on the page."""
+    role, follows, more, first = "full", False, False, False
+
+    def _reset(self):
+        Frame._reset(self)
+        if self.follows:
+            self._atTop = 0
+
+
+def _text_like(f):
+    """Running text and space (what may go beside a page number): paragraphs, spacers, invisible marks, and
+    groups made only of these."""
+    if isinstance(f, (ImageAndFlowables, Table, Image)):
+        return False
+    if isinstance(f, (Paragraph, Spacer, Marker, AtTopAgain, Gap)):
+        return True
+    content = getattr(f, "_content", None)
+    if isinstance(content, (list, tuple)) and content:
+        return all(_text_like(x) for x in content)
+    return False
+
+
+class ZoneCondBreak(CondPageBreak):
+    """CondPageBreak counting the whole page that is left (every frame after this one too), not just the frame:
+    "start on a new page when less than this is left" keeps meaning the page."""
+
+    def wrap(self, availWidth, availHeight):
+        f = self._doctemplateAttr("frame")
+        pt = self._doctemplateAttr("pageTemplate")
+        room = availHeight
+        if f is not None and pt is not None and f in pt.frames:
+            room += sum(x._aH for x in pt.frames[pt.frames.index(f) + 1:] if getattr(x, "role", "") != "beside")
+        if room < self.height and f is not None:
+            f.add_generated_content(PageBreak())
+        return 0, 0
+
+
+class ZoneSettle(Flowable):
+    """Makes multiBuild do another pass while the pages without a number (chapter openings, the title page, picture
+    pages) still change: whether a page gets a number zone is decided when the page starts, from the pass before."""
+
+    def __init__(self, doc):
+        Flowable.__init__(self)
+        self.doc, self.width, self.height = doc, 0, 0
+
+    def isIndexing(self):
+        return 1
+
+    def beforeBuild(self):
+        pass
+
+    def afterBuild(self):
+        pass
+
+    def notify(self, kind, stuff):
+        pass
+
+    def isSatisfied(self):
+        d = self.doc
+        d._zone_passes += 1
+        same = d._zone_hidden_prev is not None and d._zone_hidden_now == d._zone_hidden_prev and \
+            d._zone_dropped_now == d._zone_dropped_prev
+        if same or d._zone_union_done:
+            return True
+        if d._zone_passes >= 5:                   # never settled: zones on every numbered page from now on
+            d._zone_union = True
+            d._zone_union_done = d._zone_passes > 5
+        return False
+
+    def wrap(self, aw, ah):
+        return 0, 0
+
+    def draw(self):
+        pass
+
+
+class EndPicturePage(ActionFlowable):
+    """After a picture on a page of its own, with number zones: what follows starts on the next page (the picture
+    took the first frame only; the other frames of that page stay empty)."""
+
+    def __init__(self):
+        ActionFlowable.__init__(self, ("pageBreak",))
+
+    def apply(self, doc):
+        if doc.page == getattr(doc, "_bf_pic_page", None):
+            doc.handle_pageBreak()
+
+
 class BookDoc(BaseDocTemplate):
     folio = bf_folio.Folio()           # how the numbers are written (build_pdf sets the book's own)
 
@@ -682,10 +1327,16 @@ class BookDoc(BaseDocTemplate):
         self.s, self.book = s, book
         self.beforeDocument()
 
+    zone_fn = None                     # BF-004: (doc, page) -> the page's frames, or None (build_pdf sets it)
+
     def beforeDocument(self):
         # Reset every pass; the body start is only trusted once reached in THIS pass.
         self.bf = {"body_start": None, "opener": {}, "content": {}, "nonum": {}, "cur": "", "userblank": {}}
         self.folio.text_pages.clear()                # (numbers printed as text instead: this pass's pages only)
+        if self.zone_fn is not None:                 # BF-004: what the last pass found decides this pass's zones
+            self._zone_hidden_prev = getattr(self, "_zone_hidden_now", None)
+            self._zone_dropped_prev = getattr(self, "_zone_dropped_now", set())
+            self._zone_hidden_now, self._zone_dropped_now = set(), set()
 
     def handle_pageBegin(self):
         # Odd (right-hand) pages use the "odd" frame, even pages the "even" one, so the inside margin is
@@ -693,7 +1344,165 @@ class BookDoc(BaseDocTemplate):
         # pages in a row, putting the wide inside margin on the outside of every other pair of pages.)
         if len(self.pageTemplates) == 2:
             self.pageTemplate = self.pageTemplates[0 if (self.page + 1) % 2 else 1]
+        if self.zone_fn is not None:                 # BF-004: the page's frames around its number
+            self.pageTemplate.frames = self.zone_fn(self, self.page + 1) or [self.pageTemplate._bf_full]
+        for t in self.pageTemplates:                 # footnotes (Phase 9): the text area as it was before them
+            for f in t.frames:
+                if hasattr(f, "_bf_fn_geom"):
+                    f._y1, f._height = f.__dict__.pop("_bf_fn_geom")
+                    f._geom()
         BaseDocTemplate.handle_pageBegin(self)
+
+    def _zone_drop(self, why="item"):
+        """BF-004: this page gets one full text frame and no number (something that can't be split or moved
+        needs the whole text area: a picture on a page of its own, a picture or table row taller than the room
+        above and below the number). Only at the top of a page, before anything is on it."""
+        p = self.page
+        full = self.pageTemplate._bf_full
+        old = self.frame
+        self.pageTemplate.frames = [full]
+        self.frame = full
+        full._reset()
+        full._frameBGs = list(getattr(old, "_frameBGs", None) or [])
+        full._debug = getattr(old, "_debug", 0)
+        self.bf["nonum"][p] = True
+        self._zone_dropped_now.add(p)
+
+    def _zone_drop_number(self, p):
+        self.bf["nonum"][p] = True
+        self._zone_dropped_now.add(p)
+
+    def _zone_fits(self, f):
+        """BF-004: can f go on this page with its number zone (in a frame it may use, whole or split)?
+        True too when it wouldn't fit the whole text area either (then nothing changes: as without zones)."""
+        if isinstance(f, Paragraph):
+            return True
+        canv = self.canv
+        for fr in self.pageTemplate.frames:
+            if fr.role == "beside" and not _text_like(f):
+                continue
+            try:
+                _w, h = f.wrapOn(canv, fr._aW, fr._aH)
+                if h <= fr._aH + 1e-6 or f.splitOn(canv, fr._aW, fr._aH):
+                    return True
+            except Exception:
+                return True
+        full = self.pageTemplate._bf_full
+        try:
+            _w, h = f.wrapOn(canv, full._aW, full._aH)
+        except Exception:
+            return True
+        return h > full._aH + 1e-6
+
+    def handle_frameEnd(self, resume=0):
+        fr = getattr(self, "frame", None)
+        if (self.zone_fn is not None and isinstance(fr, ZoneFrame) and fr.role == "above" and fr.more
+                and not fr._atTop and fr in self.pageTemplate.frames):
+            # BF-004: the text above the number ended at fr._y. The frame beside the number starts right there
+            # (so no gap opens in the middle of a paragraph) and ends on the first line below the number's zone,
+            # counted in whole lines from there; the frame below starts where it ends. (Both stay clear of the
+            # number: the frame beside it never reaches across it, the frame below starts under it.)
+            import math
+            frames = self.pageTemplate.frames
+            rest = frames[frames.index(fr) + 1:]
+            top = fr._y
+            n = max(1, math.ceil((top - fr.zbottom) / fr.zlead - 1e-9))
+            bottom = max(fr.zarea_bottom, top - n * fr.zlead - 0.01)     # (0.01: n whole lines always fit)
+            if rest and rest[0].role == "beside":
+                b = rest.pop(0)
+                b._y1, b._height = bottom, top - bottom
+                b._geom()
+                b._reset()                         # (frames are set up at the start of the page)
+            if rest and rest[0].role == "below":
+                w = rest[0]
+                if bottom - w._y1 >= 1:
+                    w._height = bottom - w._y1
+                    w._geom()
+                    w._reset()
+                else:                              # (no room left below the number on this page)
+                    frames.remove(w)
+                    frames[-1].more = False
+        BaseDocTemplate.handle_frameEnd(self, resume)
+
+    def place_notes(self, frame, notes, carried=False):
+        """Footnotes (Phase 9): keep room for these notes at the foot of this page's text area (raising its bottom)
+        and remember them for handle_pageEnd; when there is no room left, they go to the next page."""
+        if notes and isinstance(notes[0], tuple):                  # (carried over: already measured)
+            notes = [n for n, _h in notes]
+        w = frame._getAvailableWidth()
+        hs = [n.wrap(w, 1e6)[1] + n.getSpaceAfter() for n in notes]
+        page = self.bf.setdefault("fn", {}).setdefault(self.page, {"notes": [], "frame": None})
+        need = sum(hs) + (0 if page["notes"] else FN_SEP)
+        stats = self.bf.setdefault("fn_stats", {"bottom": 0, "next": 0})
+        if need <= frame._y - frame._y1p - 0.5:
+            if page["frame"] is None:
+                page["frame"] = (frame._x1 + frame._leftPadding, frame._y1p, w)
+            if not hasattr(frame, "_bf_fn_geom"):              # (restored when the next page begins)
+                frame._bf_fn_geom = (frame._y1, frame._height)
+            frame._y1, frame._height = frame._y1 + need, frame._height - need
+            frame._geom()
+            page["notes"].extend(zip(notes, hs))
+            stats["next" if carried else "bottom"] += len(notes)
+        else:
+            self.bf.setdefault("fn_next", []).extend(notes)
+
+    def handle_frameBegin(self, resume=0, pageTopFlowables=None):
+        BaseDocTemplate.handle_frameBegin(self, resume, pageTopFlowables)
+        carry = self.bf.get("fn_next") if hasattr(self, "bf") else None
+        if carry and getattr(self, "frame", None) is not None and self.zone_fn is None:
+            # footnotes that found no room on the page before: at the foot of this one (as many as fit; the rest
+            # go on). A note can't be taller than 2/5 of the text area (build_pdf), so some always fit.
+            self.bf["fn_next"] = []
+            for i, n in enumerate(carry):
+                before = len(self.bf["fn_next"])
+                self.place_notes(self.frame, [n], carried=True)
+                if len(self.bf["fn_next"]) > before:
+                    self.bf["fn_next"].extend(carry[i + 1:])
+                    break
+
+    def handle_pageEnd(self):
+        page = (self.bf.get("fn") or {}).get(self.page) if hasattr(self, "bf") else None
+        if page and page["notes"] and page["frame"] is not None:
+            x, bottom, w = page["frame"]
+            canv = self.canv
+            top = bottom + sum(h for _n, h in page["notes"]) + FN_SEP
+            canv.saveState()
+            canv.setLineWidth(0.4)
+            canv.line(x, top - FN_SEP * 0.45, x + min(w, 1.5 * inch), top - FN_SEP * 0.45)
+            canv.restoreState()
+            y = top - FN_SEP
+            for n, h in page["notes"]:
+                n.drawOn(canv, x, y - (h - n.getSpaceAfter()))
+                y -= h
+        BaseDocTemplate.handle_pageEnd(self)
+
+    def handle_flowable(self, flowables):
+        fr = getattr(self, "frame", None)
+        if self.zone_fn is None or not flowables or fr is None:
+            return BaseDocTemplate.handle_flowable(self, flowables)
+        role = getattr(fr, "role", "full")
+        if role == "beside":                      # only running text goes beside the number
+            self.handle_keepWithNext(flowables)
+            f = flowables[0]
+            if (f is not None and not isinstance(f, (ActionFlowable, PageBreak)) and not _text_like(f)
+                    and not (isinstance(f, Rule) and f.w <= fr._aW)):     # (a short rule fits beside it)
+                self.bf["zone_skips"] = self.bf.get("zone_skips", 0) + 1
+                self.handle_frameEnd()
+                return
+        f0 = flowables[0]
+        if (role != "full" and fr.first and fr._y >= fr._y2 - 0.01 and f0 is not None
+                and not isinstance(f0, (ActionFlowable, PageBreak)) and not self._zone_fits(f0)):
+            self._zone_drop()
+        was = getattr(f0, "_postponed", None)
+        BaseDocTemplate.handle_flowable(self, flowables)
+        if (getattr(fr, "more", False) and not was and flowables and flowables[0] is f0
+                and getattr(f0, "_postponed", None)):
+            # moved on to the next frame of the SAME page: not a real postponement (ReportLab would stop with a
+            # LayoutError if it didn't fit the next frame either, though the next page would take it)
+            del f0._postponed
+            edits = getattr(getattr(self, "_multiBuildEdits", None), "__self__", None)
+            if edits and edits[-1][0] is delattr and edits[-1][1] is f0:
+                edits.pop()
 
     def page_value(self, p):
         """Page p's number: (n, front) - front = True for the front matter's own i, ii, iii ("Roman front
@@ -746,9 +1555,15 @@ def empty_pages(doc):
 
 
 def empty_pages_note(pages):
-    shown = ", ".join(map(str, pages[:12])) + (f" and {len(pages) - 12} more" if len(pages) > 12 else "")
-    return (f"page{'s' if len(pages) > 1 else ''} {shown} of the book (counting every page of the print PDF) "
-            f"{'have' if len(pages) > 1 else 'has'} nothing printed on {'them' if len(pages) > 1 else 'it'}, "
+    # (whole sentences for one page and for several, so each can be translated - BF-002)
+    shown = ", ".join(map(str, pages[:12]))
+    if len(pages) > 12:
+        shown = f"{shown}, \u2026"
+    if len(pages) > 1:
+        return (f"pages {shown} of the book (counting every page of the print PDF) have nothing printed on them, "
+                "and no setting asked for a blank page there. Check the print PDF and the imposed files before "
+                "printing; an empty chapter, or a chapter or page with only space in it, can cause this.")
+    return (f"page {shown} of the book (counting every page of the print PDF) has nothing printed on it, "
             "and no setting asked for a blank page there. Check the print PDF and the imposed files before "
             "printing; an empty chapter, or a chapter or page with only space in it, can cause this.")
 
@@ -785,6 +1600,9 @@ def contents_entries(book, s):
         else:
             text = tt
         out.append({"uid": ch.uid, "level": 1 if (has_parts and seen_part) else 0, "text": text})
+    if bf_matter.notes_appendix(book, s) is not None:      # author's notes collected at the end (BF-008)
+        out.append({"uid": bf_matter.NOTES_APPENDIX_UID, "level": 0,
+                    "text": apply_case(bf_core.book_word(s, bf_matter.NOTES_APPENDIX_TITLE), s["toc_case"])})
     return out
 
 
@@ -985,9 +1803,9 @@ class BookTOC(TableOfContents):
         out = apply_contents_edits(auto, self.edits)
         for e in out:
             if e.get("markup"):                          # formatted in Specific Text Edit
-                e["text"] = self.markup(self.fix(e["markup"]))
+                e["text"] = self.markup(self.fix(e["markup"]), e.get("level", 0))
             elif e.get("custom") or e.get("edited"):     # typed in "Edit contents": plain text
-                e["text"] = self.markup(esc(e["text"]))
+                e["text"] = self.markup(esc(e["text"]), e.get("level", 0))
         return out
 
     pages = 1                                          # pages the contents took in the last pass
@@ -1002,8 +1820,37 @@ class BookTOC(TableOfContents):
             self.pages += 1
         return parts
 
-    markup = staticmethod(lambda m: m)                 # replaced by the font-coverage helper in build_pdf
+    markup = staticmethod(lambda m, level=0: m)        # replaced by the font-coverage helper in build_pdf
     fix = staticmethod(lambda m: m)                    # replaced by build_pdf's font-name helper
+    max_entry_h = None                                 # the tallest an entry may be (build_pdf: a third of the page)
+    shortened = ()                                     # entries printed shortened (their plain text)
+
+    def _not_too_tall(self, para, e, i, style, width):
+        """An entry taller than max_entry_h (a "title" that is really a paragraph or more) can't go into the contents
+        table - ReportLab stopped the whole book with a LayoutError. Such an entry is shortened to the words that fit,
+        with "..." (the chapter itself keeps its whole title)."""
+        if not self.max_entry_h or para.wrap(width, 1e9)[1] <= self.max_entry_h:
+            return para
+        words = plain(e["text"]).split()
+        lo, hi, best = 1, len(words), None
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            cand = esc(" ".join(words[:mid])) + "\u2026"
+            if e.get("key"):
+                cand = '<a href="#%s">%s</a>' % (e["key"], cand)
+            p = Paragraph('%s<onDraw name="drawTOCEntryEnd" label="%d"/>' % (self.markup(cand, e.get("level", 0)), i),
+                          style)
+            if p.wrap(width, 1e9)[1] <= self.max_entry_h:
+                best, lo = p, mid + 1
+            else:
+                hi = mid - 1
+        if best is None:
+            return para
+        if not isinstance(self.shortened, list):
+            self.shortened = []
+        if plain(e["text"]) not in self.shortened:
+            self.shortened.append(plain(e["text"]))
+        return best
 
     def wrap(self, availWidth, availHeight):
         entries = self.final_entries()
@@ -1032,6 +1879,7 @@ class BookTOC(TableOfContents):
                 para = Paragraph('%s<onDraw name="drawTOCEntryEnd" label="%d"/>' % (text, i), style)
             except Exception:
                 para = Paragraph('%s<onDraw name="drawTOCEntryEnd" label="%d"/>' % (esc(plain(text)), i), style)
+            para = self._not_too_tall(para, e, i, style, availWidth)
             if style.spaceBefore:
                 data.append([Spacer(1, style.spaceBefore)])
             if e.get("space"):                           # space above this entry (Specific Text Edit)
@@ -1186,15 +2034,47 @@ def contents_fit_note(fit, ahead=False):
             bits.append("less space under the heading")
         return ", ".join(bits) or "it fits as it is"
     pages = fit.get("pages")
+    floor, need = f"{fit.get('floor', TOC_FIT_MIN_SIZE):.3g}", f"{fit['need'] / max(1.0, fit['room']):.1f}"
+    # (whole sentences for each case, so each can be translated - BF-002)
+    if ahead and pages:
+        so = f"so it will keep its normal look over {pages} pages"
+    elif ahead:
+        so = "so it will keep its normal look over more than one page"
+    elif pages:
+        so = f"so it keeps its normal look over {pages} pages"
+    else:
+        so = "so it keeps its normal look over more than one page"
     return ("Fit contents on one page: the contents list is too long for one page. Even at its most compact "
-            f"readable look (tighter spacing, type down to "
-            f"{fit.get('floor', TOC_FIT_MIN_SIZE):.3g} pt) it would need about "
-            f"{fit['need'] / max(1.0, fit['room']):.1f} pages, so it "
-            + ("will keep" if ahead else "keeps") + " its normal look over "
-            + (f"{pages} pages" if pages else "more than one page") + ", as without this option (nothing is "
+            f"readable look (tighter spacing, type down to {floor} pt) it would need about {need} pages, "
+            + so + ", as without this option (nothing is "
             "left out). To get it onto one page: shorten long chapter titles, hide entries you don't need there "
             "(Edit contents), or choose a bigger book page or smaller margins. Or untick \u201cFit contents on "
             "one page\u201d if more contents pages are fine.")
+
+
+def number_band(s, R="Times-Roman"):
+    """BF-004: the height (pt) of the band a page number takes out of the text area when the text flows around it
+    (for "Fit contents on one page": the contents page has its number too). 0 when the option is off or the number
+    is in a margin. Worked out for a three-digit number on a right-hand page (the height doesn't depend on the
+    digits; the band is the same on left-hand pages)."""
+    if s.get("pn_position") != bf_folio.CUSTOM or not s.get("pn_custom_wrap"):
+        return 0.0
+    try:
+        pw, ph = page_size_inches(s)
+        W, H = pw * inch, ph * inch
+        mt, mb = float(s["margin_top"]) * inch, float(s["margin_bottom"]) * inch
+        mi, mo = float(s["margin_inner"]) * inch, float(s["margin_outer"]) * inch
+        custom = bf_folio.custom_values(s)
+        size = float(s["body_size"])
+        lead = size * float(s["line_spacing"])
+    except (ValueError, KeyError, TypeError):
+        return 0.0
+    nsize = max(9.0, size * 0.8)
+    clear, min_w = bf_folio.wrap_settings(s)
+    px, py = bf_folio.custom_point(custom, True, W, H)
+    z = bf_folio.wrap_zone(px, py, pdfmetrics.stringWidth("000", R, nsize), nsize, (mi, mb, W - mo, H - mt), clear,
+                           lead, min_w)
+    return 0.0 if z is None else z["zone"][3] - z["zone"][1]
 
 
 def contents_fit_estimate(book, s, log=lambda m: None):
@@ -1211,10 +2091,12 @@ def contents_fit_estimate(book, s, log=lambda m: None):
     (R, B, _i, _bi), (HR, HB, _hi, _hbi), _d = font_roles(s, log)
     HT = HB if s.get("heading_bold", True) else HR
     size, ts = float(s["body_size"]), float(s["title_size"])
-    title = Paragraph(esc(s["toc_title"]), ParagraphStyle("toct", fontName=HT, fontSize=ts, leading=ts * 1.3))
+    title = Paragraph(esc(bf_core.setting_word(s, "toc_title")), ParagraphStyle("toct", fontName=HT, fontSize=ts,
+                                                                               leading=ts * 1.3))
     gap = 20.0
-    room = fh - title.wrap(fw, fh)[1] - gap
-    cov = Coverage(R)
+    room = fh - title.wrap(fw, fh)[1] - gap - number_band(s, R)       # (BF-004: the number's band is taken)
+    fb_names, emoji_plan = fallback_setup(book, s, R, lambda m: None)
+    cov = Coverage(R, fb_names, emoji_plan)
 
     def fonts(m):                                      # editor fonts by name -> fonts the PDF can use
         return re.sub(r'<font face="([^"]+)"', lambda x: '<font face="%s"' % (
@@ -1229,7 +2111,7 @@ def contents_fit_estimate(book, s, log=lambda m: None):
     if spacing.startswith("Automatic") and len(shown) > 1:          # (the look without the option)
         v, _base = automatic_contents_variant(shown, R, B, size, has_parts, fw, room, fh)
         variant = variant if v is None else v
-    fit = fit_contents([dict(e, text=cov.apply(e["text"])) for e in shown], R, B, size, variant, has_parts, fw,
+    fit = fit_contents([dict(e, text=cov.apply(e["text"], size)) for e in shown], R, B, size, variant, has_parts, fw,
                        room, gap)
     fit["pages"] = len(contents_pages(shown, contents_styles(R, B, size, variant), has_parts, fw, room, fh))
     fit["asked"] = bool(s.get("toc_one_page"))
@@ -1288,7 +2170,9 @@ def contents_pages(entries, styles, has_parts, width, first_h, h):
     return counts
 
 
-def build_pdf(book, s, out_path, log=print):
+def build_pdf(book, s, out_path, log=print, progress=None):
+    """Typeset the book into out_path; returns the page count. progress: a Progress (the window's page
+    count and Cancel), or None."""
     pw, ph = page_size_inches(s)
     W, H = pw * inch, ph * inch
     mt, mb = float(s["margin_top"]) * inch, float(s["margin_bottom"]) * inch
@@ -1297,9 +2181,11 @@ def build_pdf(book, s, out_path, log=print):
     if fw < 1.5 * inch or fh < 2 * inch:
         raise ValueError(f"Margins are too large for this book page size: they leave {max(0.0, fw) / inch:.2f} \u00d7 "
                          f"{max(0.0, fh) / inch:.2f} inches for the text, and at least 1.5 \u00d7 2 inches is needed. "
-                         "Make the margins smaller (Layout step).")
+                         "Make the margins smaller (Page Design step).")
     (R, B, I, BI), (HR, HB, HI, HBI), (DR, _db, _di, _dbi) = font_roles(s, log)
     HT = HB if s.get("heading_bold", True) else HR      # font for titles and headings
+    label_lang = bf_core.label_language(s)             # the book's chosen language names chapter lines (BF-002)
+    s_lang = dict(s, _lang_words=bf_core.CHAPTER_WORD_PRESETS.get(label_lang, ("", ""))) if label_lang else s
     hyph = make_hyphenator(s)
     hy = {"hyphenationLang": hyph, "embeddedHyphenation": 0, "uriWasteReduce": 0.3,
           "hyphenationMinWordLength": int(s.get("hyph_min") or 6)} if hyph else {}
@@ -1331,6 +2217,8 @@ def build_pdf(book, s, out_path, log=print):
     st["anote"] = ParagraphStyle("anote", parent=st["body"], fontSize=size * 0.88, leading=lead * 0.88,
                                  firstLineIndent=0, leftIndent=0.35 * inch, rightIndent=0.35 * inch,
                                  spaceAfter=3, alignment=TA_LEFT)
+    st["fnote"] = ParagraphStyle("fnote", parent=st["body"], fontSize=size * 0.8, leading=size * 0.8 * 1.25,
+                                 firstLineIndent=0, leftIndent=0, rightIndent=0, spaceBefore=0, spaceAfter=2)
     st["anlabel"] = ParagraphStyle("anlabel", fontName=HT, fontSize=size * 0.82, leading=size * 1.1,
                                    leftIndent=0.35 * inch, spaceBefore=8, spaceAfter=2, keepWithNext=1)
     st["meta"] = ParagraphStyle("meta", fontName=R, fontSize=size * 0.9, leading=lead * 0.9,
@@ -1373,10 +2261,11 @@ def build_pdf(book, s, out_path, log=print):
                                 alignment=cha, spaceAfter=20)
 
     covs = {}
+    fb_names, emoji_plan = fallback_setup(book, s, R, log)
 
     def cov_for(fontname):
         if fontname not in covs:
-            covs[fontname] = Coverage(fontname)
+            covs[fontname] = Coverage(fontname, fb_names, emoji_plan)
         return covs[fontname]
     cov = cov_for(R)
     runts = bool(s.get("avoid_runts", True))
@@ -1421,6 +2310,43 @@ def build_pdf(book, s, out_path, log=print):
             styled[key] = ParagraphStyle(f"{style.name}_f{len(styled)}", parent=style, **kw)
         return styled[key]
 
+    min_text = min(fw, MIN_TEXT_WIDTH)
+    narrowed, unbroken = [], []
+
+    def roomy(style):
+        """Indents (the style's, plus an editor or source indent) that leave the text less than MIN_TEXT_WIDTH put
+        one word or letter per line - a few short paragraphs made hundreds of pages. Such indents are made smaller
+        (left and right in proportion, the bullet with them) so the text keeps MIN_TEXT_WIDTH; others are as set."""
+        room = fw - style.leftIndent - style.rightIndent - max(0.0, style.firstLineIndent)
+        if room >= min_text - 0.01:
+            return style
+        key = (style.name, "room")
+        if key not in styled:
+            ind = style.leftIndent + style.rightIndent
+            k = max(0.0, (ind - (min_text - room)) / ind) if ind > 0 else 1.0
+            styled[key] = ParagraphStyle(f"{style.name}_w", parent=style, leftIndent=style.leftIndent * k,
+                                         rightIndent=style.rightIndent * k,
+                                         bulletIndent=(style.bulletIndent or 0) * k)
+            narrowed.append(style.name)
+        return styled[key]
+
+    def long_link(markup, style):
+        """A link (scheme://...) wider than a line: with hyphenation on, ReportLab breaks it once at a "/" and then
+        leaves the rest on one line, running off the page (cut off in print)."""
+        width = fw - style.leftIndent - style.rightIndent
+        return any(pdfmetrics.stringWidth(m.group(0), style.fontName, style.fontSize) > width * 0.95
+                   for m in LINK_RE.finditer(plain(markup)))
+
+    def no_hyphenation(style):
+        """The style without hyphenation, so a long link is broken at the end of each line like any long word."""
+        key = (style.name, "nohy")
+        if key not in styled:
+            styled[key] = ParagraphStyle(f"{style.name}_u", parent=style, hyphenationLang=None, uriWasteReduce=0,
+                                         embeddedHyphenation=0)
+        if style.name not in unbroken:
+            unbroken.append(style.name)
+        return styled[key]
+
     def P(markup, style, **kw):
         markup = fix_fonts(markup)
         style = with_format(style)
@@ -1435,11 +2361,18 @@ def build_pdf(book, s, out_path, log=print):
             style = styled[key]
         if runts and style.name.split("_f")[0] in body_styles and len(markup) > 60:
             markup = no_runt(markup)
+        style = roomy(style)
+        if "://" in markup and long_link(markup, style):
+            style = no_hyphenation(style)
         c = cov_for(style.fontName)
+        cls = LongParagraph if len(markup) > LONG_PARA_CHARS else BookParagraph
         try:
-            return Paragraph(c.apply(markup), style, **kw)
+            para = cls(c.apply(markup, style.fontSize), style, **kw)
         except Exception:
-            return Paragraph(c.apply(esc(plain(markup))), style, **kw)
+            para = cls(c.apply(esc(plain(markup)), style.fontSize), style, **kw)
+        if cls is LongParagraph:
+            para._bf_width = fw             # (pieces are only made at the text frame's width)
+        return para
 
     def scene_mark(b):
         sb = s["scene_break"]
@@ -1546,7 +2479,7 @@ def build_pdf(book, s, out_path, log=print):
 
     def plate_lines():
         edited, pblocks = section("bookplate")
-        return matter_flowables(pblocks) if edited else [P(esc(s["bookplate_text"]), st["plate"])]
+        return matter_flowables(pblocks) if edited else [P(esc(bf_core.setting_word(s, "bookplate_text")), st["plate"])]
 
     # ---- Title page
     if started_art:
@@ -1623,6 +2556,11 @@ def build_pdf(book, s, out_path, log=print):
         started = True
 
     an_mode = s.get("an_mode", "Set apart (smaller, indented)")
+    # Footnotes (Phase 9): at the foot of the page - unless the text flows around a page number inside the text
+    # area (BF-004's frames), then after their paragraph as before
+    foot_notes = s.get("fn_place", FN_PLACES[0]) == FN_PLACES[0] and not (
+        s.get("pn_position") == bf_folio.CUSTOM and s.get("pn_custom_wrap"))
+    fn_inline = [0, 0]                       # notes kept after their paragraph: too long / because of the setting
 
     def fic_pages():
         nonlocal started
@@ -1652,7 +2590,7 @@ def build_pdf(book, s, out_path, log=print):
         if groups:
             if started:
                 new_page()
-            story.append(Anchor("summary", "Summary" if groups[0][0] == "summary" else "Notes", 0))
+            story.append(Anchor("summary", bf_core.book_word(s, "Summary" if groups[0][0] == "summary" else "Notes"), 0))
             for key, edited, group in groups:
                 head = bf_matter.section_heading(book, s, key)
                 if head:
@@ -1677,11 +2615,18 @@ def build_pdf(book, s, out_path, log=print):
     auto_toc = contents_entries(book, s)
     toc_by_uid = {e["uid"]: e for e in auto_toc}
     toc = None
+
+    def toc_apply(markup, level=0):
+        """A contents entry's markup with every character in a font that has it - and its emoji as pictures at the
+        size of the entry's own type (Phase 9: they were left to the fonts, which have no colour emoji)."""
+        sizes = toc.levelStyles if toc is not None else ()
+        return cov.apply(markup, sizes[min(level, len(sizes) - 1)].fontSize if sizes else size)
+
     if s["toc"]:
         if started:
             new_page()
-        story.append(Anchor("toc", "Contents", 0))
-        title_p = P(esc(s["toc_title"]), st["toct"])
+        story.append(Anchor("toc", bf_core.book_word(s, "Contents"), 0))
+        title_p = P(esc(bf_core.setting_word(s, "toc_title")), st["toct"])
         story.append(title_p)
         # Spacing: normal, unless the last contents page would hold only a few entries - then tighten the
         # spacing (and at most make the type a little smaller) so they fit on the pages before.
@@ -1695,8 +2640,9 @@ def build_pdf(book, s, out_path, log=print):
             v, base = automatic_contents_variant(shown, R, B, size, has_parts, fw, first_h, fh)
             if v is not None:
                 variant = v
-                tightened = (f"Contents: spacing tightened so the last {base[-1]} entr"
-                             f"{'y doesn' if base[-1] == 1 else 'ies don'}'t sit alone on a page.")
+                tightened = ("Contents: spacing tightened so the last entry doesn't sit alone on a page."
+                             if base[-1] == 1 else
+                             f"Contents: spacing tightened so the last {base[-1]} entries don't sit alone on a page.")
         styles = None
         if s.get("toc_one_page") and shown:
             # "Fit contents on one page": starting from the look the contents would have without it (so a list
@@ -1706,9 +2652,9 @@ def build_pdf(book, s, out_path, log=print):
             # through every typesetting pass. Not possible at a readable size: the normal contents (as with the
             # option off) and a warning.
             gap = st["toct"].spaceAfter
-            room = fh - title_p.wrap(fw, fh)[1] - gap
-            fit_entries = [dict(e, text=cov.apply(fix_fonts(e["markup"])) if e.get("markup")
-                                else cov.apply(esc(e["text"]))) for e in shown]
+            room = fh - title_p.wrap(fw, fh)[1] - gap - number_band(s, R)    # (BF-004)
+            fit_entries = [dict(e, text=cov.apply(fix_fonts(e["markup"]), size) if e.get("markup")
+                                else cov.apply(esc(e["text"]), size)) for e in shown]
             fit = fit_contents(fit_entries, R, B, size, variant, has_parts, fw, room, gap)
             book._contents_fit = dict(fit, styles=None, entries=len(shown))
             if fit["fits"] and fit["step"]:
@@ -1716,7 +2662,7 @@ def build_pdf(book, s, out_path, log=print):
                 tightened = None
                 if fit["title_gap"] != gap:
                     story.pop()
-                    title_p = P(esc(s["toc_title"]), ParagraphStyle("toct1", parent=st["toct"],
+                    title_p = P(esc(bf_core.setting_word(s, "toc_title")), ParagraphStyle("toct1", parent=st["toct"],
                                                                      spaceAfter=fit["title_gap"]))
                     story.append(title_p)
                 log(f"Contents: fitted on one page ({contents_fit_note(fit)}).")
@@ -1731,12 +2677,13 @@ def build_pdf(book, s, out_path, log=print):
         ts0, tsP, ts1, toc_table, _fs = styles or contents_styles(R, B, size, variant)
         toc = BookTOC(edits=book.toc)
         toc.folio = folio
-        toc.markup = cov.apply
+        toc.markup = toc_apply
         toc.fix = fix_fonts
         toc.levelStyles = [tsP if has_parts else ts0, ts1]
         toc.dotsMinLevel = 0 if s["toc_dots"] else 99
         toc.rightColumnWidth = 0.6 * inch
         toc.tableStyle = toc_table
+        toc.max_entry_h = fh / 3
         story.append(toc)
         started = True
 
@@ -1791,7 +2738,7 @@ def build_pdf(book, s, out_path, log=print):
             lbl = ch.label
             disp = f"{lbl} \u2014 {title}" if lbl and title else (title or lbl)
             ce = toc_by_uid[ch.uid]
-            story.append(Anchor(f"ch{ci}", plain(disp), 0, toc_text=cov.apply(esc(ce["text"])),
+            story.append(Anchor(f"ch{ci}", plain(disp), 0, toc_text=toc_apply(esc(ce["text"]), ce["level"]),
                                 toc_level=ce["level"], title=plain(title or lbl), opener=True, body_start=first,
                                 uid=ch.uid))
             # the part's title block starts part_pos % down the text area (30 % = where it always was)
@@ -1813,8 +2760,9 @@ def build_pdf(book, s, out_path, log=print):
         else:
             chap_no += 1
             lbl = ch.label
-            if not lbl and s["chapter_label"] not in ("None", "") and not LABELISH.match(ch.title + " "):
-                lbl = auto_label(s["chapter_label"], chap_no)
+            if not lbl and s["chapter_label"] not in ("None", "") and not LABELISH.match(ch.title + " ") and \
+                    not (label_lang and bf_core.user_heading(ch.title, s_lang)):
+                lbl = auto_label(s["chapter_label"], chap_no, label_lang)
             ce = toc_by_uid[ch.uid]            # contents text: see contents_entries
             toc_text, lvl = ce["text"], ce["level"]
             if not (lbl or title) and ch.blocks and ch.blocks[0].kind == "image" and \
@@ -1822,7 +2770,7 @@ def build_pdf(book, s, out_path, log=print):
                 # no title, and the chapter opens with a picture on a page of its own: the chapter starts on that
                 # page (in Continuous mode its contents entry used to point at the page before)
                 story.append(PageForPicture())
-            anchor = Anchor(f"ch{ci}", plain(toc_text), lvl, toc_text=cov.apply(esc(toc_text)), toc_level=lvl,
+            anchor = Anchor(f"ch{ci}", plain(toc_text), lvl, toc_text=toc_apply(esc(toc_text), lvl), toc_level=lvl,
                             title=plain(ch.title), opener=True, body_start=first, uid=ch.uid)
             if cont and (lbl or title):
                 # Continuous: the title is kept with the chapter's first paragraph, and when they don't fit in
@@ -1883,6 +2831,18 @@ def build_pdf(book, s, out_path, log=print):
                 in_note, prev_label = False, None
                 if not an_mode.startswith("Keep"):
                     story.append(Gap(1, 8))
+            if b.kind == "para" and getattr(b, "note", ""):
+                if foot_notes:
+                    fp = P(b.text, st["fnote"])
+                    if _block_height([fp], fw, fh) <= fh * 0.4:
+                        if story and isinstance(story[-1], FootnoteRef):
+                            story[-1].notes.append(fp)
+                        else:
+                            story.append(FootnoteRef([fp]))
+                        continue
+                    fn_inline[0] += 1            # (longer than 2/5 of a page: after its paragraph)
+                else:
+                    fn_inline[1] += 1
             if b.kind == "para":
                 txt = b.text
                 sty = st["flush"] if (fresh and not s["first_para_indent"]) else st["body"]
@@ -1908,7 +2868,7 @@ def build_pdf(book, s, out_path, log=print):
                     story.append(P(txt, sty))
                 fresh = False
             elif b.kind == "anote":
-                if an_mode.startswith("Leave"):
+                if an_mode.startswith(("Leave", "Collect")):    # (collected: printed at the end, see below)
                     continue
                 keep = an_mode.startswith("Keep")
                 if not in_note and not keep:
@@ -1959,9 +2919,13 @@ def build_pdf(book, s, out_path, log=print):
                 fmt_now[0] = b
         if not ch.blocks:
             story.append(Gap(1, 1))
+        if foot_notes and not cont:
+            story.append(FootnoteFlush())
         if ch.level == 0 and cont:
             story.append(PageBreak())          # chapters after a part's text still start on a new page
     fmt_now[0] = None
+    if foot_notes:
+        story.append(FootnoteFlush())
     edited, eblocks = section("the_end")
     # THE END emptied in Specific Text Edit prints nothing, like the other formats (its 24 pt of space alone
     # could move to a page of its own after a chapter ending at the bottom of a page)
@@ -1970,7 +2934,18 @@ def build_pdf(book, s, out_path, log=print):
         if edited:
             story.extend(matter_flowables(eblocks))
         else:
-            story.append(P("THE END", st["scene"]))
+            story.append(P(bf_core.book_word(s, "THE END"), st["scene"]))
+    appendix = bf_matter.notes_appendix(book, s)      # author's notes collected at the end (BF-008)
+    if appendix is not None:
+        ahead, ablocks = appendix
+        story.append(PageBreak())
+        story.append(Marker(lambda canv, doc, h=ahead: doc.bf.__setitem__("cur", h)))
+        ae = toc_by_uid.get(bf_matter.NOTES_APPENDIX_UID, {"text": ahead, "level": 0})
+        story.append(Anchor("notesappendix", plain(ahead), 0, toc_text=toc_apply(esc(ae["text"]), ae["level"]),
+                            toc_level=ae["level"], title=ahead, uid=bf_matter.NOTES_APPENDIX_UID))
+        story.append(P(esc(ahead), st["gsub"]))
+        story.append(Spacer(1, 8))
+        story.extend(matter_flowables(ablocks))
     edited, xblocks = section("end_matter")          # end pages: afterword, notes... (only when written)
     xhead = bf_matter.section_heading(book, s, "end_matter")
     if edited and (bf_matter.has_text(xblocks) or xhead):
@@ -1986,7 +2961,7 @@ def build_pdf(book, s, out_path, log=print):
     for i in range(int(s.get("notes_pages") or 0)):
         story.append(PageBreak())
         # running heads on these pages say "Notes" (or the heading chosen), not the last chapter's title
-        story.append(Marker(lambda canv, doc, h=plain(nhead) or "Notes": doc.bf.__setitem__("cur", h)))
+        story.append(Marker(lambda canv, doc, h=plain(nhead) or bf_core.book_word(s, "Notes"): doc.bf.__setitem__("cur", h)))
         if nhead:
             story.append(P(esc(nhead), st["gsub"]))
         if i == 0 and edited:
@@ -1998,6 +2973,23 @@ def build_pdf(book, s, out_path, log=print):
         story.append(Marker(mark_blank))
 
     # ---- Page furniture
+    pn_custom = None                    # "Custom position" (BF-003): % of the finished page, see bf_folio
+    pn_wrap = False                     # BF-004
+    if s.get("pn_position") == bf_folio.CUSTOM:
+        pn_custom = bf_folio.custom_values(s)            # (a plain ValueError when the values can't be used)
+        if bf_folio.custom_in_text(pn_custom, W, H, mi, mo, mt, mb):
+            if s.get("pn_custom_wrap"):
+                pn_wrap = True                     # BF-004: the text flows around the numbers (see ZoneFrame)
+            elif not s.get("pn_custom_over_text"):
+                raise ValueError("The custom page-number position is inside the text area, so the numbers would "
+                                 "print over the text (BookForge doesn't move the text out of their way). Move it "
+                                 "into a margin, or tick \u201cAllow it inside the text area\u201d (Page Design step, "
+                                 "Page numbers & headers).")
+            else:
+                folio.note_once("over", "Page numbers: the custom position is inside the text area, so the numbers "
+                                        "print over the text there (you allowed it; the text is not moved out of "
+                                        "their way).", info=True)
+
     def draw_number_pictures(canv, parts, pos, x, y, how, rule, dashes, nsize):
         """A page number drawn as pictures (bf_folio.Folio), kept inside the margin it sits in: digit pictures
         stand on the number text's baseline, whole-number pictures are centred where the text would be; made
@@ -2005,7 +2997,11 @@ def build_pdf(book, s, out_path, log=print):
         h0 = folio.auto_height(nsize)
         dash = R if dashes else None
         dw = pdfmetrics.stringWidth("\u2014  \u2014", R, nsize) if dashes else 0
-        if pos == bf_folio.MIDDLE:
+        if pos == bf_folio.CUSTOM:               # centred on the chosen point, kept on the page
+            cy = y + nsize * 0.35
+            h = folio.fit(parts, h0, max_w=max(1.0, 2 * min(x, W - x) - dw), max_h=max(1.0, 2 * min(cy, H - cy)))
+            yb = cy - h / 2
+        elif pos == bf_folio.MIDDLE:
             h = folio.fit(parts, h0, max_w=max(1.0, mo - 4 - dw), max_h=fh)
             yb = mb + fh / 2 - h / 2
         else:
@@ -2024,6 +3020,8 @@ def build_pdf(book, s, out_path, log=print):
     def furniture(canv, doc):
         p = canv.getPageNumber()
         if doc.bf.get("fullpage", {}).get(p) or doc.bf["userblank"].get(p):
+            if pn_wrap and doc.bf.get("fullpage", {}).get(p):
+                doc._zone_hidden_now.add(p)     # (BF-004: no number there, so no zone next pass)
             return                              # a full-page picture or an added blank page: nothing on it
         blank = not doc.bf["content"].get(p)
         if blank and s["pn_hide_blank"]:
@@ -2036,12 +3034,15 @@ def build_pdf(book, s, out_path, log=print):
         show = label and pos != "None" and not doc.bf["nonum"].get(p) and \
             not (opener and s["pn_hide_openers"])
         nsize = max(9.0, size * 0.8)
+        if pn_wrap and label and pos != "None" and not show:
+            doc._zone_hidden_now.add(p)          # (BF-004: no number on this page, so no zone there next pass)
         if show:
             # Where (bf_folio.anchor: the four positions of earlier versions exactly as before, plus top/bottom
             # left/right and the middle of the outside margin - left / right-hand = the page's place in the book)
             rule, dashes = s["pn_style"] == "Rule above", s["pn_style"] == "Dashes"
-            x, y, how = bf_folio.anchor(pos, odd, W, H, mi, mo, mt, mb, fw, fh, nsize)
-            centred = how == "center" and pos != bf_folio.MIDDLE      # top / bottom centre: italic, rule above
+            x, y, how = bf_folio.anchor(pos, odd, W, H, mi, mo, mt, mb, fw, fh, nsize, pn_custom)
+            # top / bottom centre: italic, rule above (not the middle of the edge or a custom position)
+            centred = how == "center" and pos not in (bf_folio.MIDDLE, bf_folio.CUSTOM)
             v = doc.page_value(p)
             parts = folio.parts(v[0]) if folio.pictures and v and not v[1] else None
             if parts:
@@ -2069,7 +3070,7 @@ def build_pdf(book, s, out_path, log=print):
             head = plain(head)
             if len(head) > 70:
                 head = head[:67] + "..."
-            hp = Paragraph(cov.apply(esc(head)), st["head"])
+            hp = Paragraph(cov.apply(esc(head), st["head"].fontSize), st["head"])
             hp.wrapOn(canv, fw, H)
             hp.drawOn(canv, mi if odd else mo, H - mt * 0.55 - st["head"].fontSize * 0.25)
         canv.restoreState()
@@ -2080,23 +3081,146 @@ def build_pdf(book, s, out_path, log=print):
                   topMargin=mt, bottomMargin=mb, title=book.title, author=book.author,
                   creator="BookForge by ChunksBabyRuth")
     doc.folio = folio
-    doc.addPageTemplates([
-        PageTemplate("odd", [odd_f], onPageEnd=furniture, autoNextPageTemplate="even"),
-        PageTemplate("even", [even_f], onPageEnd=furniture, autoNextPageTemplate="odd"),
-    ])
-    log("Typesetting pages (this can take a minute for long books)...")
-    if toc is not None:
+    templates = [PageTemplate("odd", [odd_f], onPageEnd=furniture, autoNextPageTemplate="even"),
+                 PageTemplate("even", [even_f], onPageEnd=furniture, autoNextPageTemplate="odd")]
+    doc.addPageTemplates(templates)
+    if pn_wrap:                                  # BF-004: frames around the number on the pages that have one
+        wrap_clear, wrap_min = bf_folio.wrap_settings(s)
+        templates[0]._bf_full, templates[1]._bf_full = odd_f, even_f
+        doc._bf_text_area = lambda pg: ((mi if pg % 2 else mo), mb, fw, fh)
+        doc._zone_union = doc._zone_union_done = False
+        doc._zone_passes = 0
+        lead_body = st["body"].leading
+
+        def number_box(d, pg, label, odd):
+            """The size (w, h) in pt of the number as furniture draws it on page pg at the custom point."""
+            nsize = max(9.0, size * 0.8)
+            dashes = s["pn_style"] == "Dashes"
+            v = d.page_value(pg)
+            parts = folio.parts(v[0]) if folio.pictures and v and not v[1] else None
+            px, py = bf_folio.custom_point(pn_custom, odd, W, H)
+            if parts:
+                dw = pdfmetrics.stringWidth("\u2014  \u2014", R, nsize) if dashes else 0
+                cy = py
+                h = folio.fit(parts, folio.auto_height(nsize), max_w=max(1.0, 2 * min(px, W - px) - dw),
+                              max_h=max(1.0, 2 * min(cy, H - cy)))
+                sz = folio.sizes(parts, h)
+                gaps = (folio.gap if folio.mode == bf_folio.DIGIT_IMAGES else 0) * (len(sz) - 1)
+                return sum(a for a, _b in sz) + gaps + dw, max(h, nsize if dashes else 0)
+            txt = f"\u2014 {label} \u2014" if dashes else label
+            return pdfmetrics.stringWidth(txt, R, nsize), nsize
+
+        def zone_frames(d, pg):
+            if pg in (d._zone_dropped_prev or ()):
+                d._zone_drop_number(pg)            # (decided last pass: the page needs its whole text area)
+                return None
+            if not d._zone_union and d._zone_hidden_prev is not None and pg in d._zone_hidden_prev:
+                return None                        # no number on this page (last pass): no zone
+            label = d.page_label(pg)
+            if not label:
+                return None
+            odd = pg % 2 == 1
+            bw, bh = number_box(d, pg, label, odd)
+            px, py = bf_folio.custom_point(pn_custom, odd, W, H)
+            x0 = mi if odd else mo
+            z = bf_folio.wrap_zone(px, py, bw, bh, (x0, mb, x0 + fw, mb + fh), wrap_clear, lead_body, wrap_min)
+            if z is None:
+                return None
+            zx0, zy0, zx1, zy1 = z["zone"]
+            parts_ = []
+            if mb + fh - zy1 >= 1:
+                parts_.append(("above", x0, zy1, fw, mb + fh - zy1))
+            if z["side"] is not None:
+                parts_.append(("beside", z["side"][0], zy0, z["side"][1] - z["side"][0], zy1 - zy0))
+            else:
+                d.bf.setdefault("zone_clear", set()).add(pg)
+            if zy0 - mb >= 1:
+                parts_.append(("below", x0, mb, fw, zy0 - mb))
+            frames = []
+            for i, (role, fx, fy, w_, h_) in enumerate(parts_):
+                f = ZoneFrame(fx, fy, w_, h_, 0, 0, 0, 0, id=f"{role}{pg}")
+                f.role, f.follows, f.more, f.first = role, i > 0, i < len(parts_) - 1, i == 0
+                f.zlead, f.zbottom, f.zarea_bottom = lead_body, py - bh / 2 - wrap_clear, mb
+                frames.append(f)
+            if frames:
+                d.bf.setdefault("zone_pages", set()).add(pg)
+                # what is kept free for sure: the number's box + the clearance, across to the side of the text
+                # area (the frames move by whole lines around it, see handle_frameEnd)
+                d.bf.setdefault("zone_rects", {})[pg] = (
+                    (zx0, max(mb, py - bh / 2 - wrap_clear), zx1, min(mb + fh, py + bh / 2 + wrap_clear)), z["side"])
+            return frames or None
+
+        doc.zone_fn = zone_frames
+        for i in range(len(story) - 1, -1, -1):
+            f = story[i]
+            if isinstance(f, PagePicture):
+                story.insert(i + 1, EndPicturePage())
+            elif type(f) is CondPageBreak:
+                story[i] = ZoneCondBreak(f.height)
+        story.insert(0, ZoneSettle(doc))
+    log("Typesetting pages (this can take a while for long books)...")
+    if progress is not None:
+        progress.check()
+        doc.setProgressCallBack(progress)
+    if toc is not None or pn_wrap:
         doc.multiBuild(story, maxPasses=12)
     else:
         doc.build(story)
-    used = sorted({f for c in covs.values() for f in c.choice.values() if f})
-    missing = set().union(*[c.missing for c in covs.values()]) if covs else set()
-    if used:
-        log("Some characters aren't in the chosen font, so they were drawn with: " +
-            ", ".join(sorted({u.split("_", 1)[1].rsplit("-", 1)[0] for u in used})))
-    if missing:
-        log(f"WARNING: {len(missing)} character(s) aren't in any installed font and may show as "
-            "boxes: " + " ".join(sorted(missing))[:120])
+    if pn_wrap:                                  # BF-004: what the last pass did, in plain words
+        zp = sorted(doc.bf.get("zone_pages", ()))
+        folio.note_once("wrap", f"Page numbers: the text flows around the numbers inside the text area on "
+                                f"{len(zp)} page(s), {wrap_clear:g} pt clear of them. The Word file, e-book, web "
+                                f"page and text file have no fixed pages, so this is in the print PDF and the "
+                                f"printing sheets only.", info=True)
+        clear_pages = sorted(doc.bf.get("zone_clear", ()))
+        if clear_pages:
+            folio.note_once("wrap_clear", f"Page numbers: on {len(clear_pages)} page(s) there was less than "
+                                          f"{wrap_min / 72:g} in of room beside the number, so the text "
+                                          f"continues below it there (no text beside the number).", info=True)
+        if doc.bf.get("zone_skips"):
+            folio.note_once("wrap_skip", "Page numbers: pictures, tables, drop capitals and other parts that "
+                                         "aren't running text never go beside a number; where one came next to "
+                                         "it, it went below the number and the space beside it stayed empty.",
+                            info=True)
+        dropped = sorted(doc._zone_dropped_now)
+        if dropped:
+            shown = ", ".join(map(str, dropped[:12])) + (", \u2026" if len(dropped) > 12 else "")
+            folio.note_once("wrap_drop", f"Page numbers: these pages have no number (pages: {shown}): a picture "
+                                         f"on a page of its own, or something that can't be split or moved (a "
+                                         f"tall picture or table row), needed the whole text area there.")
+        if doc._zone_union:
+            folio.note_once("wrap_union", "Page numbers: the pages without a number (chapter openings, the title "
+                                          "page) kept changing while the text was flowed around the numbers, so "
+                                          "every page that can have a number keeps room for it.")
+    fs = doc.bf.get("fn_stats") or {}
+    if fs.get("next"):                          # (whole sentences, so they can be translated - BF-002)
+        log(f"Footnotes: {fs.get('bottom', 0)} at the foot of the page their paragraph ends on, {fs['next']} at the "
+            f"foot of the next page (there was no room left). The e-book, Word file and web page keep them after "
+            f"their paragraph.")
+    elif fs.get("bottom"):
+        log(f"Footnotes: {fs['bottom']} at the foot of the page their paragraph ends on. The e-book, Word file and "
+            f"web page keep them after their paragraph.")
+    if fn_inline[0]:
+        log(f"Footnotes: {fn_inline[0]} note(s) longer than two fifths of a page follow their paragraph instead.")
+    if fn_inline[1] and s.get("fn_place", FN_PLACES[0]) == FN_PLACES[0]:
+        log(f"Footnotes: the text flows around the page numbers inside the text area, so the {fn_inline[1]} "
+            "footnote(s) follow their paragraph.")
+    import bf_pictures
+    moving = sum(1 for ch in chapters for b in ch.blocks if b.kind == "image" and b.image and
+                 bf_pictures.is_animated(b.image))
+    if moving:
+        log(f"{moving} animated picture(s) (GIF) are printed as one still frame - the first one that shows "
+            "something. The e-book and the web page keep the animation.")
+    if narrowed:
+        log(f"Some paragraphs' indents were wider than the page leaves room for, so they were made smaller: the text "
+            f"keeps at least {min_text / inch:.2g} in of width.")
+    if unbroken:
+        log("Links longer than a line are broken at the end of each line (their paragraphs aren't hyphenated), so "
+            "they stay on the page.")
+    if toc is not None and toc.shortened:
+        log(f"Contents: {len(toc.shortened)} very long title(s) are shortened on the contents page (\u201c"
+            f"{toc.shortened[0][:40]}...\u201d); the chapter itself keeps the whole title.")
+    fallback_report(covs, emoji_plan, fb_names, log)
     if hyph is not None:
         log(f"Hyphenation: {s.get('hyph_lang')}" + (" + your word list" if (s.get("hyph_words") or "").strip()
                                                     else ""))
@@ -2104,9 +3228,13 @@ def build_pdf(book, s, out_path, log=print):
     book._chapter_pages = [(id(ch), anchors.get(f"ch{ci}")) for ci, ch in enumerate(chapters)]
     book._toc_labels = dict(doc.bf.get("toc_labels", {}))      # chapter uid -> page number (for Edit contents)
     book._empty_pages = empty_pages(doc)
+    book._number_zones = dict(doc.bf.get("zone_rects", {})) if pn_wrap else {}    # BF-004 (for the checks)
     book._folio_notes = folio.report()             # page-number pictures missing, Roman range, too big...
     for note in book._folio_notes:
         log("WARNING: " + note)
+    book._folio_infos = list(folio.infos)          # what was done as asked (not warnings)
+    for note in book._folio_infos:
+        log("Note: " + note)
     # the pages left blank on purpose by the layout (not the "Blank pages at beginning/end" ones): page -> why
     book._planned_blanks = {p: why for p, why in sorted(doc.bf.get("planned", {}).items())
                             if not doc.bf["content"].get(p)}

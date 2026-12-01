@@ -512,8 +512,12 @@ def migrate(s):
     return s
 
 
-def resolve(display, s, log=print):
-    """Turn a family name from the dropdown into reportlab font names."""
+def resolve(display, s, log=print, or_times=True):
+    """Turn a family name from the dropdown into reportlab font names. or_times=False (a font for missing
+    characters, BF-009): None instead of Times when the font can't be used, and a note about its missing styles
+    for installed fonts too."""
+    times = BUILTIN["Times (built-in)"] if or_times else None
+    instead = "so Times was used" if or_times else "so it isn't used for missing characters"
     set_user_fonts_dir(s.get("fonts_dir"))
     if display in BUILTIN:
         return BUILTIN[display]
@@ -529,8 +533,8 @@ def resolve(display, s, log=print):
             files = {}
             log(f'WARNING: couldn\'t prepare the included font "{display}" ({e}).')
         if "R" not in files:
-            log(f'WARNING: the included font "{display}" is missing from this copy of BookForge, so Times was used.')
-            return BUILTIN["Times (built-in)"]
+            log(f'WARNING: the included font "{display}" is missing from this copy of BookForge, {instead}.')
+            return times
         missing = [lab for k, lab in (("B", "bold"), ("I", "italic"), ("BI", "bold italic")) if k not in files]
         if missing:
             log(f'Note: "{display}" has no {", ".join(missing)} style; the nearest real style is used '
@@ -538,14 +542,14 @@ def resolve(display, s, log=print):
         try:
             return register_family(display, files)
         except Exception as e:
-            log(f'WARNING: couldn\'t use the font "{display}" ({e}), so Times was used.')
-            return BUILTIN["Times (built-in)"]
+            log(f'WARNING: couldn\'t use the font "{display}" ({e}), {instead}.')
+            return times
     if display in custom:
         c = custom[display]
         files = {k: (c[k], 0) for k in STYLES if c.get(k) and os.path.exists(c[k])}
         if "R" not in files:
-            log(f'WARNING: the regular file for your font "{display}" is missing, so Times was used.')
-            return BUILTIN["Times (built-in)"]
+            log(f'WARNING: the regular file for your font "{display}" is missing, {instead}.')
+            return times
         gone = [lab for k, lab in (("I", "italic"), ("B", "bold"), ("BI", "bold italic")) if c.get(k) and k not in files]
         if gone:
             log(f'WARNING: the {", ".join(gone)} file(s) of your font "{display}" can\'t be found any more.')
@@ -555,14 +559,50 @@ def resolve(display, s, log=print):
     else:
         files = scan_installed().get(display)
         if not files:
-            log(f'WARNING: font "{display}" isn\'t installed on this PC, so Times was used.')
-            return BUILTIN["Times (built-in)"]
+            log(f'WARNING: font "{display}" isn\'t installed on this PC, {instead}.')
+            return times
         files = {k: tuple(v) for k, v in files.items()}
+        missing = [lab for k, lab in (("B", "bold"), ("I", "italic"), ("BI", "bold italic")) if k not in files]
+        if missing and not or_times:
+            log(f'Note: "{display}" has no {", ".join(missing)} style; the nearest real style is used '
+                f'(nothing is faked).')
     try:
-        return register_family(display, files)
+        import time
+        t0 = time.time()
+        names = register_family(display, files)
+        if time.time() - t0 > 2:
+            log(f'Prepared the font "{display}" for PDFs in {time.time() - t0:.0f} s (first use only - it is saved '
+                'for next time).')
+        return names
     except Exception as e:
         msg = str(e)
         if "embed" in msg.lower():
             msg = "its license doesn't allow it to be embedded in PDFs"
-        log(f'WARNING: couldn\'t use the font "{display}" ({msg}), so Times was used.')
-        return BUILTIN["Times (built-in)"]
+        elif not or_times and colour_only(files.get("R")):
+            msg = "it is a colour emoji font with no plain shapes - it is used for emoji pictures instead"
+        log(f'WARNING: couldn\'t use the font "{display}" ({msg}), {instead}.')
+        return times
+
+
+def family_files(display, s):
+    """{"R": (path, index), ...} of a family from the dropdown (included, "My fonts" or installed), or {}."""
+    set_user_fonts_dir(s.get("fonts_dir"))
+    custom = {c.get("name"): c for c in s.get("custom_fonts") or []}
+    if display in custom:
+        c = custom[display]
+        return {k: (c[k], 0) for k in STYLES if c.get(k) and os.path.exists(c[k])}
+    if display in INCLUDED:
+        return {}                         # (the included fonts are text fonts)
+    return {k: tuple(v) for k, v in (scan_installed().get(display) or {}).items()}
+
+
+def colour_only(file):
+    """Whether (path, index) is a colour emoji font with pictures only (no outlines a PDF font can use)."""
+    if not file:
+        return False
+    try:
+        from fontTools.ttLib import TTFont as FT
+        ft = FT(file[0], fontNumber=int(file[1]) if len(file) > 1 else 0, lazy=True)
+        return ("CBDT" in ft or "sbix" in ft) and "glyf" not in ft and "CFF " not in ft
+    except Exception:
+        return False

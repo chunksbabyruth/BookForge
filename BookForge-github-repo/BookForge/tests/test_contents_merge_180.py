@@ -315,7 +315,7 @@ if have_display:
     surv = app.book.chapters[-1]
     rows_ed = {r["uid"]: r["page"] for r in getattr(ed, "toc_rows", [])}
     check(not asked and typed(surv.uid) == "71" and rows_ed.get(surv.uid) == "71" and u7 not in rows_ed,
-          "Specific Text Edit's contents page shows the kept number after the merge (it is loaded again)")
+          "Book Editor's contents page shows the kept number after the merge (it is loaded again)")
     ed.txt.insert("end-1c", " ")                         # a change on that page, then leave the step: saved
     ed.dirty = True
     app.shelf.select(th.tab_index("chap"))
@@ -366,13 +366,15 @@ if have_display:
             pass
 
     def beside(label):
-        """The variable name of the control on the same row as a label (combo boxes: their textvariable)."""
+        """The variable name of the control that belongs to a label (combo boxes: their textvariable): on the
+        same row, or - in the redesigned cards, where the label is above its box - on the row under it."""
         out = []
         for lw in texts.get(label, []):
             gi = lw.grid_info()
-            for c in lw.master.grid_slaves(row=int(gi["row"]), column=1):
+            r, c = int(gi["row"]), int(gi["column"])
+            for w in lw.master.grid_slaves(row=r, column=1) + lw.master.grid_slaves(row=r + 1, column=c):
                 try:
-                    out.append(str(c.cget("textvariable")))
+                    out.append(str(w.cget("textvariable")))
                 except tk.TclError:
                     pass
         return out
@@ -381,7 +383,8 @@ if have_display:
           beside("Printer paper size") == [str(app.var("sheet_size"))],
           "Layout: “Book page size” is the page_size setting; Output: “Printer paper size” is "
           "the sheet_size setting")
-    check(all(t in texts for t in ("Book page & margins (inches)", "Use a custom printer paper size",
+    # (UI Phase 7: the Page Design section is "Book size & pages", as the Phase 7 brief names it)
+    check(all(t in texts for t in ("Book size & pages", "Use a custom printer paper size",
                                    "Custom printer paper size", "Paper weight (sets spine width)")) and
           not any(t in texts for t in ("Page size", "Paper size", "Use a custom paper size", "Custom paper size",
                                        "Paper (sets spine width)")),

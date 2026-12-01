@@ -494,7 +494,7 @@ info = {"signatures": 6, "plan": [1] * 6, "blanks": 1, "per_sheet": 4, "flyleaf_
         "custom": []}
 txt = padding_note(info)
 check("1 blank page(s) added after the book's last page to complete the last sheet" in txt and
-      "signature 1, 6 have no book pages, only flyleaf or padding pages (blank on purpose)" in txt,
+      "signatures 1, 6 have no book pages, only flyleaf or padding pages (blank on purpose)" in txt,
       "perfect bound with 2 flyleafs: signatures holding only flyleaf pages are named as blank on purpose")
 _s, _o, info, _sd = imp(10, imp_layout=FOLIO, sig_format="Perfect bound (every sheet separate)", flyleafs=2)
 check(info["flyleaf_only"] == [1, info["signatures"]] and info["flyleaf_pages"] == 4,
@@ -569,6 +569,9 @@ if have_display:
         setattr(messagebox, kk, (lambda kind: (lambda title="", message="", **kw: SAID.append((kind, title, message))
                                                or True))(kk))
     import BookForge as BF
+    # (UI Phase 11: Generate asks before it replaces earlier files; these builds replace their own, as
+    #  before - tests/test_output_overwrite.py checks the question)
+    BF.App._ask_replace = lambda self, paths, folder: "replace"
 
     app = BF.App()
     app._no_save = True

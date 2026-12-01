@@ -482,23 +482,50 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v1.8.1 — page numbers your way, and the whole contents on one page**
+          **BookForge v2.0.0 — a new BookForge window, books in any language, and printing marks for trimming**
 
-          A small feature update. Books, settings and projects from earlier versions print exactly as before until you change one of the new options.
+          The biggest update so far. BookForge has a completely new look, with dark and light themes, a guided way through the seven steps and help built in, and the engine underneath learned a lot: other languages and writing systems, page numbers anywhere on the page, guillotine marks, faster typesetting and better reading of PDFs, Word files and web pages. Books, settings, presets and projects from earlier versions open with their own settings and print the same pages (see *Changed on purpose*).
 
-          **Page numbers**
-          - New **Numerals** choice (Layout tab, Page numbers & headers): Arabic 1, 2, 3 (standard), lowercase or uppercase Roman numerals (IV, IX, XL, XC, CD, CM..., up to 3999), or your own pictures.
-          - **Custom digit images:** choose a folder with a picture for each digit, 0.png to 9.png. BookForge puts them side by side (page 128 = the pictures of 1, 2 and 8), all at one size, lined up on their bottom edge, with the height and spacing you set. Transparent PNGs work.
-          - **Custom whole-number images:** choose a folder with one picture per page number, for numeral systems such as Cistercian numerals where 128 is a single glyph. The file names (for example 128.png, 0128.png or cistercian_128.png) are worked out for you. Page numbers 1 to 9999; there is no 0. Only the pictures of the pages being printed are read.
-          - Folders are checked when you choose them, and you see a sample number. A missing or damaged picture never stops the book: that page gets 1, 2, 3 and the preview, the log and the printing notes say which pages.
-          - New positions: top left, centre or right, bottom left or right, and **Middle outside edge** (halfway down the outside margin: left on left-hand pages, right on right-hand pages). Bottom centre, bottom outside and top outside are still there.
-          - The preview, the print PDF, the printing sheets and the contents page all use your choice; imposition never adds a second number. Which pages are numbered, where 1 starts and the Roman front matter (i, ii, iii) are unchanged.
-          - The ten digit pictures are kept in saved projects. A whole-number folder is found again when you move it together with the project; otherwise BookForge tells you it isn't there.
-          - Word gets Roman numerals and left, centre or right placement; it can't use pictures or the middle of the edge, and the printing notes say so.
+          **A new window**
+          - Every screen redesigned, in **dark** (the default) or **light**. Every text and outline is easy to read in both, at any display scaling.
+          - The seven steps have clearer names: **Import Book, Book Details, Book Structure, Chapters & Contents, Page Design, Book Editor** and **Print & Export**.
+          - A **sidebar** lists the open step's sections, so you can jump straight to one; a **Home** page has the modes, the walkthrough and your recent projects.
+          - **Guided** mode says on every step what to do, whether the step is required, recommended or optional, and a good place to start, and keeps the less common settings in closed sections. **Advanced** shows everything. Both change the same settings; switching never changes your book.
+          - **First book walkthrough**: eight short stages from importing a book to printing it. It explains and takes you to each step, and never changes a setting.
+          - **Help where you need it**: a **?** beside settings explains bookbinding words (imposition, signature, folio, quarto, octavo, flyleaf, bleed and trim, duplex printing…) with a drawing; **F1** explains the setting you're in; the Help window has topics, shortcuts and a search.
+          - **Drop a book file** on Import Book to read it.
+          - **Help me choose…** (Print & Export) suggests a binding setup and shows exactly what it would change before changing anything.
+          - Previews say what they are: a *Sample* until you preview your real book, then the exact printed page.
+          - **Your folder is safe**: the printing files are made and checked in a temporary folder and only go into your folder when every one of them is finished. If anything fails, your folder stays exactly as it was and the message names the step that stopped. BookForge asks before replacing files of the same names, and when a new build makes fewer signature files, the earlier extra ones are removed so the Signatures folder only has this build's signatures.
 
-          **Contents**
-          - New **Fit contents on one page** (Front & back tab, Contents page; off as standard). It puts a long contents list on one page: first less space between entries, then tighter lines, then slightly smaller contents type (never below 8 pt or 70 % of the body text), then less space under the heading. No entry is left out or cut, long titles wrap and the page numbers stay on the right.
-          - When the list can't fit at a readable size, the contents keep their normal look over the pages they need, and BookForge says so, with what you can do about it. A line under the option tells you before you make the book.
+          **Books in any language**
+          - **BookForge in 11 languages**: English, Chinese (Simplified), Spanish, Hindi, Portuguese (Brazil), Bengali, Russian, Japanese, Western Punjabi (Shahmukhi), Turkish and Vietnamese (Settings & storage → Interface language). Machine translations, being checked by native speakers.
+          - Chapters in any language ("Глава 1", "Capítulo 2", "第一章", "अध्याय १"…), your own chapter words, chapter number lines and BookForge's own words in the book (CONTENTS, THE END…) in the book's language.
+          - In the print PDF: Hindi and Bengali shaped, Arabic, Shahmukhi and Hebrew joined and set right to left, Chinese and Japanese lines broken by their own rules.
+          - **Fonts for missing characters**, and **emoji** printed as small colour pictures.
+
+          **Printing and layout**
+          - **Page numbers anywhere**: a custom position in % of the page, mirrored on facing pages, and optionally text that flows around a number placed inside the text area.
+          - **Guillotine marks**: BookForge measures the ink of every page and marks the furthest you can safely cut the sewn book. Plus fore-edge marks and head and tail cut lines.
+          - **Footnotes at the foot of the page** for Word files and rebuilt PDFs.
+          - **Typography presets** (only how the text looks), **80 gsm paper** and a **custom paper thickness** for the spine.
+          - **Progress and Cancel** while a preview or the printing files are made. Very long paragraphs (chat fics, long poems) typeset in seconds instead of minutes.
+
+          **Reading your files**
+          - AO3 work pages saved from the browser are read without the site around them; pictures and colours in web pages; chats, e-mails and forum threads in reading order; author's notes can be collected at the end of the book.
+          - PDFs rebuilt as books: no doubled text from OCR scans, cropped pictures, footnotes after their paragraph. Scanned PDFs can be read with Tesseract OCR when it is installed.
+          - Word: superscripts, symbols, footnotes, endnotes, text boxes, page breaks. Markdown quotes, code blocks and tables. Notepad "Unicode" and older Russian / Greek text files.
+
+          **Fixes**
+          - Find & replace no longer closes BookForge when the text has an emoji, and replaces words next to emoji exactly.
+          - **File → Open project** works while a preview or the printing files are being made: it asks to stop them, then opens the project.
+          - Title Case contents and chapter titles keep Roman numerals ("Chapter III", not "Chapter Iii") and capitalise accented and non-Latin first letters ("Ángel", "Глава").
+          - A drop cap with a tail (Q, J, g…) no longer runs into the line below; long links no longer run off the page; very long chapter titles and very wide indents no longer stop the build; emoji in the contents and running heads print properly.
+
+          **Changed on purpose**
+          - Covers of imposed books are a little wider (typically 0.01 to 0.04 in): the spine now counts the blank sheets bound in. A spine width you measured is used as before.
+          - Merge into previous asks first.
+          - A build that fails makes no files at all, and BookForge asks before replacing files (and removes the earlier extra signature files with them).
 
           **Downloads**
 

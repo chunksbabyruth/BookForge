@@ -1,10 +1,17 @@
 """One-click build pipeline used by the GUI."""
+import contextlib
+import errno
 import os
+import re
+import bf_i18n
+import shutil
 import tempfile
+import zipfile
 
 from bf_core import safe_name, page_size_inches, blank_pages, plain, not_the_source
-from bf_pdf import build_pdf, empty_pages_note, contents_fit_note
-from bf_export import build_cover, build_epub, build_docx, build_html, build_txt
+import bf_core
+from bf_pdf import build_pdf, empty_pages_note, contents_fit_note, Cancelled, Progress   # noqa: F401
+from bf_export import build_cover, build_epub, build_docx, build_html, build_txt, spine_extra_pages
 import bf_folio
 import bf_impose
 import bf_matter
@@ -37,10 +44,12 @@ def book_problem(book, source=False):
     if any(_has_content(b) for b in book.front_blocks):
         return None
     if not book.chapters:
-        return ("it has no chapters" + (" with any text in them" if source else " (they were all deleted)") + ".")
+        if source:                           # (whole sentences, so each can be translated - BF-002)
+            return "it has no chapters with any text in them."
+        return "it has no chapters (they were all deleted)."
     active = book.active()
     if not active:
-        return "every chapter is left out (select chapters on the Chapters tab and click Skip / include to bring them back)."
+        return "every chapter is left out (select chapters on the Chapters & Contents step and click Skip / include to bring them back)."
     if any(_has_content(b) for ch in active for b in ch.blocks):
         return None
     return ("its chapters have no text or pictures" + (" in them." if source else
@@ -50,8 +59,8 @@ def book_problem(book, source=False):
 def nothing_to_print(book):
     """The full message for book_problem, with what to do about it."""
     return ("There's nothing to print: " + book_problem(book) + "\n\nTo fix it, press Re-read source on the "
-            "Source tab to make the book again from the source, bring left-out chapters back with Skip / include on the Chapters tab, "
-            "or use Undo in Specific Text Edit.")
+            "Import Book step to make the book again from the source, bring left-out chapters back with Skip / include on the Chapters & Contents step, "
+            "or use Undo in Book Editor.")
 
 
 def empty_chapters_note(book):
@@ -62,7 +71,7 @@ def empty_chapters_note(book):
              not any(_has_content(b) for b in c.blocks)]
     if not empty:
         return ""
-    names = ", ".join(f"\u201c{n}\u201d" for n in empty[:5]) + (f" and {len(empty) - 5} more" if len(empty) > 5 else "")
+    names = ", ".join(f"\u201c{n}\u201d" for n in empty[:5]) + (", \u2026" if len(empty) > 5 else "")
     return f"Note: {len(empty)} chapter(s) have no text, so only their title is printed: {names}."
 
 
@@ -89,16 +98,20 @@ def cover_art_problems(book, s):
         if not path:
             continue
         try:
-            if cover_art(book, s, which) is None:
-                out.append(f"WARNING: the {which} cover picture wasn't found ({path}), so it was left out.")
+            if cover_art(book, s, which) is None:      # (whole sentences, so each can be translated - BF-002)
+                out.append(f"WARNING: the front cover picture wasn't found ({path}), so it was left out."
+                           if which == "front" else
+                           f"WARNING: the back cover picture wasn't found ({path}), so it was left out.")
         except ValueError as e:
-            out.append(f"WARNING: {which} cover picture: {e}. It was left out.")
+            out.append(f"WARNING: front cover picture: {e}. It was left out." if which == "front" else
+                       f"WARNING: back cover picture: {e}. It was left out.")
     return out
 
 
-def typeset(book, s, pdf_path, log=print):
+def typeset(book, s, pdf_path, log=print, progress=None):
     """Make the book's pages (reading order) in pdf_path; returns the page count.
-    A PDF kept as it is: its own pages, all one size and upright, and s gets that page size."""
+    A PDF kept as it is: its own pages, all one size and upright, and s gets that page size.
+    progress: a bf_pdf.Progress (page count and Cancel for the window), or None."""
     if getattr(book, "fixed_pdf", ""):
         import bf_pdfin
         if not os.path.isfile(book.fixed_pdf):
@@ -111,7 +124,7 @@ def typeset(book, s, pdf_path, log=print):
             add_blank_pages(pdf_path, n_front, n_back, w, h)
             n += n_front + n_back
         return n
-    return build_pdf(book, s, pdf_path, log)
+    return build_pdf(book, s, pdf_path, log, progress)
 
 
 def add_blank_pages(pdf_path, n_front, n_back, w, h):
@@ -136,9 +149,15 @@ def blank_pages_note(s):
     a, b = blank_pages(s, "start"), blank_pages(s, "end")
     if not (a or b):
         return ""
-    bits = [f"{a} at the beginning" if a else "", f"{b} at the end" if b else ""]
-    return ("Blank pages you added: " + " and ".join(x for x in bits if x) +
-            " (part of the book's pages, with no page number; signature padding is separate).")
+    # (whole sentences, so each can be translated - BF-002)
+    if a and b:
+        return (f"Blank pages you added: {a} at the beginning and {b} at the end (part of the book's pages, with no "
+                "page number; signature padding is separate).")
+    if a:
+        return (f"Blank pages you added: {a} at the beginning (part of the book's pages, with no page number; "
+                "signature padding is separate).")
+    return (f"Blank pages you added: {b} at the end (part of the book's pages, with no page number; signature "
+            "padding is separate).")
 
 
 def planned_blanks_note(book):
@@ -149,18 +168,20 @@ def planned_blanks_note(book):
     if not pl:
         return ""
 
-    def pages(ps):
-        shown = ", ".join(map(str, ps[:12])) + (f" and {len(ps) - 12} more" if len(ps) > 12 else "")
-        return ("page " if len(ps) == 1 else "pages ") + shown
-    bits = []
+    def shown(ps):
+        return ", ".join(map(str, ps[:12])) + (", \u2026" if len(ps) > 12 else "")
+    lines = []                               # (whole clauses, so each can be translated - BF-002)
     cover = [p for p, why in pl.items() if why == "cover"]
     verso = [p for p, why in pl.items() if why == "verso"]
     if cover:
-        bits.append(f"{pages(cover)} (the back of the front cover picture)")
-    if verso:
-        bits.append(f"{pages(verso)} (left-hand page{'s' if len(verso) > 1 else ''} left blank so the next "
-                    "chapter starts on a right-hand page)")
-    return ("Blank pages in the book on purpose (counting every page of the print PDF): " + "; ".join(bits) +
+        lines.append(f"page {shown(cover)} (the back of the front cover picture)")
+    if len(verso) == 1:
+        lines.append(f"page {shown(verso)} (left-hand page left blank so the next chapter starts on a right-hand "
+                    "page)")
+    elif verso:
+        lines.append(f"pages {shown(verso)} (left-hand pages left blank so the next chapter starts on a right-hand "
+                    "page)")
+    return ("Blank pages in the book on purpose (counting every page of the print PDF): " + "; ".join(lines) +
             ". They are part of the book's pages, not signature padding.")
 
 
@@ -173,91 +194,128 @@ def format_limits(book, s):
     reflow = named((("fmt_epub", "EPUB"), ("fmt_html", "web page"), ("fmt_txt", "text file")))
     others = named((("fmt_epub", "EPUB"), ("fmt_docx", "Word document"), ("fmt_html", "web page"),
                     ("fmt_txt", "text file")))
-    word = lambda xs: (", ".join(xs[:-1]) + " and " + xs[-1]) if len(xs) > 1 else xs[0]   # noqa: E731
-    out = []
+    # (whole sentences, the formats as a list of names in the interface language, so each can be translated)
+    word = lambda xs: bf_i18n.list_join([bf_i18n.T(x) for x in xs])          # noqa: E731
+    docx = bool(s.get("fmt_docx"))
+    lines = []
     if reflow and s.get("bookplate", "None") != "None" and bf_matter.is_edited(book, "bookplate"):
-        out.append(f"Not in the {word(reflow)}: the bookplate page you edited (a print page: it is in the print PDF"
-                   + (" and the Word document)." if s.get("fmt_docx") else ")."))
+        lines.append(f"Not in these files: {word(reflow)}. The bookplate page you edited is a print page: it is in "
+                   "the print PDF and the Word document." if docx else
+                   f"Not in these files: {word(reflow)}. The bookplate page you edited is a print page: it is in "
+                   "the print PDF.")
     if others and int(s.get("notes_pages") or 0) > 0 and bf_matter.is_edited(book, "notes_page"):
-        out.append(f"Not in the {word(others)}: the Notes pages you edited (lined pages for writing on, print "
-                   "only).")
+        lines.append(f"Not in these files: {word(others)}. The Notes pages you edited are lined pages for writing "
+                   "on, for print only.")
     toc = getattr(book, "toc", None) or []
     if reflow and s.get("toc") and toc:
         if any((e.get("page") or "").strip() and e.get("show", True) for e in toc):
-            out.append(f"The {word(reflow)} {'has' if len(reflow) == 1 else 'have'} no page numbers (their text "
-                       "reflows), so the page numbers typed in Edit contents are only in the print PDF"
-                       + (" and the Word document." if s.get("fmt_docx") else "."))
+            lines.append(f"These files have no page numbers because their text reflows: {word(reflow)}. The page "
+                       "numbers typed in Edit contents are only in the print PDF and the Word document." if docx
+                       else f"These files have no page numbers because their text reflows: {word(reflow)}. The page "
+                       "numbers typed in Edit contents are only in the print PDF.")
         if any(e.get("markup") or e.get("space") for e in toc):
-            out.append(f"The {word(reflow)} list{'s' if len(reflow) == 1 else ''} the contents entries' words; their "
-                       "fonts, bold, colours and space above are in the print PDF"
-                       + (" and the Word document." if s.get("fmt_docx") else "."))
+            lines.append(f"These files list only the words of the contents entries: {word(reflow)}. Their fonts, "
+                       "bold, colours and space above are in the print PDF and the Word document." if docx
+                       else f"These files list only the words of the contents entries: {word(reflow)}. Their fonts, "
+                       "bold, colours and space above are in the print PDF.")
     if s.get("fmt_txt") and any(b.kind == "image" and b.image for k in bf_matter.SECTIONS
                                 if bf_matter.is_edited(book, k) for b in (bf_matter.override(book, k) or [])):
-        out.append("The text file has no pictures: the pictures on the edited front/back pages are in the other "
+        lines.append("The text file has no pictures: the pictures on the edited front/back pages are in the other "
                    "formats.")
     if s.get("fmt_docx") and not getattr(book, "fixed_pdf", "") and bf_folio.word_note(s):
-        out.append(bf_folio.word_note(s))
+        lines.append(bf_folio.word_note(s))
     if bf_matter.is_edited(book, "blurb") and not s.get("fmt_cover") and (s.get("fmt_pdf") or s.get("fmt_impose")
                                                                          or others):
-        out.append("The back-cover text you edited is printed on the cover only, and the cover PDF isn't being made "
+        lines.append("The back-cover text you edited is printed on the cover only, and the cover PDF isn't being made "
                    "this time.")
-    return out
+    return lines
 
 
 def padding_note(info):
+    """What the printing notes say about the blank pages the imposition adds, as one line ("; " between the
+    parts; see padding_lines)."""
+    return "; ".join(padding_lines(info))
+
+
+def padding_lines(info):
     """What the printing notes say about the blank pages the imposition adds (signature-completion padding, kept
-    apart from flyleafs and from the blank pages that are part of the book)."""
+    apart from flyleafs and from the blank pages that are part of the book): whole clauses, one per fact, so each
+    can be translated (BF-002)."""
     fly = info.get("flyleaf_pages", 0)
-    bits = []
+    lines = []
     if info.get("signatures"):
         pad, per_sheet = info["blanks"], info.get("per_sheet") or 1
-        bits.append((f"{pad} blank page(s) added after the book's last page to complete the last "
-                     + ("sheet" if pad < per_sheet else "signature")) if pad else "no blank pages needed to fill "
-                    "the sheets")
+        if not pad:
+            lines.append("no blank pages needed to fill the sheets")
+        elif pad < per_sheet:
+            lines.append(f"{pad} blank page(s) added after the book's last page to complete the last sheet")
+        else:
+            lines.append(f"{pad} blank page(s) added after the book's last page to complete the last signature")
         custom, plan = info.get("custom") or [], info.get("plan") or []
         if custom and len(plan) < len(custom):
-            bits.append(f"the book needs {len(plan)} of the {len(custom)} custom signature sizes, so only those "
+            lines.append(f"the book needs {len(plan)} of the {len(custom)} custom signature sizes, so only those "
                         "are made")
         elif custom and len(plan) > len(custom):
-            bits.append(f"the custom sizes are used in order, the last one ({custom[-1]} sheets) again for the "
+            lines.append(f"the custom sizes are used in order, the last one ({custom[-1]} sheets) again for the "
                         "rest")
     elif info.get("empty_spaces"):
-        bits.append(f"{info['empty_spaces']} page space(s) on the sheets left empty after the book's last page")
+        lines.append(f"{info['empty_spaces']} page space(s) on the sheets left empty after the book's last page")
     if fly:
-        bits.append(f"flyleafs: {fly} blank page(s) at the beginning and {fly} at the end")
+        lines.append(f"flyleafs: {fly} blank page(s) at the beginning and {fly} at the end")
     only = info.get("flyleaf_only") or []
-    if only:
-        bits.append("signature " + ", ".join(map(str, only)) + (" has" if len(only) == 1 else " have") +
-                    " no book pages, only flyleaf" + (" or padding" if info.get("blanks") else "") +
-                    " pages (blank on purpose)")
-    return "; ".join(bits)
+    which = ", ".join(map(str, only))
+    if len(only) == 1:
+        lines.append(f"signature {which} has no book pages, only flyleaf or padding pages (blank on purpose)"
+                    if info.get("blanks") else
+                    f"signature {which} has no book pages, only flyleaf pages (blank on purpose)")
+    elif only:
+        lines.append(f"signatures {which} have no book pages, only flyleaf or padding pages (blank on purpose)"
+                    if info.get("blanks") else
+                    f"signatures {which} have no book pages, only flyleaf pages (blank on purpose)")
+    return lines
 
 
 def check_settings(s):
     """Stop before anything is written when a setting can't be used (a plain ValueError message):
     the number of blank pages, a custom page size, and - when the pages are imposed - a custom printer paper
-    size, the page margins and offsets, and custom signature sizes."""
+    size, the page margins and offsets, custom signature sizes and the guillotine marks' clearance."""
     blank_pages(s, "start")
     blank_pages(s, "end")
     page_size_inches(s)
+    if s.get("fmt_cover") and not float(s.get("spine_width") or 0) > 0:
+        bf_core.paper_thickness_in(s)                 # (BF-020) a custom paper thickness as typed
     if s.get("fmt_impose"):
         bf_impose.sheet_points(s)
         bf_impose.placement_settings(s)
         if s.get("sig_format", "").startswith("Custom") and s.get("imp_layout") not in bf_impose.WACKY:
             bf_impose.custom_sizes(s)
+        if s.get("guillotine_marks"):
+            bf_impose.guillotine_clearance(s)
 
 
-def build_preview(book, s, log=print):
+def build_preview(book, s, log=print, progress=None):
     """Typeset the book exactly as run_build does, but into a temporary folder.
 
     Uses the same build_pdf (and, when "Imposed PDF for binding" is ticked, the same imposition)
-    so the preview IS the final layout. Nothing is written to the output folder."""
+    so the preview IS the final layout. Nothing is written to the output folder.
+    progress: a bf_pdf.Progress, or None; when it stops the preview (Cancel), the temporary folder is removed."""
     s = dict(s)
     check_settings(s)
     check_book(book, log)
     tmp = tempfile.mkdtemp(prefix="BookForge preview ")
+    try:
+        return _preview_in(tmp, book, s, log, progress)
+    except Cancelled:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+
+
+def _preview_in(tmp, book, s, log, progress):
+    s.pop("_spine_extra", None)
     pdf = os.path.join(tmp, "preview.pdf")
-    n = typeset(book, s, pdf, log)
+    n = typeset(book, s, pdf, log, progress)
+    if progress is not None:
+        progress.check()
     sheets, duplex = [], True
     if s.get("fmt_impose"):
         if int(s.get("sig_sheets") or 0) <= 0 and s.get("sig_format", "").startswith("Standard"):
@@ -266,6 +324,9 @@ def build_preview(book, s, log=print):
         info = bf_impose.impose(pdf, tmp, "preview", s, log)
         sheets, duplex = info["files"], info["duplex"]
         s["_trim"] = info["trim"]                               # same as run_build, for the cover
+        s["_spine_extra"] = spine_extra_pages(info)             # (BF-020) same as run_build
+        if progress is not None:
+            progress.check()
     cover = None
     if s.get("fmt_cover"):
         for problem in cover_art_problems(book, s):
@@ -279,17 +340,263 @@ def build_preview(book, s, log=print):
             "empty_pages": list(getattr(book, "_empty_pages", [])),
             "planned_blanks": dict(getattr(book, "_planned_blanks", None) or {}),
             "contents_fit": getattr(book, "_contents_fit", None),
-            "folio_notes": list(getattr(book, "_folio_notes", None) or [])}
+            "folio_notes": list(getattr(book, "_folio_notes", None) or []),
+            "folio_infos": list(getattr(book, "_folio_infos", None) or [])}
 
 
-def run_build(book, s, log=print):
-    check_settings(s)
-    check_book(book, log)
-    root = s.get("out_dir") or default_out_dir()
-    folder = os.path.join(root, safe_name(book.title))
-    os.makedirs(folder, exist_ok=True)
-    base = os.path.join(folder, safe_name(book.title))
-    made, notes = [], []
+def run_build(book, s, log=print, progress=None):
+    """Make the chosen files in the output folder. progress: a bf_pdf.Progress, or None.
+    All or nothing (UI Phase 11; Robert, 2026-11-30: BookForge's intended behaviour from now on): every file is made
+    in a temporary folder outside the output folder (stage_build), checked (check_outputs), and only then moved in
+    (commit_build). If any step fails or Cancel is clicked, the temporary files are removed and the output folder is
+    exactly as it was - no file of this build is left there and no earlier file is deleted or replaced. The error
+    carries the name of the step that failed (exception.bf_step). Files of the same names are replaced when it
+    succeeds, and the book's signature files from an earlier build that this build doesn't make are removed
+    (stale_signatures; BookForge's window asks first; this function is for scripts and the tests)."""
+    folder, made, notes, staged = stage_build(book, s, log, progress)
+    try:
+        commit_build(staged, log=log)
+    except BaseException:
+        discard_build(staged)
+        raise
+    return folder, made, notes
+
+
+# The steps of making the printing files, as an error names them (exception.bf_step; BookForge's window says
+# "Generating the printing files stopped at this step: ..." - the names are translated there).
+STEP_READ = "Reading the book's source"             # (BookForge's window, when the book isn't read yet)
+STEP_CHECK = "Checking the book and its settings"
+STEP_TYPESET = "Typesetting the pages"
+STEP_IMPOSE = "Imposing the pages for binding"
+STEP_COVER = "Making the cover"
+STEP_EPUB = "Writing the EPUB e-book"
+STEP_DOCX = "Writing the Word document"
+STEP_HTML = "Writing the web page"
+STEP_TXT = "Writing the plain text file"
+STEP_NOTES = "Writing the printing notes"
+STEP_VERIFY = "Checking the finished files"
+STEP_COMMIT = "Putting the finished files in the folder"
+
+
+@contextlib.contextmanager
+def build_step(name):
+    """Name the step that is running: an error raised in it carries the step's name (exception.bf_step, the first
+    step it went through) so the window can say which step failed. Cancel isn't an error."""
+    try:
+        yield
+    except Cancelled:
+        raise
+    except BaseException as e:
+        if not getattr(e, "bf_step", None):
+            try:
+                e.bf_step = name
+            except Exception:
+                pass
+        raise
+
+
+class OutputCheckFailed(Exception):
+    """A requested file wasn't made whole (check_outputs)."""
+
+
+def check_outputs(outputs):
+    """Every requested file is there and whole: outputs [(path, kind)], kind "pdf" (starts %PDF-, ends with
+    %%EOF), "zip" (EPUB, Word: every member's checksum right) or "text" (not empty). Raises OutputCheckFailed."""
+    for path, kind in outputs:
+        ok = False
+        try:
+            size = os.path.getsize(path)
+            if size > 0:
+                if kind == "pdf":
+                    with open(path, "rb") as f:
+                        head = f.read(5)
+                        f.seek(max(0, size - 2048))
+                        ok = head == b"%PDF-" and b"%%EOF" in f.read()
+                elif kind == "zip":
+                    with zipfile.ZipFile(path) as z:
+                        ok = z.testzip() is None and bool(z.namelist())
+                else:
+                    ok = True
+        except (OSError, zipfile.BadZipFile, ValueError):
+            ok = False
+        if not ok:
+            raise OutputCheckFailed(f"\u201c{os.path.basename(path)}\u201d wasn't made completely: the file is "
+                                    "missing, empty or unreadable.")
+
+
+def output_folder(book, s):
+    """The folder a build of this book writes to: a folder named after the book in the output folder."""
+    return os.path.join(s.get("out_dir") or default_out_dir(), safe_name(book.title))
+
+
+def stage_build(book, s, log=print, progress=None):
+    """run_build's work, made and checked in a temporary folder outside the output folder (nothing in the output
+    folder changes, and the book's folder isn't made yet): (folder, made, notes, staged). made: the paths the files
+    will have in the folder; staged: for build_conflicts / commit_build / discard_build. A failure or Cancel removes
+    every temporary file and re-raises (the error names its step: exception.bf_step)."""
+    with build_step(STEP_CHECK):
+        check_settings(s)
+        check_book(book, log)
+    folder = output_folder(book, s)
+    work = tempfile.mkdtemp(prefix="BookForge-making-")
+    staged = {"work": work, "folder": folder, "files": [], "title": book.title}
+    try:
+        made, notes, outputs = _stage_in(book, s, log, progress, folder, work)
+        with build_step(STEP_VERIFY):
+            check_outputs(outputs)
+    except BaseException:
+        discard_build(staged)
+        raise
+    for root_, _dirs, files in os.walk(work):
+        for f in files:
+            p = os.path.join(root_, f)
+            staged["files"].append((p, os.path.relpath(p, work)))
+    staged["files"].sort(key=lambda x: x[1])
+    return folder, [os.path.join(folder, os.path.relpath(m, work)) for m in made], notes, staged
+
+
+def _final(path, work, folder):
+    return os.path.join(folder, os.path.relpath(path, work))
+
+
+def build_conflicts(staged, folder=None):
+    """The files of the staged build that are in the folder already (they would be replaced)."""
+    dest = folder or staged["folder"]
+    return [os.path.join(dest, rel) for _p, rel in staged["files"] if os.path.lexists(os.path.join(dest, rel))]
+
+
+SIG_DIR = "Signatures"
+SIG_ENDS = (".pdf", " - fronts (print first).pdf", " - backs (print second).pdf")   # (as bf_impose names them)
+
+
+def signature_prefix(title):
+    """The start of the book's signature files' names, as bf_impose.impose names them ("Title - signature ")."""
+    return safe_name(safe_name(title)) + " - signature "
+
+
+def signature_files(folder, title):
+    """The book's signature files in folder/Signatures, found by the names BookForge gives them ("Title - signature
+    03.pdf", "... - fronts (print first).pdf", "... - backs (print second).pdf"); any other file there isn't one."""
+    sdir = os.path.join(folder, SIG_DIR)
+    pat = re.compile(re.escape(signature_prefix(title)) + r"\d{2,}(?:" + "|".join(map(re.escape, SIG_ENDS)) + r")\Z")
+    try:
+        names = os.listdir(sdir)
+    except OSError:
+        return []
+    return sorted(os.path.join(sdir, n) for n in names if pat.match(n) and os.path.isfile(os.path.join(sdir, n)))
+
+
+def stale_signatures(staged, folder=None):
+    """The book's signature files from an earlier build in the folder that this build doesn't make (it has fewer
+    signatures, or prints them another way - fronts and backs): they go when this build is put in the folder (with
+    the replaced files: asked first in BookForge's window, put back if anything fails), so the Signatures folder
+    holds only this build's signatures. Empty when this build makes no signature files (nothing there is touched)."""
+    dest = folder or staged["folder"]
+    title = staged.get("title")
+    if title is None:
+        return []
+    prefix = os.path.join(SIG_DIR, signature_prefix(title))
+    mine = {os.path.normcase(rel) for _p, rel in staged["files"]}
+    if not any(os.path.normcase(rel).startswith(os.path.normcase(prefix)) for _p, rel in staged["files"]):
+        return []
+    return [p for p in signature_files(dest, title) if os.path.normcase(os.path.relpath(p, dest)) not in mine]
+
+
+def _move(a, b):
+    """Move a file: renamed in place when it can be (on the same drive: a new name in one step), else copied to a
+    temporary name beside b, renamed, and the original removed."""
+    try:
+        os.replace(a, b)
+    except OSError as e:
+        if getattr(e, "errno", None) != errno.EXDEV:
+            raise
+        part = b + ".bookforge-part"
+        shutil.copy2(a, part)
+        try:
+            os.replace(part, b)
+        except OSError:
+            try:
+                os.remove(part)
+            except OSError:
+                pass
+            raise
+        os.remove(a)
+
+
+def commit_build(staged, folder=None, log=print):
+    """Put the staged files in the folder (folder: another folder chosen instead; default: the book's folder).
+    A file of the same name is first moved aside, then the new one put in its place; the book's signature files
+    from an earlier build that this build doesn't make (stale_signatures) are moved aside too. If anything fails (a
+    file open in another program can't be replaced, a full disk), every file moved is put back as it was, folders
+    made for it are removed, and OSError is raised (bf_step: STEP_COMMIT) - the folder is left exactly as it was,
+    never with some new files and some old ones. Nothing else in the folder is touched."""
+    dest = folder or staged["folder"]
+    made_dirs = []                                  # (folders made for these files: removed again if it fails)
+    pairs = [(p, os.path.join(dest, rel)) for p, rel in staged["files"]]
+    stale = stale_signatures(staged, dest)
+    aside = None
+    old, new = [], []
+    try:
+        with build_step(STEP_COMMIT):
+            for _p, final in pairs:
+                if os.path.isdir(final):
+                    raise OSError(errno.EISDIR, f"\u201c{os.path.basename(final)}\u201d is a folder", final)
+            for d in sorted({os.path.dirname(f) for _p, f in pairs} | {dest}, key=len):
+                todo = []
+                while d and not os.path.isdir(d):
+                    todo.append(d)
+                    d = os.path.dirname(d)
+                for d in reversed(todo):
+                    os.mkdir(d)
+                    made_dirs.append(d)
+            for final in [f for _p, f in pairs] + stale:     # 1. the files being replaced (and the earlier
+                if os.path.lexists(final):                      #    extra signature files) move aside
+                    if aside is None:
+                        aside = tempfile.mkdtemp(prefix=".BookForge-replaced-", dir=dest)
+                    keep = os.path.join(aside, os.path.relpath(final, dest))
+                    os.makedirs(os.path.dirname(keep), exist_ok=True)
+                    _move(final, keep)
+                    old.append((final, keep))
+            for p, final in pairs:                  # 2. the new files go in
+                _move(p, final)
+                new.append((p, final))
+    except BaseException:
+        for p, final in reversed(new):
+            try:
+                _move(final, p)
+            except OSError:
+                pass
+        for final, keep in reversed(old):
+            try:
+                _move(keep, final)
+            except OSError:
+                pass
+        if aside is not None:
+            shutil.rmtree(aside, ignore_errors=True)
+        for d in reversed(made_dirs):
+            try:
+                os.rmdir(d)                         # (only made for this build, and empty again)
+            except OSError:
+                pass
+        raise
+    if aside is not None:
+        shutil.rmtree(aside, ignore_errors=True)        # (the files that were replaced)
+    if stale:
+        log(f"Removed {len(stale)} signature file(s) of an earlier build that this build doesn't make.")
+    discard_build(staged)
+
+
+def discard_build(staged):
+    """Remove the staged build's temporary folder (outside the output folder). Nothing else is touched."""
+    shutil.rmtree(staged["work"], ignore_errors=True)
+
+
+def _stage_in(book, s, log, progress, folder, work):
+    """Make every requested file in work: (made, notes, outputs); outputs [(path, kind)] for check_outputs. Each
+    step runs in build_step, so an error names it. The print PDF made only for imposing or the cover (print PDF not
+    ticked) is a temporary file, removed whatever happens."""
+    base = os.path.join(work, safe_name(book.title))
+    made, notes, outputs = [], [], []
     n_chap = len([c for c in book.active() if c.level == 1])
     fixed = bool(getattr(book, "fixed_pdf", ""))
     log(f"Book: {book.title}  " + (f"(a PDF of {book.fixed_pages} pages, kept as they are)" if fixed
@@ -297,27 +604,36 @@ def run_build(book, s, log=print):
 
     pdf_path = None
     n_pages = 0
+    s.pop("_spine_extra", None)                         # (set below when the pages are imposed - BF-020)
 
     def out_file(path):
-        """The file to write: never the book's own source file (see not_the_source)."""
-        new = not_the_source(path, s)
-        if new != path:
-            msg = (f"\u201c{os.path.basename(path)}\u201d is the book's source file, so this file was saved as "
+        """The file to write (in the temporary folder): never one that will replace the book's own source file
+        (see not_the_source - checked with the name the file will have in the folder)."""
+        final = _final(path, work, folder)
+        new = not_the_source(final, s)
+        if new != final:
+            msg = (f"\u201c{os.path.basename(final)}\u201d is the book's source file, so this file was saved as "
                    f"\u201c{os.path.basename(new)}\u201d instead: making the book never overwrites its source.")
             log(msg)
             notes.append(msg)
-        return new
+            return os.path.join(work, os.path.relpath(new, folder))
+        return path
+    if progress is not None and not (s["fmt_pdf"] or s["fmt_impose"] or s["fmt_cover"]):
+        progress.lock()                     # nothing to typeset: the files are written straight away
     if s["fmt_pdf"] or s["fmt_impose"] or s["fmt_cover"]:
         if s["fmt_pdf"]:
             pdf_path = out_file(base + " - Print.pdf")
-        else:
-            fd, pdf_path = tempfile.mkstemp(suffix=".pdf")
-            os.close(fd)
-        n_pages = typeset(book, s, pdf_path, log)
+        else:                                       # (only to impose or measure the cover: in work, not kept)
+            pdf_path = os.path.join(work, ".pages-for-imposing.pdf")
+        with build_step(STEP_TYPESET):
+            n_pages = typeset(book, s, pdf_path, log, progress)
+        if progress is not None:
+            progress.lock()
         pw, ph = page_size_inches(s)
         log(f"{'Copied' if fixed else 'Typeset'} {n_pages} pages at {pw:.3g} x {ph:.3g} in.")
         if s["fmt_pdf"]:
             made.append(pdf_path)
+            outputs.append((pdf_path, "pdf"))
             notes.append(f"Print PDF: {n_pages} pages, book page size {pw:.3g} x {ph:.3g} in, "
                          + ("the PDF's own pages, kept as they are." if fixed
                             else "page numbers and contents included."))
@@ -329,6 +645,7 @@ def run_build(book, s, log=print):
             notes.append("WARNING: " + empty_pages_note(book._empty_pages))
         for note in getattr(book, "_folio_notes", None) or []:     # page numbers (bf_folio)
             notes.append("WARNING: " + note)
+        notes += getattr(book, "_folio_infos", None) or []        # (what was done as asked: plain notes)
         fit = getattr(book, "_contents_fit", None)        # "Fit contents on one page"
         if fit is not None and not fit["fits"]:
             notes.append("WARNING: " + contents_fit_note(fit))
@@ -339,72 +656,124 @@ def run_build(book, s, log=print):
         log("Arranging pages on sheets for binding...")
         if int(s.get("sig_sheets") or 0) <= 0 and s.get("sig_format", "").startswith("Standard"):
             s["sig_format"] = "Booklet (one signature)"       # BookForge 1.0-1.2 setting
-        info = bf_impose.impose(pdf_path, folder, safe_name(book.title), s, log)
-        made += info["files"]
-        for old, new in info.get("renamed", []):
-            notes.append(f"\u201c{os.path.basename(old)}\u201d is the book's source file, so this file was saved "
-                         f"as \u201c{os.path.basename(new)}\u201d instead: making the book never overwrites its source.")
+        with build_step(STEP_IMPOSE):
+            info = bf_impose.impose(pdf_path, work, safe_name(book.title), s, log)
+            if not info.get("files"):
+                raise OutputCheckFailed("The pages for binding weren't made: no imposed file was written.")
+        for f in info["files"]:                 # (never a file that would replace the source, by its final name)
+            final = _final(f, work, folder)
+            new = not_the_source(final, s)
+            if new != final:
+                moved = os.path.join(work, os.path.relpath(new, folder))
+                os.replace(f, moved)
+                f = moved
+                notes.append(f"\u201c{os.path.basename(final)}\u201d is the book's source file, so this file was "
+                             f"saved as \u201c{os.path.basename(new)}\u201d instead: making the book never "
+                             "overwrites its source.")
+            made.append(f)
+            outputs.append((f, "pdf"))
         s["_trim"] = info["trim"]
+        s["_spine_extra"] = spine_extra_pages(info)       # blank pages bound in too: they count for the spine
         SW, SH = info["sheet_in"]
         lay = info["layout"]
+        # one line per fact, each a whole sentence (so each can be translated - BF-002; the printing notes file
+        # and the window translate a note line by line)
+        lines = []
+        paper = bf_impose.paper_label(s)
         if info["signatures"]:
             plan = info["plan"]
-            sig = f"{info['signatures']} signature(s) " + (
-                f"of {plan[0]} sheet(s) each" if len(set(plan)) == 1 else "of " + ", ".join(map(str, plan)) + " sheets")
+            if len(set(plan)) == 1:
+                lines.append(f"Imposed for binding ({lay}): {info['sheets']} sheet(s) of {paper} printer paper, "
+                             f"printed {SW:.4g} x {SH:.4g} in; {info['signatures']} signature(s) of {plan[0]} "
+                             f"sheet(s) each.")
+            else:
+                lines.append(f"Imposed for binding ({lay}): {info['sheets']} sheet(s) of {paper} printer paper, "
+                             f"printed {SW:.4g} x {SH:.4g} in; {info['signatures']} signature(s) of "
+                             f"{', '.join(map(str, plan))} sheets.")
         else:
-            sig = "small-format layout"
-        flip = "SHORT" if SW > SH else "LONG"            # sheet size already reflects "Rotate paper 90"
-        how = (f"double-sided, FLIP ON {flip} EDGE (or tick 'Rotate back sides' if your printer only offers the "
-               "other flip)") if info["duplex"] else (
-            "on a single-sided printer: print the 'fronts' file, put the printed stack back in the tray "
-            "(turned over so the blank sides print), then print the 'backs' file (if the backs come out "
-            "upside down, tick 'Rotate back sides 180' and make the files again)")
-        notes.append(
-            f"Imposed for binding ({lay}): {info['sheets']} sheet(s) of {bf_impose.paper_label(s)} printer paper, "
-            f"printed {SW:.4g} x {SH:.4g} in; {sig}; {padding_note(info)}.\n"
-            f"  Print at Actual size / 100%, {how}. Print one test sheet first.\n  Folding: {info['instructions']}"
-            + ("\n  Fold lines are printed on the inside of each fold (the side facing you as you fold)."
-               if s.get("fold_marks") and s.get("fold_side", "Inside").startswith("Inside") else "")
-            + (f"\n  {info['placement_note']}" if info.get("placement_note") else "")
-            + (f"\n  WARNING: {info['warning']}" if info.get("warning") else "")
-            + (f"\n  WARNING: {info['placement_warning']}" if info.get("placement_warning") else ""))
+            lines.append(f"Imposed for binding ({lay}): {info['sheets']} sheet(s) of {paper} printer paper, printed "
+                         f"{SW:.4g} x {SH:.4g} in; small-format layout.")
+        lines += padding_lines(info)            # (as they are: each a whole clause)
+        if not info["duplex"]:
+            lines.append("Print at Actual size / 100% on a single-sided printer: print the 'fronts' file, put the "
+                         "printed stack back in the tray (turned over so the blank sides print), then print the "
+                         "'backs' file (if the backs come out upside down, tick 'Rotate back sides 180' and make the "
+                         "files again). Print one test sheet first.")
+        elif SW > SH:                           # sheet size already reflects "Rotate paper 90"
+            lines.append("Print at Actual size / 100%, double-sided, FLIP ON SHORT EDGE (or tick 'Rotate back "
+                         "sides' if your printer only offers the other flip). Print one test sheet first.")
+        else:
+            lines.append("Print at Actual size / 100%, double-sided, FLIP ON LONG EDGE (or tick 'Rotate back "
+                         "sides' if your printer only offers the other flip). Print one test sheet first.")
+        lines.append(f"Folding: {info['instructions']}")
+        if s.get("fold_marks") and s.get("fold_side", "Inside").startswith("Inside"):
+            lines.append("Fold lines are printed on the inside of each fold (the side facing you as you fold).")
+        if info.get("placement_note"):
+            lines.append(info["placement_note"])
+        if info.get("warning"):
+            lines.append(f"WARNING: {info['warning']}")
+        if info.get("placement_warning"):
+            lines.append(f"WARNING: {info['placement_warning']}")
+        notes.append("\n  ".join(lines))
+        notes += info.get("mark_notes") or []           # guillotine / fore-edge marks (BF-005, BF-006)
 
     if s["fmt_cover"]:
         log("Drawing cover template...")
         out = out_file(base + " - Cover.pdf")
         for problem in cover_art_problems(book, s):
             log(problem)
-        ci = build_cover(book, s, out, n_pages)
+        with build_step(STEP_COVER):
+            ci = build_cover(book, s, out, n_pages)
         made.append(out)
+        outputs.append((out, "pdf"))
         tw, th = ci["trim"]
-        how = "as you measured it" if ci.get("measured") else \
-            f"estimated from {s['paper']} - measure your printed pages and type the real width on the Output tab"
-        notes.append(f"Cover: {ci['width']:.2f} x {ci['height']:.2f} in total (back + spine + front). "
-                     f"Trim size {tw:.2f} x {th:.2f} in, spine {ci['spine']:.3f} in ({how}). "
-                     + ("Dashed lines mark the spine folds. " if not ci.get("art") else
-                        "Short dashed marks at the top and bottom edges show the spine folds. ")
-                     + "Print on cardstock large enough to hold it (e.g. legal or 11x17) and trim.")
+        # (whole lines, so each can be translated - BF-002)
+        lines = []
+        lines.append(f"Cover: {ci['width']:.2f} x {ci['height']:.2f} in total (back + spine + front). Trim size "
+                     f"{tw:.2f} x {th:.2f} in.")
+        if ci.get("measured"):
+            lines.append(f"Spine {ci['spine']:.3f} in, as you measured it.")
+        elif s.get("paper") == bf_core.PAPER_CUSTOM:      # (BF-020; whole sentences - BF-002)
+            t = float(str(s.get("paper_thickness")).replace(",", "."))
+            lines.append(f"Spine {ci['spine']:.3f} in, estimated from your paper thickness ({t:g} mm a sheet): "
+                         "measure your printed pages and type the real width on the Print & Export step."
+                         if s.get("paper_thickness_unit") == "mm" else
+                         f"Spine {ci['spine']:.3f} in, estimated from your paper thickness ({t:g} in a sheet): "
+                         "measure your printed pages and type the real width on the Print & Export step.")
+        else:
+            lines.append(f"Spine {ci['spine']:.3f} in, estimated from {s['paper']}: measure your printed pages and "
+                         "type the real width on the Print & Export step.")
+        extra = int(s.get("_spine_extra") or 0)
+        if extra and not ci.get("measured"):
+            lines.append(f"The spine counts the {extra} blank pages the imposition adds (padding and flyleafs): "
+                         "they are bound in too.")
+        lines.append("Dashed lines mark the spine folds." if not ci.get("art") else
+                     "Short dashed marks at the top and bottom edges show the spine folds.")
+        lines.append("Print on cardstock large enough to hold it (e.g. legal or 11x17) and trim.")
+        notes.append("\n  ".join(lines))
 
-    if pdf_path and not s["fmt_pdf"]:
+    if pdf_path and not s["fmt_pdf"]:               # (the pages made only for imposing or the cover)
         try:
             os.remove(pdf_path)
         except OSError:
             pass
 
-    for key, ext, fn, label in (("fmt_epub", ".epub", build_epub, "EPUB e-book"),
-                                ("fmt_docx", ".docx", build_docx, "Word document"),
-                                ("fmt_html", ".html", build_html, "Web page"),
-                                ("fmt_txt", ".txt", build_txt, "Plain text")):
+    for key, ext, fn, label, step, kind in (("fmt_epub", ".epub", build_epub, "EPUB e-book", STEP_EPUB, "zip"),
+                                            ("fmt_docx", ".docx", build_docx, "Word document", STEP_DOCX, "zip"),
+                                            ("fmt_html", ".html", build_html, "Web page", STEP_HTML, "text"),
+                                            ("fmt_txt", ".txt", build_txt, "Plain text", STEP_TXT, "text")):
         if s[key] and fixed:
             log(f"{label}: skipped - a PDF kept as it is has no editable text. Choose \u201cRebuild as an "
-                "editable book\u201d for PDFs on the Source tab to make one.")
+                "editable book\u201d for PDFs on the Import Book step to make one.")
             notes.append(f"{label}: not made, because the PDF's pages were kept as they are.")
             continue
         if s[key]:
             log(f"Writing {label}...")
             out = out_file(base + ext)
-            fn(book, s, out)
+            with build_step(step):
+                fn(book, s, out)
             made.append(out)
+            outputs.append((out, kind))
             if key == "fmt_docx":
                 notes.append("Word document: when Word asks to update fields on opening, click Yes to "
                              "fill in the contents page numbers.")
@@ -412,10 +781,13 @@ def run_build(book, s, log=print):
     for line in format_limits(book, s):
         log(line)
         notes.append(line)
-    with open(out_file(os.path.join(folder, "READ ME - printing notes.txt")), "w", encoding="utf-8") as f:
-        f.write(f"{book.title}\nMade with BookForge by ChunksBabyRuth\n\n")
-        for n in notes:
-            f.write("- " + n + "\n\n")
-        f.write("Files:\n" + "\n".join("  " + os.path.basename(m) for m in made) + "\n")
+    readme = out_file(os.path.join(work, "READ ME - printing notes.txt"))
+    with build_step(STEP_NOTES):
+        with open(readme, "w", encoding="utf-8") as f:
+            f.write(f"{book.title}\n{bf_i18n.T('Made with BookForge by ChunksBabyRuth')}\n\n")
+            for n in notes:                     # (in the interface language, line by line - BF-002)
+                f.write("- " + bf_i18n.T_lines(n) + "\n\n")
+            f.write(bf_i18n.T("Files:") + "\n" + "\n".join("  " + os.path.basename(m) for m in made) + "\n")
+    outputs.append((readme, "text"))
     log("Done.")
-    return folder, made, notes
+    return made, notes, outputs

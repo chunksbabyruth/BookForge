@@ -8,6 +8,7 @@ Imposition options:
   * fold lines, cut lines, spine edge marks, signature order marks, sewing marks
   * duplex or single-sided output, aggregated and/or per-signature files
 """
+import bf_script  # noqa: F401  (before ReportLab's text drawing - see bf_script)
 import io
 import math
 import os
@@ -100,7 +101,12 @@ IMPOSE_DEFAULTS = {
     "sewing_marks": False, "sewing_where": "Center of every folio", "sewing_margin": 72.0,
     "sewing_count": 3, "sewing_tape": 36.0, "imp_files": "Aggregated file only",
     "wacky_spacing": "Packed", "wacky_fore": 0.0,
+    # BF-005 / BF-006 (all off as standard): guillotine marks X pt beyond the outermost ink of the whole book;
+    # short ticks at the head and tail of each page's fore-edge; head and tail cut lines across the sheet
+    "guillotine_marks": False, "guillotine_clear": 9.0, "fore_edge_ticks": False, "fore_edge_lines": False,
 }
+# Marks added in 2.0: projects and presets made before them open with them off (as they always printed)
+MARK_KEYS = ("guillotine_marks", "guillotine_clear", "fore_edge_ticks", "fore_edge_lines")
 
 
 DEFAULTS.update(IMPOSE_DEFAULTS)
@@ -162,7 +168,14 @@ def paper_label(s, unit=None):
     unit = unit if unit in UNITS else "in"
     name = sheet_name(s)
     w, h = sheet_points(s)
-    return f"{name} ({paper_dims_text(w, h, unit)})"
+    a, b = fmt_length(w, unit), fmt_length(h, unit)
+    if unit == "in":                        # (whole texts, so each can be translated - BF-002)
+        return f"{name} ({a} \u00d7 {b} inches)"
+    if unit == "pt":
+        return f"{name} ({a} \u00d7 {b} points)"
+    if unit == "cm":
+        return f"{name} ({a} \u00d7 {b} cm)"
+    return f"{name} ({a} \u00d7 {b} mm)"
 
 
 def parse_length(text):
@@ -412,18 +425,37 @@ def fold_guides(rows, cols, folds):
 
 
 def fold_instructions(layout, nested=True):
-    rows, cols, folds, _ = FOLD_LAYOUTS[layout]
-    steps = [{"V": "bring the LEFT edge over to the RIGHT edge", "v": "bring the RIGHT edge over to the LEFT edge",
-              "H": "bring the TOP edge down to the BOTTOM edge"}[f] for f in folds]
-    txt = ("Fold every sheet on its own: lay it with the side that printed FIRST facing UP (page numbers "
-           "the right way up), then " + "; ".join(f"fold {i + 1}: {x}" for i, x in enumerate(steps)) +
-           (". Then nest the folded sheets of each signature. Each signature's innermost "
-            "sheet prints first: put sheet 1 into the centre of sheet 2, those two into the centre of sheet 3, "
-            "and so on, so the signature's last sheet is on the outside." if nested else
-            ". Each folded sheet is its own signature: stack them in printed order (don't nest them)."))
+    """How to fold one sheet of the layout and gather the signatures, in whole sentences (so each text can be
+    translated - BF-002): the folds come from FOLD_LAYOUTS ("V": left edge over to the right, "v": right edge
+    over to the left, "H": top edge down to the bottom)."""
+    import bf_i18n
+    folds = FOLD_LAYOUTS[layout][2]
+    lines = []
+    if folds == "V":
+        lines.append("Fold every sheet on its own: lay it with the side that printed FIRST facing UP (page numbers the "
+                 "right way up), then fold 1: bring the LEFT edge over to the RIGHT edge.")
+    elif folds == "HV":
+        lines.append("Fold every sheet on its own: lay it with the side that printed FIRST facing UP (page numbers the "
+                 "right way up), then fold 1: bring the TOP edge down to the BOTTOM edge; fold 2: bring the LEFT "
+                 "edge over to the RIGHT edge.")
+    elif folds == "vHV":
+        lines.append("Fold every sheet on its own: lay it with the side that printed FIRST facing UP (page numbers the "
+                 "right way up), then fold 1: bring the RIGHT edge over to the LEFT edge; fold 2: bring the TOP "
+                 "edge down to the BOTTOM edge; fold 3: bring the LEFT edge over to the RIGHT edge.")
+    else:
+        lines.append("Fold every sheet on its own: lay it with the side that printed FIRST facing UP (page numbers the "
+                 "right way up), then fold 1: bring the TOP edge down to the BOTTOM edge; fold 2: bring the LEFT "
+                 "edge over to the RIGHT edge; fold 3: bring the TOP edge down to the BOTTOM edge; fold 4: bring "
+                 "the LEFT edge over to the RIGHT edge.")
+    if nested:
+        lines.append("Then nest the folded sheets of each signature. Each signature's innermost sheet prints first: put "
+                  "sheet 1 into the centre of sheet 2, those two into the centre of sheet 3, and so on, so the "
+                  "signature's last sheet is on the outside.")
+    else:
+        lines.append("Each folded sheet is its own signature: stack them in printed order (don't nest them).")
     if len(folds) > 1:
-        txt += " Crease each fold firmly; the folded edges at the top and outside are cut open after binding."
-    return txt
+        lines.append("Crease each fold firmly; the folded edges at the top and outside are cut open after binding.")
+    return " ".join(bf_i18n.T(x) for x in lines)     # (each sentence in the interface language)
 
 
 # --------------------------------------------------------------------------
@@ -604,6 +636,266 @@ def _crop_marks(c, x, y, w, h, off=3, ln=9):
         for cy, sy in ((y, -1), (y + h, 1)):
             _cut(c, cx + sx * off, cy, cx + sx * (off + ln), cy)
             _cut(c, cx, cy + sy * off, cx, cy + sy * (off + ln))
+
+
+# --------------------------------------------------------------------------
+# Guillotine marks (BF-005) and fore-edge cut marks (BF-006). Fold layouts only. Lengths in points, sheet
+# origin at the bottom left, as everywhere here. The ink is measured on the finished (reading-order) book pages,
+# before any marks are added, so the marks never count as ink.
+#
+# The maximum cut lines are one set for the whole book (one cut of the sewn block is safe for every page):
+#   fore = the ink's furthest reach from the fold, over all pages, + clearance  (distance from the fold)
+#   head = the least white between the head edge of a page's space and the ink, - clearance (from the head edge)
+#   tail = the same at the tail edge, - clearance                                (from the tail edge)
+# A page's "space" is its cell on the sheet (cut off by the folds / sheet edges), so placement, scaling, margins,
+# offsets, upside-down cells and turned pages are all taken into account. When the ink of some page comes closer
+# to an edge than the clearance, that edge has no line (None) and the notes name the pages. The spine is never
+# cut. Printed marks: crop-mark style ticks at the two fore-edge corners of the maximum-cut box, in the strip
+# the cut removes (TICK_OFF from the line, up to TICK_LEN long, EDGE_KEEP clear of the space's edges), on the
+# outside face of each signature's outer sheet.
+# --------------------------------------------------------------------------
+GUILLOTINE_MAX_PT = 144.0
+INK_SCALE = 2.0             # pages are measured at 144 dpi (0.5 pt a pixel), and the box is one pixel wider
+INK_LEVEL = 250             # a pixel is ink when any of its red / green / blue values is below this (255 = white)
+TICK_OFF, TICK_LEN, EDGE_KEEP, TICK_MIN = 3.0, 9.0, 1.5, 2.0
+EDGE_TICK = 6.0             # fore-edge ticks: as long as the spine's page edge marks
+
+
+def guillotine_clearance(s):
+    """The clearance (pt) between the outermost ink and the guillotine marks, checked (plain ValueError)."""
+    return parse_points(s.get("guillotine_clear", 9.0), "Guillotine marks: clearance from the ink", 0.0,
+                        GUILLOTINE_MAX_PT)
+
+
+def ink_box(page, scale=INK_SCALE, level=INK_LEVEL):
+    """The box around everything that isn't white on a pypdfium2 page, (x0, y0, x1, y1) in the page's PDF
+    coordinates (its crop box), one pixel wider on every side; None for a page with no ink at all."""
+    from PIL import ImageChops
+    im = page.render(scale=scale).to_pil().convert("RGB")
+    r, g, b = im.split()
+    mask = ImageChops.darker(ImageChops.darker(r, g), b).point(lambda v: 255 if v < level else 0)
+    bb = mask.getbbox()
+    if not bb:
+        return None
+    left, bottom, right, top = page.get_cropbox()
+    px = 1.0 / scale
+    x0, yt0, x1, yt1 = bb                       # pixels, from the top left
+    return (max(left, left + x0 * px - px), max(bottom, top - yt1 * px - px),
+            min(right, left + x1 * px + px), min(top, top - yt0 * px + px))
+
+
+def ink_boxes(pdf_path, indices):
+    """{page index: ink_box or None} for the given pages of a PDF."""
+    import pypdfium2 as pdfium
+    doc = pdfium.PdfDocument(pdf_path)
+    try:
+        return {i: ink_box(doc[i]) for i in indices}
+    finally:
+        doc.close()
+
+
+def sheet_box(g, mediabox, box):
+    """Where a box on a source page (its PDF coordinates) lands on the sheet when the page is placed by g
+    (the same turn, scale and position as _transform), as (x0, y0, x1, y1), cut to g's cell (what lies outside
+    the cell isn't printed); None when nothing of it is inside the cell."""
+    ml, mb, mw, mh = mediabox
+    cx, cy = ml + mw / 2, mb + mh / 2
+    a = math.radians(g.ang)
+    ca, sa = round(math.cos(a), 12), round(math.sin(a), 12)
+    xs, ys = [], []
+    for px, py in ((box[0], box[1]), (box[2], box[1]), (box[0], box[3]), (box[2], box[3])):
+        qx, qy = px - cx, py - cy
+        xs.append((qx * ca - qy * sa) * g.sx + g.x + g.w / 2)
+        ys.append((qx * sa + qy * ca) * g.sy + g.y + g.h / 2)
+    x0, y0, cw, ch = g.cell
+    r = (max(min(xs), x0), max(min(ys), y0), min(max(xs), x0 + cw), min(max(ys), y0 + ch))
+    return r if r[2] > r[0] and r[3] > r[1] else None
+
+
+def cell_gaps(g, sbox):
+    """(reach from the fold, white between the head edge and the box, white between the box and the tail
+    edge) of a box on the sheet, in g's cell - from the page's point of view (spine side, upside-down cells)."""
+    x0, y0, cw, ch = g.cell
+    reach = sbox[2] - x0 if g.bind == "L" else x0 + cw - sbox[0]
+    if g.rot == 0:
+        return reach, y0 + ch - sbox[3], sbox[1] - y0
+    return reach, sbox[1] - y0, y0 + ch - sbox[3]
+
+
+def guillotine_plan(boxes, mediaboxes, sides, cell, clear):
+    """The maximum cut lines for the whole book (see above) from {source page index: ink box or None}.
+    Returns {"clear", "fore", "head", "tail" (pt, or None when there's no room), "ink": {edge: (value, page)},
+    "close": {edge: [pages closer than the clearance]}, "room": {edge: the least room}, "inked": pages with ink}.
+    Pages are numbered from 1 as in the print PDF."""
+    cw, ch = cell
+    per = []
+    for side in sides:
+        for si, g in side["places"]:
+            b = boxes.get(si)
+            sb = sheet_box(g, mediaboxes[si], b) if b is not None else None
+            if sb is not None:
+                per.append((si + 1,) + cell_gaps(g, sb))
+    plan = {"clear": clear, "fore": None, "head": None, "tail": None, "ink": {}, "close": {}, "room": {},
+            "inked": len(per)}
+    if not per:
+        return plan
+    reach = max(per, key=lambda v: v[1])
+    head = min(per, key=lambda v: v[2])
+    tail = min(per, key=lambda v: v[3])
+    plan["ink"] = {"fore": (reach[1], reach[0]), "head": (head[2], head[0]), "tail": (tail[3], tail[0])}
+    plan["room"] = {"fore": cw - reach[1], "head": head[2], "tail": tail[3]}
+    plan["close"] = {"fore": sorted({p for p, r, _h, _t in per if cw - r < clear - _EPS}),
+                     "head": sorted({p for p, _r, h, _t in per if h < clear - _EPS}),
+                     "tail": sorted({p for p, _r, _h, t in per if t < clear - _EPS})}
+    if not plan["close"]["fore"]:
+        plan["fore"] = reach[1] + clear
+    if not plan["close"]["head"]:
+        plan["head"] = head[2] - clear
+    if not plan["close"]["tail"]:
+        plan["tail"] = tail[3] - clear
+    return plan
+
+
+def guillotine_ticks(g, plan):
+    """The guillotine marks of one page's space on the sheet: [(x1, y1, x2, y2)], and how many of the
+    marks had no room (less than TICK_MIN in the strip the cut removes)."""
+    x0, y0, cw, ch = g.cell
+    fold = x0 if g.bind == "L" else x0 + cw
+    d = 1 if g.bind == "L" else -1                  # from the fold toward the fore-edge
+    edge_x = fold + d * cw
+    if g.rot == 0:
+        ends = (("head", y0 + ch, -1), ("tail", y0, 1))      # (edge, its y, into the page)
+    else:
+        ends = (("head", y0, 1), ("tail", y0 + ch, -1))
+    fore = plan.get("fore")
+    xf = fold + d * fore if fore is not None else None
+    segs, missing = [], 0
+    for name, ye, inward in ends:
+        dist = plan.get(name)
+        if dist is None and fore is None:
+            continue
+        yl = ye + inward * dist if dist is not None else None
+        if yl is not None:                          # the head / tail line: a tick at its fore-edge end
+            if xf is not None:
+                start, room = xf + d * TICK_OFF, cw - fore - TICK_OFF - EDGE_KEEP
+            else:
+                start, room = edge_x - d * (EDGE_KEEP + TICK_LEN), TICK_LEN
+            n = min(TICK_LEN, room)
+            if n >= TICK_MIN:
+                segs.append((start, yl, start + d * n, yl))
+            else:
+                missing += 1
+        if xf is not None:                          # the fore-edge line: a tick toward this edge
+            if yl is not None:
+                start, room = yl - inward * TICK_OFF, dist - TICK_OFF - EDGE_KEEP
+            else:
+                start, room = ye + inward * (EDGE_KEEP + TICK_LEN), TICK_LEN
+            n = min(TICK_LEN, room)
+            if n >= TICK_MIN:
+                segs.append((xf, start, xf, start - inward * n))
+            else:
+                missing += 1
+    return segs, missing
+
+
+def fore_edge_ticks(x, y, w, h, bind, sheet_w, stops):
+    """BF-006 short ticks: EDGE_TICK long, horizontal, at the head and tail of the page's fore-edge, pointing
+    away from the page - the mirror of the spine's page edge marks. When the sheet edge leaves no room for
+    them outside, they point into the page along its edge instead. An edge that lies on a fold line or the
+    sheet edge (stops: their y; the page fills its space up to there, so there is nothing to cut) gets no tick,
+    so a tick never sits on a fold line. Returns ([(x1, y, x2, y)], left out)."""
+    fe = x + w if bind == "L" else x
+    d = 1 if bind == "L" else -1
+    room = (sheet_w - fe) if d == 1 else fe
+    if room < EDGE_TICK:
+        d = -d
+    segs, skipped = [], 0
+    for yy in (y + h, y):
+        if any(abs(yy - f) < 1.0 for f in stops):
+            skipped += 1
+        else:
+            segs.append((fe, yy, fe + d * EDGE_TICK, yy))
+    return segs, skipped
+
+
+def fore_edge_lines(rects, sheet_h, fold_ys):
+    """BF-006 head and tail cut lines: for each page, a line across its whole space (so pages side by side
+    make one line across the sheet) at the page's head and tail edges. A line that would lie on a fold line
+    or the sheet edge (the page fills its space up to there: nothing to cut) is left out and counted.
+    Returns ([(x1, y, x2, y)], left out)."""
+    lines, skipped, seen = [], 0, set()
+    stops = [0.0, sheet_h] + list(fold_ys)
+    for (x, y, w_, h_, _bind, it) in rects:
+        x0, _y0, cw, _ch = it["geo"].cell
+        for yy in (y, y + h_):
+            if any(abs(yy - f) < 1.0 for f in stops):
+                skipped += 1
+                continue
+            key = (round(x0, 2), round(yy, 2))
+            if key not in seen:
+                seen.add(key)
+                lines.append((x0, yy, x0 + cw, yy))
+    return lines, skipped
+
+
+def guillotine_notes(plan, s, sides):
+    """Plain sentences for the log and the printing notes about the guillotine marks (each a whole sentence,
+    so it can be translated)."""
+    X = plan["clear"]
+    if not plan["inked"]:
+        return ["Guillotine marks: no page has any ink, so there is nothing to measure; no guillotine marks "
+                "were drawn."]
+    notes = []
+    F, Hd, Tl = plan["fore"], plan["head"], plan["tail"]
+    if F is not None and Hd is not None and Tl is not None:
+        notes.append(f"Guillotine marks ({X:g} pt clear of the ink of every page): cut at most {F:.1f} pt from the "
+                   f"fold at the fore-edge, {Hd:.1f} pt from the head edge and {Tl:.1f} pt from the tail edge of "
+                   f"each page's space - one cut for the whole sewn book. The marks are on the outside of each "
+                   f"signature's outer sheet; the spine is never cut.")
+    else:
+        if F is not None:
+            notes.append(f"Guillotine marks ({X:g} pt clear of the ink of every page): cut the fore-edge at most "
+                       f"{F:.1f} pt from the fold.")
+        if Hd is not None:
+            notes.append(f"Guillotine marks ({X:g} pt clear of the ink of every page): cut the head at most "
+                       f"{Hd:.1f} pt from the head edge of each page's space.")
+        if Tl is not None:
+            notes.append(f"Guillotine marks ({X:g} pt clear of the ink of every page): cut the tail at most "
+                       f"{Tl:.1f} pt from the tail edge of each page's space.")
+
+    def pages(e):
+        p = plan["close"][e]
+        return ", ".join(map(str, p[:8])) + (", \u2026" if len(p) > 8 else "")
+    if F is None:
+        notes.append(f"Guillotine marks: no fore-edge mark - the ink comes to {max(0.0, plan['room']['fore']):.1f} pt "
+                   f"from the paper edge at the fore-edge (pages: {pages('fore')}), less than the {X:g} pt "
+                   f"clearance. Cutting the fore-edge would cut into those pages.")
+    if Hd is None:
+        notes.append(f"Guillotine marks: no head mark - the ink comes to {max(0.0, plan['room']['head']):.1f} pt "
+                   f"from the paper edge at the head (pages: {pages('head')}), less than the {X:g} pt "
+                   f"clearance. Cutting the head would cut into those pages.")
+    if Tl is None:
+        notes.append(f"Guillotine marks: no tail mark - the ink comes to {max(0.0, plan['room']['tail']):.1f} pt "
+                   f"from the paper edge at the tail (pages: {pages('tail')}), less than the {X:g} pt "
+                   f"clearance. Cutting the tail would cut into those pages.")
+    if s.get("sewing_marks"):
+        margin = float(s.get("sewing_margin") or 0)
+        places = [g for side in sides for _si, g in side["places"]]
+        if places and Hd is not None:
+            kettle = min(g.gaps["top"] for g in places) + margin
+            if Hd > kettle - 3.0:
+                notes.append(f"WARNING: Guillotine marks: the head cut line is {Hd:.1f} pt from the head edge, but "
+                           f"the kettle stitch is {kettle:.1f} pt from it, so cutting at the line would cut the "
+                           f"sewing thread. Make the clearance bigger, or the sewing marks' \u201cDistance from "
+                           f"ends\u201d bigger.")
+        if places and Tl is not None:
+            kettle = min(g.gaps["bottom"] for g in places) + margin
+            if Tl > kettle - 3.0:
+                notes.append(f"WARNING: Guillotine marks: the tail cut line is {Tl:.1f} pt from the tail edge, but "
+                           f"the kettle stitch is {kettle:.1f} pt from it, so cutting at the line would cut the "
+                           f"sewing thread. Make the clearance bigger, or the sewing marks' \u201cDistance from "
+                           f"ends\u201d bigger.")
+    return notes
 
 
 # --------------------------------------------------------------------------
@@ -823,11 +1115,17 @@ def placement_summary(sides):
         return (f"Page placement: small layout, every page {g.w:.2f} \u00d7 {g.h:.2f} pt (scale {g.sx:.4f}); "
                 "page scaling, position, margins and offsets don't apply to small layouts.")
     m = g.margins
-    return (f"Page placement: {g.mode}, {'snug against the binding edge' if g.snug else 'centered'}; source page "
-            f"{g.src[0]:.2f} \u00d7 {g.src[1]:.2f} pt, on the sheet {g.w:.2f} \u00d7 {g.h:.2f} pt (scale "
-            f"{g.sx:.4f} \u00d7 {g.sy:.4f}) in a {g.cell[2]:.2f} \u00d7 {g.cell[3]:.2f} pt space; margins fore-edge "
-            f"{m['fore']:g}, binding {m['spine']:g}, top {m['top']:g}, bottom {m['bottom']:g} pt; offsets "
-            f"{g.offset[0]:g} pt toward the fore-edge, {g.offset[1]:g} pt toward the top.")
+    if g.snug:                              # (whole texts, so each can be translated - BF-002)
+        return (f"Page placement: {g.mode}, snug against the binding edge; source page {g.src[0]:.2f} \u00d7 "
+                f"{g.src[1]:.2f} pt, on the sheet {g.w:.2f} \u00d7 {g.h:.2f} pt (scale {g.sx:.4f} \u00d7 {g.sy:.4f}) "
+                f"in a {g.cell[2]:.2f} \u00d7 {g.cell[3]:.2f} pt space; margins fore-edge {m['fore']:g}, binding "
+                f"{m['spine']:g}, top {m['top']:g}, bottom {m['bottom']:g} pt; offsets {g.offset[0]:g} pt toward the "
+                f"fore-edge, {g.offset[1]:g} pt toward the top.")
+    return (f"Page placement: {g.mode}, centered; source page {g.src[0]:.2f} \u00d7 {g.src[1]:.2f} pt, on the sheet "
+            f"{g.w:.2f} \u00d7 {g.h:.2f} pt (scale {g.sx:.4f} \u00d7 {g.sy:.4f}) in a {g.cell[2]:.2f} \u00d7 "
+            f"{g.cell[3]:.2f} pt space; margins fore-edge {m['fore']:g}, binding {m['spine']:g}, top {m['top']:g}, "
+            f"bottom {m['bottom']:g} pt; offsets {g.offset[0]:g} pt toward the fore-edge, {g.offset[1]:g} pt toward "
+            f"the top.")
 
 
 def placement_problems(sides):
@@ -843,12 +1141,16 @@ def placement_problems(sides):
             if over_area > _EPS:
                 original = original or g.mode.startswith("Original")
                 offsets = offsets or any(abs(v) > _EPS for v in g.offset)
-    fixes = []
-    if original:
-        fixes.append("choose Keep proportional or Stretch to fit (Original size never shrinks pages)")
-    if offsets:
-        fixes.append("make the offsets smaller")
-    fix = (" To fix it, " + " or ".join(fixes) + ".") if fixes else ""
+    # (whole sentences, so each can be translated - BF-002)
+    if original and offsets:
+        fix = (" To fix it, choose Keep proportional or Stretch to fit (Original size never shrinks pages) or make "
+               "the offsets smaller.")
+    elif original:
+        fix = " To fix it, choose Keep proportional or Stretch to fit (Original size never shrinks pages)."
+    elif offsets:
+        fix = " To fix it, make the offsets smaller."
+    else:
+        fix = ""
     if worst_cell > _EPS:
         return (f"Pages don't fit their space on the sheet: they stick out by up to {worst_cell:.2f} pt, so "
                 f"that part is cut off (nothing is printed over the neighbouring pages).{fix or ' Use a larger paper size.'}")
@@ -1016,6 +1318,24 @@ def impose(pdf_in, out_dir, base_name, s, log=print):
     rendered = [(side, [(si, _transform(src[si], g.ang, g.x, g.y, g.w, g.h, g.sx, g.sy), g.clip_box(src[si]))
                         for si, g in side["places"]], side["rects"]) for side in sides]
 
+    # ---- guillotine marks (BF-005) and fore-edge cut marks (BF-006): fold layouts only
+    notes = []
+    gplan = None
+    fold_layout = layout in FOLD_LAYOUTS
+    if not fold_layout and (s.get("guillotine_marks") or s.get("fore_edge_ticks") or s.get("fore_edge_lines")):
+        notes.append("Guillotine marks and the fore-edge cut marks are for the folded layouts (folio, quarto, "
+                     "octavo, sextodecimo); the small layouts have their own cut lines (Cut lines / crop marks).")
+    if fold_layout and s.get("guillotine_marks"):
+        clear = guillotine_clearance(s)
+        used = sorted({si for side in sides for si, _g in side["places"]})
+        log("Measuring the ink of the pages for the guillotine marks...")
+        mbs = [(float(p.mediabox.left), float(p.mediabox.bottom), float(p.mediabox.width),
+                float(p.mediabox.height)) for p in src]
+        gplan = guillotine_plan(ink_boxes(pdf_in, used), mbs, sides, info["cell"], clear)
+        notes += guillotine_notes(gplan, s, sides)
+    gmissing = 0
+    flines_skipped = 0
+
     # ---- marks overlay (one reportlab page per side)
     buf = io.BytesIO()
     cv = canvas.Canvas(buf, pagesize=(W, H))
@@ -1040,6 +1360,17 @@ def impose(pdf_in, out_dir, base_name, s, log=print):
                 if s["edge_marks"] and it["outer"]:
                     _cut(cv, ex, y + h_, ex + d * 6, y + h_, 0.6)
                     _cut(cv, ex, y, ex + d * 6, y, 0.6)
+                if s.get("fore_edge_ticks") and it["outer"]:          # BF-006: the mirror, at the fore-edge
+                    segs, skipped = fore_edge_ticks(x, y, w_, h_, bind, W,
+                                                    [0.0, H] + [H - r_ * ch for r_ in range(1, rows)])
+                    flines_skipped += skipped
+                    for seg in segs:
+                        _cut(cv, *seg, 0.6)
+                if gplan is not None and it["outer"] and side["face"] == "F":     # BF-005
+                    segs, miss = guillotine_ticks(it["geo"], gplan)
+                    gmissing += miss
+                    for seg in segs:
+                        _cut(cv, *seg, 0.5)
                 if s["sig_marks"] and it["outer"] and it["sigpage"] == 0 and len(info.get("plan") or []) > 1:
                     usable = max(1, int((h_ - 24) // step))
                     my = y + h_ - 18 - (side["sig"] % usable) * step
@@ -1067,6 +1398,12 @@ def impose(pdf_in, out_dir, base_name, s, log=print):
                         for p in pts:
                             if 0 <= p <= h_:
                                 cv.circle(fx, y + p, 1.1, stroke=0, fill=1)   # sewn through the fold
+            if s.get("fore_edge_lines") and side["face"] == "F" and any(r[5]["outer"] for r in rects):
+                fold_ys = [H - r_ * ch for r_ in range(1, rows)]          # BF-006: head and tail cut lines
+                segs, skipped = fore_edge_lines(rects, H, fold_ys)
+                flines_skipped += skipped
+                for seg in segs:
+                    _cut(cv, *seg, 0.3)
         else:
             nrows, ncols, pw, ph, fg, left, top, packed = side["geom"]
             if s["fold_marks"] or s["cut_marks"]:
@@ -1086,6 +1423,19 @@ def impose(pdf_in, out_dir, base_name, s, log=print):
         cv.showPage()
     cv.save()
     overlay = PdfReader(io.BytesIO(buf.getvalue()))
+    if gmissing:
+        notes.append(f"Guillotine marks: {gmissing} mark(s) had no room in the strip that the cut removes (the cut "
+                     "line is right at the paper edge there), so they were left out.")
+    if flines_skipped:
+        notes.append("Fore-edge cut marks: where a page's head or tail reaches a fold or the paper edge there is "
+                     "nothing to cut, so no mark was drawn there (it would lie on the fold line or the paper edge).")
+    for n in notes:
+        if n.startswith("WARNING"):
+            log(n)
+        else:
+            log("Note: " + n)
+    info["mark_notes"] = notes
+    info["guillotine"] = gplan
 
     # ---- assemble output files
     rot_paper = 0          # "Rotate paper 90" now changes the layout itself (see above)

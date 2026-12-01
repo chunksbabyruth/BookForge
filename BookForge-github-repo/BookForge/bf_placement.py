@@ -16,6 +16,7 @@ import tkinter as tk
 from tkinter import ttk
 
 import bf_impose
+import bf_i18n
 from bf_core import DEFAULTS, PAGE_SIZES, page_size_inches, load_book, apply_info
 
 PLACEMENT_KEYS = ("imp_fore", "imp_binding", "imp_top", "imp_bottom", "imp_offset_x", "imp_offset_y")
@@ -92,13 +93,15 @@ def diagnostics(info, s, side, g, page_no, fixed=False):
     W0, H0 = bf_impose.sheet_points(s)
     lines = [("PAPER AND LAYOUT", "", "head"),
              ("Printer paper size", f"{bf_impose.sheet_name(s)} – {_pt(W0)} × {_pt(H0)} pt", ""),
-             ("Sheet as printed", f"{_pt(W)} × {_pt(H)} pt ({'landscape' if W > H else 'portrait'})", ""),
+             ("Sheet as printed", bf_i18n.N_(f"{_pt(W)} × {_pt(H)} pt (landscape)" if W > H else
+                                             f"{_pt(W)} × {_pt(H)} pt (portrait)"), ""),
              ("Book page size", finished_page_text(s, fixed, info.get("page")), "")]
     layout = info["layout"]
     if layout in bf_impose.FOLD_LAYOUTS:
         rows, cols, _f, _l = bf_impose.FOLD_LAYOUTS[layout]
-        lines.append(("Layout", f"{layout.split(' - ')[0]} – {rows} row{'s' * (rows != 1)} × "
-                                f"{cols} column{'s' * (cols != 1)} per side", ""))
+        # (whole texts, so each can be translated - BF-002; every folded layout has 2 or 4 columns)
+        lines.append(("Layout", bf_i18n.N_(f"{layout} (1 row × {cols} columns)" if rows == 1 else
+                                           f"{layout} ({rows} rows × {cols} columns)"), ""))
     else:
         lines.append(("Layout", layout, ""))
     if g is None:
@@ -108,23 +111,24 @@ def diagnostics(info, s, side, g, page_no, fixed=False):
     ax, ay, aw, ah = g.area
     lines += [("Page's space (cell)", f"{_pt(cw)} × {_pt(ch)} pt", ""),
               ("Usable after margins", f"{_pt(aw)} × {_pt(ah)} pt", "")]
-    where = f"page {page_no}" if page_no else "a blank page"
-    lines.append((f"PAGE ({where.upper()})", "", "head"))
+    lines.append((bf_i18n.N_(f"PAGE {page_no}" if page_no else "A BLANK PAGE"), "", "head"))
     if g.kind == "small":
         lines += [("Source page", f"{_pt(g.src[0])} × {_pt(g.src[1])} pt", ""),
                   ("On the sheet", f"{_pt(g.w)} × {_pt(g.h)} pt", ""),
                   ("Scaling", f"{g.sx:.6f} × {g.sy:.6f} (small layouts keep the proportions)", ""),
-                  ("Rotated", "Yes (180°, upside down)" if g.ang else "No", ""),
+                  ("Rotated", bf_i18n.N_("Yes (180°, upside down)" if g.ang else "No"), ""),
                   ("Position", f"x {_pt(g.x)}, y {_pt(g.y)} pt (bottom left corner)", ""),
                   ("", "Page scaling, position, margins and offsets don't apply to small layouts.", "")]
         return lines
-    turn = {0: "No", 90: "Yes, 90° counter-clockwise", 180: "Yes, 180° (upside down)",
-            270: "Yes, 90° clockwise"}.get(g.ang, f"Yes, {g.ang}°")
-    lines += [("Spine side", "left of the page" if g.bind == "L" else "right of the page", ""),
-              ("Head (top) of the space", "up" if g.rot == 0 else "down (the page is upside down on the sheet)", ""),
+    turn = bf_i18n.N_({0: "No", 90: "Yes, 90° counter-clockwise", 180: "Yes, 180° (upside down)",
+                       270: "Yes, 90° clockwise"}.get(g.ang, f"Yes, {g.ang}°"))
+    lines += [("Spine side", bf_i18n.N_("left of the page" if g.bind == "L" else "right of the page"), ""),
+              ("Head (top) of the space", bf_i18n.N_("up" if g.rot == 0 else
+                                                     "down (the page is upside down on the sheet)"), ""),
               ("Source page", f"{_pt(g.src[0])} × {_pt(g.src[1])} pt", ""),
               ("Rotated", turn, ""),
-              ("Scaling mode", f"{g.mode}, {'snug against the binding edge' if g.snug else 'centered'}", ""),
+              ("Scaling mode", bf_i18n.N_(f"{g.mode}, snug against the binding edge" if g.snug else
+                                          f"{g.mode}, centered"), ""),
               ("Scale (across × down)", f"{g.sx:.6f} × {g.sy:.6f}", ""),
               ("On the sheet", f"{_pt(g.w)} × {_pt(g.h)} pt", ""),
               ("Position", f"x {_pt(g.x)}, y {_pt(g.y)} pt (bottom left corner of the page)", ""),
@@ -211,12 +215,14 @@ class PlacementWindow:
         def label(text, row, col=0):
             ttk.Label(ctl, text=text, style="Paper.TLabel").grid(row=row, column=col, sticky="w", pady=2)
         label("Page scaling", r)
-        ttk.Combobox(ctl, textvariable=app.var("imp_scaling"), values=bf_impose.SCALINGS, state="readonly",
-                     width=24, style=S("TCombobox")).grid(row=r, column=1, sticky="w", padx=6)
+        scb = ttk.Combobox(ctl, state="readonly", width=24, style=S("TCombobox"))
+        scb._bf_choices = bf_i18n.Choices(scb, app.var("imp_scaling"), bf_impose.SCALINGS)
+        scb.grid(row=r, column=1, sticky="w", padx=6)
         r += 1
         label("Page position", r)
-        ttk.Combobox(ctl, textvariable=app.var("imp_position"), values=bf_impose.POSITIONS, state="readonly",
-                     width=24, style=S("TCombobox")).grid(row=r, column=1, sticky="w", padx=6)
+        pcb = ttk.Combobox(ctl, state="readonly", width=24, style=S("TCombobox"))
+        pcb._bf_choices = bf_i18n.Choices(pcb, app.var("imp_position"), bf_impose.POSITIONS)
+        pcb.grid(row=r, column=1, sticky="w", padx=6)
         r += 1
         for key, text, lo in (("imp_fore", "Fore-edge margin (pt)", 0), ("imp_binding", "Binding margin (pt)", 0),
                               ("imp_top", "Top margin (pt)", 0), ("imp_bottom", "Bottom margin (pt)", 0),
@@ -317,7 +323,8 @@ class PlacementWindow:
     def _close_doc(self):
         if self.doc is not None:
             try:
-                self.doc.close()
+                import bf_pdfin
+                bf_pdfin.close_pdf(self.doc)            # (pdfium only through bf_pdfin's lock)
             except Exception:
                 pass
         self.doc = None
@@ -503,14 +510,14 @@ class PlacementWindow:
         key = (si, g.ang, wpx, hpx)
         if key in self.cache:
             return self.cache[key]
+        import bf_pdfin
         if self.doc is None:
-            import pypdfium2 as pdfium
-            self.doc = pdfium.PdfDocument(self.src_pdf)
-        page = self.doc[si]
-        pw, ph = page.get_size()
-        rw, rh = (ph, pw) if g.ang in (90, 270) else (pw, ph)
-        scale = max(wpx / rw, hpx / rh, 0.05) * 1.3
-        im = page.render(scale=min(scale, 4)).to_pil().convert("RGB")
+            self.doc = bf_pdfin.open_pdf(self.src_pdf)     # (pdfium only through bf_pdfin's lock)
+
+        def scale(pw, ph):
+            rw, rh = (ph, pw) if g.ang in (90, 270) else (pw, ph)
+            return min(max(wpx / rw, hpx / rh, 0.05) * 1.3, 4)
+        im = bf_pdfin.render_page(self.doc, si, scale)[0].convert("RGB")
         if g.ang:
             im = im.rotate(g.ang, expand=True)               # PIL turns counter-clockwise, like the PDF
         im = im.resize((max(1, wpx), max(1, hpx)), Image.LANCZOS)
@@ -547,9 +554,13 @@ class PlacementWindow:
             what = f"sheet {side['sheet'] + 1} of signature {side['sig'] + 1}" if info.get("plan") else "sheet"
         else:
             what = "sheet"
-        self.side_lbl.configure(text=f"Side {self.side_i + 1} of {n} — {what}, "
-                                     f"{'first' if side['front'] else 'second'} side — "
-                                     f"{_pt(W)} × {_pt(H)} pt — shown at {k * 72:.1f} pixels per inch")
+        if side["front"]:                     # (whole sentences, so each can be translated - BF-002)
+            text = f"Side {self.side_i + 1} of {n} — {what}, first side — {_pt(W)} × {_pt(H)} pt — shown at " \
+                   f"{k * 72:.1f} pixels per inch"
+        else:
+            text = f"Side {self.side_i + 1} of {n} — {what}, second side — {_pt(W)} × {_pt(H)} pt — shown at " \
+                   f"{k * 72:.1f} pixels per inch"
+        self.side_lbl.configure(text=text)
         cells = []
         if "rows" not in side:
             for it in side["items"]:
@@ -614,7 +625,7 @@ class PlacementWindow:
         if info.get("warning"):
             lines.insert(0, ("", info["warning"], "warn"))
         if not self.app.var("fmt_impose").get():
-            lines.insert(0, ("", "\u201cImposed PDF for binding\u201d isn't ticked on the Output step, so no printing "
+            lines.insert(0, ("", "\u201cImposed PDF for binding\u201d isn't ticked on the Print & Export step, so no printing "
                                  "sheets are made. Tick it to print the pages like this.", "warn"))
         if not self.real_pages:
             lines.insert(0, ("", "The pages are being set with your current settings; until then they are shown "
@@ -627,14 +638,15 @@ class PlacementWindow:
         top = t.yview()[0]
         t.configure(state="normal")
         t.delete("1.0", "end")
+        T = bf_i18n.T                          # (a text box isn't translated by itself - BF-002)
         for label, value, kind in lines:
             if kind == "head":
-                t.insert("end", label + "\n", "head")
+                t.insert("end", T(label) + "\n", "head")
             elif label:
-                t.insert("end", label + ": ", "label")
-                t.insert("end", value + "\n", kind or ())
+                t.insert("end", T(label) + ": ", "label")
+                t.insert("end", T(value) + "\n", kind or ())
             else:
-                t.insert("end", value + "\n", kind or ())
+                t.insert("end", T(value) + "\n", kind or ())
         t.configure(state="disabled")
         t.yview_moveto(top)
 

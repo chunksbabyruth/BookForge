@@ -301,6 +301,9 @@ if have_display:
     filedialog.askopenfilename = lambda **kw: PICK.pop(0) if PICK else ""
     filedialog.asksaveasfilename = lambda **kw: PICK.pop(0) if PICK else ""
     import BookForge as BF
+    # (UI Phase 11: Generate asks before it replaces earlier files; these builds replace their own, as
+    #  before - tests/test_output_overwrite.py checks the question)
+    BF.App._ask_replace = lambda self, paths, folder: "replace"
     import bf_theme as th
     app = BF.App()
     app._no_save = True
@@ -395,6 +398,7 @@ if have_display:
         sett.pop(k, None)                  # a project from before these settings existed
     old = os.path.join(TMP, "old.bookforge")
     bf_edit.save_project(old, book, sett, "1.7.0")
+    idle()          # (opening the project above remakes the open preview; Open project waits while BookForge is busy)
     PICK.append(old)
     app.open_project_dialog()
     pump(0.3)
@@ -412,7 +416,7 @@ if have_display:
         todo.extend(w.winfo_children())
         if w.winfo_class() == "TSpinbox" and str(w.cget("textvariable")) == str(app.var("tp_pos")):
             spins.append(w)
-    check(spins and spins[0].get() in ("55.0", "55"), "the Layout tab shows the title page position")
+    check(spins and spins[0].get() in ("55.0", "55"), "the Page Design step shows the title page position")
     if spins:
         spins[0].delete(0, "end")
         spins[0].insert(0, "not a number")

@@ -1,0 +1,1635 @@
+{
+ "_defaults": {
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_docx": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "9aefb8a7a1a5d2430c56cb6956578a05",
+   "kinds": {
+    "para": 15
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3"
+   ]
+  },
+  "path": "sample.docx",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_epub": {
+  "book": {
+   "chapters": 4,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "9d6b05dd955a49445c9f04bf7813ce17",
+   "kinds": {
+    "para": 49,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3",
+    "Chapter 4"
+   ]
+  },
+  "path": "sample.epub",
+  "rows": 4,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_html": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "ee4ee034f6b06efd3b3cf29662f1ee8b",
+   "kinds": {
+    "para": 15
+   },
+   "titles": [
+    "Part 1",
+    "Part 2",
+    "Part 3"
+   ]
+  },
+  "path": "sample.html",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_md": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "b6f77208f67bf6f010f72f0307b4a678",
+   "kinds": {
+    "para": 18,
+    "scene": 3
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3"
+   ]
+  },
+  "path": "sample.md",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_pdf_keep": {
+  "book": {
+   "chapters": 0,
+   "fixed_pages": 12,
+   "front": 0,
+   "hash": "fcece829502d4fdae6a0fdf92e722b80",
+   "kinds": {},
+   "titles": []
+  },
+  "path": "sample.pdf",
+  "rows": 0,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_rich_docx": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "0ed78c68ddd92bb710982955a0b12b47",
+   "kinds": {
+    "para": 5,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "path": "rich.docx",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_rich_epub": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "45f47c5a50af67bc175a8f81f9510b30",
+   "kinds": {
+    "para": 7,
+    "scene": 2
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "path": "rich.epub",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_rich_html": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "62c8362ea222dcd9a09e2d07fadd0be9",
+   "kinds": {
+    "para": 8,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3"
+   ]
+  },
+  "path": "rich.html",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_rich_txt": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "00f4f059a2ed5d639aa576ab0d7a7548",
+   "kinds": {
+    "para": 11,
+    "scene": 7
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "path": "rich.txt",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_ru_txt": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "4e70197c54e7cc349b792d7a1c49d0d4",
+   "kinds": {
+    "para": 3
+   },
+   "titles": [
+    "Глава 1",
+    "Глава 2",
+    "Глава 3"
+   ]
+  },
+  "path": "russian.txt",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "browse_txt": {
+  "book": {
+   "chapters": 5,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "b91c77bb7f969df98f0f18eaff8707d9",
+   "kinds": {
+    "para": 30
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3",
+    "Chapter 4",
+    "Chapter 5"
+   ]
+  },
+  "path": "sample.txt",
+  "rows": 5,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "damaged_epub": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "70be611a896d04940a2bbcc88f4eb57c",
+   "kinds": {
+    "para": 12,
+    "scene": 6
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "path": "damaged.epub",
+  "rows": 3,
+  "said": [
+   [
+    "showerror",
+    "Problem",
+    "File is not a zip file\n\n(Details saved to last_error.txt in <TMP>/BookForge)"
+   ]
+  ],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "drop_empty_rich_docx": {
+  "book": {
+   "chapters": 4,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "f67b5b85cde7e1517195c1a1883f9ec5",
+   "kinds": {
+    "para": 5,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.docx",
+  "rows": 4,
+  "said": [],
+  "settings": {
+   "drop_empty": false,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "drop_empty_rich_epub": {
+  "book": {
+   "chapters": 4,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "c258810a3c64fc99851806d8ea946b9a",
+   "kinds": {
+    "para": 7,
+    "scene": 2
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.epub",
+  "rows": 4,
+  "said": [],
+  "settings": {
+   "drop_empty": false,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "drop_empty_rich_txt": {
+  "book": {
+   "chapters": 4,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "3a146c5c9e8ec2202487a0fc92adda39",
+   "kinds": {
+    "para": 11,
+    "scene": 7
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.txt",
+  "rows": 4,
+  "said": [],
+  "settings": {
+   "drop_empty": false,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "empty_paste": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "70be611a896d04940a2bbcc88f4eb57c",
+   "kinds": {
+    "para": 12,
+    "scene": 6
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "path": "gone.epub",
+  "rows": 3,
+  "said": [
+   [
+    "showwarning",
+    "Re-read source",
+    "The paste box is empty. Paste or type the book's text there, or choose a file instead."
+   ]
+  ],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "paste",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "include_images_rich_docx": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "ec3351315cdaebb6d34a2a4fc603b505",
+   "kinds": {
+    "image": 1,
+    "para": 5,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.docx",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": true,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "include_images_rich_epub": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "e64cadf8a2ebda1d2a36a6bdffe84b8e",
+   "kinds": {
+    "image": 1,
+    "para": 7,
+    "scene": 2
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.epub",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": true,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "include_images_rich_html": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "81d69da8530dc5b6056810d1041ce6cc",
+   "kinds": {
+    "image": 1,
+    "para": 8,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.html",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": true,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "keep_format_rich_docx": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "da20865cc1d44337b66c0c595be12e17",
+   "kinds": {
+    "para": 5,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.docx",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": true,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "keep_format_rich_epub": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "30e4760c16fcdf8f1eb41606fa0ec1a4",
+   "kinds": {
+    "para": 7,
+    "scene": 2
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.epub",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": true,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "keep_format_rich_html": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "d105c00df6f27de5572b54f54ddb2eb4",
+   "kinds": {
+    "para": 8,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.html",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": true,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "keep_front_text_rich_docx": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 1,
+   "hash": "d47ed64c7b9b56a3b2b2487ededb6d9d",
+   "kinds": {
+    "para": 5,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.docx",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": true,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "keep_front_text_rich_epub": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 2,
+   "hash": "5539cd6b2eefb1dc3629f59fdf6735e6",
+   "kinds": {
+    "para": 7,
+    "scene": 2
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.epub",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": true,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "keep_front_text_rich_txt": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 4,
+   "hash": "8083ed3322cf25c50a94ac892ea6b92e",
+   "kinds": {
+    "para": 11,
+    "scene": 7
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.txt",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": true,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "markers_empty": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "1d3c858a8896981b1627e8f70b50c782",
+   "kinds": {
+    "para": 13,
+    "scene": 5
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "changed": true,
+  "path": "rich.txt",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "markers_section_only": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "1d3c858a8896981b1627e8f70b50c782",
+   "kinds": {
+    "para": 13,
+    "scene": 5
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "changed": true,
+  "path": "rich.txt",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "§",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "missing_file": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "70be611a896d04940a2bbcc88f4eb57c",
+   "kinds": {
+    "para": 12,
+    "scene": 6
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "path": "gone.epub",
+  "rows": 3,
+  "said": [
+   [
+    "showwarning",
+    "Re-read source",
+    "The file can't be found any more:\n<TMP>/files/gone.epub\n\nClick Browse... to pick it again."
+   ]
+  ],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "paste": {
+  "book": {
+   "chapters": 2,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "284b04c5f1aef9de05726846631e7ec0",
+   "kinds": {
+    "para": 3,
+    "scene": 1
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2"
+   ]
+  },
+  "path": "sample.pdf",
+  "rows": 2,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "paste",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "paste_markers_changed": {
+  "book": {
+   "chapters": 2,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "2a88fc81ec9b013806cec0e88cdaf1f5",
+   "kinds": {
+    "para": 4,
+    "scene": 2
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2"
+   ]
+  },
+  "path": "sample.pdf",
+  "rows": 2,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "§",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "paste",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "pdf_keep_again": {
+  "book": {
+   "chapters": 0,
+   "fixed_pages": 12,
+   "front": 0,
+   "hash": "fcece829502d4fdae6a0fdf92e722b80",
+   "kinds": {},
+   "titles": []
+  },
+  "path": "sample.pdf",
+  "rows": 0,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": true,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "pdf_rebuild": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "1886c2b7a96b90c4e1103ebc498f5143",
+   "kinds": {
+    "para": 11
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3"
+   ]
+  },
+  "path": "sample.pdf",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Rebuild as an editable book",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "pdf_rebuild_keep_format": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "1886c2b7a96b90c4e1103ebc498f5143",
+   "kinds": {
+    "para": 11
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3"
+   ]
+  },
+  "path": "sample.pdf",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": true,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Rebuild as an editable book",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "preserve_breaks_rich_txt": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "a6835ac31cdf04dcf5c6829e716a1d45",
+   "kinds": {
+    "para": 11,
+    "scene": 7
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.txt",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": true,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "reread_edited_no": {
+  "book": {
+   "chapters": 5,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "8b66392b884c2c1707f6f442837e23e6",
+   "kinds": {
+    "para": 30
+   },
+   "titles": [
+    "Renamed by hand",
+    "Chapter 2",
+    "Chapter 3",
+    "Chapter 4",
+    "Chapter 5"
+   ]
+  },
+  "path": "sample.txt",
+  "rows": 5,
+  "said": [
+   [
+    "askyesno",
+    "Re-read source?",
+    "Reading the source again replaces the book with what the source holds now, so these changes will be lost:\n\n• chapter changes (renamed, left out, moved, merged, added or deleted chapters)\n• text, formatting and pictures changed in Book Editor\n\nThe source itself is never changed. To keep this version, click No and use Save project... first.\n\nRead the source again?"
+   ]
+  ],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "reread_edited_yes": {
+  "book": {
+   "chapters": 5,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "b91c77bb7f969df98f0f18eaff8707d9",
+   "kinds": {
+    "para": 30
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 3",
+    "Chapter 4",
+    "Chapter 5"
+   ]
+  },
+  "path": "sample.txt",
+  "rows": 5,
+  "said": [
+   [
+    "askyesno",
+    "Re-read source?",
+    "Reading the source again replaces the book with what the source holds now, so these changes will be lost:\n\n• chapter changes (renamed, left out, moved, merged, added or deleted chapters)\n• text, formatting and pictures changed in Book Editor\n\nThe source itself is never changed. To keep this version, click No and use Save project... first.\n\nRead the source again?"
+   ]
+  ],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "rtf_read_as_text": {
+  "book": {
+   "chapters": 2,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "0dccd587a7ddbf4b4d779667a94655ef",
+   "kinds": {
+    "para": 2
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2"
+   ]
+  },
+  "path": "notes.rtf",
+  "rows": 2,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "skip_contents_rich_epub": {
+  "book": {
+   "chapters": 4,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "820f9f1639cfce8cabbe7696b8799d68",
+   "kinds": {
+    "item": 4,
+    "para": 9,
+    "scene": 2
+   },
+   "titles": [
+    "Contents",
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.epub",
+  "rows": 4,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": false,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "skip_cover_rich_epub": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 3,
+   "hash": "f24b83dace836a6381889fb0e2cf54a5",
+   "kinds": {
+    "image": 1,
+    "para": 7,
+    "scene": 2
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.epub",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": true,
+   "keep_format": false,
+   "keep_front_text": true,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": false,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ },
+ "strip_gutenberg_rich_txt": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "a53bc72b695fae3b222170d4a552f3de",
+   "kinds": {
+    "para": 13,
+    "scene": 7
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "boxes": 1,
+  "changed": true,
+  "path": "rich.txt",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": true,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": false
+  }
+ },
+ "symbols_off": {
+  "book": {
+   "chapters": 3,
+   "fixed_pages": 0,
+   "front": 0,
+   "hash": "70be611a896d04940a2bbcc88f4eb57c",
+   "kinds": {
+    "para": 12,
+    "scene": 6
+   },
+   "titles": [
+    "Chapter 1",
+    "Chapter 2",
+    "Chapter 4"
+   ]
+  },
+  "changed": true,
+  "path": "rich.txt",
+  "rows": 3,
+  "said": [],
+  "settings": {
+   "drop_empty": true,
+   "include_images": false,
+   "keep_format": false,
+   "keep_front_text": false,
+   "line_paragraphs": "Auto",
+   "ocr_lang": "Automatic",
+   "pdf_mode": "Keep the pages as they are",
+   "pdf_ocr": false,
+   "preserve_breaks": false,
+   "scene_markers": "***, * * *, *, ~, ~~~, #, ###, o0o, oOo, xXx, -o-, ⁂, §",
+   "scene_symbols": false,
+   "skip_contents": true,
+   "skip_cover": true,
+   "source_mode": "file",
+   "split_mode": "Auto",
+   "strip_gutenberg": true
+  }
+ }
+}
