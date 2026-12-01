@@ -47,8 +47,8 @@ from bf_core import (DEFAULTS, PAGE_SIZES, PAPERS, PDF_MODES, BLANK_PAGES_MAX, p
                      not_the_source)
 import bf_fonts
 from bf_fonts import SAME_BODY, SAME_HEAD
-from bf_pdf import (HYPH_LANGS, TOC_SPACING, FN_PLACES, contents_entries, contents_rows, rows_to_edits,
-                    empty_pages_note, contents_fit_estimate, contents_fit_note,
+from bf_pdf import (HYPH_LANGS, TOC_SPACING, TOC_NUM_SIZE_MAX, TOC_ENTRY_SIZE_RANGE, FN_PLACES, contents_entries,
+                    contents_rows, rows_to_edits, empty_pages_note, contents_fit_estimate, contents_fit_note,
                     merged_contents_page, merge_contents_edits, swap_contents_entries, keep_left_out)
 from bf_impose import LAYOUT_NAMES, SHEETS, SIG_FORMATS, SOURCE_ROT, SEWING_WHERE, FOLD_SIDES, UNITS, UNIT_CHOICES
 from bf_impose import MARK_KEYS
@@ -4111,10 +4111,21 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
                            font=font(float(s.get("title_size") or 20) * k * 0.9, "b" if s.get("heading_bold", True) else
                                      "", head), width=tw, justify="center")
         y = c.bbox(it)[3] + 24 * k
-        ef = font(fsize)
+
+        def pt(key):                                # (the contents' own sizes, 0 = automatic)
+            try:
+                v = float(s.get(key) or 0)
+            except (TypeError, ValueError):
+                return 0.0
+            return v if v == v and v > 0 else 0.0
+        esize = max(4, pt("toc_entry_size") * k) if pt("toc_entry_size") else fsize
+        ef = font(esize)
+        nf = font(max(4, pt("toc_num_size") * k)) if pt("toc_num_size") else ef
         labels = getattr(app, "toc_labels", {}) or {}
         names = chs or [None] * 6
-        step = lead * {"Compact": 1.1, "Roomy": 1.9}.get((s.get("toc_spacing") or "").split(" ")[0], 1.45)
+        step = lead * esize / fsize * {"Compact": 1.1, "Roomy": 1.9}.get((s.get("toc_spacing") or "").split(" ")[0],
+                                                                         1.45)
+        step = max(step, pt("toc_num_size") * k + esize * 0.25)
         for n, ch in enumerate(names, 1):
             if y + lead > bottom - 20 * k:
                 break
@@ -4127,12 +4138,12 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
             pre = {"Number (1.)": f"{n}. ", "Chapter N:": f"{word} {n}: "}.get(s.get("toc_numbers"), "")
             num = str(labels.get(ch.uid, "")) if ch is not None else ""
             _bt(left, y, text=pre + t, anchor="nw", font=ef, fill=ink, width=tw * 0.82)
-            if num:
-                _bt(right, y, text=num, anchor="ne", font=ef, fill=ink)
+            if num:                                 # (on the entry's baseline, whatever its size)
+                _bt(right, y + ef.metrics("ascent") - nf.metrics("ascent"), text=num, anchor="ne", font=nf, fill=ink)
             if s.get("toc_dots"):
                 tx = left + ef.measure(pre + t) + 4
                 if tx < right - 30:
-                    c.create_line(tx, y + fsize * 0.85, right - ef.measure(num or "00") - 4, y + fsize * 0.85,
+                    c.create_line(tx, y + esize * 0.85, right - nf.measure(num or "00") - 4, y + esize * 0.85,
                                   fill=ink, dash=(1, 3))
             y += step
         return
@@ -7104,13 +7115,19 @@ class App(tk.Tk):
                     pad=False)
         self.fcombo(c, 2, 0, "Contents title case", "toc_case", ["As written", "Title Case", "UPPERCASE"])
         self.fcombo(c, 2, 1, "Contents spacing", "toc_spacing", TOC_SPACING, pad=False)
-        self.check(c, 3, "Dot leaders ( ........ 12 )", "toc_dots")
-        self.check(c, 4, "Fit contents on one page", "toc_one_page")
+        # the contents' entries and page numbers at sizes of their own (number pictures that are hard to read
+        # small); the lines get taller and the number column wider where the numbers need it (PDF)
+        self.fspin(c, 3, 0, "Entry text size (pt)", "toc_entry_size", 0, TOC_ENTRY_SIZE_RANGE[1], 0.5,
+                   hint="0 = automatic")
+        self.fspin(c, 3, 1, "Page number size (pt)", "toc_num_size", 0, TOC_NUM_SIZE_MAX, 1, pad=False,
+                   hint="0 = automatic")
+        self.check(c, 4, "Dot leaders ( ........ 12 )", "toc_dots")
+        self.check(c, 5, "Fit contents on one page", "toc_one_page")
         # whether they would fit, worked out from the book and the settings (before any preview)
         self.toc_fit_label = ttk.Label(c, style=self.S("CardHint.TLabel"), justify="left", wraplength=420)
-        self.toc_fit_label.grid(row=5, column=0, columnspan=2, sticky="we", padx=6, pady=(0, 4))
+        self.toc_fit_label.grid(row=6, column=0, columnspan=2, sticky="we", padx=6, pady=(0, 4))
         self.wrap_to_width(self.toc_fit_label)
-        self.toc_off_note = self.hint(c, 6, "", pady=(4, 0))
+        self.toc_off_note = self.hint(c, 7, "", pady=(4, 0))
 
         # ---- the end of the book, in print order
         e = self.group(t, "End of the book", icon="layers", tag="In print order", row=2, column=0, columnspan=2,

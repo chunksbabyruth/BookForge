@@ -679,6 +679,8 @@ STRINGS = {
     's7b2b69bfe1': 'Viết Hoa Đầu Từ',
     's7ad1e7b093': 'CHỮ HOA',
     'sc91082e505': 'Giãn cách mục lục',
+    'sfbd68dfdc7': 'Cỡ chữ mục (pt)',
+    's39bb38e556': 'Cỡ số trang (pt)',
     's2c929df07a': 'Dòng chấm ( ........ 12 )',
     's345ee07004': 'Gói mục lục trong một trang',
     's549ff26de4': 'Phần cuối sách',

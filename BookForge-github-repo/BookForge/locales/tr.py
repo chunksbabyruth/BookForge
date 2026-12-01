@@ -679,6 +679,8 @@ STRINGS = {
     's7b2b69bfe1': 'Her Sözcük Büyük',
     's7ad1e7b093': 'BÜYÜK HARF',
     'sc91082e505': 'İçindekiler aralığı',
+    'sfbd68dfdc7': 'Girdi metni boyutu (pt)',
+    's39bb38e556': 'Sayfa numarası boyutu (pt)',
     's2c929df07a': 'Noktalı çizgiler ( ........ 12 )',
     's345ee07004': 'İçindekileri tek sayfaya sığdır',
     's549ff26de4': 'Kitabın sonu',

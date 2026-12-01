@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from bs4 import BeautifulSoup, NavigableString, Tag, Comment
 
 APP_NAME = "BookForge"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.0.1"
 BUILD_DATE = "2026-12-01"     # shown next to the version so different builds can be told apart
 APP_AUTHOR = "ChunksBabyRuth"
 
@@ -93,6 +93,8 @@ DEFAULTS = {
     "title_page": True, "bookplate": "On title page",
     "bookplate_text": "This Book Belongs To", "dedication": "", "toc": True,
     "toc_title": "CONTENTS", "toc_dots": False, "toc_numbers": "None",
+    "toc_num_size": 0.0,               # the contents page's page numbers, in pt (0 = the size of the entries)
+    "toc_entry_size": 0.0,             # the contents page's entries (chapter names), in pt (0 = automatic)
     "toc_case": "Title Case", "toc_spacing": "Automatic (avoid a nearly empty last page)",
     "toc_one_page": False,             # "Fit contents on one page" (off: the contents take the pages they need)
     "note_title": "", "note_text": "",

@@ -480,6 +480,114 @@ check(len(entries) == 8 and typed and len({round(m["bottom"]) for m in col}) == 
       "contents page: the entries' page numbers are the same digit pictures, right-aligned; the number typed in "
       "Edit contents (99) is printed as typed text")
 
+# contents page: "Page number size (pt)" - the numbers (pictures or text) at a size of their own; 0 = as before
+print("== contents page: page number size ==")
+check(DEFAULTS["toc_num_size"] == 0.0, "Page number size of the contents: 0 (automatic) as standard")
+
+
+def contents_look(s, name, n=12):
+    """The contents page of a book of n chapters: (number pictures [(x0, top, x1, bottom)], entry words [(text,
+    x0, top, x1, bottom)], number words [same], contents pages)."""
+    p, b, logs = make(book(n, 60), s, name)
+    first = min(pg for _c, pg in b._chapter_pages if pg)      # (the contents pages: from page 2 to before it)
+    W_, H_, _mt, MB_, _mi, _mo, _fw, _fh = geo(s)
+    with pdfplumber.open(p) as pdf:
+        pics, ents, nums, toc_pages = [], [], [], 0
+        for pg in pdf.pages[1:first - 1]:
+            words = [w for w in pg.extract_words() if w["top"] < H_ - MB_]     # (not the page's own number)
+            toc_pages += 1
+            pics += [(m["x0"], m["top"], m["x1"], m["bottom"]) for m in pg.images if m["top"] < H_ - MB_]
+            ents += [(w["text"], w["x0"], w["top"], w["x1"], w["bottom"]) for w in words if w["text"].startswith("Zt")]
+            nums += [(w["text"], w["x0"], w["top"], w["x1"], w["bottom"]) for w in words if w["text"].isdigit()]
+    return pics, ents, nums, toc_pages, p, logs
+
+
+def overlap(a, b):
+    return a[0] < b[2] - 0.3 and b[0] < a[2] - 0.3 and a[1] < b[3] - 0.3 and b[1] < a[3] - 0.3
+
+
+W, H, MT, MB, MI, MO, FW, FH = geo(settings())
+for label, kw in (("digit pictures", dict(pn_numerals=bf_folio.DIGIT_IMAGES)),
+                  ("whole-number pictures", dict(pn_numerals=bf_folio.WHOLE_IMAGES)),
+                  ("numbers as text", {})):
+    base = contents_look(settings(**kw), "tocsize0_" + label[:5])
+    big = contents_look(settings(toc_num_size=26.0, **kw), "tocsize26_" + label[:5])
+    same0 = contents_look(settings(toc_num_size=0.0, **kw), "tocsize00_" + label[:5])
+    if "pictures" in label:
+        hs0 = sorted({round(b[3] - b[1], 1) for b in base[0]})
+        hs = sorted({round(b[3] - b[1], 1) for b in big[0]})
+        boxes = big[0]
+        # every entry's number pictures, grouped by line: their middle on the middle of the entry's letters
+        lines = {}
+        for b in boxes:
+            lines.setdefault(round((b[1] + b[3]) / 2), []).append(b)
+        mids = sorted(lines)
+        centred = all(any(abs(((e[2] + e[4]) / 2) - m) < 4 for e in big[1]) for m in mids)
+        tall = abs(max(hs) - 26.0) < 0.6 and max(hs0) < 13       # (digits share one scale: the tallest is 26)
+    else:
+        boxes = [(w[1], w[2], w[3], w[4]) for w in big[2]]
+        hs0 = sorted({round(w[4] - w[2], 1) for w in base[2]})
+        hs = sorted({round(b[3] - b[1], 1) for b in boxes})
+        centred = True
+        tall = min(hs) > 1.8 * max(hs0)
+    words_boxes = [(e[1], e[2], e[3], e[4]) for e in big[1]]
+    clash = sum(1 for a in boxes for b in boxes if a < b and overlap(a, b)) + \
+        sum(1 for a in boxes for b in words_boxes if overlap(a, b))
+    right = all(b[2] <= MO + FW + 0.6 for b in boxes)
+    check(same0[0] == base[0] and same0[1] == base[1] and same0[2] == base[2],
+          f"{label}: Page number size 0 prints the contents exactly as before")
+    check(tall and centred and clash == 0 and right and len(big[1]) == 12,
+          f"{label}: Page number size 26 pt - the numbers {hs} pt tall (automatic {hs0}), on their entries' "
+          f"lines, right-aligned, never touching another number or a title; all 12 entries listed "
+          f"({big[3]} contents page(s), automatic {base[3]})")
+# "Entry text size (pt)": the contents' titles at a size of their own (0 = automatic, as before)
+check(DEFAULTS["toc_entry_size"] == 0.0, "Entry text size of the contents: 0 (automatic) as standard")
+
+
+def word_size(path, page=1):
+    """The type size of the contents' entry words ("Zt..."): their characters' size in the PDF."""
+    with pdfplumber.open(path) as pdf:
+        return sorted({round(c["size"], 1) for c in pdf.pages[page].chars if c["text"] in "Zt"})
+
+
+auto_e = contents_look(settings(), "tocentry0")
+big_e = contents_look(settings(toc_entry_size=16.0), "tocentry16")
+both = contents_look(settings(toc_entry_size=15.0, toc_num_size=24.0, pn_numerals=bf_folio.DIGIT_IMAGES,
+                              toc_dots=True), "tocentry_both")
+sizes_auto, sizes_big, sizes_both = word_size(auto_e[4]), word_size(big_e[4]), word_size(both[4])
+nums_big = sorted({round(w[4] - w[2], 1) for w in big_e[2]})
+nums_auto = sorted({round(w[4] - w[2], 1) for w in auto_e[2]})
+boxes_b = both[0] + [(e[1], e[2], e[3], e[4]) for e in both[1]]
+clash_b = sum(1 for i, a in enumerate(boxes_b) for b in boxes_b[i + 1:] if overlap(a, b))
+check(sizes_big == [16.0] and sizes_auto != [16.0] and len(big_e[1]) == 12 and nums_big and nums_auto and
+      min(nums_big) > max(nums_auto),
+      f"Entry text size 16 pt: the titles {sizes_big} pt (automatic {sizes_auto}), the page numbers grow with "
+      f"them ({nums_big} vs {nums_auto} pt tall), all 12 entries listed ({big_e[3]} contents page(s))")
+check(sizes_both == [15.0] and both[0] and abs(max(b[3] - b[1] for b in both[0]) - 24.0) < 0.6 and clash_b == 0,
+      "Entry text size 15 pt with Page number size 24 pt and digit pictures: both sizes as set, nothing overlaps")
+s_d = settings(pn_numerals=bf_folio.DIGIT_IMAGES, toc_num_size=26.0, toc_dots=True)
+pics_d, ents_d, _n, _tp, p_d, _l = contents_look(s_d, "tocsize_dots")
+with pdfplumber.open(p_d) as pdf:
+    dots = [c for c in pdf.pages[1].chars if c["text"] == "."]
+lefts = {}
+for b in pics_d:
+    k = round((b[1] + b[3]) / 2)
+    lefts[k] = min(lefts.get(k, 1e9), b[0])
+check(dots and all(any(abs(((c["top"] + c["bottom"]) / 2) - m) < 20 and c["x1"] <= lefts[m] + 0.5 for m in lefts)
+                   for c in dots),
+      "with dot leaders: the dots stop before the bigger numbers")
+s_fit = settings(pn_numerals=bf_folio.DIGIT_IMAGES, toc_num_size=26.0, toc_one_page=True)
+pics_f, ents_f, _n, tp_f, _p, logs_f = contents_look(s_fit, "tocsize_fit", n=30)
+boxes_f = pics_f + [(e[1], e[2], e[3], e[4]) for e in ents_f]
+check((tp_f == 1 and not any("WARNING" in m and "ontents" in m for m in logs_f)) or
+      (tp_f > 1 and any("WARNING" in m and "ontents" in m for m in logs_f)),
+      f"Fit contents on one page counts the taller lines ({tp_f} page(s); a warning when it can't fit)")
+proj = os.path.join(TMP, "tocsize.bookforge")
+bf_edit.save_project(proj, apply_info(book(3, 20), dict(s_d)), dict(s_d), "2.0.0")
+_b, back = bf_edit.load_project(proj)
+check(back["toc_num_size"] == 26.0 and back["toc_entry_size"] == 0.0,
+      "a project keeps the contents' page number size (and the entry text size)")
+
 # ============================================================================ 6. positions
 EXPECT = {"Bottom center": "c", "Bottom left": "l", "Bottom right": "r", "Bottom outside": "o", "Top center": "c",
           "Top left": "l", "Top right": "r", "Top outside": "o", "Middle outside edge": "m"}

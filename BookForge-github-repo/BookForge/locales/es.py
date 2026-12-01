@@ -679,6 +679,8 @@ STRINGS = {
     's7b2b69bfe1': 'Mayúscula Inicial',
     's7ad1e7b093': 'MAYÚSCULAS',
     'sc91082e505': 'Espaciado del índice',
+    'sfbd68dfdc7': 'Tamaño del texto de las entradas (pt)',
+    's39bb38e556': 'Tamaño del número de página (pt)',
     's2c929df07a': 'Líneas de puntos ( ........ 12 )',
     's345ee07004': 'Ajustar el índice a una página',
     's549ff26de4': 'Final del libro',

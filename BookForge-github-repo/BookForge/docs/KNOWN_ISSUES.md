@@ -1,6 +1,6 @@
-**BookForge 2.0.0 — known issues and what still needs checking**
+**BookForge 2.0.1 — known issues and what still needs checking**
 
-Updated 2026-12-01, for the 2.0.0 release. Problems that were found and fixed are in the changelog; this list is
+Updated 2026-12-01, for the 2.0.1 release. Problems that were found and fixed are in the changelog; this list is
 what is still open. Please report anything else through GitHub Issues.
 
 
@@ -35,6 +35,8 @@ what is still open. Please report anything else through GitHub Issues.
 - The interface translations are machine-drafted and still need a native speaker's review in all 10 languages.
 
 **Known limits** (not bugs; the same as or explained in earlier versions)
+- The contents page's "Entry text size" and "Page number size" (Book Structure) change the PDF and its preview;
+  the e-book, Word document and web page keep their own contents look.
 - Other writing systems need a font with their letters on the computer; CFF fonts (such as Noto CJK) can't be
   used by the PDF engine. The contents page isn't mirrored for right-to-left books.
 - OCR needs Tesseract installed and can misread letters; pictures inside a scanned page can't be separated from

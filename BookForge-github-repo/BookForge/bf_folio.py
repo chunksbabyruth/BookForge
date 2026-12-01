@@ -595,16 +595,19 @@ def _num(v, default, lo, hi):
     return min(hi, max(lo, f))
 
 
-def draw_contents_number(folio, canvas, style, n, availWidth, dot, key=None):
+def draw_contents_number(folio, canvas, style, n, availWidth, dot, key=None, size=0.0):
     """A contents entry's page number as pictures (same pictures as on the page, at the contents' type size),
     right-aligned in the page-number column with the dot leaders before it. Returns False (draw nothing) if
-    there's no picture for n - the caller then prints the number as text."""
+    there's no picture for n - the caller then prints the number as text. size: "Page number size" of the
+    contents page (pt, 0 = the type size): the pictures that tall, centred on the entry's line."""
     parts = folio.parts(n)
     if not parts:
         return False
     from reportlab.pdfbase.pdfmetrics import stringWidth
     x, y = canvas._curr_tx_info["cur_x"], canvas._curr_tx_info["cur_y"]
     h = style.fontSize * (0.85 if folio.mode == DIGIT_IMAGES else 1.0)   # (digits stand on the baseline)
+    if size and size > 0:
+        h = float(size)
     sz = folio.sizes(parts, h)
     gap = folio.gap * h / max(1.0, folio.auto_height(style.fontSize)) if folio.mode == DIGIT_IMAGES else 0
     w = sum(a for a, _b in sz) + gap * (len(sz) - 1)
@@ -624,12 +627,37 @@ def draw_contents_number(folio, canvas, style, n, availWidth, dot, key=None):
             tx.textLine(dotsn * dot)
             canvas.drawText(tx)
     px, base = availWidth - w, y - (0 if folio.mode == DIGIT_IMAGES else style.fontSize * 0.12)
+    if size and size > 0:                                           # (centred on the middle of the line's letters)
+        base = y + style.fontSize * 0.35 - h / 2
     for (reader, _pw, _ph), (a, b) in zip(parts, sz):
-        canvas.drawImage(reader, px, base, a, b, mask="auto")
+        canvas.drawImage(reader, px, base + (h - b) / 2 if size and size > 0 else base, a, b, mask="auto")
         px += a + gap
     if key:
         canvas.linkRect("", key, (availWidth - w, base, availWidth, base + h), relative=1)
     return True
+
+
+def contents_number_box(folio, size, font, fs, widest=888):
+    """("Page number size" of the contents page) the (width, height) in pt the contents' biggest page numbers take
+    at size pt: the pictures when the page numbers are pictures (as draw_contents_number draws them; fs = the
+    entries' type size), else the number in the contents' font. widest: the widest number to make room for (3
+    digits; a wider one is made smaller to fit, as before)."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    if folio is not None and folio.pictures:
+        if folio.mode == DIGIT_IMAGES and folio.digits:          # the widest digit picture, len(widest) times
+            wmax = max(pw for _r, pw, _ph in folio.digits.values()) * size / folio.ref_h
+            gap = folio.gap * size / max(1.0, folio.auto_height(fs))
+            k = len(str(widest))
+            return k * wmax + gap * (k - 1), float(size)
+        if folio.mode == WHOLE_IMAGES:                          # the widest of a few numbers' pictures
+            kept = set(folio.text_pages)                        # (looking doesn't count as printing as text)
+            ratios = [pw / ph for n in (1, 10, 100, widest) for part in [folio.parts(n)] if part
+                      for _r, pw, ph in part if ph]
+            folio.text_pages.clear()
+            folio.text_pages.update(kept)
+            if ratios:
+                return max(ratios) * size, float(size)
+    return stringWidth(str(widest), font, size), size * 0.75
 
 
 # --------------------------------------------------------------------------- the Word document

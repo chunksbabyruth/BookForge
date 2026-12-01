@@ -4,8 +4,10 @@ exact files are recorded too; their changes so far are the approved renaming of 
 UI Phase 11 (Robert's brief, 2026-11-30), bf_build.py making the printing files in a temporary folder and putting them
 in place safely (recorded under "approved_logic_changes" in ui_engine_hashes.json), and on 2026-12-01, at Robert's
 request, bf_pdf.py's Title Case (Roman numerals, every alphabet) and bf_build.py removing the earlier extra signature
-files with the files it replaces; and bf_script.py hanging a comma or full stop in the margin only when the next
-character may start a line (Chinese and Japanese).
+files with the files it replaces; bf_script.py hanging a comma or full stop in the margin only when the next
+character may start a line (Chinese and Japanese); bf_pdf.py's number zone on the first chapter's page with "Start
+at 1 on first chapter" (GitHub issue #9); and the contents page's entry and page number sizes (bf_core, bf_pdf,
+bf_folio).
 Run: python tests/test_ui_freeze.py"""
 import ast
 import hashlib

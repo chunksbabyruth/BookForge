@@ -67,6 +67,9 @@ def idle(limit=120):
 
 
 pump(0.8)
+# Settings added after the 2.0.0 window the records come from (2026-12-01: the contents page's entry and page number
+# sizes): an old project opens with their standard values.
+ADDED = ("toc_entry_size", "toc_num_size")
 # ---------------------------------------------------------------- 1. the 40 old projects
 print("== 40 projects saved by BookForge 1.5.0 - 1.8.1 ==")
 same = errs = 0
@@ -81,7 +84,10 @@ for name in sorted(EXPECTED):
     s.pop("dark_mode", None)
     chapters = [[c.title, bool(c.include), c.level] for c in app.book.chapters]
     rows = len(app.ctree.get_children(""))
-    diff = sorted(k for k in set(s) | set(exp["settings"]) if s.get(k) != exp["settings"].get(k))
+    want = dict(exp["settings"])
+    for k in ADDED:                         # (settings that came after the 2.0.0 record: an old project has the
+        want.setdefault(k, BF.DEFAULTS[k])  # standard value)
+    diff = sorted(k for k in set(s) | set(want) if s.get(k) != want.get(k))
     ok = not diff and chapters == exp["chapters"] and rows == exp["list_rows"] and not app.unsaved
     same += ok
     errs += len(errors) - n0

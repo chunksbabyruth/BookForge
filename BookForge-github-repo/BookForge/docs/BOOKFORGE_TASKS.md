@@ -1041,3 +1041,22 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
       the book's earlier extra signature files are removed with Replace existing files, put back if anything
       fails (bf_build.stale_signatures; tests/test_output_overwrite.py). New texts translated; BUILD_DATE
       2026-12-01; approved engine changes recorded in tests/ui_engine_hashes.json.
+- [x] 2026-12-01, the GitHub release: the tests pass on GitHub's Windows, macOS and Linux machines (screens set to
+      1920 x 1080, records compared without paths / line endings / picture bytes / fonts that differ by computer,
+      steady typesetting for job tests); Chinese and Japanese hanging punctuation fixed (bf_script.py).
+
+## 2.0.1 - GitHub issue #9 and the contents page's sizes (2026-12-01)
+
+- [x] Version 2.0.1 (Robert, 2026-12-01: a bug-fix and small feature update): APP_VERSION "2.0.1",
+      version_info.txt 2.0.1.0, the README's tag example, the known-issues title and the macOS / Linux
+      workflow's release notes. The tests' "2.0.0" records stay as they are (they are what 2.0.0 gave).
+- [x] 2026-12-01, GitHub issue #9: "Custom position" with "Text flows around the number" and "Start at 1 on first
+      chapter" printed the first chapter's page number over the text - the page's number zone is made when the
+      page begins, before this pass knows the numbering starts there; it now uses where the first chapter began
+      in the pass before (bf_pdf zone_frames; ZoneSettle makes another pass if that changes). Checked in
+      tests/test_number_wrap_200.py (fails on 2.0.0, passes now).
+- [x] 2026-12-01, Robert's request: the contents page's "Entry text size (pt)" and "Page number size (pt)" (Book
+      Structure > Contents page; 0 = automatic, as before). The numbers - text or number pictures - at their own
+      size, centred on the entry's line when they are pictures; the lines get taller and the number column wider
+      so nothing overlaps; Automatic spacing and Fit contents on one page count them. PDF only (the e-book, Word
+      and web contents keep their own look). Checked in tests/test_page_numbers_181.py.

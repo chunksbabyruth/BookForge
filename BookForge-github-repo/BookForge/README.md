@@ -118,11 +118,11 @@ Alegreya, Baskervville, Crimson Pro, EB Garamond, Gelasio, Libre Baskerville, Li
 Versions go up by 0.1 for each minor update (1.5.0, 1.6.0, 1.7.0, 1.8.0 ...), by 0.0.1 for a bug-fix or small feature update (1.5.1, 1.8.1), and to the next whole number for a big update (2.0.0). To publish one, set `APP_VERSION` in `bf_core.py` (and the numbers in `version_info.txt`), commit, then push a matching tag:
 
 ```
-git tag v2.0.0
-git push origin v2.0.0
+git tag v2.0.1
+git push origin v2.0.1
 ```
 
-GitHub then runs the tests, builds the program, checks that the fonts, their licences and the preview engine are inside it, and attaches `BookForge-Windows.zip` and `BookForge.exe` to the v2.0.0 release; the macOS and Linux workflow attaches its packages and the release notes to the same release. Check that the tag matches `APP_VERSION` before pushing it (the workflows don't check). **Run workflow** on the Actions tab also works: with the release tag left empty (the standard) both workflows only build and test, and their files stay downloadable from that run; type a tag and they attach the files to that release (the Windows build makes the release if it doesn't exist yet).
+GitHub then runs the tests, builds the program, checks that the fonts, their licences and the preview engine are inside it, and attaches `BookForge-Windows.zip` and `BookForge.exe` to the v2.0.1 release; the macOS and Linux workflow attaches its packages and the release notes to the same release. Check that the tag matches `APP_VERSION` before pushing it (the workflows don't check). **Run workflow** on the Actions tab also works: with the release tag left empty (the standard) both workflows only build and test, and their files stay downloadable from that run; type a tag and they attach the files to that release (the Windows build makes the release if it doesn't exist yet).
 
 ## Command line
 

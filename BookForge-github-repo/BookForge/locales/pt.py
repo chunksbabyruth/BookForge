@@ -679,6 +679,8 @@ STRINGS = {
     's7b2b69bfe1': 'Iniciais Maiúsculas',
     's7ad1e7b093': 'MAIÚSCULAS',
     'sc91082e505': 'Espaçamento do sumário',
+    'sfbd68dfdc7': 'Tamanho do texto das entradas (pt)',
+    's39bb38e556': 'Tamanho do número de página (pt)',
     's2c929df07a': 'Linhas pontilhadas ( ........ 12 )',
     's345ee07004': 'Ajustar o sumário a uma página',
     's549ff26de4': 'Final do livro',
