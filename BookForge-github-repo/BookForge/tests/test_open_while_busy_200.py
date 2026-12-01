@@ -42,6 +42,7 @@ except Exception as e:
     print(f"SKIP  no display ({e})\n\n0 failure(s)")
     sys.exit(0)
 
+import _tkinter                 # noqa: E402
 import BookForge as BF          # noqa: E402
 import bf_build                 # noqa: E402
 import bf_edit                  # noqa: E402
@@ -81,6 +82,24 @@ SYSTEMP = os.path.join(TMP, "temporary files")      # (the computer's temporary-
 os.makedirs(SYSTEMP)
 tempfile.tempdir = SYSTEMP
 
+_fast_typeset = bf_build.typeset
+
+
+def steady_typeset(book, s, pdf_path, log, progress=None):
+    """The typesetting at a steady pace (every page / paragraph event waits 5 ms), so the big book's preview takes
+    a few seconds however fast the computer - GitHub's Macs typeset it in under half a second, before any question
+    could be asked."""
+    if progress is not None:
+        stop = progress.stop
+
+        def steady_stop():
+            time.sleep(0.005)
+            return stop() if stop else False
+        progress.stop = steady_stop
+    return _fast_typeset(book, s, pdf_path, log, progress)
+
+
+bf_build.typeset = steady_typeset
 app = BF.App()
 app._no_save = True
 app.geometry("1400x900+0+0")
@@ -90,10 +109,19 @@ errors = []
 app.report_callback_exception = lambda *a: errors.append("".join(__import__("traceback").format_exception(*a))[-600:])
 
 
+def tick():
+    """The window's waiting events, one at a time, for a moment at most. (Tk's update() handles events until none
+    is left - on a Mac, while a job animates the progress bar, that can last until the job has finished, so the
+    test couldn't look at the window while BookForge works.)"""
+    n = 0
+    while n < 500 and app.tk.dooneevent(_tkinter.ALL_EVENTS | _tkinter.DONT_WAIT):
+        n += 1
+
+
 def pump(t=0.3):
     end = time.time() + t
     while time.time() < end:
-        app.update()
+        tick()
         time.sleep(0.01)
 
 
@@ -101,7 +129,7 @@ def idle(limit=180):
     t0 = time.time()
     pump(0.2)
     while app.busy and time.time() - t0 < limit:
-        app.update()
+        tick()
         time.sleep(0.02)
     pump(0.6)
 
@@ -293,7 +321,7 @@ def look(action):
             app.after(50, go)
             return
         try:
-            w.update()
+            tick()
             t0 = time.time()
             while not (app._job or {}).get("text") and time.time() - t0 < 15:
                 pump(0.1)                              # (a job that has just started may not have said anything)
@@ -309,7 +337,7 @@ def look(action):
                          inside, w.title(), status))
             if action in ("return", "escape"):          # (a key goes to the focused control)
                 w.default_btn.focus_force()
-                w.update()
+                tick()
                 w.default_btn.event_generate("<Return>" if action == "return" else "<Escape>")
             elif action == "close":                      # (the window's close button)
                 w.tk.call(w.protocol("WM_DELETE_WINDOW"))

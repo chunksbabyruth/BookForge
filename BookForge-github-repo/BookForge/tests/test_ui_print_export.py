@@ -458,7 +458,7 @@ def make(name, folder="new", note=""):
     if NEW and files:
         verify_state(name, root, files)
     res = {"files": files, "said": said_now(),
-           "opened": [at_tmp(o.replace(out, "<OUT>")) for o in OPENED]}
+           "opened": [at_tmp(o.replace(out, "<OUT>")).replace("\\", "/") for o in OPENED]}
     if folder is None:
         shutil.rmtree(root, ignore_errors=True)
     elif folder == "new":

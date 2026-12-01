@@ -594,6 +594,8 @@ for lab in ("Rename", "Skip / include", "Move up", "Move down", "Merge into prev
             "Find chapters again", "Edit contents..."):
     try:
         b = button(lab)
+        app._focus_into_view(b)                     # (scrolled into view: a Mac doesn't map what is scrolled away)
+        pump(0.1)
         check(b.winfo_ismapped(), f"the button {lab!r} is on the step")
     except LookupError:
         check(False, f"the button {lab!r} is on the step")

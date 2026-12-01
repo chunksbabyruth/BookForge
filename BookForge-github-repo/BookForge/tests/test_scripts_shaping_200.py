@@ -174,8 +174,10 @@ for name, lang, sentence in RTL:
     if readable < 0.6 * letters:
         # (some fonts - Geeza Pro on a Mac - draw these letters with shapes that have no letter code, so the PDF's
         # text gives back only some of them and their order can't be read back from it)
-        skip(f"{name}: the bidi order can't be read back from this PDF - its font gives back {readable} of the "
-             f"{letters} letters as text ({got[0][:30]}...)")
+        fonts = sorted({f.strip() for m in logs if "so they were drawn with:" in m
+                        for f in m.split(":", 1)[1].split(",")})
+        skip(f"{name}: the bidi order can't be read back from this PDF - its font ({', '.join(fonts)}) gives back "
+             f"{readable} of the {letters} letters as text ({got[0][:30]}...)")
     else:
         check(same(words(got[0]), words(want[0])), f"{name}: a right-to-left sentence with a number and a Latin "
                                                     f"word is drawn in bidi order ({got[0][:40]}...)")

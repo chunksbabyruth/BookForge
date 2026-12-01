@@ -39,6 +39,7 @@ import pypdf                                                          # noqa: E4
 import pypdfium2 as pdfium                                            # noqa: E402
 from reportlab.platypus import Paragraph                              # noqa: E402
 
+import _tkinter                                                       # noqa: E402
 import bf_build                                                       # noqa: E402
 import bf_pdf                                                         # noqa: E402
 from bf_build import build_preview, run_build, Cancelled, Progress    # noqa: E402
@@ -508,16 +509,24 @@ if have_display:
         return _conf(*a, **k)
     app.status.configure = conf
 
+    def tick():
+        """The window's waiting events, one at a time, for a moment at most. (Tk's update() handles events until
+        none is left - on a Mac, while a job animates the progress bar, that can last until the job has finished,
+        so the test couldn't look at the window while BookForge works.)"""
+        n = 0
+        while n < 500 and app.tk.dooneevent(_tkinter.ALL_EVENTS | _tkinter.DONT_WAIT):
+            n += 1
+
     def pump(sec=0.2):
         end = time.time() + sec
         while time.time() < end:
-            app.update()
+            tick()
             time.sleep(0.01)
 
     def idle(sec=300):
         end = time.time() + sec
         while time.time() < end:
-            app.update()
+            tick()
             if not app.busy:
                 return True
             time.sleep(0.02)
@@ -526,7 +535,7 @@ if have_display:
     def until(cond, sec=120):
         end = time.time() + sec
         while time.time() < end:
-            app.update()
+            tick()
             if cond():
                 return True
             time.sleep(0.02)
