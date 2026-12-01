@@ -1,0 +1,29 @@
+name: macOS screen size experiment (temporary branch)
+on:
+  push:
+    branches: [checks-mac-screen]
+jobs:
+  screen:
+    runs-on: macos-15
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Before
+        run: |
+          python -c "import tkinter as tk; r = tk.Tk(); print('screen', r.winfo_screenwidth(), 'x', r.winfo_screenheight(), 'maxsize', r.maxsize()); r.destroy()"
+          system_profiler SPDisplaysDataType || true
+      - name: displayplacer
+        continue-on-error: true
+        run: |
+          brew install displayplacer
+          displayplacer list | tee list.txt
+          id=$(grep -m1 "Persistent screen id" list.txt | awk '{print $4}')
+          echo "id=$id"
+          for res in 1920x1200 1920x1080 1680x1050 1600x1200 1600x900 1440x900 1280x1024; do
+            if grep -q "res:$res" list.txt; then displayplacer "id:$id res:$res" && echo "set $res" && break; fi
+          done
+          displayplacer list | head -20
+      - name: After
+        run: |
+          python -c "import tkinter as tk; r = tk.Tk(); print('screen', r.winfo_screenwidth(), 'x', r.winfo_screenheight(), 'maxsize', r.maxsize()); r.geometry('1600x1000+0+0'); r.update(); print('geometry after asking 1600x1000:', r.winfo_width(), r.winfo_height()); r.maxsize(4000, 3000); r.geometry('1600x1100+0+0'); r.update(); print('with maxsize 4000x3000, asking 1600x1100:', r.winfo_width(), r.winfo_height()); r.destroy()"
