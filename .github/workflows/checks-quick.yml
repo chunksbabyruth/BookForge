@@ -1,0 +1,74 @@
+name: Quick checks (checks-2.0 branch only)
+
+# Only on the temporary checks-2.0 branch: runs the tests listed in ci_quick.json, one job per test and system,
+# to check fixes on GitHub's Windows and macOS machines quickly. Never part of the release.
+on:
+  push:
+    branches: [checks-2.0]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      os: ${{ steps.p.outputs.os }}
+      tests: ${{ steps.p.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: |
+          echo "os=$(python3 -c 'import json; print(json.dumps(json.load(open("ci_quick.json"))["os"]))')" >> "$GITHUB_OUTPUT"
+          echo "tests=$(python3 -c 'import json; print(json.dumps(json.load(open("ci_quick.json"))["tests"]))')" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.plan.outputs.os) }}
+        test: ${{ fromJSON(needs.plan.outputs.tests) }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: BookForge-github-repo/BookForge
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: BookForge-github-repo/BookForge/requirements.txt
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth fonts-freefont-ttf fonts-wqy-zenhei
+      - name: Dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pdfplumber pytest
+      - name: Screen size before
+        shell: bash
+        run: python -c "import tkinter as tk; r = tk.Tk(); print('screen', r.winfo_screenwidth(), 'x', r.winfo_screenheight(), 'maxsize', r.maxsize()); r.destroy()" || true
+      - name: Larger screen (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        continue-on-error: true
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Get-DisplayResolution
+      - name: Screen size after
+        shell: bash
+        run: python -c "import tkinter as tk; r = tk.Tk(); print('screen', r.winfo_screenwidth(), 'x', r.winfo_screenheight(), 'maxsize', r.maxsize()); r.destroy()" || true
+      - name: Run ${{ matrix.test }}
+        shell: bash
+        run: |
+          export PYTHONPATH="$PWD"
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run -a python "tests/${{ matrix.test }}.py"
+          else
+            python "tests/${{ matrix.test }}.py"
+          fi

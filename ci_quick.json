@@ -1,0 +1,1 @@
+{"os": ["windows-latest"], "tests": ["test_ui_theme", "test_ui_shell", "test_ui_import"]}
