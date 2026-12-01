@@ -69,8 +69,8 @@ ZH = ("# 第一章\n\n那是四月里一个寒冷的日子，装订工人正在�
       "# 第二章\n\n早晨下着雨。压书机已经准备好了。\n")
 
 
-def text_pdf(md, lang="en"):
-    """A book PDF made by BookForge from `md` (pages with text)."""
+def text_pdf(md, lang="en", log=None):
+    """A book PDF made by BookForge from `md` (pages with text); BookForge's log goes to `log` when given."""
     d = tempfile.mkdtemp(dir=TMP)
     p = os.path.join(d, "src.md")
     with open(p, "w", encoding="utf-8") as f:
@@ -79,7 +79,7 @@ def text_pdf(md, lang="en"):
     s.update(open_when_done=False, out_dir=d, source_mode="file", source_path=p, fmt_pdf=True, fmt_impose=False,
              toc=False, title_page=False, page_size="Custom", custom_w=5.5, custom_h=8.5, body_size=12,
              book_language=lang)
-    _f, made, _n = run_build(apply_info(load_book(s), s), s, lambda m: None)
+    _f, made, _n = run_build(apply_info(load_book(s), s), s, log or (lambda m: None))
     return next(m for m in made if m.endswith("Print.pdf"))
 
 
@@ -208,7 +208,13 @@ else:
         if code not in have:
             skip(f"{lang}: Tesseract has no {code} data here")
             continue
-        lb, _s, _l = read(scan_of(text_pdf(md, lang)), pdf_ocr=True, book_language=lang)
+        made_log = []
+        src_pdf = text_pdf(md, lang, made_log.append)
+        if any("aren't in any installed font" in m for m in made_log):
+            skip(f"{lang}: no installed font has these letters here, so the test pages print as boxes (the log "
+                 "says so) and there is nothing to read")
+            continue
+        lb, _s, _l = read(scan_of(src_pdf), pdf_ocr=True, book_language=lang)
         t = " ".join(words(lb))
         check(sample in t, f"{lang}: read with Tesseract's {code} data (“{sample}” in {t[:40]}...)")
         if lang == "zh-Hans":

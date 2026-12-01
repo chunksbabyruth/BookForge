@@ -5,8 +5,12 @@ what is still open. Please report anything else through GitHub Issues.
 
 
 **Still needs a check on Windows or macOS** (the 2.0.0 tests and builds were run on Linux)
-- The whole test suite and the Windows and macOS builds: the GitHub workflows run them on every platform. The
-  tests were checked to print safely on a Windows console, but they have not yet run on real Windows or macOS.
+- The whole test suite and the Windows and macOS builds: the GitHub workflows run them on every platform. Here
+  the tests were also run with only the fonts GitHub's Ubuntu machines have and with Windows' file locking
+  imitated, and they print safely on a Windows console; real Windows and macOS are checked by the workflows.
+- On a computer with no font for Chinese, Japanese, Hindi, Bengali or Shahmukhi, the tests skip the checks that
+  print those letters (BookForge's log then says the letters aren't in any installed font). The Linux workflow
+  installs FreeFont and WenQuanYi Zen Hei, so they are checked there.
 - Find & replace with an emoji in the text: fixed and tested with Tk 8.6 on Linux; the Windows and macOS builds
   have their own Tk.
 - Generate printing files while one of the PDFs is open in a PDF viewer on Windows: BookForge should say the file

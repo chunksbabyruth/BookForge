@@ -55,8 +55,9 @@ def build(**kw):
              fmt_pdf=True, fmt_impose=False, fmt_epub=True, fmt_docx=True, fmt_html=True, fmt_txt=True,
              the_end=True, bookplate="Separate page", toc=True)
     s.update(kw)
-    _f, made, _n = run_build(apply_info(load_book(s), s), s, lambda m: None)
-    out = {}
+    logs = []
+    _f, made, _n = run_build(apply_info(load_book(s), s), s, logs.append)
+    out = {"log": logs}
     for m in made:
         if m.endswith("Print.pdf"):
             with pdfplumber.open(m) as pdf:
@@ -99,7 +100,14 @@ check(bf_core.book_word({}, "THE END") == "THE END" and bf_core.book_word({"book
 mine = build(book_language="ja", toc_title="Table of Things", bookplate_text="Robert's books")
 check("Table of Things" in mine["pdf"] and "Robert's books" in mine["pdf"],
       "a contents heading and a bookplate line you typed are kept as typed")
-check(bf_core.BOOK_WORDS["ja"]["THE END"] in mine["pdf"], "ja: THE END is “完”")
+end_ja = bf_core.BOOK_WORDS["ja"]["THE END"]
+check(all(end_ja in mine[f] for f in ("epub", "docx", "html", "txt")),
+      "ja: THE END is “完” in the e-book, Word file, web page and text file")
+if any("aren't in any installed font" in m and end_ja in m for m in mine["log"]):
+    # (a computer without a font that has Japanese letters - GitHub's Linux machines: BookForge says so in its log)
+    print("SKIP  ja: THE END printed as “完” in the PDF (no installed font has Japanese letters here; the log says so)")
+else:
+    check(end_ja in mine["pdf"], "ja: THE END is “完” in the PDF")
 
 # ---- 4. the interface language doesn't decide the book's words
 bf_i18n.set_language("ru")

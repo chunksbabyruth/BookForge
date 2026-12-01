@@ -97,12 +97,18 @@ jobs:
             throw "No public tests matching tests/test_*.py were found."
           }
 
+          # every test runs; the step fails at the end and names each failure
+          $failed = @()
           foreach ($test in $testFiles) {
             Write-Host "Running $($test.Name)..."
             python $test.FullName
             if ($LASTEXITCODE -ne 0) {
-              throw "Regression test failed: $($test.Name)"
+              Write-Host "::error::Regression test failed: $($test.Name)"
+              $failed += $test.Name
             }
+          }
+          if ($failed.Count -gt 0) {
+            throw "Regression tests failed: $($failed -join ', ')"
           }
 
       - name: Build folder version

@@ -104,9 +104,13 @@ def build(s):
     folder, made, _n = run_build(apply_info(b, s), s, logs.append)
     pdf = next(m for m in made if m.endswith(".pdf") and "mpos" not in os.path.basename(m))
     doc = pdfium.PdfDocument(pdf)
-    images = sum(1 for page in doc for obj in page.get_objects() if obj.type == pdfium.raw.FPDF_PAGEOBJ_IMAGE)
-    text = "\n".join(page.get_textpage().get_text_range() for page in doc)
-    return b, made, logs, images, text, doc
+    try:
+        images = sum(1 for page in doc for obj in page.get_objects() if obj.type == pdfium.raw.FPDF_PAGEOBJ_IMAGE)
+        text = "\n".join(page.get_textpage().get_text_range() for page in doc)
+        pages = len(doc)
+    finally:
+        doc.close()      # (closed: on Windows an open file can't be replaced by the next build into the same folder)
+    return b, made, logs, images, text, pages
 
 
 EMOJI_FONT = os.path.join(TMP, "TestEmoji.ttf")
@@ -203,8 +207,8 @@ try:
     _b, _m, _l, images2, text2, doc2 = build(s)
 finally:
     bf_pdf.LONG_PARA_CHARS = old
-check(len(doc1) == len(doc2) and images1 == images2 and text1 == text2,
-      f"split in pieces or not: the same pages ({len(doc1)}), pictures ({images1}) and text")
+check(doc1 == doc2 and images1 == images2 and text1 == text2,
+      f"split in pieces or not: the same pages ({doc1}), pictures ({images1}) and text")
 
 print(f"\n{len(FAILS)} failure(s)")
 sys.exit(1 if FAILS else 0)

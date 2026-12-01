@@ -47,6 +47,9 @@ for t in tests/test_*.py; do python "$t"; done
   test_typesetting_reliability, test_ui_layout, test_ui_print_export, test_page_numbers_181).
 - Tests that need real books look for your own copies in `tests/inputs/` (never committed; see the README) and
   skip without them.
+- Checks that print Chinese, Japanese, Hindi, Bengali or Shahmukhi skip when no installed font has those letters
+  (BookForge's log says so). The Linux workflow installs `fonts-freefont-ttf` and `fonts-wqy-zenhei` for them.
+- The workflows run every test file even after one fails, then list the failed ones at the end and stop there.
 - `tests/test_ui_freeze.py` fails if an engine module's logic changes. A deliberate engine change has to be
   recorded in `tests/ui_engine_hashes.json` with the reason.
 - `tests/test_ui_*.py` open the real window and compare what it does with records made from BookForge 2.0.0
