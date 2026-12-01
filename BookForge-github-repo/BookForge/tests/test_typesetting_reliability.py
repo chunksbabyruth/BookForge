@@ -547,6 +547,22 @@ if have_display:
     app.var("title").set("Window book")
     pump()
     check(not app.cancel_btn.winfo_ismapped(), "no Cancel button while nothing is being made")
+    real_typeset = bf_build.typeset
+
+    def unhurried(book, s, pdf_path, log, progress=None):
+        """The typesetting, slowed down a little, so the Cancel certainly comes before the pages are finished
+        however fast the computer (GitHub's Windows machines finished first): every page / paragraph event waits
+        10 ms."""
+        if progress is not None:
+            stop = progress.stop
+
+            def slow_stop():
+                time.sleep(0.01)
+                return stop() if stop else False
+            progress.stop = slow_stop
+        return real_typeset(book, s, pdf_path, log, progress)
+
+    bf_build.typeset = unhurried
     app.preview_book()
     pump(0.1)
     check(app.busy and app.cancel_btn.winfo_ismapped(), "Preview book: the Cancel button appears")
@@ -559,6 +575,7 @@ if have_display:
     check("Cancelling" in str(app.status.cget("text")) and str(app.cancel_btn.cget("state")) == "disabled",
           "Cancel: the status line says it is stopping (until it has stopped)")
     check(idle(60) and time.time() - t_cancel < 20, f"the preview stops soon after Cancel ({time.time() - t_cancel:.1f} s)")
+    bf_build.typeset = real_typeset
     pump(0.3)
     check("Preview cancelled" in str(app.status.cget("text")) and not app.cancel_btn.winfo_ismapped() and
           getattr(app, "preview_win", None) is None and str(app.build_btn.cget("state")) == "normal",
@@ -570,10 +587,12 @@ if have_display:
     pw = getattr(app, "preview_win", None)
     check(pw is not None and pw.alive() and "Preview ready" in str(app.status.cget("text")),
           f"... and shows the preview ({app.status.cget('text')})")
+    bf_build.typeset = unhurried
     app.build()
     check(until(lambda: "page " in str(app.status.cget("text")), 120), "Generate printing files: the page is shown")
     app.cancel_job()
     check(idle(60), "the build stops after Cancel")
+    bf_build.typeset = real_typeset
     pump(0.3)
     check("Cancelled" in str(app.status.cget("text")) and not os.listdir(out_dir),
           f"a cancelled build: the output folder is unchanged ({os.listdir(out_dir)}; {app.status.cget('text')})")

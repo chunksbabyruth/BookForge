@@ -56,6 +56,16 @@ RECORD = ARGS[ARGS.index("--record") + 1] if "--record" in ARGS else None
 KEEP = ARGS[ARGS.index("--keep") + 1] if "--keep" in ARGS else None
 sys.path.insert(0, APP_DIR)
 TMP = tempfile.mkdtemp(prefix="bf_layout_")
+TMP_FORMS = sorted({TMP, os.path.realpath(TMP), os.path.abspath(TMP)}, key=len, reverse=True)
+
+
+def at_tmp(t):
+    """The test folder as <TMP>, and its paths with / on every system (the 2.0.0 records were made on Linux)."""
+    for d in TMP_FORMS:
+        t = t.replace(d, "<TMP>")
+    return re.sub(r"<TMP>[^\n\"'|]*", lambda m: m.group(0).replace("\\", "/"), t)
+
+
 os.environ.update(APPDATA=TMP, HOME=TMP, BOOKFORGE_NO_UPDATE_CHECK="1")
 EXPECTED = os.path.join(HERE, "fixtures_ui", "layout_expected_2.0.0.json")
 FAILS = []
@@ -201,6 +211,24 @@ filedialog.asksaveasfilename = lambda *a, **k: CHOSEN[0]
 app = BF.App()
 app._no_save = True
 app.geometry("1500x950+0+0")
+BUILD_LOG = []
+_app_log = app.log
+
+
+def _log(m):
+    BUILD_LOG.append(str(m))
+    _app_log(m)
+
+
+app.log = _log                  # (what Generate says while it makes the files, to see which fonts it drew with)
+FONT_LINE = re.compile(r"(Some characters aren't in the chosen font|Emoji: |Note: \d+ joined emoji|"
+                       r"WARNING: \d+ character\(s\) aren't in any installed font)")
+FONTS = {}
+# The fonts the 2.0.0 record's PDFs drew the characters BookForge's fonts don't have with (BookForge's log lines
+# about fonts for missing characters, for each case), on the computer the record was made on. A computer with other
+# fonts draws those characters differently, so its printed pages can't be compared with the record (see below).
+# Made with: BF_RECORD_PDF_FONTS=OUT.json python tests/test_ui_layout.py
+PDF_FONTS = os.path.join(HERE, "fixtures_ui", "layout_pdf_fonts_2.0.0.json")
 errors = []
 app.report_callback_exception = lambda *a: errors.append("".join(__import__("traceback").format_exception(*a))[-600:])
 LAY = th.tab_index("lay")
@@ -312,8 +340,10 @@ def build():
         app.var(k).set(False)
     app.var("fmt_pdf").set(True)
     app.var("open_when_done").set(False)
+    BUILD_LOG.clear()
     app.build()
     idle()
+    FONTS["last"] = sorted({m for m in BUILD_LOG if FONT_LINE.match(m)})
     pdfs = [os.path.join(d, f) for d, _s, fs in os.walk(out) for f in fs if f.endswith(" - Print.pdf")]
     return pdfs[0] if pdfs else None
 
@@ -349,11 +379,13 @@ def record(name, pdf=True):
     if KEEP and path and name in KEPT:
         os.makedirs(KEEP, exist_ok=True)
         shutil.copy(path, os.path.join(KEEP, f"{name}.pdf"))
-    RESULTS[name] = {"settings": {k: (s.get(k).replace(TMP, "<TMP>") if isinstance(s.get(k), str) else s.get(k))
+    RESULTS[name] = {"settings": {k: (at_tmp(s.get(k)) if isinstance(s.get(k), str) else s.get(k))
                                   for k in KEYS + ("hyph_words",)},
                      "pdf": pdfsig(path) if pdf else None,
-                     "said": [[re.sub(r"out_[A-Za-z0-9_]+", "out_X", x.replace(TMP, "<TMP>")) for x in y]
+                     "said": [[re.sub(r"out_[A-Za-z0-9_]+", "out_X", at_tmp(x)) for x in y]
                               for y in SAID]}
+    if pdf:
+        FONTS[name] = FONTS.pop("last", [])
     SAID.clear()
     print(f"..... {name}: {RESULTS[name]['pdf'] and RESULTS[name]['pdf']['pages']} pages", flush=True)
 
@@ -642,6 +674,11 @@ record("project_reopened")
 reset()
 
 check(not errors, f"no window errors {errors[:2]}")
+FONTS.pop("last", None)
+if os.environ.get("BF_RECORD_PDF_FONTS"):
+    with open(os.environ["BF_RECORD_PDF_FONTS"], "w", encoding="utf-8") as f:
+        json.dump(FONTS, f, ensure_ascii=False, indent=1, sort_keys=True)
+    print(f"recorded the fonts of {len(FONTS)} cases' PDFs in {os.environ['BF_RECORD_PDF_FONTS']}")
 if RECORD:
     json.dump(RESULTS, open(RECORD, "w", encoding="utf-8"), indent=1, ensure_ascii=False, sort_keys=True)
     print(f"recorded {len(RESULTS)} cases to {RECORD}")
@@ -678,10 +715,20 @@ for case in want.values():
                                               "folder weren't changed.\n\n(Details saved")] + y[3:]
                         if y[:2] == ["showerror", "Problem"] and len(y) > 2 else y for y in case["said"]]
 check(set(want) == set(RESULTS), f"the same {len(want)} cases ({sorted(set(want) ^ set(RESULTS))[:4]})")
+WANT_FONTS = json.load(open(PDF_FONTS, encoding="utf-8")) if os.path.exists(PDF_FONTS) else {}
 for name in sorted(want):
     got, exp = RESULTS.get(name, {}), want[name]
     diff = [k for k in exp if got.get(k) != exp[k]]
     p = exp.get("pdf") or {}
+    if "pdf" in diff and name in WANT_FONTS and FONTS.get(name) != WANT_FONTS[name] and p:
+        # other fonts for the characters BookForge's fonts don't have: the PDF made with the same page size is
+        # checked, its text and drawing aren't compared
+        check(bool(got.get("pdf")) and got["pdf"].get("sizes") == p["sizes"],
+              f"{name}: the Print PDF is made, with the same page size as 2.0.0's")
+        print(f"SKIP  {name}: the printed pages aren't compared with 2.0.0's - this computer draws the characters "
+              f"BookForge's fonts don't have with other fonts than the computer the record was made on (here: "
+              f"{'; '.join(FONTS.get(name) or ['none needed'])[:200]})", flush=True)
+        diff.remove("pdf")
     check(not diff, f"{name}: the same as 2.0.0 ({p.get('pages', '-')} pages" +
           (f", {p['sizes'][0][0]:g} x {p['sizes'][0][1]:g} pt" if p.get("sizes") else "") + ")" +
           ("" if not diff else " | DIFFERENT: " + "; ".join(f"{k}: {str(got.get(k))[:300]} != {str(exp[k])[:300]}"
@@ -726,7 +773,9 @@ def inventory():
                     if ch is not None and ch.to_val:
                         vals = [ch.to_val.get(v, v) for v in vals]
                     if key in (None, "font_family", "heading_font", "dropcap_font"):
-                        fixed = [c for c in vals if c.startswith(("Same as", "Times", "Helvetica", "Courier"))]
+                        # (the built-in fonts; Windows and macOS also have installed fonts named Times New Roman,
+                        # Courier New... - those go with the other fonts)
+                        fixed = [c for c in vals if c.startswith("Same as") or c.endswith("(built-in)")]
                         vals = fixed + (["<fonts>"] if len(vals) > len(fixed) else [])
                     rec["choices"] = vals
                 if cls == "TSpinbox":

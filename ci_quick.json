@@ -1,1 +1,4 @@
-{"os": ["windows-latest"], "tests": ["test_ui_theme", "test_ui_shell", "test_ui_import"]}
+{"os": ["windows-latest", "macos-15", "ubuntu-24.04"],
+ "tests": ["test_open_while_busy_200", "test_scripts_shaping_200", "test_typesetting_reliability", "test_ui_book_editor",
+           "test_ui_chapters", "test_ui_guidance", "test_ui_import", "test_ui_info", "test_ui_kit", "test_ui_layout",
+           "test_ui_print_export", "test_ui_shell", "test_ui_structure", "test_ui_theme"]}

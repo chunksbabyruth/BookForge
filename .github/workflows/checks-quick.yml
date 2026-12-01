@@ -53,6 +53,10 @@ jobs:
       - name: Screen size before
         shell: bash
         run: python -c "import tkinter as tk; r = tk.Tk(); print('screen', r.winfo_screenwidth(), 'x', r.winfo_screenheight(), 'maxsize', r.maxsize()); r.destroy()" || true
+      - name: Display (macOS)
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        run: system_profiler SPDisplaysDataType | grep -i -E "resolution|display|ui looks" || true
       - name: Larger screen (Windows)
         if: runner.os == 'Windows'
         shell: powershell

@@ -82,6 +82,14 @@ jobs:
           python -c "import pypdfium2; print('pypdfium2 preview engine installed')"
           if ($LASTEXITCODE -ne 0) { throw "pypdfium2 is not available to the build." }
 
+      - name: Use a larger screen for the window tests
+        # GitHub's Windows machines start at 1024 x 768; the window tests open BookForge at up to 1920 x 1080 (and
+        # Windows keeps a window within the screen)
+        shell: powershell
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          python -c "import tkinter as tk; r = tk.Tk(); print('screen', r.winfo_screenwidth(), 'x', r.winfo_screenheight()); r.destroy()"
+
       - name: Run public regression scripts
         shell: pwsh
         run: |

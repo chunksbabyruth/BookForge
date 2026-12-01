@@ -151,11 +151,15 @@ for name, lang, sentence in RTL:
             get_display("English words around " + sentence.split()[1] + " " + sentence.split()[2] + " in the middle,",
                         base_dir="L")]
 
+    # (a font may draw two letters with the same joined shape - Arabic yeh and Farsi yeh, heh and heh doachashmee,
+    # kaf and keheh - and the PDF then names that shape by either letter: Windows' fonts do. They count as one.)
+    SAME_SHAPE = str.maketrans({"\u06cc": "\u064a", "\u06be": "\u0647", "\u06c1": "\u0647", "\u06a9": "\u0643"})
+
     def words(t):
         # (a joined letter's shape can start a little left of its neighbour's, and a shape with no Unicode letter
         # of its own - a ligature - has a private code: the letters of a word are compared as a set, without those)
-        return [frozenset(c for c in w if not "\ue000" <= c <= "\uf8ff") if not w.isascii() else w
-                for w in t.split() if w]
+        return [frozenset(c for c in w.translate(SAME_SHAPE) if not "\ue000" <= c <= "\uf8ff")
+                if not w.isascii() else w for w in t.split() if w]
 
     def same(a, b):
         return len(a) == len(b) and all(x == y if isinstance(x, str) else (isinstance(y, frozenset) and x <= y)
