@@ -1,0 +1,1125 @@
+"""The page designer (BookForge 2.2.0): lay out the title page or the contents page freely - text boxes, pictures,
+lines, boxes and (contents) the list of entries or single entries - on a picture of the real page.
+
+The page shown is drawn by the same code that prints it (bf_design.page_image), so what you see is what prints.
+Drag a box to move it, drag its handles to resize it, or type exact values on the right. The window works on a copy:
+Done gives it to the book (App.set_design), Cancel leaves the book as it was.
+
+    App.design_page("title" | "contents")   opens it (one designer at a time)
+"""
+import os
+import tkinter as tk
+from tkinter import colorchooser, filedialog, messagebox, ttk
+
+from reportlab.lib.units import inch
+
+import bf_core
+import bf_design as bd
+import bf_theme as th
+import bf_ui_shell as shell
+from bf_i18n import N_, T
+
+HANDLES = ("nw", "n", "ne", "e", "se", "s", "sw", "w")
+KIND_NAMES = {"text": N_("Text"), "picture": N_("Picture"), "line": N_("Line"), "box": N_("Box"),
+              "list": N_("Contents list"), "entry": N_("Contents entry")}
+ALIGN_NAMES = [("left", N_("Left")), ("center", N_("Centre")), ("right", N_("Right")), ("justify", N_("Justified"))]
+VALIGN_NAMES = [("top", N_("Top")), ("middle", N_("Middle")), ("bottom", N_("Bottom"))]
+FIT_NAMES = [("fit", N_("Fit inside the box")), ("fill", N_("Fill the box (cropped)")),
+             ("stretch", N_("Stretch to the box"))]
+LEADER_NAMES = [("dots", N_("Dots")), ("line", N_("Line")), ("none", N_("None")), ("char", N_("My own character"))]
+NUMBER_NAMES = [("right", N_("At the right edge")), ("after", N_("After the words")), ("none", N_("No numbers"))]
+SHOW_NAMES = [("both", N_("Words and page number")), ("text", N_("Words only")), ("number", N_("Page number only"))]
+OVERFLOW_NAMES = [("continue", N_("Continue on another page with this design")),
+                  ("shrink", N_("Make the type smaller to fit"))]
+TITLES = {"title": (N_("Design the title page"),
+                    N_("Lay out the title page as you like: text, pictures, lines and boxes anywhere on the page. "
+                       "Drag to move, drag the handles to resize, or type exact values on the right. The page "
+                       "shown is drawn exactly as it prints.")),
+          "contents": (N_("Design the contents page"),
+                       N_("Lay out the contents page as you like: its list of entries (with their page numbers), "
+                          "single entries, text, pictures, lines and boxes anywhere on the page. The page numbers "
+                          "come from the last preview; the book always prints the right ones."))}
+UNDO_MAX = 80
+
+
+class PageDesigner:
+    def __init__(self, app, key):
+        self.app, self.key = app, key
+        self.s = shell.scaling(app)
+        st = app.collect()
+        self.settings = st
+        pw, ph = bf_core.page_size_inches(st)
+        self.W, self.H = pw * inch, ph * inch
+        self.margins = tuple(bd.num(st.get(k), 0, 6, 0.75) * inch
+                             for k in ("margin_inner", "margin_outer", "margin_top", "margin_bottom"))
+        cur = bd.get(app.book, key)
+        self.orig = bd.clone(cur)
+        self.design = bd.clone(cur)
+        if not self.design["items"] and not self.design.get("bg"):
+            self.design = bd.from_automatic(key, app.book, st, self.W, self.H)
+        self.design["use"] = True
+        self.undo_stack, self.redo_stack = [], []
+        self.sel = None
+        self.page_i = 0
+        self._edit_key = None
+        self._render_job = None
+        self._drag = None
+        self.photo = None
+        self.fonts = self._fonts()
+        self.entries = bd.entries_for(app.book, st) if key == "contents" else []
+        # the page numbers of the last preview (the window keeps them: the preview typesets a copy of the book)
+        self.labels = dict(getattr(app, "toc_labels", None) or getattr(app.book, "_toc_labels", {}) or {})
+        self.win = tk.Toplevel(app)
+        self.win.title(T(TITLES[key][0]))
+        self.win.transient(app)
+        self.win.protocol("WM_DELETE_WINDOW", self.cancel)
+        self.build()
+        self.fit_screen()
+        self.render()
+
+    # ------------------------------------------------------------ state
+    def alive(self):
+        try:
+            return bool(self.win.winfo_exists())
+        except tk.TclError:
+            return False
+
+    def _fonts(self):
+        import bf_pdf
+        try:
+            body, head, _d = bf_pdf.font_roles(self.settings, lambda m: None)
+        except Exception:
+            body = head = bd.BUILTIN_FONTS
+        return bd.Fonts(self.settings, body, head)
+
+    def fields(self):
+        """Book Details' words over the source's, as the book is made (bf_core.apply_info)."""
+        f = bd.fields_of(self.app.book)
+        for k in bd.FIELDS:
+            v = (self.settings.get(k) or "").strip()
+            if v:
+                f[k] = v
+        return f
+
+    def ctx(self):
+        c = {"fonts": self.fonts, "fields": self.fields(), "log": lambda m: None,
+             "entries": self.entries, "labels": self.labels}
+        c["layout"] = bd.layouts(self.design, self.entries, self.W, self.H, self.fonts)
+        return c
+
+    def item(self, ident=None):
+        ident = self.sel if ident is None else ident
+        return next((it for it in self.design["items"] if it.get("id") == ident), None)
+
+    def changed(self):
+        return self.design != self.orig
+
+    def snapshot(self):
+        self.undo_stack.append(bd.clone(self.design))
+        del self.undo_stack[:-UNDO_MAX]
+        self.redo_stack.clear()
+
+    def _before_edit(self, key):
+        """One undo step per field typed into (not one per key pressed)."""
+        k = (self.sel, key)
+        if self._edit_key != k:
+            self.snapshot()
+            self._edit_key = k
+
+    def undo(self, _e=None):
+        if not self.undo_stack:
+            return "break"
+        self.redo_stack.append(bd.clone(self.design))
+        self.design = self.undo_stack.pop()
+        self._after_history()
+        return "break"
+
+    def redo(self, _e=None):
+        if not self.redo_stack:
+            return "break"
+        self.undo_stack.append(bd.clone(self.design))
+        self.design = self.redo_stack.pop()
+        self._after_history()
+        return "break"
+
+    def _after_history(self):
+        self._edit_key = None
+        if self.item() is None:
+            self.sel = None
+        self.use_var.set(bool(self.design.get("use")))
+        self.show_props()
+        self.render()
+
+    # ------------------------------------------------------------ building the window
+    def build(self):
+        C, s, app = th.C, self.s, self.app
+        for w in list(self.win.winfo_children()):
+            w.destroy()
+        self.win.configure(background=C["bg.surface"])
+        self.win.title(T(TITLES[self.key][0]))
+        app._dialog_head(self.win, TITLES[self.key][0], TITLES[self.key][1])
+        small = shell.button_style(app, "secondary", C["bg.surface"], small=True)
+
+        bar = tk.Frame(self.win, background=C["bg.surface"])
+        bar.pack(fill="x", padx=int(16 * s), pady=(int(2 * s), int(8 * s)))
+        adds = [("Add text", self.add_text), ("Add picture...", self.add_picture), ("Add line", self.add_line),
+                ("Add box", self.add_box)]
+        if self.key == "contents":
+            adds += [("Add contents list", self.add_list), ("Add one entry...", self.add_entry_menu)]
+        for text, cmd in adds:
+            b = ttk.Button(bar, text=text, style=small, command=cmd)
+            b.pack(side="left", padx=(0, int(6 * s)))
+            if cmd == self.add_entry_menu:
+                self.entry_btn = b
+        tk.Frame(bar, width=int(14 * s), background=C["bg.surface"]).pack(side="left")
+        self.undo_btn = ttk.Button(bar, text="Undo", style=small, command=self.undo)
+        self.undo_btn.pack(side="left", padx=(0, int(6 * s)))
+        self.redo_btn = ttk.Button(bar, text="Redo", style=small, command=self.redo)
+        self.redo_btn.pack(side="left", padx=(0, int(6 * s)))
+
+        foot = tk.Frame(self.win, background=C["bg.surface"])
+        foot.pack(side="bottom", fill="x", padx=int(16 * s), pady=int(12 * s))
+        self.use_var = tk.BooleanVar(value=bool(self.design.get("use")))
+        ttk.Checkbutton(foot, text=("Print this design instead of the automatic title page" if self.key == "title" else
+                                    "Print this design instead of the automatic contents page"),
+                        variable=self.use_var, style=app.S("Card.TCheckbutton"), command=self._use_changed).pack(
+            side="left")
+        ttk.Button(foot, text="Done", style=shell.button_style(app, "primary", C["bg.surface"]),
+                   command=self.done).pack(side="right")
+        ttk.Button(foot, text="Cancel", style=shell.button_style(app, "secondary", C["bg.surface"]),
+                   command=self.cancel).pack(side="right", padx=(0, int(8 * s)))
+
+        body = tk.Frame(self.win, background=C["bg.surface"])
+        body.pack(fill="both", expand=True, padx=int(16 * s))
+        body.columnconfigure(1, weight=1)
+        body.rowconfigure(0, weight=1)
+        left = tk.Frame(body, background=C["bg.surface"])
+        left.grid(row=0, column=0, sticky="nw")
+        sh = self.app.winfo_screenheight()
+        room = max(int(320 * s), min(int(760 * s), sh - int(390 * s)))
+        self.k = room / self.H                              # pixels per point on the canvas
+        self.pad = int(14 * s)
+        self.pw_px, self.ph_px = int(round(self.W * self.k)), int(round(self.H * self.k))
+        self.cv = tk.Canvas(left, width=self.pw_px + 2 * self.pad, height=self.ph_px + 2 * self.pad,
+                            background=C["bg.app"], highlightthickness=1, highlightbackground=C["border.card"],
+                            takefocus=1, cursor="arrow")
+        self.cv.pack()
+        self.cv.create_rectangle(self.pad + 3, self.pad + 3, self.pad + self.pw_px + 3, self.pad + self.ph_px + 3,
+                                 fill="#000000", outline="", stipple="gray25")
+        self.img_item = self.cv.create_image(self.pad, self.pad, anchor="nw")
+        pager = tk.Frame(left, background=C["bg.surface"])
+        pager.pack(fill="x", pady=(int(6 * s), 0))
+        self.prev_btn = ttk.Button(pager, text="‹", width=3, style=small, command=lambda: self.go_page(-1))
+        self.prev_btn.pack(side="left")
+        self.page_lab = tk.Label(pager, background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11))
+        self.page_lab.pack(side="left", padx=int(8 * s))
+        self.next_btn = ttk.Button(pager, text="›", width=3, style=small, command=lambda: self.go_page(1))
+        self.next_btn.pack(side="left")
+        self.msg = tk.Label(left, background=C["bg.surface"], foreground=C["text.warm"], font=shell.ui(11),
+                            anchor="nw", justify="left", wraplength=self.pw_px + 2 * self.pad, height=3)
+        self.msg.pack(fill="x", pady=(int(4 * s), 0))
+
+        self.props = shell.ScrollColumn(body, bg=C["bg.surface"])
+        self.props.grid(row=0, column=1, sticky="nsew", padx=(int(16 * s), 0))
+        self.props.canvas.configure(width=int(340 * s), height=self.ph_px + 2 * self.pad)
+
+        cv = self.cv
+        cv.bind("<Button-1>", self._press)
+        cv.bind("<B1-Motion>", self._motion)
+        cv.bind("<ButtonRelease-1>", self._release)
+        cv.bind("<Double-Button-1>", self._double)
+        cv.bind("<Motion>", self._hover)
+        for keys, d in (("<Left>", (-1, 0)), ("<Right>", (1, 0)), ("<Up>", (0, -1)), ("<Down>", (0, 1))):
+            cv.bind(keys, lambda e, d=d: self.nudge(d, 1))
+            cv.bind("<Shift-" + keys[1:], lambda e, d=d: self.nudge(d, 10))
+        for seq in ("<Delete>", "<BackSpace>"):
+            cv.bind(seq, lambda e: self.delete_item())
+        cv.bind("<Escape>", lambda e: self.select(None))
+        for w in (self.win,):
+            w.bind("<Control-z>", self.undo)
+            w.bind("<Control-Z>", self.redo)
+            w.bind("<Control-y>", self.redo)
+            w.bind("<Control-d>", lambda e: (self.duplicate(), "break")[1])
+        self.show_props()
+
+    def fit_screen(self):
+        app, win = self.app, self.win
+        sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+        win.update_idletasks()
+        want_w = self.pw_px + 2 * self.pad + int((340 + 3 * 16 + 30) * self.s)   # (the page, the panel, the gaps)
+        w, h = min(max(want_w, int(760 * self.s)), sw - 16), min(win.winfo_reqheight(), sh - 60)
+        x = max(0, min(app.winfo_rootx() + int(30 * self.s), sw - w - 8))
+        y = max(0, min(app.winfo_rooty() + int(20 * self.s), sh - h - 52))
+        try:
+            win.geometry(f"{w}x{h}+{x}+{y}")
+            win.minsize(min(w, int(760 * self.s)), min(h, int(520 * self.s)))
+        except tk.TclError:
+            pass
+
+    def set_labels(self, labels):
+        """A preview was made: its page numbers in the contents list."""
+        labels = dict(labels or {})
+        if self.alive() and labels != self.labels:
+            self.labels = labels
+            self.render_soon()
+            self.update_msg()
+
+    def refresh(self):
+        """Draw the window again (the main window's colours or language changed), keeping the design and choice."""
+        if self.alive():
+            self.build()
+            self.render()
+
+    # ------------------------------------------------------------ the page picture
+    def render_soon(self, delay=120):
+        if self._render_job:
+            try:
+                self.win.after_cancel(self._render_job)
+            except tk.TclError:
+                pass
+        try:
+            self._render_job = self.win.after(delay, self.render)
+        except tk.TclError:
+            self._render_job = None
+
+    def pages(self):
+        return max([1] + [len(p) for _k, p in bd.layouts(self.design, self.entries, self.W, self.H,
+                                                          self.fonts).values()])
+
+    def render(self):
+        self._render_job = None
+        if not self.alive():
+            return
+        n = self.pages()
+        self.page_i = max(0, min(self.page_i, n - 1))
+        try:
+            from PIL import ImageTk
+            img = bd.page_image(self.design, self.W, self.H, self.ctx(), self.ph_px, self.page_i)
+            if img.size != (self.pw_px, self.ph_px):
+                img = img.resize((self.pw_px, self.ph_px))
+            self.photo = ImageTk.PhotoImage(img)
+            self.cv.itemconfigure(self.img_item, image=self.photo)
+        except Exception as e:
+            self.msg.configure(text=T("The page couldn't be drawn ({0}).").format(type(e).__name__))
+        self.page_lab.configure(text=T("Page {0} of {1}").format(self.page_i + 1, n))
+        for b, on in ((self.prev_btn, self.page_i > 0), (self.next_btn, self.page_i < n - 1)):
+            b.state(["!disabled"] if on else ["disabled"])
+        self.undo_btn.state(["!disabled"] if self.undo_stack else ["disabled"])
+        self.redo_btn.state(["!disabled"] if self.redo_stack else ["disabled"])
+        self.draw_overlay()
+        self.update_msg()
+
+    def go_page(self, d):
+        self.page_i += d
+        self.render()
+
+    def update_msg(self):
+        notes = []
+        it = self.item()
+        if it is not None and it.get("kind") == "text":
+            need, have = bd.text_height(it, self.W, self.H, self.fonts, self.fields())
+            if need > have + 1:
+                notes.append(T("The words are taller than their box: make the box taller or the type smaller."))
+        if it is not None and it.get("kind") == "entry" and not any(e.get("uid") == it.get("uid") for e in self.entries):
+            notes.append(T("This entry isn't in the contents any more (left out or removed), so it isn't printed."))
+        if self.key == "contents":
+            for k, pages in bd.layouts(self.design, self.entries, self.W, self.H, self.fonts).values():
+                if k < 0.999:
+                    notes.append(T("The list's type is made {0} % smaller so it fits its box.").format(
+                        round((1 - k) * 100)))
+                elif len(pages) > 1:
+                    notes.append(T("The list continues on {0} pages with this design.").format(len(pages)))
+            if not self.labels:
+                notes.append(T("Page numbers show after the first preview (Preview book); the book always prints "
+                               "the right ones."))
+        if not self.use_var.get():
+            notes.append(T("Not used now: the automatic page is printed. Tick the box below to print this design."))
+        self.msg.configure(text="  ".join(notes))
+
+    # ------------------------------------------------------------ the boxes over the page
+    def to_px(self, fx, fy):
+        return self.pad + fx * self.pw_px, self.pad + fy * self.ph_px
+
+    def to_frac(self, px, py):
+        return (px - self.pad) / max(1, self.pw_px), (py - self.pad) / max(1, self.ph_px)
+
+    def shown_items(self):
+        return [it for it in self.design["items"] if not (self.page_i and it.get("first_only"))]
+
+    def draw_overlay(self):
+        C, cv = th.C, self.cv
+        cv.delete("ov")
+        mi, mo, mt, mb = self.margins
+        x0, y0 = self.to_px(mi / self.W, mt / self.H)
+        x1, y1 = self.to_px(1 - mo / self.W, 1 - mb / self.H)
+        cv.create_rectangle(x0, y0, x1, y1, outline="#8FA3B8", dash=(1, 4), tags="ov")
+        for it in self.shown_items():
+            a, b, c, d = self.item_px(it)
+            if it.get("id") == self.sel:
+                continue
+            if it.get("kind") == "line":
+                cv.create_line(a, b, c, d, fill="#5FB0C8", dash=(3, 3), tags="ov")
+            else:
+                cv.create_rectangle(min(a, c), min(b, d), max(a, c), max(b, d), outline="#5FB0C8", dash=(3, 3),
+                                    tags="ov")
+        it = self.item()
+        if it is None or (self.page_i and it.get("first_only")):
+            return
+        acc = C["accent.primary"]
+        a, b, c, d = self.item_px(it)
+        hs = max(4, int(4 * self.s))
+        if it.get("kind") == "line":
+            cv.create_line(a, b, c, d, fill=acc, width=2, tags="ov")
+            for hx, hy in ((a, b), (c, d)):
+                cv.create_rectangle(hx - hs, hy - hs, hx + hs, hy + hs, fill="#FFFFFF", outline=acc, tags="ov")
+            return
+        l, t, r, btm = min(a, c), min(b, d), max(a, c), max(b, d)
+        cv.create_rectangle(l, t, r, btm, outline="#FFFFFF", width=3, tags="ov")
+        cv.create_rectangle(l, t, r, btm, outline=acc, width=2, tags="ov")
+        for name, (hx, hy) in self.handle_points(l, t, r, btm).items():
+            cv.create_rectangle(hx - hs, hy - hs, hx + hs, hy + hs, fill="#FFFFFF", outline=acc, tags="ov")
+
+    @staticmethod
+    def handle_points(l, t, r, b):
+        mx, my = (l + r) / 2, (t + b) / 2
+        return {"nw": (l, t), "n": (mx, t), "ne": (r, t), "e": (r, my), "se": (r, b), "s": (mx, b), "sw": (l, b),
+                "w": (l, my)}
+
+    def item_px(self, it):
+        x, y = bd.num(it.get("x"), -1, 2, 0), bd.num(it.get("y"), -1, 2, 0)
+        w, h = bd.num(it.get("w"), -2, 3, 0), bd.num(it.get("h"), -2, 3, 0)
+        a, b = self.to_px(x, y)
+        c, d = self.to_px(x + w, y + h)
+        return a, b, c, d
+
+    def hit(self, px, py):
+        """(item id, handle name or None) under a point: the chosen item's handles first, then the top item."""
+        hs = max(6, int(7 * self.s))
+        it = self.item()
+        if it is not None and not (self.page_i and it.get("first_only")):
+            a, b, c, d = self.item_px(it)
+            if it.get("kind") == "line":
+                pts = {"start": (a, b), "end": (c, d)}
+            else:
+                pts = self.handle_points(min(a, c), min(b, d), max(a, c), max(b, d))
+            for name, (hx, hy) in pts.items():
+                if abs(px - hx) <= hs and abs(py - hy) <= hs:
+                    return it["id"], name
+        for it in reversed(self.shown_items()):
+            a, b, c, d = self.item_px(it)
+            if it.get("kind") == "line":
+                if _near_segment(px, py, a, b, c, d) <= hs:
+                    return it["id"], None
+            elif min(a, c) - 2 <= px <= max(a, c) + 2 and min(b, d) - 2 <= py <= max(b, d) + 2:
+                return it["id"], None
+        return None, None
+
+    # ------------------------------------------------------------ mouse and keys
+    def _hover(self, e):
+        _i, handle = self.hit(e.x, e.y)
+        cursor = {"n": "sb_v_double_arrow", "s": "sb_v_double_arrow", "e": "sb_h_double_arrow",
+                  "w": "sb_h_double_arrow", "nw": "sizing", "se": "sizing", "ne": "sizing", "sw": "sizing",
+                  "start": "crosshair", "end": "crosshair"}.get(handle, "fleur" if _i else "arrow")
+        try:
+            self.cv.configure(cursor=cursor)
+        except tk.TclError:
+            pass
+
+    def _press(self, e):
+        self.cv.focus_set()
+        ident, handle = self.hit(e.x, e.y)
+        if ident != self.sel:
+            self.select(ident)
+        if ident is None:
+            self._drag = None
+            return
+        it = self.item()
+        self._drag = {"handle": handle, "x0": e.x, "y0": e.y, "geom": tuple(bd.num(it.get(k), -2, 3, 0)
+                                                                            for k in ("x", "y", "w", "h")),
+                      "before": bd.clone(self.design), "moved": False}
+
+    def _motion(self, e):
+        dr = self._drag
+        it = self.item()
+        if not dr or it is None:
+            return
+        dx, dy = (e.x - dr["x0"]) / max(1, self.pw_px), (e.y - dr["y0"]) / max(1, self.ph_px)
+        if not dr["moved"] and abs(e.x - dr["x0"]) + abs(e.y - dr["y0"]) < 3:
+            return
+        dr["moved"] = True
+        x, y, w, h = dr["geom"]
+        hd = dr["handle"]
+        if hd is None:
+            x, y = x + dx, y + dy
+            x, y = self.snap_move(it, x, y, w, h)
+        elif hd == "start":
+            x, y, w, h = x + dx, y + dy, w - dx, h - dy
+        elif hd == "end":
+            w, h = w + dx, h + dy
+        else:
+            if "w" in hd:
+                x, w = x + dx, w - dx
+            if "e" in hd:
+                w = w + dx
+            if "n" in hd:
+                y, h = y + dy, h - dy
+            if "s" in hd:
+                h = h + dy
+            mn = 4 / max(1, self.pw_px)
+            if w < mn:
+                if "w" in hd:
+                    x -= mn - w
+                w = mn
+            if h < mn and it.get("kind") != "line":
+                if "n" in hd:
+                    y -= mn - h
+                h = mn
+        it.update(x=round(x, 5), y=round(y, 5), w=round(w, 5), h=round(h, 5))
+        self.draw_overlay()
+        self._geom_fields()
+
+    def _release(self, _e):
+        dr = self._drag
+        self._drag = None
+        self.cv.delete("guide")
+        if dr and dr["moved"]:
+            self.undo_stack.append(dr["before"])
+            del self.undo_stack[:-UNDO_MAX]
+            self.redo_stack.clear()
+            self._edit_key = None
+            self.render()
+
+    def snap_move(self, it, x, y, w, h):
+        """Moving: the box's edges and middle snap to the page's middle, edges and margins (a line shows which)."""
+        self.cv.delete("guide")
+        mi, mo, mt, mb = self.margins
+        gx = [0.0, mi / self.W, 0.5, 1 - mo / self.W, 1.0]
+        gy = [0.0, mt / self.H, 0.5, 1 - mb / self.H, 1.0]
+        tol_x, tol_y = 6 / max(1, self.pw_px), 6 / max(1, self.ph_px)
+        best = None
+        for off in (0.0, w / 2, w):
+            for g in gx:
+                d = g - (x + off)
+                if abs(d) <= tol_x and (best is None or abs(d) < abs(best[0])):
+                    best = (d, g)
+        if best:
+            x += best[0]
+            px, _ = self.to_px(best[1], 0)
+            self.cv.create_line(px, self.pad, px, self.pad + self.ph_px, fill=th.C["accent.primary"], dash=(4, 2),
+                                tags=("guide", "ov"))
+        best = None
+        for off in (0.0, h / 2, h):
+            for g in gy:
+                d = g - (y + off)
+                if abs(d) <= tol_y and (best is None or abs(d) < abs(best[0])):
+                    best = (d, g)
+        if best:
+            y += best[0]
+            _, py = self.to_px(0, best[1])
+            self.cv.create_line(self.pad, py, self.pad + self.pw_px, py, fill=th.C["accent.primary"], dash=(4, 2),
+                                tags=("guide", "ov"))
+        return x, y
+
+    def _double(self, e):
+        ident, _h = self.hit(e.x, e.y)
+        if ident and self.item(ident).get("kind") == "text" and getattr(self, "text_box", None) is not None:
+            self.text_box.focus_set()
+
+    def nudge(self, d, pts):
+        it = self.item()
+        if it is None:
+            return "break"
+        self._before_edit("nudge")
+        it["x"] = round(bd.num(it.get("x"), -2, 3, 0) + d[0] * pts / self.W, 5)
+        it["y"] = round(bd.num(it.get("y"), -2, 3, 0) + d[1] * pts / self.H, 5)
+        self._geom_fields()
+        self.render_soon(60)
+        return "break"
+
+    # ------------------------------------------------------------ choosing and changing items
+    def select(self, ident):
+        self.sel = ident
+        self._edit_key = None
+        self.show_props()
+        self.draw_overlay()
+        self.update_msg()
+
+    def add(self, item):
+        self.snapshot()
+        self.design["items"].append(item)
+        self.select(item["id"])
+        self.render()
+
+    def add_text(self):
+        self.add(bd.new_item("text", text=T("Your text"), x=0.2, y=0.42, w=0.6, h=0.08, size=20.0))
+
+    def add_picture(self):
+        from bf_pictures import PICTURE_FILES, read_picture
+        path = filedialog.askopenfilename(title=T("Add picture"), filetypes=PICTURE_FILES, parent=self.win)
+        if not path:
+            return
+        try:
+            data, name = read_picture(path)
+        except ValueError as e:
+            messagebox.showerror("Add picture", f"That picture can't be used: {e}.", parent=self.win)
+            return
+        self.add(bd.new_item("picture", data=data, name=name or os.path.basename(path), x=0.15, y=0.15, w=0.7,
+                             h=0.45, fit="fit"))
+
+    def add_line(self):
+        self.add(bd.new_item("line", x=0.25, y=0.5, w=0.5, h=0.0))
+
+    def add_box(self):
+        self.add(bd.new_item("box", x=0.15, y=0.15, w=0.7, h=0.7))
+
+    def add_list(self):
+        have = next((it for it in self.design["items"] if it.get("kind") == "list"), None)
+        if have is not None:
+            self.select(have["id"])
+            self.msg.configure(text=T("The page has its contents list already (chosen now)."))
+            return
+        st = self.settings
+        mi, mo, mt, mb = self.margins
+        self.add(bd.new_item("list", x=mi / self.W, y=0.22, w=1 - (mi + mo) / self.W, h=0.78 - mb / self.H,
+                             size=round(bd.num(st.get("body_size"), 6, 40, 11.0) * 0.92, 1)))
+
+    def add_entry_menu(self):
+        if not self.entries:
+            messagebox.showinfo("Add one entry", "The contents has no entries.", parent=self.win)
+            return
+        m = tk.Menu(self.win, tearoff=0)
+        for e in self.entries[:200]:
+            if not e.get("uid"):
+                continue
+            words = (e.get("text") or "")[:60] or T("(no title)")
+            m.add_command(label=("    " * int(e.get("level") or 0)) + words,
+                          command=lambda u=e["uid"]: self.add_entry(u))
+        try:
+            b = self.entry_btn
+            m.tk_popup(b.winfo_rootx(), b.winfo_rooty() + b.winfo_height())
+        finally:
+            m.grab_release()
+
+    def add_entry(self, uid):
+        mi, mo, _mt, _mb = self.margins
+        self.add(bd.new_item("entry", uid=uid, x=mi / self.W, y=0.45, w=1 - (mi + mo) / self.W, h=0.05,
+                             size=round(bd.num(self.settings.get("body_size"), 6, 40, 11.0), 1)))
+
+    def delete_item(self):
+        it = self.item()
+        if it is None:
+            return "break"
+        self.snapshot()
+        self.design["items"] = [x for x in self.design["items"] if x is not it]
+        self.select(None)
+        self.render()
+        return "break"
+
+    def duplicate(self):
+        it = self.item()
+        if it is None:
+            return
+        new = bd.clone(it)
+        new["id"] = bd.new_id()
+        new["x"] = bd.num(new.get("x"), -2, 3, 0) + 0.03
+        new["y"] = bd.num(new.get("y"), -2, 3, 0) + 0.03
+        self.add(new)
+
+    def restack(self, where):
+        it = self.item()
+        if it is None:
+            return
+        items = self.design["items"]
+        i = items.index(it)
+        j = {"front": len(items) - 1, "back": 0, "up": min(len(items) - 1, i + 1), "down": max(0, i - 1)}[where]
+        if i == j:
+            return
+        self.snapshot()
+        items.insert(j, items.pop(i))
+        self.render()
+
+    def start_auto(self):
+        if self.design["items"] and not messagebox.askyesno(
+                "Start from the automatic page", "Replace everything on this page with the automatic page's "
+                "lines, to change from there?", parent=self.win):
+            return
+        self.snapshot()
+        use = self.design.get("use", True)
+        self.design = bd.from_automatic(self.key, self.app.book, self.settings, self.W, self.H)
+        self.design["use"] = use
+        self.select(None)
+        self.render()
+
+    def clear_page(self):
+        if self.design["items"] and not messagebox.askyesno(
+                "Clear the page", "Take everything off this page? (Undo brings it back.)", parent=self.win):
+            return
+        self.snapshot()
+        self.design["items"] = []
+        self.design["bg"] = ""
+        self.select(None)
+        self.render()
+
+    def _use_changed(self):
+        self.snapshot()
+        self.design["use"] = bool(self.use_var.get())
+        self.update_msg()
+
+    # ------------------------------------------------------------ the properties on the right
+    def show_props(self):
+        C, s = th.C, self.s
+        inner = self.props.inner
+        for w in list(inner.winfo_children()):
+            w.destroy()
+        self._keep_vars = []
+        self.text_box = None
+        self.geom_vars = {}
+        it = self.item()
+        box = tk.Frame(inner, background=C["bg.surface"])
+        box.pack(fill="x", expand=True)
+        box.columnconfigure(1, weight=1)
+        self._r = 0
+        if it is None:
+            self._head(box, T("The page"))
+            self._hint(box, T("Click something on the page to change it, or add text, a picture, a line or a box "
+                              "with the buttons above. The dotted line shows the book's margins. Escape (or a "
+                              "click beside the page) comes back here."))
+            self._color(box, "Background colour", None, "bg", allow_none=True)
+            self._hint(box, T("Page size: {0} × {1} in (the book's page size, Page Design).").format(
+                f"{self.W / inch:.2f}", f"{self.H / inch:.2f}"))
+            r = self._row(box, "Start again")
+            small = shell.button_style(self.app, "secondary", C["bg.surface"], small=True)
+            ttk.Button(r, text="Start from the automatic page", style=small, command=self.start_auto).pack(
+                side="left", padx=(0, int(6 * s)))
+            ttk.Button(r, text="Clear the page", style=small, command=self.clear_page).pack(side="left")
+            self._finish(box)
+            return
+        kind = it.get("kind")
+        self._head(box, T(KIND_NAMES.get(kind, kind)))
+        if kind == "text":
+            self._text(box, it)
+            self._font(box, it, "font")
+            self._num(box, it, "Size (pt)", "size", bd.MIN_SIZE, bd.MAX_SIZE, 1)
+            self._bools(box, it, [("Bold", "bold"), ("Italic", "italic")])
+            self._color(box, "Colour", it, "color")
+            self._choice(box, it, "Alignment", "align", ALIGN_NAMES)
+            self._choice(box, it, "Up and down in its box", "valign", VALIGN_NAMES)
+            self._num(box, it, "Line spacing", "spacing", 0.5, 5.0, 0.05)
+        elif kind == "picture":
+            r = self._row(box, "")
+            ttk.Button(r, text="Choose another picture...", style=self.app.S("TButton"),
+                       command=self.replace_picture).pack(side="left")
+            self._hint(box, it.get("name") or "")
+            self._choice(box, it, "How it fits", "fit", FIT_NAMES)
+            r = self._row(box, "")
+            ttk.Button(r, text="Fill the whole page", style=self.app.S("TButton"),
+                       command=self.fill_page).pack(side="left")
+            self._hint(box, T("The whole page, edge to edge: the picture fills it and its edges are trimmed with "
+                              "the page."))
+        elif kind == "line":
+            self._color(box, "Colour", it, "color")
+            self._num(box, it, "Width (pt)", "width", 0.1, 72, 0.25)
+        elif kind == "box":
+            self._color(box, "Outline colour", it, "color", allow_none=True)
+            self._num(box, it, "Outline width (pt)", "width", 0, 72, 0.25)
+            self._color(box, "Fill colour", it, "fill", allow_none=True)
+        elif kind in ("list", "entry"):
+            if kind == "entry":
+                names = [(e["uid"], (e.get("text") or "")[:50] or T("(no title)")) for e in self.entries if e.get("uid")]
+                if not any(u == it.get("uid") for u, _n in names):
+                    names.append((it.get("uid"), T("(not in the contents now)")))
+                self._choice(box, it, "Entry", "uid", names, translate=False)
+                self._choice(box, it, "Shows", "show", SHOW_NAMES)
+            self._font(box, it, "font")
+            self._num(box, it, "Size (pt)", "size", bd.MIN_SIZE, bd.MAX_SIZE, 0.5)
+            self._bools(box, it, [("Bold", "bold"), ("Italic", "italic")] +
+                        ([("Parts in bold", "part_bold")] if kind == "list" else []))
+            self._color(box, "Colour", it, "color")
+            self._num(box, it, "Line spacing", "leading", 0.5, 5.0, 0.05)
+            if kind == "list":
+                self._num(box, it, "Space between entries (pt)", "spacing", 0, 144, 1)
+                self._num(box, it, "Indent for each level (in)", "indent", 0, 4, 0.05)
+            self._choice(box, it, "Page numbers", "numbers", NUMBER_NAMES)
+            self._leader(box, it)
+            self._font(box, it, "num_font", label="Page number font", same=True)
+            self._num(box, it, "Page number size (pt, 0 = the same)", "num_size", 0, bd.MAX_SIZE, 0.5)
+            self._bools(box, it, [("Page numbers in bold", "num_bold")])
+            if kind == "list":
+                self._choice(box, it, "When the list is longer than its box", "overflow", OVERFLOW_NAMES)
+                self._hint(box, T("The entries are the contents' own: Edit contents renames, hides, adds and "
+                                  "numbers them, for this list too."))
+                self._own_look(box, it)
+        self._geom(box, it)
+        if self.key == "contents":
+            self._bools(box, it, [("Only on the first page", "first_only")])
+        r = self._row(box, "")
+        small = shell.button_style(self.app, "secondary", C["bg.surface"], small=True)
+        for text, cmd in (("Duplicate", self.duplicate), ("Delete", self.delete_item)):
+            ttk.Button(r, text=text, style=small, command=cmd).pack(side="left", padx=(0, int(6 * s)))
+        r = self._row(box, "Order")
+        for text, where in (("To front", "front"), ("Forward", "up"), ("Backward", "down"), ("To back", "back")):
+            ttk.Button(r, text=text, style=small, command=lambda w=where: self.restack(w)).pack(
+                side="left", padx=(0, int(4 * s)))
+        self._finish(box)
+
+    def _finish(self, box):
+        self.props._fit()
+
+    # -- rows
+    def _row(self, box, label):
+        C, s = th.C, self.s
+        if label:
+            tk.Label(box, text=T(label), background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11),
+                     anchor="w").grid(row=self._r, column=0, columnspan=2, sticky="w", pady=(int(8 * s), int(2 * s)))
+            self._r += 1
+        f = tk.Frame(box, background=C["bg.surface"])
+        f.grid(row=self._r, column=0, columnspan=2, sticky="we", pady=(0 if label else int(8 * s), 0))
+        self._r += 1
+        return f
+
+    def _head(self, box, text):
+        tk.Label(box, text=text, background=th.C["bg.surface"], foreground=th.C["text.primary"],
+                 font=shell.ui(13, True), anchor="w").grid(row=self._r, column=0, columnspan=2, sticky="w")
+        self._r += 1
+
+    def _hint(self, box, text):
+        if not text:
+            return
+        tk.Label(box, text=text, background=th.C["bg.surface"], foreground=th.C["text.muted"], font=shell.ui(10.5),
+                 anchor="w", justify="left", wraplength=int(320 * self.s)).grid(
+            row=self._r, column=0, columnspan=2, sticky="we", pady=(int(4 * self.s), 0))
+        self._r += 1
+
+    def _set(self, it, key, value, render=True):
+        target = self.design if it is None else it
+        if target.get(key) == value:
+            return
+        self._before_edit(key)
+        target[key] = value
+        if render:
+            self.render_soon()
+
+    def _text(self, box, it):
+        r = self._row(box, "What it says")
+        t = tk.Text(r, height=4, width=30, wrap="word", font=shell.ui(12), relief="flat", padx=6, pady=4,
+                    background=th.C["bg.input"], foreground=th.C["text.primary"],
+                    insertbackground=th.C["text.primary"], highlightthickness=1,
+                    highlightbackground=th.C["border.card"], highlightcolor=th.C["accent.primary"])
+        t.pack(fill="x")
+        t.insert("1.0", it.get("text", ""))
+        t.edit_modified(False)
+
+        def typed(_e=None):
+            if t.edit_modified():
+                t.edit_modified(False)
+                self._set(it, "text", t.get("1.0", "end-1c"))
+        t.bind("<<Modified>>", typed)
+        self.text_box = t
+        r = self._row(box, "")
+        tk.Label(r, text=T("Put in:"), background=th.C["bg.surface"], foreground=th.C["text.muted"],
+                 font=shell.ui(10.5)).pack(side="left", padx=(0, 4))
+        small = shell.button_style(self.app, "ghost", th.C["bg.surface"], small=True)
+        for f in bd.FIELDS:
+            ttk.Button(r, text="{" + f + "}", style=small,
+                       command=lambda f=f: (t.insert("insert", "{" + f + "}"), typed())).pack(side="left")
+        self._hint(box, T("{title}, {subtitle}, {author} and {credit} print the words from Book Details, so the page "
+                          "follows them when they change."))
+
+    def _num(self, box, it, label, key, lo, hi, step):
+        r = self._row(box, label)
+        v = tk.StringVar(value=_fmt(bd.num(it.get(key), lo, hi, lo)))
+        sp = ttk.Spinbox(r, textvariable=v, from_=lo, to=hi, increment=step, width=8, style=self.app.S("TSpinbox"))
+        sp.pack(side="left")
+
+        def typed(*_a):
+            try:
+                x = float(v.get().replace(",", "."))
+            except ValueError:
+                return
+            if lo <= x <= hi:
+                self._set(it, key, x)
+        v.trace_add("write", typed)
+        self._keep_vars.append(v)
+
+    def _bools(self, box, it, pairs):
+        r = self._row(box, "")
+        for label, key in pairs:
+            v = tk.BooleanVar(value=bool(it.get(key)))
+            ttk.Checkbutton(r, text=label, variable=v, style=self.app.S("Card.TCheckbutton"),
+                            command=lambda v=v, k=key: self._set(it, k, bool(v.get()))).pack(
+                side="left", padx=(0, int(12 * self.s)))
+            self._keep_vars.append(v)
+
+    def _choice(self, box, it, label, key, pairs, translate=True):
+        r = self._row(box, label)
+        names = [T(n) if translate else n for _v, n in pairs]
+        cur = next((i for i, (val, _n) in enumerate(pairs) if val == it.get(key)), 0)
+        v = tk.StringVar(value=names[cur] if names else "")
+        cb = ttk.Combobox(r, textvariable=v, values=names, state="readonly", width=34, style=self.app.S("TCombobox"))
+        cb.pack(side="left", fill="x", expand=True)
+
+        def chosen(_e=None):
+            try:
+                val = pairs[names.index(v.get())][0]
+            except ValueError:
+                return
+            self._set(it, key, val)
+            if key in ("uid", "numbers", "show"):
+                self.update_msg()
+        cb.bind("<<ComboboxSelected>>", chosen)
+        self._keep_vars.append(v)
+
+    def _font(self, box, it, key, label="Font", same=False):
+        r = self._row(box, label)
+        own = [("", T("The same as the entries") if same else T("The book's text font"))]
+        if not same:
+            own.append((bd.HEADINGS, T("The book's heading font")))
+        fams = [(f, f) for f in (getattr(self.app, "fonts", None) or [])]
+        pairs = own + fams
+        names = [n for _v, n in pairs]
+        cur = next((i for i, (val, _n) in enumerate(pairs) if val == (it.get(key) or "")), 0)
+        v = tk.StringVar(value=names[cur])
+        cb = ttk.Combobox(r, textvariable=v, values=names, state="readonly", width=34, style=self.app.S("TCombobox"))
+        cb.pack(side="left", fill="x", expand=True)
+
+        def chosen(_e=None):
+            try:
+                val = pairs[names.index(v.get())][0]
+            except ValueError:
+                return
+            self._set(it, key, val)
+        cb.bind("<<ComboboxSelected>>", chosen)
+        self._keep_vars.append(v)
+
+    def _leader(self, box, it):
+        r = self._row(box, "Between the words and the number")
+        lead = it.get("leader") or "dots"
+        mode = "char" if lead.startswith("char:") else lead
+        names = [T(n) for _v, n in LEADER_NAMES]
+        v = tk.StringVar(value=names[[x for x, _n in LEADER_NAMES].index(mode)] if mode in
+                         [x for x, _n in LEADER_NAMES] else names[0])
+        cb = ttk.Combobox(r, textvariable=v, values=names, state="readonly", width=20, style=self.app.S("TCombobox"))
+        cb.pack(side="left")
+        cv = tk.StringVar(value=lead[5:6] if lead.startswith("char:") else "·")
+        ent = ttk.Entry(r, textvariable=cv, width=3, style=self.app.S("TEntry"))
+        ent.pack(side="left", padx=(int(8 * self.s), 0))
+
+        def chosen(*_a):
+            try:
+                val = LEADER_NAMES[names.index(v.get())][0]
+            except ValueError:
+                return
+            if val == "char":
+                ch = (cv.get() or "·")[:1]
+                val = "char:" + ch
+            self._set(it, "leader", val)
+        cb.bind("<<ComboboxSelected>>", chosen)
+        cv.trace_add("write", lambda *_a: chosen() if v.get() == names[3] else None)
+        self._keep_vars.extend([v, cv])
+
+    def _color(self, box, label, it, key, allow_none=False):
+        C, s = th.C, self.s
+        r = self._row(box, label)
+        target = self.design if it is None else it
+        chip = tk.Canvas(r, width=int(28 * s), height=int(24 * s), highlightthickness=1,
+                         highlightbackground=C["border.card"], background=C["bg.surface"], cursor="hand2")
+        chip.pack(side="left")
+        v = tk.StringVar(value=(target.get(key) or ""))
+        ent = ttk.Entry(r, textvariable=v, width=10, style=self.app.S("TEntry"), font=(th.MONO, 11))
+        ent.pack(side="left", padx=(int(8 * s), 0))
+
+        def paint():
+            chip.delete("all")
+            col = target.get(key) or ""
+            if bd.color(col) is None:
+                chip.create_line(2, int(24 * s) - 2, int(28 * s) - 2, 2, fill=C["state.error"], width=2)
+            else:
+                chip.create_rectangle(2, 2, int(28 * s) - 2, int(24 * s) - 2, fill=col, outline="")
+
+        def typed(*_a):
+            t = v.get().strip()
+            m = t.lstrip("#")
+            if len(m) == 6 and all(ch in "0123456789abcdefABCDEF" for ch in m):
+                self._set(it, key, "#" + m.upper())
+                paint()
+            elif allow_none and not t:
+                self._set(it, key, "")
+                paint()
+
+        def pick(_e=None):
+            try:
+                got = colorchooser.askcolor(color=bd.color(target.get(key)) and target.get(key) or "#000000",
+                                            parent=self.win, title=T(label))
+            except tk.TclError:
+                return
+            if got and got[1]:
+                v.set(got[1].upper())
+        chip.bind("<Button-1>", pick)
+        ttk.Button(r, text="Choose...", style=shell.button_style(self.app, "secondary", C["bg.surface"], small=True),
+                   command=pick).pack(side="left", padx=(int(8 * s), 0))
+        if allow_none:
+            ttk.Button(r, text="None", style=shell.button_style(self.app, "ghost", C["bg.surface"], small=True),
+                       command=lambda: v.set("")).pack(side="left", padx=(int(4 * s), 0))
+        v.trace_add("write", typed)
+        paint()
+        self._keep_vars.append(v)
+
+    def _own_look(self, box, it):
+        """One entry of the list with a look of its own: size, bold, italic, colour, space above, indent, no number."""
+        names = [(e["uid"], ("    " * int(e.get("level") or 0)) + ((e.get("text") or "")[:50] or T("(no title)")))
+                 for e in self.entries if e.get("uid")]
+        if not names:
+            return
+        uids = [u for u, _n in names]
+        uid = self.__dict__.get("_own_uid")
+        if uid not in uids:
+            uid = uids[0]
+        self._own_uid = uid
+        self._head_small(box, T("One entry's own look"))
+        r = self._row(box, "Entry")
+        v = tk.StringVar(value=names[uids.index(uid)][1])
+        cb = ttk.Combobox(r, textvariable=v, values=[n for _u, n in names], state="readonly", width=34,
+                          style=self.app.S("TCombobox"))
+        cb.pack(side="left", fill="x", expand=True)
+
+        def chosen(_e=None):
+            try:
+                self._own_uid = uids[[n for _u, n in names].index(v.get())]
+            except ValueError:
+                return
+            self.show_props()
+        cb.bind("<<ComboboxSelected>>", chosen)
+        self._keep_vars.append(v)
+        over = it.setdefault("over", {})
+        if not isinstance(over, dict):
+            over = it["over"] = {}
+        o = over.setdefault(uid, {})
+        e = next(x for x in self.entries if x.get("uid") == uid)
+        has_parts = any(x.get("level") == 0 for x in self.entries) and any(x.get("level", 0) > 0 for x in self.entries)
+        bold_now = bool(it.get("bold")) or (has_parts and int(e.get("level") or 0) == 0 and it.get("part_bold", True))
+        self._num(box, o, "Size (pt, 0 = the list's)", "size", 0, bd.MAX_SIZE, 0.5)
+        r = self._row(box, "")
+        for label, key, now in (("Bold", "bold", bold_now), ("Italic", "italic", bool(it.get("italic")))):
+            bv = tk.BooleanVar(value=bool(o.get(key, now)))
+            ttk.Checkbutton(r, text=label, variable=bv, style=self.app.S("Card.TCheckbutton"),
+                            command=lambda bv=bv, k=key: self._set(o, k, bool(bv.get()))).pack(
+                side="left", padx=(0, int(12 * self.s)))
+            self._keep_vars.append(bv)
+        self._color(box, "Colour (None = the list's)", o, "color", allow_none=True)
+        self._num(box, o, "Space above it (pt)", "space", 0, 144, 1)
+        self._num(box, o, "Extra indent (in)", "indent", -4, 4, 0.05)
+        self._bools(box, o, [("No page number for this entry", "nonum")])
+        r = self._row(box, "")
+        ttk.Button(r, text="Back to the list's look", style=shell.button_style(self.app, "secondary", th.C["bg.surface"],
+                                                                              small=True),
+                   command=lambda: self._own_reset(o)).pack(side="left")
+
+    def _own_reset(self, o):
+        if not o:
+            return
+        self.snapshot()
+        o.clear()
+        self.show_props()
+        self.render()
+
+    def _head_small(self, box, text):
+        tk.Label(box, text=text, background=th.C["bg.surface"], foreground=th.C["text.primary"],
+                 font=shell.ui(12, True), anchor="w").grid(row=self._r, column=0, columnspan=2, sticky="w",
+                                                           pady=(int(16 * self.s), 0))
+        self._r += 1
+
+    def _geom(self, box, it):
+        r = self._row(box, "Place and size (in, from the page's top left corner)")
+        names = (("x", "Across"), ("y", "Down"), ("w", "Width"), ("h", "Height"))
+        size = {"x": self.W, "y": self.H, "w": self.W, "h": self.H}
+        for i, (key, label) in enumerate(names):
+            f = tk.Frame(r, background=th.C["bg.surface"])
+            f.grid(row=i // 2, column=i % 2, sticky="w", padx=(0, int(10 * self.s)), pady=1)
+            tk.Label(f, text=T(label), background=th.C["bg.surface"], foreground=th.C["text.muted"],
+                     font=shell.ui(10.5), width=7, anchor="w").pack(side="left")
+            v = tk.StringVar(value=f"{bd.num(it.get(key), -2, 3, 0) * size[key] / inch:.2f}")
+            sp = ttk.Spinbox(f, textvariable=v, from_=-20, to=40, increment=0.05, width=7, style=self.app.S("TSpinbox"))
+            sp.pack(side="left")
+
+            def typed(*_a, key=key, v=v):
+                if getattr(self, "_geom_updating", False):
+                    return
+                try:
+                    x = float(v.get().replace(",", "."))
+                except ValueError:
+                    return
+                self._set(it, key, round(x * inch / size[key], 5))
+                self.draw_overlay()
+            v.trace_add("write", typed)
+            self.geom_vars[key] = (v, size[key])
+
+    def _geom_fields(self):
+        it = self.item()
+        if it is None:
+            return
+        self._geom_updating = True
+        try:
+            for key, (v, size) in self.geom_vars.items():
+                v.set(f"{bd.num(it.get(key), -2, 3, 0) * size / inch:.2f}")
+        finally:
+            self._geom_updating = False
+
+    # ------------------------------------------------------------ pictures
+    def replace_picture(self):
+        it = self.item()
+        if it is None:
+            return
+        from bf_pictures import PICTURE_FILES, read_picture
+        path = filedialog.askopenfilename(title=T("Choose another picture"), filetypes=PICTURE_FILES, parent=self.win)
+        if not path:
+            return
+        try:
+            data, name = read_picture(path)
+        except ValueError as e:
+            messagebox.showerror("Choose another picture", f"That picture can't be used: {e}.", parent=self.win)
+            return
+        self.snapshot()
+        it["data"], it["name"] = data, name or os.path.basename(path)
+        self.show_props()
+        self.render()
+
+    def fill_page(self):
+        it = self.item()
+        if it is None:
+            return
+        self.snapshot()
+        it.update(x=0.0, y=0.0, w=1.0, h=1.0, fit="fill")
+        self.show_props()
+        self.render()
+
+    # ------------------------------------------------------------ closing
+    def done(self):
+        self.app.set_design(self.key, bd.clone(self.design))
+        self.close()
+
+    def cancel(self):
+        if self.changed() and self.undo_stack and not messagebox.askyesno(
+                "Close", "Throw away the changes made in this window?", parent=self.win):
+            return
+        self.close()
+
+    def close(self):
+        if self.app.__dict__.get("design_win") is self:
+            self.app.design_win = None
+        try:
+            self.win.destroy()
+        except tk.TclError:
+            pass
+
+
+def _near_segment(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    if dx == dy == 0:
+        return ((px - ax) ** 2 + (py - ay) ** 2) ** 0.5
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return ((px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2) ** 0.5
+
+
+def _fmt(x):
+    return f"{x:.2f}".rstrip("0").rstrip(".") if isinstance(x, float) else str(x)
+

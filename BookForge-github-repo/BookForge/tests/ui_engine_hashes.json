@@ -19,42 +19,47 @@
   ],
   "2026-12-07 version 2.1.0 (Robert): APP_VERSION 2.1.0, BUILD_DATE": [
    "bf_core.py"
+  ],
+  "2026-12-07 version 2.2.0 (Robert): APP_VERSION 2.2.0": [
+   "bf_core.py"
   ]
  },
  "files": {
-  "bf_core.py": "b41ba0210718171313f0d9064cd22a79f801a5b7d9f80409d9fc3519f4c6e6d7",
-  "bf_pdf.py": "b9bab5371462feaaf0b8a6040dc512ccd987167f9cedab82943ff45f5691491f",
-  "bf_impose.py": "f30893c4a429393de965f7f4756b84f67527b3d46e38c547284f4d75e12ce1b7",
-  "bf_export.py": "2136f58aac8a81d5bc93cb3fc40c517cd496a98c57666082fd38b91f6af2e00d",
   "bf_build.py": "000de42dd65c66095be4aae3413c35d02c69ee1cdedb44a72f926fbd543d0cec",
-  "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
+  "bf_core.py": "452bf6671d0a7342909d5597f8d1345de88fe8a8e04716d14d134684668fb919",
+  "bf_design.py": "a5aaeaf8ed82e1da8bbf324dd86871915317ed2bf5c760fce288f41a1d1f6ca7",
+  "bf_edit.py": "4ca4087f721c89b2cd46a25b2a3375be0b5273598475fb79568d04506d30a7aa",
+  "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
+  "bf_export.py": "e76d26bc2fad78c36b4b20e31806215d0942929a7fbfb908a98cef98cc36c71e",
   "bf_folio.py": "2540de3a3dfb5cddb05fd43677e99de3c658deb8755b3a3f76eac594855c97f3",
   "bf_fonts.py": "0c08090298ec4c0161bcb2901ffd170a5b3341161dc3444fb26b8283b0975230",
-  "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
+  "bf_impose.py": "f30893c4a429393de965f7f4756b84f67527b3d46e38c547284f4d75e12ce1b7",
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
-  "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
-  "bf_edit.py": "f84e3ab78b0a35033490f5a8e5480cfd1734a399c9584f0bd52a58aa851cec96",
+  "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_matter.py": "beb936916c46d9ba41b81c6d0607dab976c32243e2d7c2ae59c2556ae347f0f8",
+  "bf_pdf.py": "e969ea41d1f129ae7e4241628018e9fcc2bc1c0710b7b286dee2a01622356ecb",
+  "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
   "bf_pictures.py": "6a0aed72383f4f1424bcd04f1e9a377aec182a3267e05d139e9c346d14cd9f10",
+  "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
   "bf_update.py": "6d94c8766e29946715e159fa935c3e1c895cc8226a9403f589ba520763dc3d64"
  },
  "logic": {
-  "bf_core.py": "f95030dcdba85871bb4f5210af23b8d175b0275cb598d64c1d44509254b6d36d",
-  "bf_pdf.py": "b08d2b3ce08c1cb5006c93110c5491e2546da30a81ad10fe5860a3fb4cf8acc4",
-  "bf_impose.py": "8c0ee607e777ef09ba4d9f7c75c208387b4ccc4469e026f2d89366af12e6a300",
-  "bf_export.py": "6cf4d7e8d4d6540092d4946aeaa6bcd61f346a810e7f7f2ecb47b846251908c0",
   "bf_build.py": "bd7106879bfe0a4aff32934f8b89efe669b5af0aa46c97820b665a142abd9429",
-  "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
+  "bf_core.py": "8b01e1b973176424f52732f3c0c1f274455340ae5b5ce58deba50429b7dc8365",
+  "bf_design.py": "79b24d5428fed14606b91c117ad85431f4c7cf58d38246618d715ba3e958d39d",
+  "bf_edit.py": "e86523ba258627ef58f1d71bfa7b59ccbadd831ccaa726c08c3b2e4c68d6ddf3",
+  "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
+  "bf_export.py": "7120a032a6e05f25feb493cda5a7a7161d11e64f550eb6e17ae89b5b1af0b0e6",
   "bf_folio.py": "1908df6fe3ff4e96be193164072c909db440dd19277d679f869d7ede2310a9ec",
   "bf_fonts.py": "396130a0b14c4834796507dbe472eec2521bcf3aa4dcf8d9d513700b0fafdbf3",
-  "bf_script.py": "8065e05dbd0ee383aca48f25d041ffabbb4e415c527fc873e0635776ffdcfdc6",
+  "bf_impose.py": "8c0ee607e777ef09ba4d9f7c75c208387b4ccc4469e026f2d89366af12e6a300",
   "bf_keepfmt.py": "7fbb6bb46243d708818bad41c0923bc693cf334227993bb419c7aefd2fe94e29",
-  "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
-  "bf_edit.py": "fdd898eea975bb63f812461bbb2f270a1819a0e5c438e390dffd0ad85ce4740d",
+  "bf_matter.py": "a8095fc375084def22a8e6c44353d31fcd2f08033bc7e11a8b76c9c428c51d62",
   "bf_ocr.py": "db095a263fa5e863e304fa0071262c5e9ccb596b8a75bda37db2a50d212d182a",
-  "bf_matter.py": "64868d0c6fe0ad1019be2cebfaec20c64f88b7f7bb41e0c39747b6cc8195a963",
+  "bf_pdf.py": "f4bcdfa6e52a74844f91e50c37da14530a28421c95d196de1c5603f3f8897df9",
+  "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
   "bf_pictures.py": "b3de2b1f306fd0c8e32ac5ad82c40fa90396ba12003c2c984373a89b6751ee50",
+  "bf_script.py": "8065e05dbd0ee383aca48f25d041ffabbb4e415c527fc873e0635776ffdcfdc6",
   "bf_update.py": "803f6fbd4b6cea00477489955309440cd5dcae1f66de75a88b872a4ba7eb5ace"
  },
  "approved_logic_changes": {
@@ -80,6 +85,23 @@
    "bf_core.py",
    "bf_pdf.py",
    "bf_folio.py"
+  ],
+  "2026-12-07 Robert's V2.2 request (bug found in the review): Title Case capitalises the first word after a colon, a dash, ? ! or a numbered full stop, and keeps acronyms / names written with capitals inside them in a title that isn't all in capitals - bf_pdf.py title_case": [
+   "bf_pdf.py"
+  ],
+  "2026-12-07 Robert's V2.2 request: a designed title page and contents page (the page designer) - the book keeps its designs (bf_core Book.designs; bf_matter with the book's own pages; bf_edit projects, format 2 only when a design is used), bf_pdf prints them as designed (the contents' page numbers by the multi-pass typesetting), bf_export puts a designed title page in the e-book, Word document and web page as a picture; bf_design.py is the new module that draws them": [
+   "bf_core.py",
+   "bf_edit.py",
+   "bf_export.py",
+   "bf_matter.py",
+   "bf_pdf.py"
+  ],
+  "2026-12-07 Robert's V2.2 request: the automatic contents page's own look (entry and page number fonts, space between entries, indent for each level, the heading's font, size and space under it, a line or own character as leader, the number after the title); every setting starts at automatic = as before - bf_core.py settings, bf_pdf.py contents styles and drawing": [
+   "bf_core.py",
+   "bf_pdf.py"
+  ],
+  "2026-12-07 bf_design.py (new in 2.2.0, the page designer's drawing) is recorded from now on like the other engine modules": [
+   "bf_design.py"
   ]
  }
 }

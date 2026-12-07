@@ -68,8 +68,9 @@ def idle(limit=120):
 
 pump(0.8)
 # Settings added after the 2.0.0 window the records come from (2026-12-01: the contents page's entry and page number
-# sizes): an old project opens with their standard values.
-ADDED = ("toc_entry_size", "toc_num_size")
+# sizes; 2026-12-07, 2.2.0: the automatic contents page's own look): an old project opens with their standard values.
+ADDED = ("toc_entry_size", "toc_num_size", "toc_font", "toc_num_font", "toc_entry_gap", "toc_indent", "toc_title_font",
+         "toc_title_size", "toc_title_gap", "toc_leader", "toc_leader_char", "toc_num_pos")
 # ---------------------------------------------------------------- 1. the 40 old projects
 print("== 40 projects saved by BookForge 1.5.0 - 1.8.1 ==")
 same = errs = 0

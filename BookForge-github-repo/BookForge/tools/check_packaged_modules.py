@@ -20,7 +20,7 @@ REQUIRED = [
     # the help: bookbinding terms, the ? explanations, the Help window (UI Phase 10)
     "bf_help",
     # your own colours: the Custom appearance and the Customize colours window (2.1.0)
-    "bf_colors", "bf_ui_colors",
+    "bf_colors", "bf_ui_colors", "bf_design", "bf_ui_design",
     # the interface languages (2.0)
     "locales", "locales.en", "locales.zh_Hans", "locales.es", "locales.hi", "locales.pt", "locales.bn",
     "locales.ru", "locales.ja", "locales.pa_Arab_PK", "locales.tr", "locales.vi",

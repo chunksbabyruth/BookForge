@@ -35,12 +35,11 @@ class ColorWindow:
         self.win.protocol("WM_DELETE_WINDOW", self.close)
         self.win.bind("<Escape>", lambda e: self.close())
         self.s = shell.scaling(app)
-        self.win.minsize(int(900 * self.s), int(600 * self.s))
+        self.diag_k = 1.0                # (the picture of the window is made smaller on a small screen)
+        sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+        self.win.minsize(min(int(900 * self.s), sw - 40), min(int(600 * self.s), sh - 80))
         self.build()
-        try:
-            self.win.geometry(f"+{app.winfo_rootx() + int(40 * self.s)}+{app.winfo_rooty() + int(30 * self.s)}")
-        except tk.TclError:
-            pass
+        self.fit_screen()
 
     # ------------------------------------------------------------ state
     def alive(self):
@@ -79,6 +78,39 @@ class ColorWindow:
         return bc.theme(self.base(), self.colors())
 
     # ------------------------------------------------------------ building
+    def fit_screen(self):
+        """(2.2.0) Keep the whole window on the screen: on a small or scaled screen the picture of the window gets
+        smaller (never below 55 %) until the window fits, and the window is placed where all of it shows."""
+        app, win = self.app, self.win
+        sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+        for _ in range(3):
+            self._size_body(sh)
+            over = win.winfo_reqwidth() - (sw - 16)
+            if over <= 0 or self.diag_k <= 0.55:
+                break
+            self.diag_k = max(0.55, self.diag_k - over / (380 * self.s) - 0.02)
+            self.build()
+        self._size_body(sh)
+        w, h = min(win.winfo_reqwidth(), sw - 16), min(win.winfo_reqheight(), sh - 60)
+        x = max(0, min(app.winfo_rootx() + int(40 * self.s), sw - w - 8))
+        y = max(0, min(app.winfo_rooty() + int(30 * self.s), sh - h - 52))
+        try:
+            win.geometry(f"{w}x{h}+{x}+{y}")
+        except tk.TclError:
+            pass
+
+    def _size_body(self, sh):
+        """The scrolling part as big as what is in it - but never so tall that the window leaves the screen."""
+        win, sc = self.win, self.sc
+        win.update_idletasks()
+        iw, ih = sc.inner.winfo_reqwidth(), sc.inner.winfo_reqheight()
+        sc.canvas.configure(width=iw, height=ih)
+        win.update_idletasks()
+        over = win.winfo_reqheight() - (sh - 60)
+        if over > 0:
+            sc.canvas.configure(height=max(int(160 * self.s), ih - over))
+            win.update_idletasks()
+
     def refresh(self):
         """Draw the window again in the main window's (new) colours, keeping what is chosen."""
         if self.alive():
@@ -111,16 +143,19 @@ class ColorWindow:
         tk.Label(top, text=now, background=C["bg.surface"], foreground=C["text.muted"],
                  font=shell.ui(11)).pack(side="left", padx=(int(18 * s), 0))
 
-        body = tk.Frame(self.win, background=C["bg.surface"])
-        body.pack(fill="both", expand=True, padx=int(16 * s))
+        # (2.2.0) the footer first, at the bottom, so Reset and Close always show; the rest scrolls when the
+        # screen is too low for it (a scaled laptop screen)
+        foot = tk.Frame(self.win, background=C["bg.surface"])
+        foot.pack(side="bottom", fill="x", padx=int(16 * s), pady=int(14 * s))
+        self.sc = shell.ScrollColumn(self.win, bg=C["bg.surface"])
+        self.sc.pack(fill="both", expand=True, padx=(int(16 * s), int(4 * s)))
+        body = tk.Frame(self.sc.inner, background=C["bg.surface"])
+        body.pack(fill="both", expand=True, padx=(0, int(12 * s)))
         body.columnconfigure(1, weight=1)
         body.rowconfigure(0, weight=1)
         self._build_list(body)
         self._build_editor(body)
         self._build_diagram(body)
-
-        foot = tk.Frame(self.win, background=C["bg.surface"])
-        foot.pack(fill="x", padx=int(16 * s), pady=int(14 * s))
         self.reset_btn = ttk.Button(foot, text=T("Reset to Default Colors"),
                                     style=shell.button_style(app, "secondary", C["bg.surface"]), command=self.reset)
         self.reset_btn.pack(side="left")
@@ -206,7 +241,7 @@ class ColorWindow:
         self.grid.bind("<FocusIn>", lambda e: self._draw_grid())
         self.grid.bind("<FocusOut>", lambda e: self._draw_grid())
         self.swatch_lab = tk.Label(ed, background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11),
-                                   anchor="w")
+                                   anchor="w", justify="left", wraplength=int(330 * s))
         self.swatch_lab.pack(fill="x", pady=(int(4 * s), 0))
         tk.Label(ed, text=T("Custom colour"), background=C["bg.surface"], foreground=C["text.primary"],
                  font=shell.ui(12, True), anchor="w").pack(fill="x", pady=(int(14 * s), int(4 * s)))
@@ -238,7 +273,7 @@ class ColorWindow:
         right.grid(row=0, column=2, sticky="nse", padx=(int(14 * s), 0))
         tk.Label(right, text=T("What this colour changes"), background=C["bg.surface"], foreground=C["text.primary"],
                  font=shell.ui(12, True), anchor="w").pack(fill="x", pady=(0, int(4 * s)))
-        self.DW, self.DH = int(380 * s), int(300 * s)
+        self.DW, self.DH = int(380 * s * self.diag_k), int(300 * s * self.diag_k)
         self.diagram = tk.Canvas(right, width=self.DW, height=self.DH, highlightthickness=1,
                                  highlightbackground=C["border.card"], background=C["bg.surface"])
         self.diagram.pack()

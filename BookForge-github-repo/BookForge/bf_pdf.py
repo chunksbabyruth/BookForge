@@ -23,6 +23,7 @@ from reportlab.platypus import TableStyle, Table
 
 from bf_core import page_size_inches, plain, esc, blank_pages
 import bf_core
+import bf_design
 import bf_fonts
 import bf_i18n
 import bf_matter
@@ -549,12 +550,67 @@ def _cap_first(p):
     return re.sub(r"^(\W*)([^\W\d_])", lambda m: m.group(1) + m.group(2).upper(), p)
 
 
+# Words with a full stop that never end a part of a title ("Mr. and Mrs. Smith", "St. of the City").
+ABBREVIATIONS = {"mr", "mrs", "ms", "dr", "st", "jr", "sr", "mt", "vs", "no", "vol", "ch", "pt", "ft", "co", "etc",
+                 "prof", "rev", "gen", "capt", "lt", "sgt", "fr", "messrs", "mme", "mlle"}
+_DASHES = ("\u2014", "\u2013", "-")
+
+
+def _segments_start(words_):
+    """For each word of a title: whether it starts a new part of it, after ":", "?", "!", a dash standing alone or
+    ending the word before ("Part II \u2014 the House", "III\u2014the"), or a full stop after a number or a word
+    that isn't an abbreviation ("III. the Stair", "12. the sea"; not "Mr. and Mrs.")."""
+    starts, prev = [], ""
+    for w in words_:
+        start = False
+        p = prev.rstrip(")]\"'\u2019\u201d")
+        if p.endswith((":", "?", "!")) or p in _DASHES or (len(p) > 1 and p.endswith(_DASHES[:2])):
+            start = True
+        elif p.endswith("."):
+            core = re.sub(r"[^\w]", "", p).lower()
+            if core.isdigit() or ROMAN_RE.fullmatch(core.upper() or "-") or \
+                    (len(core) >= 2 and core not in ABBREVIATIONS and not core.isdigit()):
+                start = True
+        starts.append(start)
+        if w:
+            prev = w
+    return starts
+
+
+def _keep_as_written(w):
+    """A word written with capitals inside it or all in capitals, in a title that isn't all in capitals:
+    an acronym or a name to keep as it is ("NASA", "FBI", "McDonald's", "O'Neill", "iPhone")."""
+    letters = [c for c in w if c.isalpha()]
+    if len(letters) < 2:
+        return False
+    return any(c.isupper() for c in letters[1:])
+
+
 def title_case(t):
+    """Title Case: every word capitalised except the small words (SMALL) inside a part of the title; Roman
+    numerals stay in capitals. (2.2.0) The first word after ":", a dash, "?", "!" or a numbered full stop starts
+    a new part and is capitalised ("Chapter 1: The Keeper's Bargain", not "the"); in a title that isn't all in
+    capitals, words already written with capitals inside them are kept ("NASA", "McDonald's", "iPhone")."""
+    ws = t.split(" ")
+    starts = _segments_start(ws)
+    seg, segs = 0, []
+    for i in range(len(ws)):
+        seg += 1 if starts[i] else 0
+        segs.append(seg)
+    mixed_seg = {g: any(c.islower() for i, w in enumerate(ws) if segs[i] == g for c in w) for g in set(segs)}
     out = []
     prev = ""
-    for i, w in enumerate(t.split(" ")):
+    first = True                                       # (the first word with letters in the title or a part)
+    for i, w in enumerate(ws):
         lw = w.lower()
-        if i and lw.strip("([\"'\u2018\u201c") in SMALL:
+        if starts[i]:
+            first = True
+        if mixed_seg[segs[i]] and _keep_as_written(w):
+            out.append(w)
+            prev = lw.strip("([\"'\u2018\u201c.,:;!?)]\u2019\u201d")
+            first = first and not any(c.isalpha() for c in w)
+            continue
+        if not first and lw.strip("([\"'\u2018\u201c") in SMALL:
             out.append(lw)
             prev = lw.strip("([\"'\u2018\u201c.,:;!?)]\u2019\u201d")
             continue
@@ -569,8 +625,12 @@ def title_case(t):
                 if _roman_word(orig[k], prev if k == 0 else orig[k - 1].lower()):
                     m = found[k]
                     res = res[:m.start()] + m.group(0).upper() + res[m.end():]
+        # a dash inside the word starts a new part too ("III\u2014The Storm")
+        res = re.sub(r"([\u2014\u2013])(\W*)([^\W\d_])", lambda m: m.group(1) + m.group(2) + m.group(3).upper(), res)
         out.append(res)
         prev = lw.strip("([\"'\u2018\u201c.,:;!?)]\u2019\u201d")
+        if any(c.isalpha() for c in w):
+            first = False
     return " ".join(out)
 
 
@@ -1543,7 +1603,7 @@ class BookDoc(BaseDocTemplate):
         # Table: the contents page splits into tables when it runs over a page; those pages are not blank
         # (their page numbers were hidden as if they were).
         if isinstance(f, (Paragraph, Image, TableOfContents, Table, Rule, WriteLines, ImageAndFlowables,
-                          PagePicture)):
+                          PagePicture, bf_design.DesignedPage)):
             self.bf["content"][self.page] = True
 
 
@@ -1792,6 +1852,9 @@ class BookTOC(TableOfContents):
 
     folio = None                                       # number pictures, when the page numbers are pictures
     num_size = 0.0                                     # "Page number size" (pt; 0 = the entries' size)
+    num_font = None                                    # (2.2.0) the page numbers' own font (None: the entries')
+    leader = None                                      # (2.2.0) "line" / "char:X" (None: dots)
+    num_after = False                                  # (2.2.0) the number right after the title
 
     def __init__(self, edits=None, **kw):
         TableOfContents.__init__(self, **kw)
@@ -1868,12 +1931,14 @@ class BookTOC(TableOfContents):
             dot = " . " if (self.dotsMinLevel >= 0 and e["level"] >= self.dotsMinLevel) else ""
             f = self.folio
             if f is not None and f.pictures and not e.get("typed_page") and str(e["page"]).isdigit() and \
-                    bf_folio.draw_contents_number(f, canvas, style, int(e["page"]), availWidth, dot, e.get("key"),
-                                                  self.num_size):
+                    bf_folio.draw_contents_number(f, canvas, style, int(e["page"]), availWidth,
+                                                  (f" {self.leader[5:6]} " if dot and (self.leader or "").startswith(
+                                                      "char:") else dot), e.get("key"), self.num_size):
                 return                                   # the page's number pictures, as on the page itself
-            if self.num_size:
+            if self.num_size or self.num_font or self.leader or self.num_after:
                 draw_contents_text_number(canvas, style, str(e["page"]), availWidth, dot, e.get("key"),
-                                          self.num_size)
+                                          self.num_size or style.fontSize, font=self.num_font, leader=self.leader,
+                                          after=self.num_after)
                 return
             drawPageNumbers(canvas, style, [(e["page"], e.get("key"))], availWidth, availHeight, dot)
         self.canv.setNamedCB("drawTOCEntryEnd", drawTOCEntryEnd)
@@ -1900,14 +1965,38 @@ class BookTOC(TableOfContents):
         return self.width, self.height
 
 
-def draw_contents_text_number(canvas, style, page, availWidth, dot, key, size):
+def draw_contents_text_number(canvas, style, page, availWidth, dot, key, size, font=None, leader=None, after=False):
     """A contents entry's page number as text at "Page number size" (size pt, on the entry's baseline), right-
-    aligned in the number column, the dot leaders before it at the entries' size (as drawPageNumbers does)."""
+    aligned in the number column, the dot leaders before it at the entries' size (as drawPageNumbers does).
+    (2.2.0) font: the numbers' own font; leader: "line" or "char:X" instead of dots; after: the number right after
+    the title (no leader)."""
     x, y = canvas._curr_tx_info["cur_x"], canvas._curr_tx_info["cur_y"]
-    w = pdfmetrics.stringWidth(page, style.fontName, size)
+    fname = font or style.fontName
+    w = pdfmetrics.stringWidth(page, fname, size)
+    if after:
+        nx = x + style.fontSize * 0.5
+        tx = canvas.beginText(nx, y)
+        tx.setFont(fname, size)
+        tx.setFillColor(style.textColor)
+        tx.textLine(page)
+        canvas.drawText(tx)
+        if key:
+            canvas.linkRect("", key, (nx, y, nx + w, y + size), relative=1)
+        return
     while w > availWidth - x and size > 1.0:               # (too wide: smaller, as drawPageNumbers does)
         size *= 0.9
-        w = pdfmetrics.stringWidth(page, style.fontName, size)
+        w = pdfmetrics.stringWidth(page, fname, size)
+    if dot and leader == "line":
+        a, b = x + style.fontSize * 0.4, availWidth - w - style.fontSize * 0.4
+        if b - a > style.fontSize:
+            canvas.saveState()
+            canvas.setStrokeColor(style.textColor)
+            canvas.setLineWidth(max(0.3, style.fontSize / 24))
+            canvas.line(a, y + style.fontSize * 0.05, b, y + style.fontSize * 0.05)
+            canvas.restoreState()
+        dot = ""
+    elif dot and (leader or "").startswith("char:"):
+        dot = f" {leader[5:6]} "
     if dot:
         dotw = pdfmetrics.stringWidth(dot, style.fontName, style.fontSize)
         n = max(0, int((availWidth - x - w) / dotw))
@@ -1918,7 +2007,7 @@ def draw_contents_text_number(canvas, style, page, availWidth, dot, key, size):
             tx.textLine(n * dot)
             canvas.drawText(tx)
     tx = canvas.beginText(availWidth - w, y)
-    tx.setFont(style.fontName, size)
+    tx.setFont(fname, size)
     tx.setFillColor(style.textColor)
     tx.textLine(page)
     canvas.drawText(tx)
@@ -1927,6 +2016,91 @@ def draw_contents_text_number(canvas, style, page, availWidth, dot, key, size):
 
 
 TOC_SPACING = ["Automatic (avoid a nearly empty last page)", "Normal", "Compact"]
+# (2.2.0) the automatic contents page's own look (Book Structure > Contents page; PDF): choices and their "as before"
+TOC_SAME_ENTRIES = "Same as the entries"
+TOC_LEADERS = ["Dots", "Line", "My own character"]
+TOC_NUM_POS = ["At the right edge", "After the title"]
+
+
+def _pt_setting(s, key, hi):
+    try:
+        v = float(s.get(key) or 0)
+    except (TypeError, ValueError):
+        return 0.0
+    return min(v, hi) if v == v and v > 0 else 0.0
+
+
+def contents_look(s, log=lambda m: None):
+    """(2.2.0) The contents page's own look from its settings: {"font": (R, B), "num_font", "gap" (pt between
+    entries), "indent" (pt for each level), "leader" ("line" / "char:X"), "after" (number after the title)} - only
+    what isn't automatic, so {} is the look as before."""
+    look = {}
+    f = s.get("toc_font") or SAME_BODY
+    if f != SAME_BODY:
+        try:
+            fam = resolve(f, s, log)
+            look["font"] = (fam[0], fam[1])
+        except Exception:
+            pass
+    nf = s.get("toc_num_font") or TOC_SAME_ENTRIES
+    if nf != TOC_SAME_ENTRIES:
+        try:
+            look["num_font"] = resolve(nf, s, log)[0]
+        except Exception:
+            pass
+    gap = _pt_setting(s, "toc_entry_gap", 72.0)
+    if gap:
+        look["gap"] = gap
+    ind = _pt_setting(s, "toc_indent", 3.0)
+    if ind:
+        look["indent"] = ind * inch
+    leader = s.get("toc_leader") or TOC_LEADERS[0]
+    if leader == "Line":
+        look["leader"] = "line"
+    elif leader == "My own character":
+        ch = (s.get("toc_leader_char") or "").strip()[:1]
+        if ch and ch != ".":
+            look["leader"] = "char:" + ch
+    if s.get("toc_num_pos") == TOC_NUM_POS[1]:
+        look["after"] = True
+    return look
+
+
+def contents_title_look(s, HT, ts, log=lambda m: None):
+    """(2.2.0) The contents heading's (font, size, space under it): its own, or as before (headings font, chapter
+    title size, 20 pt)."""
+    f = s.get("toc_title_font") or SAME_HEAD
+    font = HT
+    if f == SAME_BODY:
+        font = font_roles(s, log)[0][0]
+    elif f != SAME_HEAD:
+        try:
+            fam = resolve(f, s, log)
+            font = fam[1] if s.get("heading_bold", True) else fam[0]
+        except Exception:
+            pass
+    return font, _pt_setting(s, "toc_title_size", 120.0) or ts, _pt_setting(s, "toc_title_gap", 144.0) or 20.0
+
+
+def _own_look(styles, look, num=None):
+    """Contents styles with the contents page's own spacing and indent (contents_look); unchanged without them."""
+    if not look or ("gap" not in look and "indent" not in look):
+        return styles
+    ts0, tsP, ts1, table, fs = styles
+    if "gap" in look:
+        g = look["gap"]
+        leading, right = _number_room(fs, fs * 1.2, num)
+        ts0 = ParagraphStyle("toc0", parent=ts0, leading=leading, spaceBefore=g, rightIndent=right)
+        tsP = ParagraphStyle("tocP", parent=ts0, fontName=tsP.fontName, spaceBefore=g + 6)
+        ts1 = ParagraphStyle("toc1", parent=ts0, leftIndent=ts1.leftIndent)
+        table = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                            ("TOPPADDING", (0, 0), (-1, -1), 0),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 0)])
+    if "indent" in look:
+        ts1 = ParagraphStyle("toc1", parent=ts1, leftIndent=look["indent"])
+    return ts0, tsP, ts1, table, fs
 
 
 def contents_number(s, folio, R):
@@ -1971,10 +2145,12 @@ def _number_room(fs, leading, num):
     return leading, right
 
 
-def contents_styles(R, B, size, variant, num=None):
+def contents_styles(R, B, size, variant, num=None, look=None):
     """Paragraph and table styles of the contents page. variant 0 = normal; higher = tighter (less space
     between entries first, then slightly smaller type - never below 8 pt). num: contents_number (bigger page
-    numbers: taller lines and a wider number column, see _number_room)."""
+    numbers: taller lines and a wider number column, see _number_room). look: contents_look (2.2.0)."""
+    if look and look.get("font"):
+        R, B = look["font"]
     fs = size * (0.92 if variant < 4 else 0.85)
     leading = {0: size * 1.45, 1: size * 1.45, 2: size * 1.3, 3: size * 1.2, 4: fs * 1.2}[variant]
     leading, right = _number_room(fs, leading, num)
@@ -1988,12 +2164,14 @@ def contents_styles(R, B, size, variant, num=None):
                         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                         ("TOPPADDING", (0, 0), (-1, -1), gap),
                         ("BOTTOMPADDING", (0, 0), (-1, -1), gap)])
-    return ts0, tsP, ts1, table, fs
+    return _own_look((ts0, tsP, ts1, table, fs), look, num)
 
 
-def contents_styles_sized(R, B, fs, leading, gap, part_gap, num=None):
+def contents_styles_sized(R, B, fs, leading, gap, part_gap, num=None, look=None):
     """Contents styles with the given type size, line spacing, space between entries and space above part
     entries (used by "Fit contents on one page"; the same structure as contents_styles)."""
+    if look and look.get("font"):
+        R, B = look["font"]
     leading, right = _number_room(fs, leading, num)
     ts0 = ParagraphStyle("toc0", fontName=R, fontSize=fs, leading=leading,
                          leftIndent=0, firstLineIndent=0, spaceBefore=gap, rightIndent=right)
@@ -2004,7 +2182,7 @@ def contents_styles_sized(R, B, fs, leading, gap, part_gap, num=None):
                         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                         ("TOPPADDING", (0, 0), (-1, -1), gap),
                         ("BOTTOMPADDING", (0, 0), (-1, -1), gap)])
-    return ts0, tsP, ts1, table, fs
+    return _own_look((ts0, tsP, ts1, table, fs), look, num)
 
 
 def contents_height(entries, styles, has_parts, width):
@@ -2036,7 +2214,7 @@ TOC_FIT_MIN_LEADING = 1.15        # line spacing (x the contents type size): lin
 TOC_FIT_TITLE_GAP = 6.0           # pt below the contents heading at the most (normally 20)
 
 
-def fit_contents(entries, R, B, size, variant, has_parts, width, room, title_gap, num=None):
+def fit_contents(entries, R, B, size, variant, has_parts, width, room, title_gap, num=None, look=None):
     """"Fit contents on one page": the least change to the contents page's look that puts every entry on one
     page. room = the height below the contents heading on its page; title_gap = the space under the heading;
     variant = the look the contents have without the option (Normal, Compact, or what Automatic chose).
@@ -2049,7 +2227,7 @@ def fit_contents(entries, R, B, size, variant, has_parts, width, room, title_gap
     Entries are never left out, cut or overlapped (the same table as the contents page; titles wrap) and the
     body text, chapter titles and margins are not touched. Returns a dict: fits, styles (None when it doesn't
     fit), title_gap, step (0-4), size, leading, room, need (the height at the most compact readable look)."""
-    base = contents_styles(R, B, size, variant, num)
+    base = contents_styles(R, B, size, variant, num, look)
     h0 = contents_height(entries, base, has_parts, width)
     out = {"fits": True, "styles": base, "title_gap": title_gap, "step": 0, "size": base[0].fontSize,
            "leading": base[0].leading, "room": room, "need": h0, "normal": h0}
@@ -2077,12 +2255,12 @@ def fit_contents(entries, R, B, size, variant, has_parts, width, room, title_gap
         if step4 and extra <= 0:
             continue
         # (the heights only grow with the type size, so the largest size that fits is found by halving)
-        ok = lambda c: contents_height(entries, contents_styles_sized(R, B, c[1], c[2], c[3], c[4], num),  # noqa
+        ok = lambda c: contents_height(entries, contents_styles_sized(R, B, c[1], c[2], c[3], c[4], num, look),  # noqa
                                        has_parts, width) <= room + extra - 0.5
         lo, hi = 0, len(cands) - 1
         if not ok(cands[hi]):
             last = cands[hi]
-            out.update(need=contents_height(entries, contents_styles_sized(R, B, *last[1:], num), has_parts,
+            out.update(need=contents_height(entries, contents_styles_sized(R, B, *last[1:], num, look), has_parts,
                                             width))
             continue
         while lo < hi:                                 # the first (least changed) candidate that fits
@@ -2092,7 +2270,7 @@ def fit_contents(entries, R, B, size, variant, has_parts, width, room, title_gap
             else:
                 lo = mid + 1
         step, fs, lead, gap, pg = cands[lo]
-        out.update(fits=True, styles=contents_styles_sized(R, B, fs, lead, gap, pg, num), title_gap=gap_now,
+        out.update(fits=True, styles=contents_styles_sized(R, B, fs, lead, gap, pg, num, look), title_gap=gap_now,
                    step=4 if step4 else step, size=fs, leading=lead)
         return out
     out.update(fits=False, styles=None, floor=min(floor, fs0))
@@ -2161,7 +2339,7 @@ def contents_fit_estimate(book, s, log=lambda m: None):
     """Whether the contents would fit on one page, worked out the way build_pdf does it but without typesetting
     the book (for the Front & back step, before a preview): None when there is no contents page, else a dict
     like fit_contents' plus "pages" (how many pages the contents take with the option off) and "asked"."""
-    if book is None or not s.get("toc") or getattr(book, "fixed_pdf", ""):
+    if book is None or not s.get("toc") or getattr(book, "fixed_pdf", "") or bf_design.in_use(book, "contents"):
         return None
     pw, ph = page_size_inches(s)
     fw = (pw - float(s["margin_inner"]) - float(s["margin_outer"])) * inch
@@ -2171,12 +2349,13 @@ def contents_fit_estimate(book, s, log=lambda m: None):
     (R, B, _i, _bi), (HR, HB, _hi, _hbi), _d = font_roles(s, log)
     HT = HB if s.get("heading_bold", True) else HR
     size, ts = float(s["body_size"]), float(s["title_size"])
-    title = Paragraph(esc(bf_core.setting_word(s, "toc_title")), ParagraphStyle("toct", fontName=HT, fontSize=ts,
-                                                                               leading=ts * 1.3))
-    gap = 20.0
+    look = contents_look(s, log)                                     # (2.2.0: the contents' own look)
+    t_font, t_size, gap = contents_title_look(s, HT, ts, log)
+    title = Paragraph(esc(bf_core.setting_word(s, "toc_title")), ParagraphStyle("toct", fontName=t_font,
+                                                                               fontSize=t_size, leading=t_size * 1.3))
     room = fh - title.wrap(fw, fh)[1] - gap - number_band(s, R)       # (BF-004: the number's band is taken)
     fb_names, emoji_plan = fallback_setup(book, s, R, lambda m: None)
-    cov = Coverage(R, fb_names, emoji_plan)
+    cov = Coverage(look.get("font", (R,))[0], fb_names, emoji_plan)
 
     def fonts(m):                                      # editor fonts by name -> fonts the PDF can use
         return re.sub(r'<font face="([^"]+)"', lambda x: '<font face="%s"' % (
@@ -2191,26 +2370,27 @@ def contents_fit_estimate(book, s, log=lambda m: None):
     num = contents_number(s, bf_folio.Folio(s, book), R)            # ("Page number size")
     size, chosen = contents_size(s, size)                           # ("Entry text size")
     if spacing.startswith("Automatic") and len(shown) > 1:          # (the look without the option)
-        v, _base = automatic_contents_variant(shown, R, B, size, has_parts, fw, room, fh, num, chosen)
+        v, _base = automatic_contents_variant(shown, R, B, size, has_parts, fw, room, fh, num, chosen, look)
         variant = variant if v is None else v
     fit = fit_contents([dict(e, text=cov.apply(e["text"], size)) for e in shown], R, B, size, variant, has_parts, fw,
-                       room, gap, num)
-    fit["pages"] = len(contents_pages(shown, contents_styles(R, B, size, variant, num), has_parts, fw, room, fh))
+                       room, gap, num, look)
+    fit["pages"] = len(contents_pages(shown, contents_styles(R, B, size, variant, num, look), has_parts, fw, room,
+                                      fh))
     fit["asked"] = bool(s.get("toc_one_page"))
     fit["styles"] = None
     return fit
 
 
-def automatic_contents_variant(entries, R, B, size, has_parts, width, first_h, h, num=None, chosen=False):
+def automatic_contents_variant(entries, R, B, size, has_parts, width, first_h, h, num=None, chosen=False, look=None):
     """"Contents spacing: Automatic": the tighter look (contents_styles variant 1-4, type never below 8 pt) that
     keeps the last few entries from sitting alone on a page, or None for the normal look; and the entries per
     page with the normal look. chosen: the entries' size was chosen ("Entry text size"): only the spacing is
     tightened, never the type (variant 4)."""
-    base = contents_pages(entries, contents_styles(R, B, size, 0, num), has_parts, width, first_h, h)
+    base = contents_pages(entries, contents_styles(R, B, size, 0, num, look), has_parts, width, first_h, h)
     cap = max(base)
     if len(base) > 1 and base[-1] <= max(3, -(-cap // 4)):
         for v in ((1, 2, 3) if chosen else (1, 2, 3, 4)):
-            sty = contents_styles(R, B, size, v, num)
+            sty = contents_styles(R, B, size, v, num, look)
             if sty[4] < 8:
                 break
             if len(contents_pages(entries, sty, has_parts, width, first_h, h)) < len(base):
@@ -2340,8 +2520,10 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     st["head"] = ParagraphStyle("head", fontName=I, fontSize=max(8.5, size * 0.75),
                                 leading=max(8.5, size * 0.75) * 1.2, alignment=TA_CENTER)
     st["ded"] = ParagraphStyle("ded", fontName=I, fontSize=size, leading=lead, alignment=TA_CENTER)
-    st["toct"] = ParagraphStyle("toct", fontName=HT, fontSize=ts, leading=ts * 1.3,
-                                alignment=cha, spaceAfter=20)
+    toc_look = contents_look(s, log)                    # (2.2.0) the contents page's own look ({} = as before)
+    t_font, t_size, t_gap = contents_title_look(s, HT, ts, log)
+    st["toct"] = ParagraphStyle("toct", fontName=t_font, fontSize=t_size, leading=t_size * 1.3,
+                                alignment=cha, spaceAfter=t_gap)
 
     covs = {}
     fb_names, emoji_plan = fallback_setup(book, s, R, log)
@@ -2351,6 +2533,9 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             covs[fontname] = Coverage(fontname, fb_names, emoji_plan)
         return covs[fontname]
     cov = cov_for(R)
+    # (2.2.0) designed title / contents pages (bf_design): their fonts, Book Details words and glyph fallbacks
+    dctx = {"fonts": bf_design.Fonts(s, (R, B, I, BI), (HR, HB, HI, HBI), log), "fields": bf_design.fields_of(book),
+            "log": log, "cov_for": cov_for}
     runts = bool(s.get("avoid_runts", True))
     body_styles = ("body", "flush", "quote", "item", "anote")
 
@@ -2568,7 +2753,14 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     if started_art:
         story.append(Marker(mark_planned("cover")))
         story.append(PageBreak())                      # the back of the cover picture stays blank
-    if s["title_page"]:
+    des_title = bf_design.in_use(book, "title") if s["title_page"] else None
+    if des_title is not None:
+        # (2.2.0) a designed title page: the whole page as designed, instead of the automatic one and its settings
+        story.append(bf_design.DesignedPage(des_title, dctx))
+        if s["bookplate"] == "On title page":
+            log("Title page: designed - the bookplate (\u201cOn title page\u201d) isn't printed on it. Put its words "
+                "in the design, or choose \u201cSeparate page\u201d for the bookplate.")
+    elif s["title_page"]:
         # The title block (title, subtitle, author, credit) shares one alignment and starts tp_pos % down the
         # text area (20 % = where it always was); it is never pushed so low that it spills onto another page.
         edited, tblocks = section("title")
@@ -2703,9 +2895,32 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         """A contents entry's markup with every character in a font that has it - and its emoji as pictures at the
         size of the entry's own type (Phase 9: they were left to the fonts, which have no colour emoji)."""
         sizes = toc.levelStyles if toc is not None else ()
-        return cov.apply(markup, sizes[min(level, len(sizes) - 1)].fontSize if sizes else size)
+        return cov_for(toc_look.get("font", (R,))[0]).apply(markup, sizes[min(level, len(sizes) - 1)].fontSize
+                                                             if sizes else size)
 
-    if s["toc"]:
+    des_toc = bf_design.in_use(book, "contents") if s["toc"] else None
+    if des_toc is not None:
+        # (2.2.0) a designed contents page: as designed, its list's page numbers from the pass before (DesignIndex)
+        if started:
+            new_page()
+        story.append(Anchor("toc", bf_core.book_word(s, "Contents"), 0))
+        d_entries = bf_design.entries_for(book, s)
+        d_index = bf_design.DesignIndex()
+        story.append(d_index)
+        d_lay = bf_design.layouts(des_toc, d_entries, W, H, dctx["fonts"])
+        d_ctx = dict(dctx, entries=d_entries, layout=d_lay)
+        d_pages = max([1] + [len(pages) for _k, pages in d_lay.values()])
+        for i in range(d_pages):
+            if i:
+                story.append(PageBreak())
+            story.append(bf_design.DesignedPage(des_toc, d_ctx, i, d_index))
+        for k, pages in d_lay.values():
+            if k < 0.999:
+                log(f"Contents: designed - the list's type is made smaller ({k * 100:.0f} %) so it fits its box.")
+        if d_pages > 1:
+            log(f"Contents: designed - the list continues on {d_pages} pages with the same design.")
+        started = True
+    elif s["toc"]:
         if started:
             new_page()
         story.append(Anchor("toc", bf_core.book_word(s, "Contents"), 0))
@@ -2722,7 +2937,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         tsize, chosen = contents_size(s, size)      # ("Entry text size": the entries' own size)
         if spacing.startswith("Automatic") and len(shown) > 1:
             first_h = fh - title_p.wrap(fw, fh)[1] - st["toct"].spaceAfter
-            v, base = automatic_contents_variant(shown, R, B, tsize, has_parts, fw, first_h, fh, num, chosen)
+            v, base = automatic_contents_variant(shown, R, B, tsize, has_parts, fw, first_h, fh, num, chosen, toc_look)
             if v is not None:
                 variant = v
                 tightened = ("Contents: spacing tightened so the last entry doesn't sit alone on a page."
@@ -2738,9 +2953,10 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             # option off) and a warning.
             gap = st["toct"].spaceAfter
             room = fh - title_p.wrap(fw, fh)[1] - gap - number_band(s, R)    # (BF-004)
-            fit_entries = [dict(e, text=cov.apply(fix_fonts(e["markup"]), tsize) if e.get("markup")
-                                else cov.apply(esc(e["text"]), tsize)) for e in shown]
-            fit = fit_contents(fit_entries, R, B, tsize, variant, has_parts, fw, room, gap, num)
+            tcov = cov_for(toc_look.get("font", (R,))[0])
+            fit_entries = [dict(e, text=tcov.apply(fix_fonts(e["markup"]), tsize) if e.get("markup")
+                                else tcov.apply(esc(e["text"]), tsize)) for e in shown]
+            fit = fit_contents(fit_entries, R, B, tsize, variant, has_parts, fw, room, gap, num, toc_look)
             book._contents_fit = dict(fit, styles=None, entries=len(shown))
             if fit["fits"] and fit["step"]:
                 styles = fit["styles"]
@@ -2756,11 +2972,14 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         if book._contents_fit is not None and not book._contents_fit["fits"]:
             # (printed as with the option off; how many pages that takes, for the warning)
             first_h = fh - title_p.wrap(fw, fh)[1] - st["toct"].spaceAfter
-            book._contents_fit["pages"] = len(contents_pages(shown, contents_styles(R, B, tsize, variant, num),
+            book._contents_fit["pages"] = len(contents_pages(shown, contents_styles(R, B, tsize, variant, num, toc_look),
                                                              has_parts, fw, first_h, fh))
             log("WARNING: " + contents_fit_note(book._contents_fit))
-        ts0, tsP, ts1, toc_table, _fs = styles or contents_styles(R, B, tsize, variant, num)
+        ts0, tsP, ts1, toc_table, _fs = styles or contents_styles(R, B, tsize, variant, num, toc_look)
         toc = BookTOC(edits=book.toc)
+        toc.num_font = toc_look.get("num_font")             # (2.2.0: the page numbers' font, leader and place)
+        toc.leader = toc_look.get("leader")
+        toc.num_after = bool(toc_look.get("after"))
         toc.folio = folio
         toc.num_size = num["size"] if num else 0.0
         toc.markup = toc_apply
@@ -3255,7 +3474,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     if progress is not None:
         progress.check()
         doc.setProgressCallBack(progress)
-    if toc is not None or pn_wrap:
+    if toc is not None or pn_wrap or des_toc is not None:      # (2.2.0: a designed contents page needs passes too)
         doc.multiBuild(story, maxPasses=12)
     else:
         doc.build(story)

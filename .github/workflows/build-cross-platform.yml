@@ -509,26 +509,42 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v2.1 — your own colours**
+          **BookForge v2.2 — the title page and the contents page your way**
 
-          BookForge 2.1 lets you choose the colours of the whole window yourself. Everything else works as in 2.0.1, and your books print exactly as before.
+          BookForge 2.2 puts the title page and the contents page under your full control, and fixes the problems found in a review of 2.1. A book you made with 2.1 prints exactly the same in 2.2 until you choose one of the new options.
 
-          **New: Custom colours** (Settings → Appearance)
-          - Three choices: **Dark mode** and **Light mode** (BookForge's own colours, as before) and **Custom colours**.
-          - **Customize colours...** lists the ten colours of the window in plain groups: *Backgrounds* (App background, Main surface, Raised surface, Selected panel), *Text* (Primary text, Secondary text), *Accents* (Primary action, Occasional gold), *Lines* (Border) and *Paper* (Page preview).
-          - Every colour has **15 swatches** — the first, marked ★, is BookForge's own — and a **Custom colour** box for your own HEX value, with or without # (for example #40D3BA). Anything that isn't a valid six-digit colour is refused and changes nothing. **More colours...** opens your computer's colour picker.
-          - **Every change shows at once** in the whole window, with no restart. A **live picture of the window** beside the controls outlines and names the parts the colour you are changing affects.
-          - **Dark and light kept apart:** Custom colours keeps one set built on Dark and one built on Light; changing one never touches the other. The dark set starts from BookForge's own palette.
-          - **Readable by design:** the text on the main buttons switches between dark and light ink by itself, and a gentle gold note says when a choice would make some text hard to read (the choice is still yours).
-          - **Reset to Default Colors** asks first, then puts the set you are editing back to BookForge's colours; nothing else changes.
-          - Your colours are kept for next time as an interface preference: never in projects or presets, and they never change your book (the preview still shows the pages exactly as they will print).
-          - In all 11 interface languages, and the Help has a new paragraph about it.
+          **New: design the title page yourself** (Book Structure → Title page → *Designed*)
+          - The **page designer** shows the page at its trim size with its margins, drawn by the same code that makes the PDF, so what you see is what prints.
+          - Put **text boxes** anywhere: any words, with *{title}*, *{subtitle}*, *{author}* and *{credit}* filled in from Book Details (so the page follows them when they change); any font, size, bold, italic, colour, alignment and line spacing.
+          - Add **pictures**: fit inside a box, stretch, or **fill the whole page edge to edge** — delete all the text and the page can be one picture. Add **lines** and **boxes**, and give the page a background colour.
+          - **Drag** to move (it snaps to the edges, the centre and the margins), pull the **handles** to resize, nudge with the **arrow keys** (Shift = 10 pt) or type exact sizes in inches. Bring to front / send to back, duplicate, delete, **undo and redo**, start from the automatic page or from a clear one.
+          - A designed page replaces that page's settings; **Automatic** brings them back, and your design is kept. It is saved in your project, pictures included.
+          - The e-book, Word document and web page get the designed title page as a picture of the page; the text file gets its words.
+
+          **New: design the contents page yourself** (Book Structure → Contents page → *Designed*)
+          - Everything above, plus a **contents list** you place and size anywhere. BookForge fills in its entries and the **real page numbers** from the finished layout, with links to the chapters.
+          - Choose the list's font, size, bold, colour, line spacing, **space between entries**, **indent**, the numbers' font, size and place (right edge or just after the title), and the **leader**: dots, a line, your own character or none.
+          - **One entry can have its own look**: size, bold, italic, colour, space above, indent, or no number. **Add one entry** places a single entry anywhere on the page.
+          - A list longer than its box **continues on more pages** with the same design, or is **made smaller to fit** — never losing an entry. Edit contents' changes (renamed, hidden, added entries, typed page numbers) are used.
+
+          **New: exact control of the automatic contents page** (Book Structure → Contents page → *Your own look*)
+          - Entry font, page number font, space between entries (pt), indent for each level, the heading's font, size and the space under it, the leader (dots, a line or your own character) and the page number's place.
+          - Each starts at *automatic*, which is exactly the 2.1 look; *Fit contents on one page* and the page count shown before a preview take them into account. (Print PDF and its preview.)
+
+          **Fixed**
+          - **Title Case** now capitalises the first word after a colon or a dash ("Chapter 1: The Keeper's Bargain", not "the Keeper's"), and keeps acronyms and names with capitals inside them (NASA, McDonald's, O'Neill, iPhone) in titles that aren't all capitals.
+          - The **Customize colours** window fits a 1366-pixel-wide screen at 100 % (and a 1920 one at 150 %); before, its right side and Close button could be off the screen.
+          - **Settings & storage** scrolls and fits a 768-pixel-high screen; before, its bottom (fonts, Close) could be off the screen.
+          - On the **first start on a 1366 × 768 screen** the window now fits above the taskbar, so Back and Continue are visible.
+          - Changing the **appearance while a preview or the printing files are being made** now tells you to wait, instead of closing Settings and doing nothing.
 
           **Also**
-          - A navigation test that could fail on a slow machine now waits for what it checks (a test change only).
-          - The front page of the project now has a full tour of BookForge with new screenshots of every step, the preview and the colour window, and pages of an example book.
+          - BookForge **remembers the window's size, place and whether it was maximized**.
+          - **Chapters & Contents** opens with the first chapter selected.
+          - Releases are now named "Release V2.2", like the earlier ones.
+          - In all 11 interface languages (machine-drafted, like the rest), with new Help paragraphs. Projects that use a design are saved as project format 2 (BookForge 2.1 and older say the project is from a newer version); projects without one are saved exactly as before.
 
-          **Earlier releases:** what's new in 2.0 (the new window, books in any language, guillotine marks and more): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.0 — and the 2.0.1 fixes: https://github.com/chunksbabyruth/BookForge/releases/tag/V2.0.1
+          **Earlier releases:** 2.1 (your own colours): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.1 — 2.0 (the new window, books in any language, guillotine marks and more): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.0
 
           **Downloads**
 
@@ -558,6 +574,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: Release ${{ inputs.release_tag || github.ref_name }}
           target_commitish: ${{ github.sha }}
           overwrite_files: true
           fail_on_unmatched_files: true

@@ -125,10 +125,16 @@ def is_edited(book, key):
     return e.get("blocks") is not None or e.get("title") is not None
 
 
+DESIGNS = "__designs__"             # (user_pages: the book's page designs travel with the user's own pages)
+
+
 def user_pages(book):
     """A copy of the user's own pages (title page, dedication, end pages...: not read from the source)."""
     m = (getattr(book, "matter", None) or {}) if book is not None else {}
-    return {k: copy.deepcopy(m[k]) for k in USER_KEYS if m.get(k)}
+    out = {k: copy.deepcopy(m[k]) for k in USER_KEYS if m.get(k)}
+    if book is not None and getattr(book, "designs", None):       # (2.2.0) the designed title / contents pages
+        out[DESIGNS] = copy.deepcopy(book.designs)
+    return out
 
 
 def restore_user_pages(book, pages):
@@ -137,7 +143,10 @@ def restore_user_pages(book, pages):
         return
     m = _store(book)
     for k, e in (pages or {}).items():
-        if k not in m:                 # (already given back)
+        if k == DESIGNS:
+            if not getattr(book, "designs", None):
+                book.designs = copy.deepcopy(e)
+        elif k not in m:               # (already given back)
             m[k] = copy.deepcopy(e)
 
 

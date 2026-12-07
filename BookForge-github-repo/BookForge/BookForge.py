@@ -47,7 +47,8 @@ from bf_core import (DEFAULTS, PAGE_SIZES, PAPERS, PDF_MODES, BLANK_PAGES_MAX, p
                      not_the_source)
 import bf_fonts
 from bf_fonts import SAME_BODY, SAME_HEAD
-from bf_pdf import (HYPH_LANGS, TOC_SPACING, TOC_NUM_SIZE_MAX, TOC_ENTRY_SIZE_RANGE, FN_PLACES, contents_entries,
+from bf_pdf import (HYPH_LANGS, TOC_SPACING, TOC_LEADERS, TOC_NUM_POS, TOC_SAME_ENTRIES, TOC_NUM_SIZE_MAX,
+                    TOC_ENTRY_SIZE_RANGE, FN_PLACES, contents_entries,
                     contents_rows, rows_to_edits, empty_pages_note, contents_fit_estimate, contents_fit_note,
                     merged_contents_page, merge_contents_edits, swap_contents_entries, keep_left_out)
 from bf_impose import LAYOUT_NAMES, SHEETS, SIG_FORMATS, SOURCE_ROT, SEWING_WHERE, FOLD_SIDES, UNITS, UNIT_CHOICES
@@ -70,7 +71,9 @@ import bf_pictures
 import bf_update
 import bf_theme as th
 import bf_colors
+import bf_design
 import bf_ui_colors
+import bf_ui_design
 import bf_ui_shell as shell
 import bf_ui_tokens as tokens
 import bf_help
@@ -404,6 +407,25 @@ TIPS
   edge than the clearance gets no mark, and the printing notes name the
   pages. "Page edge marks at the fore-edge" and "Head and tail cut lines
   across the sheet" mark the page's own head and tail edges.
+- Designed pages (Book Structure → Title page or Contents page →
+  Designed): the page designer opens ("Design the title page..." or "Design
+  the contents page..." opens it again). It shows the page at its trim size
+  with its margins. Add text ({title}, {subtitle}, {author} and
+  {credit} are filled in from Book Details), pictures (one can fill the
+  whole page edge to edge), lines and boxes; drag them, pull the handles,
+  nudge with the arrow keys (Shift: 10 pt) or type exact sizes. A designed
+  contents page has a contents list whose page numbers BookForge fills in,
+  and you choose its fonts, sizes, spacing, indent, numbers and leader; one
+  entry can have a look of its own. What the designer shows is what prints.
+  A designed page replaces that page's settings; Automatic puts them back
+  (the design is kept). The e-book, Word document and web page get a
+  designed title page as a picture.
+- The contents page's own look (Book Structure → Contents page → Your own
+  look): the entries' and page numbers' fonts, the space between entries,
+  the indent under a part, the heading's font, size and space under it, a
+  line or a character of your own instead of the dots, and the number at
+  the right edge or just after the title. 0 and "Same as..." keep the
+  automatic look. The print PDF and its preview only.
 - Interface language: Settings & storage > Interface language (also File >
   Interface language...). The translations are machine-drafted and need
   checking by native speakers; texts not translated yet stay in English.
@@ -4085,6 +4107,12 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
 
     book = app.book
     chs = [ch for ch in (book.chapters if book is not None else []) if ch.include and ch.level == 1]
+    if kind in ("title", "contents") and book is not None and s.get("title_page" if kind == "title" else "toc") and \
+            bf_design.in_use(book, kind) is not None:
+        _bt((x0 + x0 + w) / 2, y0 + h / 2, text=T("Designed in the page designer (Book Structure). Preview book "
+                                                  "shows it as it prints."), fill=ink, font=font(9, "i"),
+            width=w * 0.8, justify="center")
+        return
     if kind == "title":
         if not s.get("title_page"):
             _bt((x0 + x0 + w) / 2, y0 + h / 2, text=T("Title page is off (Book Structure)"), fill=ink,
@@ -4592,8 +4620,11 @@ class App(tk.Tk):
         super().__init__()
         self.title(f"{APP_NAME} {APP_VERSION} (build {BUILD_DATE}) \u2014 one-click book maker by {APP_AUTHOR}")
         sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
-        self.geometry(f"{min(1600, max(1100, sw - 80))}x{min(940, max(760, sh - 120))}")
-        self.minsize(900, 560)
+        # (2.2.0) never taller than the screen leaves room for (a 1366 x 768 laptop used to get 760 px, which put the
+        # Back / Continue bar under the taskbar); BookForge then reopens at the size it was closed at
+        self.geometry(f"{min(1600, max(min(1100, sw - 40), sw - 80))}x{min(940, max(min(560, sh - 80), sh - 120))}")
+        self.minsize(min(900, sw - 40), min(560, sh - 80))
+        self._restore_window()
         try:
             self.iconbitmap(resource("bookforge.ico"))
         except Exception:
@@ -4609,6 +4640,7 @@ class App(tk.Tk):
         self.dnd = self._load_dnd()           # files can be dropped on the Import Book step (UI Phase 3)
         self.dark = self._saved_dark()
         self.colors_win = None        # the Customize colours window while it is open (2.1.0)
+        self.design_win = None        # the page designer while it is open (2.2.0)
         if self.appearance()["mode"] == "custom":
             self.dark = self.appearance()["base"] == "dark"
         th.set_mode(self.dark, self._theme_colors())
@@ -4640,6 +4672,7 @@ class App(tk.Tk):
         self.var("dark_mode").set(self.dark)
         self._mode_changed()
         self.protocol("WM_DELETE_WINDOW", self.on_close)
+        self.bind("<Configure>", self._window_moved, add="+")
         self._poll_id = self.after(120, self.poll)
         threading.Thread(target=lambda: self.q.put(("fonts", bf_fonts.scan_installed())), daemon=True).start()
         if self.var("check_updates").get() and not os.environ.get("BOOKFORGE_NO_UPDATE_CHECK"):
@@ -5216,6 +5249,59 @@ class App(tk.Tk):
             except Exception:
                 self._uip = {}
         return self._uip
+
+    # ---- (2.2.0) the window opens again at the size, place and maximized state it was closed with (ui.json)
+    def _zoomed(self):
+        try:
+            if self.wm_state() == "zoomed":
+                return True
+            return bool(int(self.attributes("-zoomed")))       # (Linux)
+        except (tk.TclError, ValueError, TypeError):
+            return False
+
+    def _window_moved(self, e=None):
+        """Keep the window's last normal (not maximized) size and place, to reopen it there."""
+        if e is not None and e.widget is not self:
+            return
+        try:
+            if self.wm_state() == "normal" and not self._zoomed():
+                self._normal_geom = self.geometry()
+        except tk.TclError:
+            pass
+
+    def _remember_window(self):
+        if getattr(self, "_no_save", False):
+            return
+        geom = self.__dict__.get("_normal_geom")
+        if not geom:
+            return
+        self._ui_prefs()["window"] = {"geometry": geom, "zoomed": self._zoomed()}
+        self._save_ui_prefs()
+
+    def _restore_window(self):
+        """Use the remembered size and place when they still fit this screen (a screen that is gone, or smaller
+        now: the standard size, placed by the computer)."""
+        rec = self._ui_prefs().get("window")
+        if not isinstance(rec, dict):
+            return
+        m = re.fullmatch(r"(\d+)x(\d+)([+-]-?\d+)([+-]-?\d+)", str(rec.get("geometry", "")))
+        if m:
+            w, h, x, y = int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))
+            sw = max(self.winfo_screenwidth(), self.winfo_vrootwidth())
+            sh = max(self.winfo_screenheight(), self.winfo_vrootheight())
+            if 400 <= w <= sw and 300 <= h <= sh and -40 <= x <= sw - 100 and -10 <= y <= sh - 100:
+                self.geometry(f"{w}x{h}+{x}+{y}")
+                self._normal_geom = f"{w}x{h}+{x}+{y}"
+        if rec.get("zoomed") is True:
+            def zoom():
+                try:
+                    self.state("zoomed")
+                except tk.TclError:
+                    try:
+                        self.attributes("-zoomed", True)
+                    except tk.TclError:
+                        pass
+            self.after_idle(zoom)
 
     def _save_ui_prefs(self):
         if getattr(self, "_no_save", False):
@@ -6200,6 +6286,7 @@ class App(tk.Tk):
             self.editor.on_show()
         if th.TABS[i][0] == "chap":
             self._toc_fit_soon()
+            self.after(80, self._select_first_chapter)
         self._side_refresh()
         self._footer_mode()
         self._panels_soon()
@@ -7090,6 +7177,7 @@ class App(tk.Tk):
         r, st = self._struct_row(g, 0, "book", "Title page", key="title_page",
                                  go=("Book Details", "info"))
         self.front_states["title_page"] = st
+        self._design_choice(r, "title")
         r, st = self._struct_row(g, 1, "file", "Bookplate (“This book belongs to”)")
         self.front_states["bookplate"] = st
         bp = ttk.Frame(r, style=self.S("Card.TFrame"))
@@ -7104,6 +7192,7 @@ class App(tk.Tk):
         self.front_states["note"] = st
         r, st = self._struct_row(g, 4, "list", "Contents page", key="toc")
         self.front_states["toc"] = st
+        self._design_choice(r, "contents")
         r, st = self._struct_row(g, 5, "file", "Text before chapter 1",
                                  act=("Edit in Book Editor...", lambda: self.edit_section("front_text")))
         self.front_states["front_text"] = st
@@ -7140,6 +7229,25 @@ class App(tk.Tk):
         self.toc_fit_label.grid(row=6, column=0, columnspan=2, sticky="we", padx=6, pady=(0, 4))
         self.wrap_to_width(self.toc_fit_label)
         self.toc_off_note = self.hint(c, 7, "", pady=(4, 0))
+        # (2.2.0) the automatic contents page's own look, exactly (PDF and its preview). Each one starts at
+        # "automatic" (0 / "Same as..."), which is the look as before.
+        self.hint(c, 8, "Your own look (the PDF and its preview). 0 and “Same as...” keep the automatic look.",
+                  pady=(12, 6))
+        self.font_combos.append((self.fcombo(c, 9, 0, "Entry font", "toc_font", [SAME_BODY] + self.fonts),
+                                 "tocbody"))
+        self.font_combos.append((self.fcombo(c, 9, 1, "Page number font", "toc_num_font",
+                                             [TOC_SAME_ENTRIES] + self.fonts, pad=False), "tocnum"))
+        self.fspin(c, 10, 0, "Space between entries (pt)", "toc_entry_gap", 0, 72, 0.5,
+                   hint="0 = from Contents spacing")
+        self.fspin(c, 10, 1, "Indent for each level (in)", "toc_indent", 0, 3, 0.05, pad=False, hint="0 = 0.3 in")
+        self.font_combos.append((self.fcombo(c, 11, 0, "Heading font", "toc_title_font",
+                                             [SAME_HEAD, SAME_BODY] + self.fonts), "tochead"))
+        self.fspin(c, 11, 1, "Heading size (pt)", "toc_title_size", 0, 120, 0.5, pad=False,
+                   hint="0 = chapter title size")
+        self.fspin(c, 12, 0, "Space under the heading (pt)", "toc_title_gap", 0, 144, 1, hint="0 = 20 pt")
+        self.fcombo(c, 12, 1, "Page number place", "toc_num_pos", TOC_NUM_POS, pad=False)
+        self.fcombo(c, 13, 0, "Leader (with Dot leaders on)", "toc_leader", TOC_LEADERS)
+        self.fentry(c, 13, 1, "My own leader character", "toc_leader_char", pad=False)
 
         # ---- the end of the book, in print order
         e = self.group(t, "End of the book", icon="layers", tag="In print order", row=2, column=0, columnspan=2,
@@ -7285,6 +7393,7 @@ class App(tk.Tk):
 
     def _refresh_front_page(self):
         """Each part's line: whether it is printed and where (from the same rules the book is made with)."""
+        self._design_rows()
         sts = self.__dict__.get("front_states")
         if not sts:
             return
@@ -7302,12 +7411,16 @@ class App(tk.Tk):
         def printed(key):
             return self._printed(key, s)
 
-        put("title_page", kept if fixed else T("On: the title, subtitle, author and credit lines from Book Details.")
+        des_title = bf_design.in_use(book, "title") if book is not None else None
+        put("title_page", kept if fixed else (T("On: designed (the page designer).") if des_title is not None else
+                                              T("On: the title, subtitle, author and credit lines from Book Details."))
             if s.get("title_page") else T("Off: the book starts with the next page."))
         plate = s.get("bookplate")
         put("bookplate", kept if fixed else
             T("Not printed: it goes on the title page, which is off.") if plate == "On title page" and
             not s.get("title_page") else
+            T("Not printed: the title page is designed. Put its words in the design, or choose Separate page.")
+            if plate == "On title page" and des_title is not None else
             T("A line for the owner's name, with a rule under it. Now: on the title page, under the author.")
             if plate == "On title page" else
             T("A line for the owner's name, with a rule under it. Now: on a page of its own after the title page.")
@@ -7317,7 +7430,9 @@ class App(tk.Tk):
         put("note", kept if fixed else (T("Added: printed before the contents.") if s.get("note_place") ==
                                         "Before contents" else T("Added: printed after the contents."))
             if printed("note") else T("Not added (Book Details)."))
-        put("toc", kept if fixed else T("On: settings and Edit contents below.") if s.get("toc") else
+        put("toc", kept if fixed else (T("On: designed (the page designer), with Edit contents' entries.")
+                                       if book is not None and bf_design.in_use(book, "contents") is not None else
+                                       T("On: settings and Edit contents below.")) if s.get("toc") else
             T("Off: no contents page. Its settings below are kept for when it is back."))
         put("front_text", kept if fixed else T("Printed after the contents, before chapter 1.")
             if printed("front_text") else T("None in this book. Text typed in Book Editor is printed here."))
@@ -7341,10 +7456,12 @@ class App(tk.Tk):
             self.toc_edit_note.configure(
                 text=T("Rename, reorder, hide or add entries and fix page numbers.") + " " +
                 (T("Your changes to the entries are kept.") if edits else T("No entries changed yet.")))
-            self.toc_off_note.configure(text="" if s.get("toc") else
-                                        T("The contents page is off (Beginning of the book): these settings are "
-                                          "kept for when it is back."))
-            (self.toc_off_note.grid if not s.get("toc") else self.toc_off_note.grid_remove)()
+            toc_designed = book is not None and bf_design.in_use(book, "contents") is not None
+            self.toc_off_note.configure(text=T("The contents page is off (Beginning of the book): these settings are "
+                                               "kept for when it is back.") if not s.get("toc") else
+                                        T("The contents page is designed (the page designer): these settings are "
+                                          "kept for the Automatic page.") if toc_designed else "")
+            (self.toc_off_note.grid if not s.get("toc") or toc_designed else self.toc_off_note.grid_remove)()
         except (AttributeError, tk.TclError):
             pass
         # AO3 / FanFicFare: what this book has
@@ -7423,7 +7540,8 @@ class App(tk.Tk):
         if s.get("cover_art_in_book") and s.get("cover_front_image"):
             out.append(("image", T("Front cover picture"), "Front", ""))
         if s.get("title_page"):
-            out.append(("book", T("Title page"), "Front",
+            designed = self.book is not None and bf_design.in_use(self.book, "title") is not None
+            out.append(("book", T("Title page"), "Front", T("designed") if designed else
                         T("with the bookplate") if s.get("bookplate") == "On title page" else ""))
         if s.get("bookplate") == "Separate page":
             out.append(("file", T("Bookplate"), "Front", ""))
@@ -8658,7 +8776,7 @@ class App(tk.Tk):
         f = self.group(t, "Fonts & typography", icon="type", row=3, column=0, columnspan=2)
         self.lay_cards["fonts"] = f.card
         self.columns(f, 3)
-        self.font_combos = [
+        self.font_combos += [          # (+=: the Book Structure step's contents fonts are made before this step)
             (self.fcombo(f, 0, 0, "Body text font", "font_family", self.fonts), "body")]
         self.fspin(f, 0, 1, "Body size (pt)", "body_size", 6, 30, 0.5)
         self.fspin(f, 0, 2, "Line spacing", "line_spacing", 1.0, 2.5, 0.05, hint="x font size", pad=False)
@@ -10688,9 +10806,13 @@ class App(tk.Tk):
                                            "custom_colors": colors or ap["colors"]})
         self._save_ui_prefs()
 
-    def set_appearance(self, mode, base=None):
+    def set_appearance(self, mode, base=None, parent=None):
         """Dark mode, Light mode or Custom (built on `base`): saved, and the window is drawn again at once."""
-        if mode not in bf_colors.MODES or self.busy:
+        if mode not in bf_colors.MODES:
+            return False
+        if self.busy:                   # (2.2.0: said, instead of nothing happening)
+            messagebox.showinfo("Appearance", "Wait until the preview or the printing files are made, then choose "
+                                              "the colours again.", parent=parent or self)
             return False
         ap = self.appearance()
         base = base if base in bf_colors.BASES else ap["base"]
@@ -10740,6 +10862,100 @@ class App(tk.Tk):
         ap = self.appearance()
         self._rebuild(dark=(ap["base"] == "dark") if ap["mode"] == "custom" else ap["mode"] == "dark")
 
+    # ------------------------------------------------------------ designed title / contents pages (2.2.0)
+    DESIGN_NAMES = {"title": N_("Design the title page..."), "contents": N_("Design the contents page...")}
+
+    def design_page(self, key):
+        """The page designer for the title page or the contents page (one at a time)."""
+        if self.book is None:
+            messagebox.showinfo("Page designer", "Pick a source first (Import Book): the designer shows your book's "
+                                                 "own page.")
+            return
+        if getattr(self.book, "fixed_pdf", ""):
+            messagebox.showinfo("Page designer", "This PDF's pages are printed as they are, so BookForge adds no "
+                                                 "title or contents page to it.")
+            return
+        dw = self.__dict__.get("design_win")
+        if dw is not None and dw.alive():
+            if dw.key != key:
+                messagebox.showinfo("Page designer", "Finish the other page's design first (Done or Cancel).",
+                                    parent=dw.win)
+            dw.win.deiconify()
+            dw.win.lift()
+            return
+        self.design_win = bf_ui_design.PageDesigner(self, key)
+
+    def set_design(self, key, design):
+        """A page's design from the designer (or the Automatic / Designed choice): kept with the book."""
+        if self.book is None or key not in bf_design.PAGES:
+            return
+        designs = dict(getattr(self.book, "designs", None) or {})
+        designs[key] = design
+        self.book.designs = designs                # (a new dict: a preview being made keeps the one it has)
+        self.unsaved = True
+        self._refresh_front_page()
+
+    def _design_chosen(self, key):
+        """Book Structure: Automatic or Designed for the title page / contents page."""
+        v = self.__dict__.get("design_vars", {}).get(key)
+        if v is None:
+            return
+        want = v.get() == "designed"
+        if self.book is None:
+            v.set("auto")
+            messagebox.showinfo("Page designer", "Pick a source first (Import Book): the designer shows your book's "
+                                                 "own page.")
+            return
+        des = bf_design.get(self.book, key)
+        if want and not des["items"] and not des.get("bg"):
+            self._design_rows()
+            self.design_page(key)                   # (Done in the designer chooses Designed)
+            return
+        if bool(des.get("use")) != want:
+            d = bf_design.clone(des)
+            d["use"] = want
+            self.set_design(key, d)
+
+    def _design_choice(self, row, key):
+        """Under a Book Structure row: [Automatic] [Designed] [Design the ... page...] and a line about it."""
+        f = ttk.Frame(row, style=self.S("Card.TFrame"))
+        f.grid(row=2, column=2, columnspan=2, sticky="we", pady=(8, 0))
+        v = tk.StringVar(value="auto")
+        self.__dict__.setdefault("design_vars", {})[key] = v
+        for i, (val, label) in enumerate((("auto", "Automatic"), ("designed", "Designed"))):
+            ttk.Radiobutton(f, text=label, value=val, variable=v, style=self.S("Card.TRadiobutton"),
+                            command=lambda k=key: self._design_chosen(k)).grid(row=0, column=i, sticky="w",
+                                                                              padx=(0, 14))
+        ttk.Button(f, text=self.DESIGN_NAMES[key], style=self.S("TButton"),
+                   image=shell.icon("edit", int(14 * shell.scaling(self)), th.C["text.muted"]), compound="left",
+                   command=lambda k=key: self.design_page(k)).grid(row=0, column=2, sticky="w")
+        note = ttk.Label(f, style=self.S("CardHint.TLabel"), justify="left")
+        note.grid(row=1, column=0, columnspan=3, sticky="we", pady=(4, 0))
+        self.wrap_to_width(note)
+        self.__dict__.setdefault("design_notes", {})[key] = note
+
+    def _design_rows(self):
+        book = self.book
+        for key, v in self.__dict__.get("design_vars", {}).items():
+            des = bf_design.in_use(book, key) if book is not None else None
+            v.set("designed" if des is not None else "auto")
+            kept = book is not None and bool((getattr(book, "designs", None) or {}).get(key, {}).get("items"))
+            if des is not None:
+                text = T("Designed: printed as you laid it out in the designer. The settings for this page don't "
+                         "apply to it.") if key == "title" else T(
+                    "Designed: printed as you laid it out in the designer. Edit contents and the contents title "
+                    "case still change its entries.")
+            elif kept:
+                text = T("Automatic. Your design is kept: choose Designed to print it.")
+            else:
+                text = T("Automatic: made from the settings. Designed: lay the page out yourself - text, pictures "
+                         "and lines anywhere, or one picture over the whole page.")
+            note = self.__dict__.get("design_notes", {}).get(key)
+            try:
+                note.configure(text=text)
+            except (AttributeError, tk.TclError):
+                pass
+
     def customize_colors(self, role=None):
         """The Customize colours window (one at a time)."""
         cw = self.colors_win
@@ -10787,8 +11003,10 @@ class App(tk.Tk):
         self.var("dark_mode").set(self.dark)
         th.set_mode(self.dark, self._theme_colors())
         cw = self.colors_win if self.colors_win is not None and self.colors_win.alive() else None
+        dw = self.design_win if self.__dict__.get("design_win") is not None and self.design_win.alive() else None
+        keep = {x.win for x in (cw, dw) if x is not None}
         for w in list(self.children.values()):
-            if cw is None or w is not cw.win:         # (the Customize colours window stays open)
+            if w not in keep:                 # (the Customize colours window and the page designer stay open)
                 w.destroy()
         th.apply(self)
         self.font_combos = []
@@ -10818,6 +11036,8 @@ class App(tk.Tk):
             pass
         if cw is not None and cw.alive():
             cw.refresh()                    # (in the new colours)
+        if dw is not None and dw.alive():
+            dw.refresh()                    # (the design being made is kept)
 
     # ------------------------------------------------------------ settings & storage
     def _open_folder(self, path):
@@ -10963,6 +11183,33 @@ class App(tk.Tk):
         self.wrap_to_width(sl)
         return hd
 
+    def _scroll_body(self, w, bg):
+        """(2.2.0) The body of a smaller window that scrolls when the screen is too low for all of it (a laptop
+        screen, Windows display scaling): put the window's contents in .inner, then call _fit_dialog."""
+        sc = shell.ScrollColumn(w, bg=bg)
+        sc.pack(fill="both", expand=True)
+        return sc
+
+    def _fit_dialog(self, w, sc):
+        """(2.2.0) Size a window made with _scroll_body: as big as its contents, never taller than the screen,
+        and placed where all of it shows."""
+        try:
+            sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+            w.update_idletasks()
+            iw, ih = sc.inner.winfo_reqwidth(), sc.inner.winfo_reqheight()
+            sc.canvas.configure(width=iw, height=ih)
+            w.update_idletasks()
+            over = w.winfo_reqheight() - (sh - 80)
+            if over > 0:
+                sc.canvas.configure(height=max(int(150 * shell.scaling(self)), ih - over))
+                w.update_idletasks()
+            ww, hh = min(w.winfo_reqwidth(), sw - 16), min(w.winfo_reqheight(), sh - 80)
+            x = max(0, min(self.winfo_rootx() + 60, sw - ww - 8))
+            y = max(0, min(self.winfo_rooty() + 40, sh - hh - 60))
+            w.geometry(f"+{x}+{y}")
+        except tk.TclError:
+            pass
+
     def settings_window(self):
         w = tk.Toplevel(self)
         w.title(T("Settings & storage"))
@@ -10970,7 +11217,8 @@ class App(tk.Tk):
         w.transient(self)
         self._dialog_head(w, "Settings & storage", "The interface language, light or dark, where BookForge keeps its "
                                                    "own files and your fonts, and the update check.")
-        lf = ttk.Frame(w, padding=(16, 16, 16, 0), style=self.S("Card.TFrame"))
+        sc = self._scroll_body(w, th.CARD)     # (2.2.0: scrolls when the screen is too low for all of it)
+        lf = ttk.Frame(sc.inner, padding=(16, 16, 16, 0), style=self.S("Card.TFrame"))
         lf.pack(fill="x")
         lf.columnconfigure(1, weight=1)
         ttk.Label(lf, text="Interface language", style=self.S("Card.TLabel"), font=th.semi(11)).grid(
@@ -10998,7 +11246,7 @@ class App(tk.Tk):
                 w.destroy()
                 self.set_ui_language(code)
         lc.bind("<<ComboboxSelected>>", chosen)
-        fr = ttk.Frame(w, padding=16, style=self.S("Card.TFrame"))
+        fr = ttk.Frame(sc.inner, padding=16, style=self.S("Card.TFrame"))
         fr.pack(fill="both", expand=True)
         fr.columnconfigure(1, weight=1)
 
@@ -11018,6 +11266,10 @@ class App(tk.Tk):
         def appearance_chosen():
             mode = ap_var.get()
             if mode == self.appearance()["mode"]:
+                return
+            if self.busy:               # (2.2.0) Settings stays open and says why nothing changed
+                self.set_appearance(mode, parent=w)
+                ap_var.set(self.appearance()["mode"])
                 return
             w.destroy()
             if self.set_appearance(mode):
@@ -11134,6 +11386,7 @@ class App(tk.Tk):
         ttk.Button(fr, text="Close", style=self.S("TButton"), command=w.destroy).grid(row=17, column=2, sticky="e",
                                                                                      pady=(14, 0))
         bf_i18n.translate_tree(w)
+        self._fit_dialog(w, sc)
 
     def licences_window(self):
         w = tk.Toplevel(self)
@@ -11251,6 +11504,7 @@ class App(tk.Tk):
                 self.save_settings(os.path.join(app_dir(), "settings.json"))
         except Exception:
             pass
+        self._remember_window()
         try:
             self.after_cancel(self._poll_id)
         except Exception:
@@ -11292,7 +11546,8 @@ class App(tk.Tk):
         display = [n for n in bf_fonts.included_families() if bf_fonts.INCLUDED[n][3] == "display"]
         for cb, role in self.font_combos:
             extra = {"body": [], "head": [SAME_BODY] + display, "drop": [SAME_HEAD, SAME_BODY] + display,
-                     "fallback": []}[role]
+                     "fallback": [], "tocbody": [SAME_BODY], "tocnum": [TOC_SAME_ENTRIES],
+                     "tochead": [SAME_HEAD, SAME_BODY]}[role]
             vals = extra + [n for n in names if n not in extra]
             if getattr(cb, "_bf_choices", None) is not None:
                 cb._bf_choices.set_values(vals)       # (shown in the interface language, BF-002)
@@ -12033,6 +12288,8 @@ class App(tk.Tk):
         for i in sel:
             if self.ctree.exists(str(i)):
                 self.ctree.selection_add(str(i))
+        if not sel and not self._home_shown and th.TABS[getattr(self, "cur_page", 0)][0] == "chap":
+            self._select_first_chapter()
         act = [c for c in self.book.chapters if c.include]
         n_ch = len([c for c in act if c.level == 1])
         skipped = len(self.book.chapters) - len(act)
@@ -12062,6 +12319,24 @@ class App(tk.Tk):
 
     def _sel(self):
         return sorted(int(x) for x in self.ctree.selection()) if hasattr(self, "ctree") else []
+
+    def _select_first_chapter(self):
+        """(2.2.0) On Chapters & Contents, with nothing chosen in the list: the first chapter is chosen, so "Selected
+        chapter" shows how it starts instead of an empty box."""
+        try:
+            if not self.book or self.ctree.selection():
+                return
+            rows = self.ctree.get_children()
+            if not rows:
+                return
+            first = next((r for r in rows if self.book.chapters[int(r)].level == 1 and
+                          self.book.chapters[int(r)].include), rows[0])
+            self.ctree.selection_set(first)
+            self.ctree.focus(first)
+            self.ctree.see(first)
+            self.show_preview()
+        except (tk.TclError, IndexError, ValueError, AttributeError):
+            pass
 
     def show_preview(self):
         sel = self._sel()
@@ -12319,6 +12594,9 @@ class App(tk.Tk):
     def _refresh_contents_win(self):
         if self.contents_win is not None and self.contents_win.alive():
             self.contents_win.refresh()
+        dw = self.__dict__.get("design_win")
+        if dw is not None and dw.alive() and dw.key == "contents":      # (2.2.0: the designer's page numbers)
+            dw.set_labels(getattr(self, "toc_labels", {}))
 
     def ask_text(self, parent, title, prompt, initial=""):
         """A small themed box asking for one line of text. Returns the text, or None if cancelled."""

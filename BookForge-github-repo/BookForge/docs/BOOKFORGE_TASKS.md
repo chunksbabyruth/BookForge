@@ -1079,3 +1079,48 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
       Checked in tests/test_colors_210.py (93 checks).
 - [x] Version 2.1.0 (Robert, 2026-12-01: a minor update): APP_VERSION "2.1.0", BUILD_DATE 2026-12-07,
       version_info.txt 2.1.0.0, README tag example, known-issues title, workflow release notes (V2.1).
+
+## 2.2.0 - the title page and the contents page your way (2026-12-07)
+
+- [x] Robert's request (2026-12-07): the title page under his full control - override the other settings, delete
+      all the text, a picture over the whole page, laid out how he wants. Book Structure > Title page:
+      Automatic (from the settings, as before) or Designed, which opens the page designer (bf_ui_design.py;
+      "Design the title page..." opens it again): the page at its trim size with the margins shown; text boxes (any words with {title},
+      {subtitle}, {author}, {credit} filled in from Book Details; font, size, bold, italic, colour, alignment,
+      line spacing), pictures (fit, fill the whole page edge to edge, or stretch), lines and boxes; drag to move
+      (snaps to the edges, the centre and the margins), handles to resize, arrow keys (Shift = 10 pt), exact
+      sizes in inches, order, duplicate, delete, undo / redo, the page's colour, start from the automatic page or
+      a clear one. The designer draws the page with the same code as the PDF (bf_design.py), so it shows what
+      prints. The design is kept with the book and in projects (pictures inside), not in presets. A designed
+      title page has no page number; a bookplate "On title page" isn't printed with it (Book Structure says so).
+      The e-book, Word document and web page get the designed title page as a picture, the text file its words.
+- [x] Robert (11:03): the contents page can be designed too. A designed contents page has a contents list (its
+      entries and page numbers filled in by the typesetting, so the numbers are the real pages; font, size, bold,
+      colour, line spacing, space between entries, indent, numbers shown or not, number font / size / bold,
+      leader dots / line / own character / none, number at the edge or after the title, links to the chapters),
+      single entries placed anywhere, and one entry's own look (size, bold, italic, colour, space above, indent,
+      no number). A list longer than its box continues on more pages with the same design, or is made smaller
+      to fit (never under 4 pt, and never losing an entry). Edit contents' changes (renamed, hidden, added, typed
+      numbers) are used. Text marked "only on the first page" stays on the first one.
+- [x] Robert (11:42): the Automatic contents page under exact control too. Book Structure > Contents page >
+      Your own look: entry font, page number font, space between entries (pt), indent for each level (in),
+      heading font, heading size, space under the heading, leader (dots, line, own character) and the page
+      number's place (right edge or after the title). Every one starts at automatic, which prints exactly as
+      2.1 (checked page by page against the 2.1 code); "Fit contents on one page" and the page count worked out
+      before a preview count them. PDF and its preview only.
+- [x] Projects: format 2 only when a design is used (older BookForge versions then say the project is newer);
+      every other project is written exactly as by 2.1.
+- [x] Bugs found in the review: Title Case capitalises the first word after a colon, a dash, ? ! or a numbered
+      full stop, and keeps acronyms and names with capitals inside them (NASA, McDonald's, O'Neill, iPhone) in a
+      title that isn't all capitals ("Chapter Mix" stays read as a Roman numeral, as before); the Customize
+      colours window fits a 1366-wide screen at 100 % and a 1920 one at 150 %; Settings & storage scrolls and
+      fits a 768-high screen; the first window fits a 1366 x 768 screen above the taskbar; Settings > Appearance
+      while a preview or printing files are being made says to wait instead of doing nothing.
+- [x] Robert's choices from the review: the window remembers its size, place and maximized state (ui.json);
+      Chapters & Contents opens with the first chapter selected; a busy message for light / dark and appearance.
+      Releases are named "Release Vx" by the workflows.
+- [x] Texts in the 11 languages (machine-drafted, like the rest); Help paragraph; engine record (designs and the
+      contents look approved; bf_design.py recorded from now on). Checked in tests/test_fixes_220.py,
+      tests/test_designs_220.py and tests/test_contents_look_220.py.
+- [x] Version 2.2.0 (Robert, 2026-12-07): APP_VERSION "2.2.0", BUILD_DATE 2026-12-07, version_info.txt 2.2.0.0,
+      README tag example, known-issues title, workflow release notes (V2.2).

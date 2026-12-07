@@ -1,4 +1,4 @@
-BOOKFORGE - README IMAGES (screenshots and example output: 2026-12-07, BookForge 2.1.0)
+BOOKFORGE - README IMAGES (screenshots and example output: 2026-12-07, BookForge 2.1.0 and 2.2.0)
 
 Every picture here was made by BookForge itself: screenshots of the real window, and pages and sheets
 rendered from the real PDFs it made. Nothing was drawn by hand except the labels around them.
@@ -13,7 +13,8 @@ SCREENSHOTS (BookForge 2.1.0, dark mode, the default; the same in light mode in 
 - 00-home.png                         Home: Guided and Advanced, the first-book walkthrough, recent projects
 - 01-import-book.png                  step 1: choosing the source file, and what BookForge found in it
 - 02-book-details.png                 step 2: title, subtitle, author, dedication
-- 03-book-structure.png               step 3: the pages around the story (title page, contents, THE END...)
+- 03-book-structure.png               step 3: the pages around the story (title page, contents, THE END...),
+                                      with Automatic / Designed for the title page and the contents page (2.2.0)
 - 04-chapters-and-contents.png        step 4: the chapters BookForge found, with how the chosen one starts
 - 05-page-design.png                  step 5: page size, margins, fonts, chapters, page numbers
 - 06-book-editor.png                  step 6: the Word-style editor
@@ -25,6 +26,10 @@ SCREENSHOTS (BookForge 2.1.0, dark mode, the default; the same in light mode in 
                                       colours, 15 swatches each, the HEX box and the live picture
 - 12-customize-colours-custom.png     (dark only) the same window with a custom set of colours
 - 13-custom-colours-page-design.png   (dark only) the whole window in that custom set of colours
+- 14-page-designer-title.png          (dark only, 2.2.0) the page designer: a title page laid out by hand, the
+                                      cover picture across the top, text boxes, a line, the chosen box's settings
+- 15-page-designer-contents.png       (dark only, 2.2.0) the page designer: a designed contents page with its
+                                      contents list (entries, leader dots and page numbers filled in)
 (captured on Linux; on Windows the window has the same layout)
 
 EXAMPLE OUTPUT (rendered from the PDFs BookForge 2.1.0 made for the example book, 5.5 x 8.5 in pages)

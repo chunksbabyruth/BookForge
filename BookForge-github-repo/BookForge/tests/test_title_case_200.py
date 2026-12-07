@@ -7,6 +7,9 @@ Checked: the function itself on many titles (the numerals kept, words that look 
 "Dim" - kept as words, the small words, hyphens, quotes, Mr. / St. abbreviations as before); the contents page and
 the chapter titles of real books (English with Roman numerals, Russian, Spanish); "As written" and UPPERCASE as
 before; and the window's sample page writes Title Case the same way (with a display).
+2.2.0: the first word after ":", a dash, "?", "!" or a numbered full stop is capitalised ("Chapter 1: The Keeper's
+Bargain" - before, "the"), and in a title that isn't all in capitals, words written with capitals inside them are kept
+("NASA", "McDonald's", "iPhone"; before, "Nasa", "Mcdonald's", "Iphone").
 Run: python tests/test_title_case_200.py"""
 import copy
 import os
@@ -40,9 +43,9 @@ from bf_pdf import apply_case, title_case                # noqa: E402
 print("== title_case ==")
 CASES = {
     "CHAPTER III": "Chapter III", "chapter iii": "Chapter III", "Chapter vi": "Chapter VI",
-    "CHAPTER XIV: THE RETURN": "Chapter XIV: the Return", "CHAPTER III. THE STAIR": "Chapter III. the Stair",
-    "PART II — THE HOUSE": "Part II — the House", "III. THE STORM": "III. the Storm",
-    "12. the sea": "12. the Sea", "BOOK I": "Book I", "ACT II, SCENE III": "Act II, Scene III",
+    "CHAPTER XIV: THE RETURN": "Chapter XIV: The Return", "CHAPTER III. THE STAIR": "Chapter III. The Stair",
+    "PART II — THE HOUSE": "Part II — The House", "III. THE STORM": "III. The Storm",
+    "12. the sea": "12. The Sea", "BOOK I": "Book I", "ACT II, SCENE III": "Act II, Scene III",
     "CHAPTER LI": "Chapter LI", "CHAPTER III (CONTINUED)": "Chapter III (Continued)", "(XII)": "(XII)",
     "HENRY VIII AND HIS WIVES": "Henry VIII and His Wives", "WORLD WAR II": "World War II",
     # words made of numeral letters stay words
@@ -63,6 +66,18 @@ CASES = {
     "1st edition": "1st Edition", "22ND STREET": "22nd Street", "SCENE 1A": "Scene 1A", "3d printing": "3D Printing",
     "well-known 3-day trip": "Well-Known 3-Day Trip",
     "第一章 海": "第一章 海", "अध्याय १": "अध्याय १",
+    # 2.2.0: the first word after ":", a dash, "?", "!" or a numbered full stop is capitalised; in a title (part)
+    # that isn't all in capitals, acronyms and names written with capitals inside them are kept
+    "Chapter 1: the Keeper's Bargain": "Chapter 1: The Keeper's Bargain", "Chapter 10: The End": "Chapter 10: The End",
+    "Part II: of mice and men": "Part II: Of Mice and Men", "Chapter 2. the storm": "Chapter 2. The Storm",
+    "Prologue - a new day": "Prologue - A New Day", "Chapter 3 \u2013 a turn": "Chapter 3 \u2013 A Turn",
+    "Chapter 7\u2014the end": "Chapter 7\u2014The End", "III\u2014THE STORM": "III\u2014The Storm",
+    "What now? a question": "What Now? A Question", "A man, a plan: a canal": "A Man, a Plan: A Canal",
+    "Chapter 1: \u201cthe call\u201d": "Chapter 1: \u201cThe Call\u201d", "Book One. in the dark": "Book One. In the Dark",
+    "NASA and the FBI": "NASA and the FBI", "iPhone stories": "iPhone Stories", "McDonald's farm": "McDonald's Farm",
+    "O'Neill's war": "O'Neill's War", "Chapter 1: Welcome to NASA": "Chapter 1: Welcome to NASA",
+    "CHAPTER ONE: the beginning": "Chapter One: The Beginning", "CHAPTER 2: the NASA years": "Chapter 2: The NASA Years",
+    "Dr. Who and the daleks": "Dr. Who and the Daleks", "Mr. and Mrs. Smith": "Mr. and Mrs. Smith",
 }
 bad = [(k, title_case(k), v) for k, v in CASES.items() if title_case(k) != v]
 check(not bad, f"{len(CASES)} titles in Title Case as expected {bad[:4]}")
@@ -100,8 +115,8 @@ check(all(x in toc for x in ("Chapter I ", "Chapter II ", "Chapter III ", "Chapt
       "Xiv" not in toc, f"contents (Title Case, the standard): Chapter III, Chapter XIV - never Iii / Xiv "
                         f"({toc.splitlines()[1:5]})")
 toc, _all = pdf_text(book_file("roman2.txt", ["CHAPTER I. THE LAMP", "CHAPTER II. THE SEA", "CHAPTER III. THE STAIR"]))
-check("Chapter III. the Stair" in toc and "Chapter II. the Sea" in toc,
-      "a numeral with a full stop, then a title (the small words as before)")
+check("Chapter III. The Stair" in toc and "Chapter II. The Sea" in toc,
+      "a numeral with a full stop, then a title: its first word capitalised (2.2.0; before, \"the\")")
 toc, _all = pdf_text(book_file("roman3.txt", ["CHAPTER III", "CHAPTER IV"]), toc_case="As written")
 check("CHAPTER III" in toc, "contents As written: the titles as they are")
 _toc, alltext = pdf_text(book_file("roman4.txt", ["CHAPTER III", "CHAPTER IV"]), title_case="Title Case")
