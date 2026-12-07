@@ -4624,7 +4624,6 @@ class App(tk.Tk):
         # Back / Continue bar under the taskbar); BookForge then reopens at the size it was closed at
         self.geometry(f"{min(1600, max(min(1100, sw - 40), sw - 80))}x{min(940, max(min(560, sh - 80), sh - 120))}")
         self.minsize(min(900, sw - 40), min(560, sh - 80))
-        self._restore_window()
         try:
             self.iconbitmap(resource("bookforge.ico"))
         except Exception:
@@ -4665,6 +4664,7 @@ class App(tk.Tk):
         self.experience = tk.StringVar(value="guided" if self._ui_prefs().get("experience") == "guided" else "advanced")
         self.project_path, self.exact, self._last_pages = None, None, 0
         self._menu()
+        self._restore_window()        # (after the menu: on Windows a menu added later takes its height from the window)
         self._ui()
         bf_i18n.translate_tree(self)
         self.load_settings(os.path.join(app_dir(), "settings.json"), quiet=True, skip_book=True)
@@ -5290,8 +5290,11 @@ class App(tk.Tk):
             sw = max(self.winfo_screenwidth(), self.winfo_vrootwidth())
             sh = max(self.winfo_screenheight(), self.winfo_vrootheight())
             if 400 <= w <= sw and 300 <= h <= sh and -40 <= x <= sw - 100 and -10 <= y <= sh - 100:
-                self.geometry(f"{w}x{h}+{x}+{y}")
-                self._normal_geom = f"{w}x{h}+{x}+{y}"
+                g = f"{w}x{h}+{x}+{y}"
+                self.geometry(g)
+                self._normal_geom = g
+                if rec.get("zoomed") is not True:
+                    self.after(150, lambda: self._size_again(g))
         if rec.get("zoomed") is True:
             def zoom():
                 try:
@@ -5302,6 +5305,16 @@ class App(tk.Tk):
                     except tk.TclError:
                         pass
             self.after_idle(zoom)
+
+    def _size_again(self, g):
+        """Once the window is shown: the remembered size, if the window came out at another one (Windows takes a
+        menu's height from the window when the window is first drawn)."""
+        try:
+            if self.wm_state() == "normal" and not self._zoomed() and self.geometry().split("+")[0] != g.split("+")[0]:
+                self.geometry(g)
+                self._normal_geom = g
+        except tk.TclError:
+            pass
 
     def _save_ui_prefs(self):
         if getattr(self, "_no_save", False):
