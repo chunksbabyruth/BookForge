@@ -1,0 +1,36 @@
+name: Quick checks (checks-2.0 branch only)
+
+on:
+  push:
+    branches: [checks-2.0]
+
+jobs:
+  step-timing:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: BookForge-github-repo/BookForge/requirements.txt
+      - name: Install
+        shell: pwsh
+        run: |
+          python -m pip install -r BookForge-github-repo/BookForge/requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw "install failed" }
+      - name: Screen 1920 x 1080
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Two copies of the app (V2.2 as released, and with the faster step switching)
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse BookForge-github-repo/BookForge app_new
+          Copy-Item perf/new_files/* app_new/ -Force
+      - name: Time the steps (released, changed, released, changed)
+        shell: pwsh
+        run: |
+          python perf/win_steps.py BookForge-github-repo/BookForge base
+          python perf/win_steps.py app_new new
+          python perf/win_steps.py BookForge-github-repo/BookForge base
+          python perf/win_steps.py app_new new

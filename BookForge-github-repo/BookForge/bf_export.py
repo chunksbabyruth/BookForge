@@ -359,6 +359,39 @@ def para_style(b):
     return f' style="{";".join(css)}"' if css else ""
 
 
+def designed_title_png(book, s):
+    """(2.2.0) A designed title page as a picture (PNG bytes) for the e-book, the Word document and the web page,
+    which have no fixed pages - or None (no designed title page, or it couldn't be drawn)."""
+    import bf_design
+    des = bf_design.in_use(book, "title") if s.get("title_page") else None
+    if des is None:
+        return None
+    try:
+        from reportlab.lib.units import inch
+        pw, ph = page_size_inches(s)
+        body, head, _drop = font_roles(s, lambda m: None)
+        ctx = {"fonts": bf_design.Fonts(s, body, head), "fields": bf_design.fields_of(book), "log": lambda m: None}
+        return bf_design.page_png(des, pw * inch, ph * inch, ctx, 1600)
+    except Exception:
+        return None
+
+
+def designed_title_lines(book, s):
+    """(2.2.0) The words of a designed title page, top to bottom (the text file), or None."""
+    import bf_design
+    des = bf_design.in_use(book, "title") if s.get("title_page") else None
+    if des is None:
+        return None
+    texts = sorted((it for it in des.get("items") or [] if it.get("kind") == "text"),
+                   key=lambda it: (bf_design.num(it.get("y"), -1, 2, 0), bf_design.num(it.get("x"), -1, 2, 0)))
+    out = []
+    for it in texts:
+        words = bf_design.fill_fields(it.get("text", ""), bf_design.fields_of(book)).strip()
+        if words:
+            out.extend(line.strip() for line in words.splitlines() if line.strip())
+    return out or None
+
+
 def front_art(book, s):
     """The front cover picture's bytes (see bf_pictures.cover_art), or None if there isn't a usable one."""
     from bf_pictures import cover_art
@@ -615,7 +648,14 @@ def build_epub(book, s, out_path):
         spine.append("cover")
         cover_meta = '<meta name="cover" content="cover-image"/>'
     title_ed = edited(book, s, "title")
-    if title_ed is not None:
+    designed = designed_title_png(book, s)
+    if designed:                                   # (2.2.0) the designed title page, as a picture
+        files["OEBPS/images/titlepage.png"] = designed
+        manifest.append('<item id="titlepage-image" href="images/titlepage.png" media-type="image/png"/>')
+        tp = ['<div style="text-align:center;margin:0;padding:0">'
+              f'<img src="images/titlepage.png" alt="{esc(book.title)}" style="max-width:100%;max-height:100vh" />'
+              "</div>"]
+    elif title_ed is not None:
         tp = ['<div class="titlepage">', blocks_html(title_ed, imgmap, s), "</div>"]
     else:
         tp = ['<div class="titlepage">', f'<p class="t">{esc(book.title)}</p>']
@@ -1026,7 +1066,16 @@ def build_docx(book, s, out_path):
         else:
             center(bf_core.setting_word(s, "bookplate_text"), float(s["sub_size"]), italic=True, before=before, brk=brk)
 
-    if s["title_page"]:
+    designed = designed_title_png(book, s)
+    if designed:
+        # (2.2.0) the designed title page as a picture, as big as the text area allows (Word can't print to the
+        # paper's edge); like the automatic title page, nothing breaks the page after it
+        tw = pw - float(s["margin_inner"]) - float(s["margin_outer"])
+        th = ph - float(s["margin_top"]) - float(s["margin_bottom"])
+        w = min(tw, th * 0.95 * pw / ph)
+        d.add_picture(io.BytesIO(designed), width=Inches(w))
+        d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    elif s["title_page"]:
         # The title block starts tp_pos % down the text area, with the title page alignment (the PDF's place;
         # the bookplate stays centred, as in the PDF)
         title_ed = edited(book, s, "title")
@@ -1266,7 +1315,11 @@ def build_html(book, s, out_path):
         out.append(f'<p class="img"><img src="data:{img_type(art)[1]};base64,{base64.b64encode(art).decode()}" '
                    f'alt="{esc(book.title)}" style="max-width:100%" /></p>')
     title_ed = edited(book, s, "title")
-    if title_ed is not None:
+    designed = designed_title_png(book, s)
+    if designed:                                   # (2.2.0) the designed title page, as a picture
+        out.append(f'<p class="img"><img src="data:image/png;base64,{base64.b64encode(designed).decode()}" '
+                   f'alt="{esc(book.title)}" style="max-width:100%" /></p>')
+    elif title_ed is not None:
         out += ['<div class="titlepage">', blocks_html(title_ed, imgmap, s), "</div>"]
     else:
         out += ['<div class="titlepage">', f'<p class="t">{esc(book.title)}</p>']
@@ -1329,7 +1382,10 @@ def build_html(book, s, out_path):
 
 def build_txt(book, s, out_path):
     title_ed = edited(book, s, "title")
-    if title_ed is not None:
+    designed = designed_title_lines(book, s)
+    if designed:                                   # (2.2.0) a designed title page: its words, top to bottom
+        out = list(designed)
+    elif title_ed is not None:
         out = [plain(b.text or "") for b in title_ed if b.kind != "image" and plain(b.text or "").strip()]
     else:
         out = [book.title]

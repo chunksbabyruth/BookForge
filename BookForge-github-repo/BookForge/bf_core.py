@@ -17,8 +17,8 @@ from dataclasses import dataclass, field
 from bs4 import BeautifulSoup, NavigableString, Tag, Comment
 
 APP_NAME = "BookForge"
-APP_VERSION = "2.0.0"
-BUILD_DATE = "2026-12-01"     # shown next to the version so different builds can be told apart
+APP_VERSION = "2.2.0"
+BUILD_DATE = "2026-12-07"     # shown next to the version so different builds can be told apart
 APP_AUTHOR = "ChunksBabyRuth"
 
 # --------------------------------------------------------------------------
@@ -93,8 +93,21 @@ DEFAULTS = {
     "title_page": True, "bookplate": "On title page",
     "bookplate_text": "This Book Belongs To", "dedication": "", "toc": True,
     "toc_title": "CONTENTS", "toc_dots": False, "toc_numbers": "None",
+    "toc_num_size": 0.0,               # the contents page's page numbers, in pt (0 = the size of the entries)
+    "toc_entry_size": 0.0,             # the contents page's entries (chapter names), in pt (0 = automatic)
     "toc_case": "Title Case", "toc_spacing": "Automatic (avoid a nearly empty last page)",
     "toc_one_page": False,             # "Fit contents on one page" (off: the contents take the pages they need)
+    # (2.2.0) the automatic contents page's own look (PDF): every value "automatic" = the look as before
+    "toc_font": "Same as body text",    # the entries' font
+    "toc_num_font": "Same as the entries",
+    "toc_entry_gap": 0.0,              # pt between entries (0 = from Contents spacing)
+    "toc_indent": 0.0,                 # in, each level below a part / chapter (0 = 0.3 in)
+    "toc_title_font": "Same as headings",
+    "toc_title_size": 0.0,             # pt (0 = the chapter title size)
+    "toc_title_gap": 0.0,              # pt under the heading (0 = 20 pt)
+    "toc_leader": "Dots",              # with Dot leaders on: Dots / Line / My own character
+    "toc_leader_char": "\u00b7",
+    "toc_num_pos": "At the right edge",  # or "After the title"
     "note_title": "", "note_text": "",
     "note_place": "After contents", "the_end": False, "notes_pages": 0,
     "blank_pages_start": 0, "blank_pages_end": 0,     # blank pages before / after the book (0 = none)
@@ -346,6 +359,9 @@ class Book:
     # A PDF whose own pages are printed as they are ("Keep the pages as they are"); no chapters then
     fixed_pdf: str = ""
     fixed_pages: int = 0
+    # (2.2.0) Designed title page and contents page (bf_design): {"title": design, "contents": design}. Empty = the
+    # automatic pages, as before. Saved in projects with the book (pictures inside), never in settings or presets.
+    designs: dict = field(default_factory=dict)
 
     def active(self):
         return [c for c in self.chapters if c.include]

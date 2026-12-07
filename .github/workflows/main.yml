@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Optional: a release tag to publish (e.g. v2.0.0). Empty = build only (downloads as artifacts, no release changed)"
+        description: "Optional: a release tag to publish (e.g. V2.1). Empty = build only (downloads as artifacts, no release changed)"
         required: false
         default: ""
         type: string
@@ -187,6 +187,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: Release ${{ inputs.release_tag || github.ref_name }}
           target_commitish: ${{ github.sha }}
           overwrite_files: true
           fail_on_unmatched_files: true

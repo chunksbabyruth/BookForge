@@ -113,9 +113,10 @@ def fonts(available):
             "mono": pick(MONO_STACK, available) if available else "Consolas"}
 
 
-def legacy_palette(mode):
-    """The colours bf_theme has always handed out (PAPER, CARD, INK...), now taken from the tokens."""
-    c = COLORS[mode]
+def legacy_palette(mode, colors=None):
+    """The colours bf_theme has always handed out (PAPER, CARD, INK...), now taken from the tokens (of `colors`, a
+    Custom theme built on `mode`, when given)."""
+    c = colors or COLORS[mode]
     return dict(PAPER=c["bg.app"], CARD=c["bg.surface"], INK=c["text.primary"], MUTED=c["text.muted"],
                 LINE=c["border.strong"], TROUGH=c["bg.button"], FIELD_OFF=c["bg.input_disabled"], LOG=c["bg.log"],
                 BASE=c["bg.surface"], DEEP_MIX="#FFFFFF" if mode == "dark" else "#000000",

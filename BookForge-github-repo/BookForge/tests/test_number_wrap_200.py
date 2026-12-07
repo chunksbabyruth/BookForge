@@ -197,6 +197,46 @@ for name, kw in CASES:
         check(not any(p in zones for p in openers),
               "  chapter-opening pages (no number there) have no zone")
 
+# ---------------------------------------------------------------- numbering from the first chapter (issue #9)
+print("== numbering starts at 1 on the first chapter (issue #9) ==")
+
+
+def numbered_pages(pp, s):
+    """The pages with a number printed at the custom point (its words near that point)."""
+    out = set()
+    with pdfplumber.open(pp) as pdf:
+        for i, pg in enumerate(pdf.pages):
+            W_, H_ = float(pg.width), float(pg.height)
+            odd = (i + 1) % 2 == 1
+            px, py = bf_folio.custom_point(bf_folio.custom_values(s), odd, W_, H_)
+            if any(NUM_RE.match(w["text"]) and abs((w["x0"] + w["x1"]) / 2 - px) < 40 and
+                   abs(H_ - (w["top"] + w["bottom"]) / 2 - py) < 20 for w in pg.extract_words()):
+                out.add(i + 1)
+    return out
+
+
+for name, kw in (("title page and contents before the first chapter",
+                  dict(pn_mode="Start at 1 on first chapter", title_page=True, toc=True)),
+                 ("the reporter's settings: Letter, 88 / 45, dashes, clearance 19 pt, narrowest 0.6 in",
+                  dict(pn_mode="Start at 1 on first chapter", title_page=True, toc=True,
+                       page_size="Letter (8.5 x 11 in)", margin_outer=0.5, pn_custom_x=88.0, pn_custom_y=45.0,
+                       pn_style="Dashes", pn_wrap_clear=19.0, pn_wrap_min=0.6)),
+                 ("chapter openings without numbers",
+                  dict(pn_mode="Start at 1 on first chapter", title_page=True, toc=True, pn_hide_openers=True))):
+    s = settings(**kw)
+    book, made, pp, logs = build(s)
+    zones = book._number_zones
+    nums = numbered_pages(pp, s)
+    REF = body_words(build(settings(**dict(kw, pn_custom_x=50.0, pn_custom_y=96.0, pn_custom_wrap=False)))[2])
+    bad, beside, around = zone_report(pp, zones)
+    first = min(nums) if nums else None
+    check(nums and nums <= set(zones) and body_words(pp) == REF and bad == 0 and around == len(zones),
+          f"{name}: every page with a number has its zone - the first numbered page ({first}) too - "
+          f"{len(zones)} zones, all words in order, {bad} letters in a zone")
+    if "openings" in name:
+        openers = [p for p, _l in book._chapter_pages if _l]
+        check(not any(p in zones for p in openers), "  chapter-opening pages (no number there) have no zone")
+
 # ---------------------------------------------------------------- numbers of different widths, long paragraph
 print("== widths and long paragraphs ==")
 s = settings(LONG, custom_w=4.0, custom_h=5.0, margin_top=0.5, margin_bottom=0.5, margin_inner=0.5,

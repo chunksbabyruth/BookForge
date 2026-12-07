@@ -382,7 +382,9 @@ if have_display:
     app.build()
     idle()
     printed = [os.path.join(r, f) for r, _d, fs in os.walk(outdir) for f in fs if f.endswith("Print.pdf")]
-    check(printed and res and lines(printed[0]) == lines(res["pdf"]),
+    # (compared with the preview's lines read when it was shown: the window may make a newer preview for its side
+    # panels meanwhile - a slow computer finished one during the build - and the older preview's folder goes then)
+    check(printed and res and lines(printed[0]) == g,
           "Make the book: the Print PDF is the preview (same text, positions, sizes, fonts)")
     proj = os.path.join(TMP, "titles.bookforge")
     PICK.append(proj)

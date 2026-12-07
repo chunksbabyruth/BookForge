@@ -71,7 +71,7 @@ def _switch(name, on, hover, disabled, focus, s):
 def register_styles(st, root):
     """Make every component style for the current theme (called by bf_theme.apply)."""
     C, s = th.C, _scale(root)
-    mode = th.MODE
+    mode = th.KEY        # (the theme, or the theme and a Custom set of colours: their images differ)
     tag = f"{mode}{int(s * 100)}"
     names = set(st.element_names())
     R = int(tokens.RADIUS["md"] * s)

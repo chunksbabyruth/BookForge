@@ -403,7 +403,7 @@ def button_style(w, kind="secondary", bg=None, small=False):
     C = th.C
     bg = bg or C["bg.surface"]
     s = scaling(w)
-    name = f"{kind}{'S' if small else ''}{th.MODE}{bg[1:]}"
+    name = f"{kind}{'S' if small else ''}{th.KEY}{bg[1:]}"
     style = f"{name}.Bf.TButton"
     if style in _STYLES:
         return style
@@ -463,7 +463,7 @@ def field_styles(w, key, bg=None):
     bg = bg or C["bg.surface"]
     s = scaling(w)
     R, n = int(7 * s), int(36 * s)
-    el = "Bf%s%s.field" % (th.MODE, bg[1:])
+    el = "Bf%s%s.field" % (th.KEY, bg[1:])
     if el not in st.element_names():
         imgs = (rounded(n, n, R, C["bg.input"], C["border.strong"], bg),
                 rounded(n, n, R, C["bg.input"], C["border.focus"], bg, bw=2),

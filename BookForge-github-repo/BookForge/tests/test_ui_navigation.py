@@ -170,8 +170,14 @@ seen = []
 real_auto = app.auto_scan
 app.auto_scan = lambda *a, **k: seen.append(BF.th.TABS[app.cur_page][0])
 for k in ("info", "front", "chap", "edit", "lay", "out"):
+    n = len(seen)
     app.shelf.select(th.tab_index(k))
-    pump(0.2)
+    # (wait for the read rather than a fixed time: on a slow machine - GitHub's Mac, 2026-12-01 - the read of one step
+    # could come after the next step was shown and be counted for it; steps that don't read wait the 3 s)
+    t_end = time.time() + 3.0
+    while time.time() < t_end and len(seen) == n:
+        pump(0.05)
+    pump(0.1)
 app.auto_scan = real_auto
 check(sorted(set(seen)) == ["chap", "edit", "front", "info"], f"the source is read when Book Details, Book "
                                                               f"Structure, Chapters & Contents or Book Editor opens "

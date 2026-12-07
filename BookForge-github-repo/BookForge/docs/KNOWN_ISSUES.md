@@ -1,6 +1,6 @@
-**BookForge 2.0.0 — known issues and what still needs checking**
+**BookForge 2.2.0 — known issues and what still needs checking**
 
-Updated 2026-12-01, for the 2.0.0 release. Problems that were found and fixed are in the changelog; this list is
+Updated 2026-12-07, for the 2.2.0 release. Problems that were found and fixed are in the changelog; this list is
 what is still open. Please report anything else through GitHub Issues.
 
 
@@ -28,6 +28,10 @@ what is still open. Please report anything else through GitHub Issues.
   125 %, 150 % and 200 % on Linux).
 - Windows high-DPI awareness and the macOS Quit menu (the same code as before 2.0; only checkable there).
 - Bengali in the interface on Windows (Hindi, Bengali and the other scripts need a font with their letters).
+- Custom colours (2.1.0): each change redraws the window, as switching dark / light does; on a slow computer that
+  takes about a second. Checked on Linux; "More colours..." opens the computer's own colour picker.
+- The page designer (2.2.0) on Windows and macOS: dragging, the handles and the arrow keys were checked on Linux;
+  the page is drawn by the same code as the PDF on every system.
 
 **Open decisions**
 - On a fresh install the window starts in **Advanced** mode (as BookForge always did). Starting new users in
@@ -35,6 +39,23 @@ what is still open. Please report anything else through GitHub Issues.
 - The interface translations are machine-drafted and still need a native speaker's review in all 10 languages.
 
 **Known limits** (not bugs; the same as or explained in earlier versions)
+- Custom colours change BookForge's window only, never the book: the preview window shows the pages as they
+  will print (white paper); "Page preview" is the paper of the pages drawn in the window (Book Editor,
+  samples). The message colours (errors, warnings, success) and the page-placement window keep their own.
+  A colour that makes text hard to read is allowed; the window says which text and how much contrast it has.
+- The contents page's "Entry text size", "Page number size" and "Your own look" (Book Structure) change the PDF
+  and its preview; the e-book, Word document and web page keep their own contents look.
+- A designed title page (2.2.0) goes into the e-book, Word document and web page as a picture of the page (its
+  words are in the picture, not as text a reader can select or that changes size); the text file gets its words.
+  A designed contents page is used in the PDF only; the e-book, Word document and web page keep their own
+  contents, with Edit contents' changes.
+- The page designer places things on the page; it doesn't flow text from box to box. A text box doesn't grow:
+  words that need more room than the box run on past its lower edge, in the designer as in the PDF (the designer
+  says so), so make the box bigger or the text smaller.
+- The designer shows a designed contents list's page numbers from the last preview (Preview book); before the
+  first preview the list has no numbers yet. The PDF always prints the right ones.
+- A project with a design is saved as project format 2: BookForge 2.1 and older say it was made by a newer
+  version. A project without a design is the same as before.
 - Other writing systems need a font with their letters on the computer; CFF fonts (such as Noto CJK) can't be
   used by the PDF engine. The contents page isn't mirrored for right-to-left books.
 - OCR needs Tesseract installed and can misread letters; pictures inside a scanned page can't be separated from
