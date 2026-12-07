@@ -96,8 +96,31 @@ app.on_close()
 rec = json.load(open(os.path.join(BF.app_dir(), "ui.json"), encoding="utf-8")).get("window")
 check(rec == {"geometry": "1200x700+50+40", "zoomed": False}, f"closing keeps the size and place in ui.json ({rec})")
 app = BF.App()
-pump(app)
+pump(app, 1.2)                          # (the size is checked again once the window is on the screen)
 check(app.geometry() == "1200x700+50+40", f"BookForge reopens there ({app.geometry()})")
+app.on_close()
+# Windows takes the menu's height from a window whose size was set before it was first shown (GitHub's Windows test
+# reopened at 1200x680): here the same is done by hand when the window is first shown, and the size comes back
+real_restore = BF.App._restore_window
+
+
+def shrinks_when_shown(self):
+    real_restore(self)
+    once = []
+
+    def mapped(e):
+        if e.widget is self and not once:
+            once.append(1)
+            self.geometry("1200x680")
+    self.bind("<Map>", mapped, add="+")
+
+
+BF.App._restore_window = shrinks_when_shown
+app = BF.App()
+pump(app, 1.2)
+BF.App._restore_window = real_restore
+check(app.geometry() == "1200x700+50+40",
+      f"... also when the system makes the window smaller as it is first shown ({app.geometry()})")
 app.destroy()
 p = os.path.join(BF.app_dir(), "ui.json")
 d = json.load(open(p, encoding="utf-8"))

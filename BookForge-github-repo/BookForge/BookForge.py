@@ -5306,13 +5306,20 @@ class App(tk.Tk):
                         pass
             self.after_idle(zoom)
 
-    def _size_again(self, g):
-        """Once the window is shown: the remembered size, if the window came out at another one (Windows takes a
-        menu's height from the window when the window is first drawn)."""
+    def _size_again(self, g, tries=0):
+        """Once the window is shown: the remembered size, if the window came out at another one (Windows takes the
+        menu's height from a window whose size was set before it was first drawn). Checked when the window is on
+        the screen, and once more a moment later."""
         try:
+            if not self.winfo_ismapped():
+                if tries < 60:
+                    self.after(100, lambda: self._size_again(g, tries + 1))
+                return
             if self.wm_state() == "normal" and not self._zoomed() and self.geometry().split("+")[0] != g.split("+")[0]:
                 self.geometry(g)
                 self._normal_geom = g
+            if tries >= 0:
+                self.after(300, lambda: self._size_again(g, -1))
         except tk.TclError:
             pass
 
