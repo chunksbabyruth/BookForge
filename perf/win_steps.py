@@ -42,7 +42,7 @@ end = time.time() + 180
 while time.time() < end and (app.book is None or app.busy):
     app.update()
     time.sleep(0.03)
-pump(2.0)
+pump(float(os.environ.get("BF_WAIT", "2.0")))
 names = [t[0] for t in BF.th.TABS]
 rows = {n: [] for n in names}
 for visit in (1, 2, 3):

@@ -27,10 +27,16 @@ jobs:
         run: |
           Copy-Item -Recurse BookForge-github-repo/BookForge app_new
           Copy-Item perf/new_files/* app_new/ -Force
-      - name: Time the steps (released, changed, released, changed)
+      - name: Time the steps 2 s after start (released, changed, released, changed)
         shell: pwsh
         run: |
           python perf/win_steps.py BookForge-github-repo/BookForge base
           python perf/win_steps.py app_new new
+          python perf/win_steps.py BookForge-github-repo/BookForge base
+          python perf/win_steps.py app_new new
+      - name: Time the steps 6 s after start (released, changed)
+        shell: pwsh
+        run: |
+          $env:BF_WAIT = "6"
           python perf/win_steps.py BookForge-github-repo/BookForge base
           python perf/win_steps.py app_new new
