@@ -509,18 +509,26 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v2.0.1 — page numbers on the first chapter page, and sizes for the contents page**
+          **BookForge v2.1 — your own colours**
 
-          A small update to 2.0.0: one fix and one new setting. Everything else works exactly as in 2.0.0.
+          BookForge 2.1 lets you choose the colours of the whole window yourself. Everything else works as in 2.0.1, and your books print exactly as before.
 
-          **Fixed**
-          - **Page number over the text on the first chapter page** (issue #9): with a **Custom position** page number, **Text flows around the number** and **Start at 1 on first chapter**, the first chapter's first page printed its number on top of the text. The text now flows around the number there too, as on every other page.
+          **New: Custom colours** (Settings → Appearance)
+          - Three choices: **Dark mode** and **Light mode** (BookForge's own colours, as before) and **Custom colours**.
+          - **Customize colours...** lists the ten colours of the window in plain groups: *Backgrounds* (App background, Main surface, Raised surface, Selected panel), *Text* (Primary text, Secondary text), *Accents* (Primary action, Occasional gold), *Lines* (Border) and *Paper* (Page preview).
+          - Every colour has **15 swatches** — the first, marked ★, is BookForge's own — and a **Custom colour** box for your own HEX value, with or without # (for example #40D3BA). Anything that isn't a valid six-digit colour is refused and changes nothing. **More colours...** opens your computer's colour picker.
+          - **Every change shows at once** in the whole window, with no restart. A **live picture of the window** beside the controls outlines and names the parts the colour you are changing affects.
+          - **Dark and light kept apart:** Custom colours keeps one set built on Dark and one built on Light; changing one never touches the other. The dark set starts from BookForge's own palette.
+          - **Readable by design:** the text on the main buttons switches between dark and light ink by itself, and a gentle gold note says when a choice would make some text hard to read (the choice is still yours).
+          - **Reset to Default Colors** asks first, then puts the set you are editing back to BookForge's colours; nothing else changes.
+          - Your colours are kept for next time as an interface preference: never in projects or presets, and they never change your book (the preview still shows the pages exactly as they will print).
+          - In all 11 interface languages, and the Help has a new paragraph about it.
 
-          **New**
-          - **Contents page sizes** (Book Structure → Contents page): **Entry text size (pt)** sets the size of the chapter names, and **Page number size (pt)** the size of their page numbers — text numbers or your own number pictures, which are centred on the entry's line. The lines and the number column make room so nothing overlaps, and **Automatic** spacing and **Fit contents on one page** take the sizes into account. 0 keeps the automatic size, as before.
-          - These sizes apply to the PDF and its preview; the e-book, Word document and web page keep their own contents look.
+          **Also**
+          - A navigation test that could fail on a slow machine now waits for what it checks (a test change only).
+          - The front page of the project now has a full tour of BookForge with new screenshots of every step, the preview and the colour window, and pages of an example book.
 
-          **Everything new in 2.0** (the new window, books in any language, guillotine marks and more) is in the 2.0 release notes: https://github.com/chunksbabyruth/BookForge/releases/tag/V2.0
+          **Earlier releases:** what's new in 2.0 (the new window, books in any language, guillotine marks and more): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.0 — and the 2.0.1 fixes: https://github.com/chunksbabyruth/BookForge/releases/tag/V2.0.1
 
           **Downloads**
 

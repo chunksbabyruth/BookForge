@@ -13,18 +13,24 @@ import bf_ui_tokens as tokens
 LIGHT = tokens.legacy_palette("light")
 DARK = tokens.legacy_palette("dark")
 MODE = "light"
+KEY = "light"       # names the ttk images made for the current colours: the theme, or the theme and a Custom set
 PAPER, CARD, INK, MUTED, LINE, TROUGH = (LIGHT[k] for k in ("PAPER", "CARD", "INK", "MUTED", "LINE", "TROUGH"))
 P = dict(LIGHT)
 C = dict(tokens.COLORS["light"])        # every colour token of the current theme ("bg.app", "accent.primary"...)
 BUILD, BUILD_HOVER, BUILD_DOWN = (C[k] for k in ("accent.button", "accent.button_hover", "accent.button_pressed"))
 
 
-def set_mode(dark):
-    """Switch every colour this module hands out between the light and dark palettes."""
-    global MODE, P, C, PAPER, CARD, INK, MUTED, LINE, TROUGH, BUILD, BUILD_HOVER, BUILD_DOWN
+def set_mode(dark, colors=None):
+    """Switch every colour this module hands out between the light and dark palettes - or to a Custom theme built
+    on one of them (`colors`: every token, from bf_colors.theme; 2.1.0)."""
+    global MODE, KEY, P, C, PAPER, CARD, INK, MUTED, LINE, TROUGH, BUILD, BUILD_HOVER, BUILD_DOWN
     MODE = "dark" if dark else "light"
-    P = dict(DARK if dark else LIGHT)
-    C = dict(tokens.COLORS[MODE])
+    KEY = MODE
+    if colors:
+        import hashlib
+        KEY += "c" + hashlib.md5(repr(sorted(colors.items())).encode()).hexdigest()[:8]
+    P = tokens.legacy_palette(MODE, colors) if colors else dict(DARK if dark else LIGHT)
+    C = dict(colors or tokens.COLORS[MODE])
     PAPER, CARD, INK, MUTED, LINE, TROUGH = (P[k] for k in ("PAPER", "CARD", "INK", "MUTED", "LINE", "TROUGH"))
     BUILD, BUILD_HOVER, BUILD_DOWN = (C[k] for k in ("accent.button", "accent.button_hover", "accent.button_pressed"))
 
@@ -206,7 +212,7 @@ def apply(root):
             base = w[1:]
             name = f"{key}.Card.{w}"
             isc = shell.scaling(root)
-            el = f"{key}.{base}.indicator.{MODE}" + (f".x{int(round(isc * 100))}" if isc > 1.01 else "")
+            el = f"{key}.{base}.indicator.{KEY}" + (f".x{int(round(isc * 100))}" if isc > 1.01 else "")
             try:
                 if el not in st.element_names():
                     imgs = _indicator_images(sp, C["text.faint"], radio, C["text.on_accent"], isc)

@@ -124,7 +124,7 @@ Both workflows are in `.github/workflows/` at the top of the repository (the cop
    release's description. Inside that block a `` ` `` and a `$` must be written `` \` `` and `\$`.
 3. Upload the files to GitHub (or commit and push), then check both workflows go green with **Run workflow** and
    the release tag left empty: that builds everything without publishing.
-4. Publish: create the release on GitHub with its tag (for example `v2.0.1`), then run both workflows with that
-   tag typed in **release tag**; or push the tag (`git tag v2.0.1`, `git push origin v2.0.1`), which starts both.
+4. Publish: create the release on GitHub with its tag (for example `v2.1.0`), then run both workflows with that
+   tag typed in **release tag**; or push the tag (`git tag v2.1.0`, `git push origin v2.1.0`), which starts both.
 5. Check the release has `BookForge-Windows.zip`, `BookForge.exe`, the two macOS DMGs and ZIPs and the two Linux
    packages, and try the Windows download on a PC.

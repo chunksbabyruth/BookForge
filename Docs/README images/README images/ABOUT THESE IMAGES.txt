@@ -1,35 +1,39 @@
-BOOKFORGE - README IMAGES (2026-10-20, BookForge 1.6.1)
+BOOKFORGE - README IMAGES (screenshots and example output: 2026-12-07, BookForge 2.1.0)
 
-Every picture here was made by BookForge 1.6.1 itself: screenshots of the real window, and pages and sheets
+Every picture here was made by BookForge itself: screenshots of the real window, and pages and sheets
 rendered from the real PDFs it made. Nothing was drawn by hand except the labels around them.
 
 The example book "The Lighthouse Clockmaker" (text, title and cover pictures) was written and drawn for
-these examples, so you can use it freely in the repository. It is in example-book\ if you want people to try
-it themselves (open the .md file as the source).
+these examples, so it can be used freely in the repository.
 
-To use a picture in your README, put this folder in the repository (for example as docs/images) and link
-it, for example:  ![The Output step](docs/images/screenshots/07-step-7-output.png)
+The README links the pictures from this folder, for example:
+  ![Page Design](Docs/README%20images/README%20images/screenshots/05-page-design.png)
 
-SCREENSHOTS (dark mode, the default; the same in light mode in screenshots\light-mode\)
-- 01-step-1-source.png              choosing the source file
-- 02-step-2-book-info.png           title, subtitle, author, dedication
-- 03-step-3-front-and-back.png      title page, contents page, blank pages, THE END
-- 04-step-4-chapters.png            the chapters BookForge found, with how each starts
-- 05-step-5-layout.png              page size, margins, fonts, drop caps, page numbers
-- 06-step-6-specific-text-edit.png  the Word-style editor
-- 07-step-7-output.png              binding layout, printer and paper (with the custom paper tick box)
-- 08-preview-book-page.png          the preview: a chapter opening page
-- 09-preview-printing-sheet.png     the preview: a printing sheet (folio on Letter paper)
-- 10-preview-cover.png              the preview: the wraparound cover
+SCREENSHOTS (BookForge 2.1.0, dark mode, the default; the same in light mode in screenshots\light-mode\)
+- 00-home.png                         Home: Guided and Advanced, the first-book walkthrough, recent projects
+- 01-import-book.png                  step 1: choosing the source file, and what BookForge found in it
+- 02-book-details.png                 step 2: title, subtitle, author, dedication
+- 03-book-structure.png               step 3: the pages around the story (title page, contents, THE END...)
+- 04-chapters-and-contents.png        step 4: the chapters BookForge found, with how the chosen one starts
+- 05-page-design.png                  step 5: page size, margins, fonts, chapters, page numbers
+- 06-book-editor.png                  step 6: the Word-style editor
+- 07-print-and-export.png             step 7: binding layout, printer paper, marks, cover, files to make
+- 08-preview-book-page.png            the preview: a page of the book
+- 09-preview-printing-sheet.png       the preview: a printing sheet
+- 10-preview-cover.png                the preview: the wraparound cover
+- 11-customize-colours.png            (dark only) Settings > Appearance > Customize colours: the ten
+                                      colours, 15 swatches each, the HEX box and the live picture
+- 12-customize-colours-custom.png     (dark only) the same window with a custom set of colours
+- 13-custom-colours-page-design.png   (dark only) the whole window in that custom set of colours
 (captured on Linux; on Windows the window has the same layout)
 
-EXAMPLE OUTPUT (rendered from the PDFs BookForge made for the example book)
+EXAMPLE OUTPUT (rendered from the PDFs BookForge 2.1.0 made for the example book, 5.5 x 8.5 in pages)
 - book-first-pages.png           title page, dedication, contents, first chapter
 - book-spread.png                two facing pages
-- printing-sheet-both-sides.png  both sides of one printing sheet (folio on Letter)
+- printing-sheet-both-sides.png  both sides of one printing sheet
 - cover-laid-flat.png            the wraparound cover: back, spine, front
 
-FORMAT OPTIONS (how pages land on the printer paper; Letter paper; blue = portrait pages 5.5 x 8.5 in,
+FORMAT OPTIONS (made with BookForge 1.6.1; how pages land on the printer paper; Letter paper; blue = portrait pages 5.5 x 8.5 in,
 green = landscape pages 8.5 x 5.5 in, yellow = square pages 7 x 7 in; every page shows its page number)
 - format-options-overview.png              folio, quarto, octavo, sextodecimo x the three page shapes
 - format-options-snug.png                  the same with "Snug against binding edge"
@@ -45,7 +49,7 @@ green = landscape pages 8.5 x 5.5 in, yellow = square pages 7 x 7 in; every page
 - folders folio\ quarto\ octavo\ sextodecimo\ small-layouts\ printing\ marks\ rotation\: every single
   combination as its own picture, named after the layout, the page shape and the placement
 
-PAPER SIZES
+PAPER SIZES (made with BookForge 1.6.1)
 - paper-sizes-to-scale.png       all 57 presets drawn to the same scale, with Letter for comparison
 - paper-sizes-overview.png       all 57 presets with a folio printed on each
 - paper-sizes-us-and-office.png, -iso-a, -iso-b, -jis-b, -architectural, -id-cards, -book-sizes:

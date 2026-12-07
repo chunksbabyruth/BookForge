@@ -1,5 +1,5 @@
 {
- "note": "SHA-256 of the engine modules (line endings normalised). 'logic' = the code with every text blanked, recorded at tag ui-baseline-2.0.0: the UI redesign must never change it. 'files' = the exact files; they changed once, with Robert's approval (2026-11-18, decision D-2: the seven steps renamed in shown texts only). The logic of bf_build.py changed once, as Robert's Phase 11 brief asked (2026-11-30: the printing files are made in a temporary folder and moved in place when all are finished - 'approved_logic_changes'). bf_core.py changed once more for the 2.0.0 release (2026-11-30): BUILD_DATE, a text only. On 2026-12-01, at Robert's request (the open known issues), bf_pdf.py's Title Case and bf_build.py's putting the files in place (the earlier extra signature files) changed, and BUILD_DATE was set to the new build date. Also on 2026-12-01 (the GitHub release), bf_script.py: a comma or full stop hangs in the margin only when the next character may start a line. Also on 2026-12-01: bf_pdf.py gives the first chapter's page its number zone with “Start at 1 on first chapter” (issue #9); the contents page's entry and page number sizes (bf_core, bf_pdf, bf_folio). Version 2.0.1 (Robert, 2026-12-01): APP_VERSION, a text only.",
+ "note": "SHA-256 of the engine modules (line endings normalised). 'logic' = the code with every text blanked, recorded at tag ui-baseline-2.0.0: the UI redesign must never change it. 'files' = the exact files; they changed once, with Robert's approval (2026-11-18, decision D-2: the seven steps renamed in shown texts only). The logic of bf_build.py changed once, as Robert's Phase 11 brief asked (2026-11-30: the printing files are made in a temporary folder and moved in place when all are finished - 'approved_logic_changes'). bf_core.py changed once more for the 2.0.0 release (2026-11-30): BUILD_DATE, a text only. On 2026-12-01, at Robert's request (the open known issues), bf_pdf.py's Title Case and bf_build.py's putting the files in place (the earlier extra signature files) changed, and BUILD_DATE was set to the new build date. Also on 2026-12-01 (the GitHub release), bf_script.py: a comma or full stop hangs in the margin only when the next character may start a line. Also on 2026-12-01: bf_pdf.py gives the first chapter's page its number zone with “Start at 1 on first chapter” (issue #9); the contents page's entry and page number sizes (bf_core, bf_pdf, bf_folio). Version 2.0.1 (Robert, 2026-12-01): APP_VERSION, a text only. Version 2.1.0 (2026-12-07): APP_VERSION and BUILD_DATE, texts only (the colour customization changes only the window).",
  "approved_text_changes": {
   "2026-11-18 D-2 step names": [
    "bf_build.py",
@@ -16,10 +16,13 @@
   ],
   "2026-12-01 version 2.0.1 (Robert): APP_VERSION 2.0.1": [
    "bf_core.py"
+  ],
+  "2026-12-07 version 2.1.0 (Robert): APP_VERSION 2.1.0, BUILD_DATE": [
+   "bf_core.py"
   ]
  },
  "files": {
-  "bf_core.py": "c63ab3e9d2c54deef7c4b176be3d43314b14f67335c8fc5871e4b6e53dde64a3",
+  "bf_core.py": "b41ba0210718171313f0d9064cd22a79f801a5b7d9f80409d9fc3519f4c6e6d7",
   "bf_pdf.py": "b9bab5371462feaaf0b8a6040dc512ccd987167f9cedab82943ff45f5691491f",
   "bf_impose.py": "f30893c4a429393de965f7f4756b84f67527b3d46e38c547284f4d75e12ce1b7",
   "bf_export.py": "2136f58aac8a81d5bc93cb3fc40c517cd496a98c57666082fd38b91f6af2e00d",

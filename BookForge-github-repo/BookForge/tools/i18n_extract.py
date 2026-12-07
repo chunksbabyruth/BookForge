@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 os.environ.setdefault("BOOKFORGE_NO_UPDATE_CHECK", "1")
 from bf_i18n import msg_id, help_blocks      # noqa: E402
 
-UI_FILES = ("BookForge.py", "bf_placement.py", "bf_theme.py", "bf_ui_shell.py", "bf_help.py")
+UI_FILES = ("BookForge.py", "bf_placement.py", "bf_theme.py", "bf_ui_shell.py", "bf_help.py", "bf_ui_colors.py")
 HELPERS = {"lab": [2], "group": [1], "check": [2], "entry": [2], "combo": [2], "spin": [2, 7],
            "_blank_pages_row": [3, 4],
            # the redesigned window (2026-11-18): label-above fields, hints, cards, tags and tiles

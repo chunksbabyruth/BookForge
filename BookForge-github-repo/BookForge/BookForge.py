@@ -69,6 +69,8 @@ import bf_matter
 import bf_pictures
 import bf_update
 import bf_theme as th
+import bf_colors
+import bf_ui_colors
 import bf_ui_shell as shell
 import bf_ui_tokens as tokens
 import bf_help
@@ -405,6 +407,13 @@ TIPS
 - Interface language: Settings & storage > Interface language (also File >
   Interface language...). The translations are machine-drafted and need
   checking by native speakers; texts not translated yet stay in English.
+- Colours: Settings & storage > Appearance has Dark mode and Light mode
+  (BookForge's own colours) and Custom colours. "Customize colours..." changes
+  the ten colours of the window, each from 15 swatches or your own HEX value,
+  shows every change at once and has a picture of what each colour changes.
+  Custom colours keeps one set built on dark and one on light; "Reset to
+  Default Colors" puts a set back. Your colours are kept for next time and
+  never change your book.
 - Invisible typesetting characters (word joiners, hair spaces) and the little
   return-arrows after e-book footnotes are left out; note numbers are printed
   as superscripts. The words themselves are never changed.
@@ -4599,7 +4608,10 @@ class App(tk.Tk):
             self.createcommand("tk::mac::Quit", self.on_close)
         self.dnd = self._load_dnd()           # files can be dropped on the Import Book step (UI Phase 3)
         self.dark = self._saved_dark()
-        th.set_mode(self.dark)
+        self.colors_win = None        # the Customize colours window while it is open (2.1.0)
+        if self.appearance()["mode"] == "custom":
+            self.dark = self.appearance()["base"] == "dark"
+        th.set_mode(self.dark, self._theme_colors())
         th.apply(self)
         self.k = "src"
         self.vars, self.texts = {}, {}
@@ -10653,8 +10665,92 @@ class App(tk.Tk):
 
     # ------------------------------------------------------------ light / dark
     def toggle_dark(self):
-        """Rebuild the window in the other palette, keeping everything the user has entered."""
-        self._rebuild(dark=not self.dark)
+        """Rebuild the window in the other palette, keeping everything the user has entered. (From a Custom
+        appearance: BookForge's own colours of the other theme.)"""
+        self.set_appearance("light" if self.dark else "dark")
+
+    # ------------------------------------------------------------ appearance: Dark mode, Light mode or Custom (2.1.0)
+    def appearance(self):
+        """{"mode": "dark" | "light" | "custom", "base": the theme Custom is built on, "colors": the two Custom sets}
+        (an interface preference in ui.json; Dark and Light are BookForge's own colours)."""
+        st = bf_colors.load(self._ui_prefs())
+        mode = "custom" if st["appearance"] == "custom" else ("dark" if self.dark else "light")
+        return {"mode": mode, "base": st["custom_base"], "colors": st["custom_colors"]}
+
+    def _theme_colors(self):
+        """Every colour of the Custom appearance in use (None for Dark mode and Light mode)."""
+        ap = self.appearance()
+        return bf_colors.theme(ap["base"], ap["colors"][ap["base"]]) if ap["mode"] == "custom" else None
+
+    def _store_appearance(self, mode, base=None, colors=None):
+        ap = self.appearance()
+        bf_colors.store(self._ui_prefs(), {"appearance": mode, "custom_base": base or ap["base"],
+                                           "custom_colors": colors or ap["colors"]})
+        self._save_ui_prefs()
+
+    def set_appearance(self, mode, base=None):
+        """Dark mode, Light mode or Custom (built on `base`): saved, and the window is drawn again at once."""
+        if mode not in bf_colors.MODES or self.busy:
+            return False
+        ap = self.appearance()
+        base = base if base in bf_colors.BASES else ap["base"]
+        self._store_appearance(mode, base)
+        self._rebuild(dark=(base == "dark") if mode == "custom" else mode == "dark")
+        return True
+
+    def set_custom_color(self, base, role, value):
+        """One colour of a Custom set (a valid #RRGGBB only): saved, the appearance becomes Custom on that set, and
+        the window shows it in a moment."""
+        v = bf_colors.parse_hex(value)
+        if v is None or role not in bf_colors.ROLE_KEYS or base not in bf_colors.BASES:
+            return False
+        cols = self.appearance()["colors"]
+        cols[base][role] = v
+        self._store_appearance("custom", base, cols)
+        self._recolor_soon()
+        return True
+
+    def use_custom_base(self, base):
+        """Custom, built on the dark or the light theme (each keeps its own colours)."""
+        if base in bf_colors.BASES:
+            self._store_appearance("custom", base)
+            self._recolor_soon(0)
+
+    def reset_custom_colors(self, base):
+        """A Custom set back to BookForge's own colours (nothing else of the appearance changes)."""
+        ap = self.appearance()
+        cols = ap["colors"]
+        cols[base] = bf_colors.defaults(base)
+        self._store_appearance(ap["mode"], ap["base"], cols)
+        if ap["mode"] == "custom" and ap["base"] == base:
+            self._recolor_soon(0)
+
+    def _recolor_soon(self, delay=300):
+        job = self.__dict__.get("_recolor_job")
+        if job:
+            self.after_cancel(job)
+        self._recolor_job = self.after(delay, self._recolor)
+
+    def _recolor(self):
+        """Draw the window in the appearance's colours (later when a preview or the printing files are being made)."""
+        self._recolor_job = None
+        if self.busy:
+            self._recolor_soon(800)
+            return
+        ap = self.appearance()
+        self._rebuild(dark=(ap["base"] == "dark") if ap["mode"] == "custom" else ap["mode"] == "dark")
+
+    def customize_colors(self, role=None):
+        """The Customize colours window (one at a time)."""
+        cw = self.colors_win
+        if cw is not None and cw.alive():
+            cw.win.deiconify()
+            cw.win.lift()
+            if role:
+                cw.select(role)
+            return cw
+        self.colors_win = bf_ui_colors.ColorWindow(self, role or "app_bg")
+        return self.colors_win
 
     def set_ui_language(self, code):
         """Show BookForge in another interface language (BF-002): saved as a preference (never in settings or
@@ -10689,9 +10785,11 @@ class App(tk.Tk):
         sel = self._sel()
         self.dark = dark
         self.var("dark_mode").set(self.dark)
-        th.set_mode(self.dark)
+        th.set_mode(self.dark, self._theme_colors())
+        cw = self.colors_win if self.colors_win is not None and self.colors_win.alive() else None
         for w in list(self.children.values()):
-            w.destroy()
+            if cw is None or w is not cw.win:         # (the Customize colours window stays open)
+                w.destroy()
         th.apply(self)
         self.font_combos = []
         self._menu()
@@ -10718,6 +10816,8 @@ class App(tk.Tk):
             self.save_settings(os.path.join(app_dir(), "settings.json"))
         except Exception:
             pass
+        if cw is not None and cw.alive():
+            cw.refresh()                    # (in the new colours)
 
     # ------------------------------------------------------------ settings & storage
     def _open_folder(self, path):
@@ -10911,9 +11011,29 @@ class App(tk.Tk):
                 row=r, column=0, columnspan=3, sticky="w")
 
         head(0, "Appearance")
-        ttk.Button(fr, text="Switch to light mode" if self.dark else "Switch to dark mode",
-                   style=self.S("TButton"), command=lambda: (w.destroy(), self.toggle_dark())).grid(
-            row=1, column=0, sticky="w")
+        apf = ttk.Frame(fr, style=self.S("Card.TFrame"))
+        apf.grid(row=1, column=0, columnspan=3, sticky="we")
+        ap_var = tk.StringVar(value=self.appearance()["mode"])
+
+        def appearance_chosen():
+            mode = ap_var.get()
+            if mode == self.appearance()["mode"]:
+                return
+            w.destroy()
+            if self.set_appearance(mode):
+                self.after_idle(self.settings_window)
+                if mode == "custom":
+                    self.after_idle(self.customize_colors)
+        for col, (mode, label) in enumerate((("dark", "Dark mode"), ("light", "Light mode"), ("custom", "Custom colours"))):
+            ttk.Radiobutton(apf, text=label, value=mode, variable=ap_var, style=self.S("Card.TRadiobutton"),
+                            command=appearance_chosen).grid(row=0, column=col, sticky="w", padx=(0, 14))
+        ttk.Button(apf, text="Customize colours...", style=self.S("TButton"),
+                   command=lambda: (w.destroy(), self.customize_colors())).grid(row=0, column=3, sticky="w",
+                                                                              padx=(6, 0))
+        ttk.Label(apf, text="Dark mode and Light mode are BookForge's own colours. Custom colours are your own: "
+                            "choose them with Customize colours... (one set built on dark, one on light).",
+                  style=self.S("CardHint.TLabel"), wraplength=560, justify="left").grid(
+            row=1, column=0, columnspan=4, sticky="w", pady=(4, 0))
 
         head(2, "Where BookForge keeps its own files")
         ad = app_dir()

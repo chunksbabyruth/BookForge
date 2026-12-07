@@ -1060,3 +1060,22 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
       size, centred on the entry's line when they are pictures; the lines get taller and the number column wider
       so nothing overlaps; Automatic spacing and Fit contents on one page count them. PDF only (the e-book, Word
       and web contents keep their own look). Checked in tests/test_page_numbers_181.py.
+
+## 2.1.0 - your own colours (2026-12-07)
+
+- [x] Robert's brief "Appearance Section: Custom Color Management" (2026-12-01) with his additions: Light
+      mode, Dark mode and Custom colours; a diagram that shows in real time what a colour changes.
+      Settings > Appearance: Dark mode / Light mode (BookForge's own colours, unchanged) / Custom colours, and
+      Customize colours... (bf_ui_colors.py): the ten colours in groups, 15 swatches each (bf_colors.swatches:
+      BookForge's colour first, then 14 picked as far apart as the colour allows while text stays readable),
+      a Custom colour HEX box (6 digits, # optional, checked; invalid never applied), More colours... (the
+      computer's picker), a live diagram of the window with the chosen colour's parts outlined and named, a
+      readability note below 4.5:1, Reset to Default Colors (asks first; the set being edited only).
+      Custom keeps one set built on Dark and one on Light ("Colours based on"); a change switches to Custom.
+      Every other token follows one of the ten (bf_colors._FOLLOW); text on the action colour picks the more
+      readable ink. Saved in ui.json (interface preference: never in settings.json, projects or presets).
+      Live: the window is rebuilt (as for dark / light, ~0.6-0.9 s) and the colour window stays open.
+      bf_theme.KEY names the ttk images by the exact colours. Texts in the 11 languages; Help paragraph.
+      Checked in tests/test_colors_210.py (93 checks).
+- [x] Version 2.1.0 (Robert, 2026-12-01: a minor update): APP_VERSION "2.1.0", BUILD_DATE 2026-12-07,
+      version_info.txt 2.1.0.0, README tag example, known-issues title, workflow release notes (V2.1).

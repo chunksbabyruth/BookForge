@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Optional: a release tag to publish (e.g. v2.0.1). Empty = build only (downloads as artifacts, no release changed)"
+        description: "Optional: a release tag to publish (e.g. V2.1). Empty = build only (downloads as artifacts, no release changed)"
         required: false
         default: ""
         type: string

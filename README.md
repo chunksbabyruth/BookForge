@@ -4,6 +4,12 @@
 
 **One-click book maker for Windows, with experimental macOS and Linux builds in development.** Turn an EPUB, a PDF, a Word document, a text file, Markdown, HTML, or text you paste in into a print-ready book, ready to print at home and perfect-bind.
 
+![BookForge: the Home screen in dark mode, with the example book The Lighthouse Clockmaker open](Docs/README%20images/README%20images/screenshots/00-home.png)
+
+**[Download](#download)** · **[A tour](#a-tour-of-bookforge)** · **[What it does](#what-it-does)** · **[Binding](#binding-imposition)** · **[Output formats](#output-formats)** · **[Fonts](#fonts)** · **[Building from source](#building-from-source)**
+
+**New in 2.1:** your own colours. Besides Dark mode and Light mode, **Settings → Appearance** now has **Custom colours**: choose the ten colours of the window from 15 swatches each or type a HEX value, and watch the whole window change as you pick. [See it below](#dark-light-or-your-own-colours).
+
 ## Download
 
 From the [Releases](../../releases) page, get **BookForge-Windows.zip** (recommended): unzip it anywhere and run `BookForge.exe` inside the folder. A single-file **BookForge.exe** is also there if you prefer, but antivirus programs are more suspicious of single-file Python apps.
@@ -24,6 +30,88 @@ Each release also has macOS and Linux downloads, built and checked automatically
 
 BookForge is built with PyInstaller, and some antivirus programs wrongly flag PyInstaller apps because other programs (including malware) use the same packaging. Each release is built automatically on GitHub from the public source code in this repository. If Windows Defender still flags a release, please open an issue.
 
+## A tour of BookForge
+
+The pictures below are BookForge 2.1 itself, making the example book *The Lighthouse Clockmaker* (a short story written and drawn for these pictures). Each step is one screen; **Back** and **Continue** go through them in order, and **Preview book** works from any of them.
+
+### 1. Import Book
+
+![Import Book: choose or drop a file, and see what BookForge found in it](Docs/README%20images/README%20images/screenshots/01-import-book.png)
+
+Choose an EPUB, PDF, Word, text, Markdown or HTML file (or drop it on the window, or paste your own text). BookForge reads it, finds the chapters and tells you what it found: chapters, pictures, words and the formatting in the file.
+
+### 2. Book Details
+
+![Book Details: title, subtitle, author, dedication and an extra front page](Docs/README%20images/README%20images/screenshots/02-book-details.png)
+
+The title page's words, a dedication and an optional extra page at the front, with a preview of the title page as you type.
+
+### 3. Book Structure
+
+![Book Structure: the pages before and after the story](Docs/README%20images/README%20images/screenshots/03-book-structure.png)
+
+Which pages the book has around the story: title page, "This Book Belongs To" bookplate, dedication, contents, "THE END", lined notes pages and blank pages, and the contents page's spacing and sizes.
+
+### 4. Chapters & Contents
+
+![Chapters & Contents: every chapter BookForge found, with how it starts](Docs/README%20images/README%20images/screenshots/04-chapters-and-contents.png)
+
+Every chapter, how it starts and its word count. Rename, skip, reorder or merge chapters, find them again with your own pattern, and edit the contents page.
+
+### 5. Page Design
+
+![Page Design: page size, margins, fonts, chapter styles and page numbers, with a sample page](Docs/README%20images/README%20images/screenshots/05-page-design.png)
+
+The size of the finished pages, margins, fonts (14 free book and title fonts are included), chapter openings, drop caps, page numbers anywhere on the page, hyphenation and more, with a sample page that follows every change.
+
+### 6. Book Editor
+
+![Book Editor: a word-processor-style editor for every chapter and page](Docs/README%20images/README%20images/screenshots/06-book-editor.png)
+
+Edit any chapter, and the front and back pages, like a word processor: fonts, sizes, bold, italics, colours, alignment, pictures, find and replace. Your source file is never changed.
+
+### 7. Print & Export
+
+![Print & Export: binding layout, printer paper, marks, cover and the files to make](Docs/README%20images/README%20images/screenshots/07-print-and-export.png)
+
+How the book will be printed and bound: folio, quarto, octavo or sextodecimo signatures (or perfect binding), the paper that goes through your printer, fold, cut and sewing marks, the cover, and which files to make. **Generate printing files** makes them all at once.
+
+### Preview before printing
+
+| The book's pages | The printing sheets | The cover |
+|---|---|---|
+| ![A page of the book in the preview](Docs/README%20images/README%20images/screenshots/08-preview-book-page.png) | ![A printing sheet in the preview](Docs/README%20images/README%20images/screenshots/09-preview-printing-sheet.png) | ![The wraparound cover in the preview](Docs/README%20images/README%20images/screenshots/10-preview-cover.png) |
+
+**Preview book** typesets the whole book with the same code that makes the printing files, so what you see is what will print: the pages, the folded printing sheets and the wraparound cover.
+
+### What comes out
+
+![The first pages of the printed book: title page, dedication, contents and chapter 1](Docs/README%20images/README%20images/example-output/book-first-pages.png)
+
+![Two facing pages of the book](Docs/README%20images/README%20images/example-output/book-spread.png)
+
+![Both sides of one printing sheet, ready to fold](Docs/README%20images/README%20images/example-output/printing-sheet-both-sides.png)
+
+![The wraparound cover: back, spine and front](Docs/README%20images/README%20images/example-output/cover-laid-flat.png)
+
+These are the real PDFs BookForge made for the example book: the book's pages, both sides of a printing sheet (pages arranged so that the folded sheets come out in order), and the wraparound cover with your own pictures.
+
+### Dark, light or your own colours
+
+| Dark mode | Light mode |
+|---|---|
+| ![BookForge in dark mode](Docs/README%20images/README%20images/screenshots/05-page-design.png) | ![BookForge in light mode](Docs/README%20images/README%20images/screenshots/light-mode/05-page-design.png) |
+
+![Customize colours: ten colours, 15 swatches each, a HEX box and a live picture of what each colour changes](Docs/README%20images/README%20images/screenshots/11-customize-colours.png)
+
+**Settings → Appearance** has Dark mode, Light mode and **Custom colours** (new in 2.1). **Customize colours…** changes the ten colours of the window, each from 15 swatches or your own HEX value, and every change shows at once. The picture on the right points out what the colour you are changing affects.
+
+| Your own colours in the colour window | …and in the whole window |
+|---|---|
+| ![The colour window with a custom set of colours](Docs/README%20images/README%20images/screenshots/12-customize-colours-custom.png) | ![BookForge in custom colours](Docs/README%20images/README%20images/screenshots/13-custom-colours-page-design.png) |
+
+Every screenshot is also in light mode, in [`screenshots/light-mode`](Docs/README%20images/README%20images/screenshots/light-mode).
+
 ## The window
 
 - **Seven steps, in order:** Import Book, Book Details, Book Structure, Chapters & Contents, Page Design, Book Editor and Print & Export, in the steps bar at the top and in the sidebar on the left (Ctrl+1 to Ctrl+7). **Home** has the Guided and Advanced choices, the first-book walkthrough and your recent projects. **Back** and **Continue** at the bottom go through the steps; **Preview book** (Ctrl+P) and **Generate printing files** (Ctrl+G) work from any step.
@@ -31,7 +119,7 @@ BookForge is built with PyInstaller, and some antivirus programs wrongly flag Py
 - **Guided or Advanced:** Guided says under each step's heading which step it is, whether it is required, recommended or optional, what to do and a recommended start, with a **Next** button, and keeps the less common settings in closed sections (a closed section says how many of its settings you changed). Advanced opens every section. Both change the same settings, and switching never changes your book.
 - **First book walkthrough** (on Home, the sidebar card or the Help menu): eight short stages from importing a book to generating the printing files. It explains each stage and takes you to its step; it never changes a setting, and it only opens when you ask for it.
 - **Help where you need it:** a **?** beside settings explains the bookbinding words (imposition, signature, folio, quarto, octavo, sextodecimo, flyleaf, bookplate, inside margin, bleed and trim, duplex printing and more) with a drawing; **F1** explains the setting you are in; **Help** has topics, the terms with their drawings, the keyboard shortcuts and a search.
-- **Light or dark:** dark (the default) or light, with the button at the top right; every screen, window and menu follows it.
+- **Light, dark or your own colours:** dark (the default) or light, with the button at the top right; every screen, window and menu follows it. **Settings → Appearance → Custom colours** (2.1) lets you choose the ten colours of the window yourself - app background, main and raised surfaces, selected panel, primary and secondary text, primary action, the occasional gold, borders and the page preview - each from 15 swatches or your own HEX value, with a live picture that shows what each colour changes. One set is built on dark and one on light; Reset to Default Colors puts a set back. Your colours never change the book itself.
 - **BookForge in 11 languages:** English, Chinese (Simplified), Spanish, Hindi, Portuguese (Brazil), Bengali, Russian, Japanese, Western Punjabi (Shahmukhi), Turkish and Vietnamese (**Settings & storage → Interface language**). The translations are machine-made and are being checked by native speakers.
 - **Drop a book file** anywhere on the Import Book step to read it (the same as **Browse…**).
 - **Previews that say what they are:** each step's preview is marked *Sample* until you make a preview of your real book; then it shows the exact printed page.
@@ -118,11 +206,11 @@ Alegreya, Baskervville, Crimson Pro, EB Garamond, Gelasio, Libre Baskerville, Li
 Versions go up by 0.1 for each minor update (1.5.0, 1.6.0, 1.7.0, 1.8.0 ...), by 0.0.1 for a bug-fix or small feature update (1.5.1, 1.8.1), and to the next whole number for a big update (2.0.0). To publish one, set `APP_VERSION` in `bf_core.py` (and the numbers in `version_info.txt`), commit, then push a matching tag:
 
 ```
-git tag v2.0.0
-git push origin v2.0.0
+git tag v2.1.0
+git push origin v2.1.0
 ```
 
-GitHub then runs the tests, builds the program, checks that the fonts, their licences and the preview engine are inside it, and attaches `BookForge-Windows.zip` and `BookForge.exe` to the v2.0.0 release; the macOS and Linux workflow attaches its packages and the release notes to the same release. Check that the tag matches `APP_VERSION` before pushing it (the workflows don't check). **Run workflow** on the Actions tab also works: with the release tag left empty (the standard) both workflows only build and test, and their files stay downloadable from that run; type a tag and they attach the files to that release (the Windows build makes the release if it doesn't exist yet).
+GitHub then runs the tests, builds the program, checks that the fonts, their licences and the preview engine are inside it, and attaches `BookForge-Windows.zip` and `BookForge.exe` to the v2.1.0 release; the macOS and Linux workflow attaches its packages and the release notes to the same release. Check that the tag matches `APP_VERSION` before pushing it (the workflows don't check). **Run workflow** on the Actions tab also works: with the release tag left empty (the standard) both workflows only build and test, and their files stay downloadable from that run; type a tag and they attach the files to that release (the Windows build makes the release if it doesn't exist yet).
 
 ## Command line
 
@@ -160,6 +248,8 @@ build_exe.bat                    # or build the program folder (appears in dist\
 | `bf_fonts.py` | font discovery, custom families, OpenType conversion |
 | `bf_theme.py` | the colour theme: Tk styles for dark and light |
 | `bf_ui_tokens.py` | the design tokens: every colour, size and font of the interface, both themes, with a contrast check |
+| `bf_colors.py` | your own colours (2.1): the ten colours, their swatches, the Custom themes made from them |
+| `bf_ui_colors.py` | the Customize colours window and its live picture of the window |
 | `bf_ui_kit.py` | basic controls (buttons, fields, switches, cards, help buttons, dialogs) |
 | `bf_ui_shell.py` | the window's pieces: icons, rounded cards, steps bar, sidebar, page lists, tiles, scrolling step pages |
 | `bf_help.py` | the help: bookbinding terms with drawings, the **?** pop-ups, F1, the Help window and its search |
