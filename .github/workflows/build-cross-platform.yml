@@ -509,20 +509,28 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v2.3 — fixes after 2.2**
+          **BookForge v2.3.1 — every language, nothing cut off**
 
-          BookForge 2.3 is a small update to 2.2: two fixes found right after 2.2 came out, and a check of every setting. Everything else works exactly as in 2.2.
+          BookForge 2.3.1 is a small update to 2.3. Every feature of 2.2 and 2.3 was gone through again in the window, and every step and window was opened in all 11 interface languages on a large screen and on a 1366 × 768 laptop screen. Everything worked, but some words were cut off or left in English. Those are fixed. Books and projects print exactly as in 2.3.
 
-          **Fixed**
-          - **Title Case no longer reads "Mix" as a Roman numeral.** "Chapter Mix" printed as "Chapter MIX" (MIX read as 1009). After Chapter, Part, Book and the like, a word that is also a numeral worth 500 or more (Mix, Mi, Di, Dix, Div) is now read as a word. Real chapter numerals stay in capitals ("Chapter LI", "chapter liv" becomes "Chapter LIV"), and "Book MIX" typed in capitals is kept as typed.
-          - **Text boxes in the page designer grow to fit their words** as you type or change the font, size, bold, italic or line spacing — downwards, or upwards at the foot of the page. A page started from the automatic title page fits each box to its lines (a long title on two or three lines) and moves the boxes below it down. If you make a box smaller than its words yourself, it keeps that size and its words print smaller to fit (never under 4 pt; the designer tells you). Nothing runs past a box any more.
-          - BookForge gets the steps ready in the background only while you aren't switching between them, so it never gets in the way of a step you are opening.
+          **Fixed in the page designer**
+          - The top row of buttons ran off the window: **Undo and Redo were cut off or hidden** (on the contents page in English too). The buttons now go on to a second row when the window is narrower than they are, with Undo and Redo kept together.
+          - The {title} … {credit} buttons, Duplicate / Delete and the Order buttons wrap the same way, and the names of the place and size fields are no longer cut short.
+          - The notes about the page (for example "The box is smaller than its words…") were cut to one or two lines. They now run across the window above the buttons, with as many lines as they need, and the page's picture gets a little smaller when the window would be taller than the screen.
+          - "Delete", "Down" and the built-in font names ("Times (built-in)") were in English in every language. They are translated now.
+
+          **Fixed everywhere else**
+          - Book Structure: the line under Automatic / Designed ran off the card in some languages and pushed the Design… button out of view. The overview's rows ("Title page · designed", long chapter names) ran under the column on the right. Both wrap now.
+          - Older labels cut off in some languages or on a small screen, now wrapping instead: the sidebar's heading and its "New to bookbinding?" card, Import Book's tick boxes, the second source choice and a hint, Chapters & Contents' buttons and "use its chapter words", the sample page's page counter, hints beside number boxes, the cards' headings, and the Book Editor's chapter buttons.
+          - Customize colours: colour names were cut off in five languages.
+          - The window's title stays in the language you choose while BookForge is open, and the Book Editor's "(default)" size is translated.
+          - Import Book's "What happens next?" card no longer disappears after a preview and a language change on a small screen.
 
           **Checked**
-          - Every setting in the window — 145 settings, 726 values (each dropdown choice, each tick box both ways, the lowest, middle and highest value of each number box) — set one by one with no error, and a whole book (print PDF, imposed PDF, cover, EPUB, Word, web page, text file) made with each value, also with a designed title page and contents page: no errors and no broken files. The only refusals are impossible values, each with a clear message.
-          - The full test suite on Windows, macOS (Apple Silicon and Intel) and Linux.
+          - Every 2.2 / 2.3 feature used in the window with an example book: the remembered window size, the first chapter selected, Title Case, the contents page's own look, both page designers, the page numbers of a designed contents page against the real pages, all seven kinds of file, and the busy messages.
+          - A new test goes through every step and window in all 11 languages on both screen sizes. The full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux.
 
-          **What's new in 2.2** (designing the title page and the contents page, exact control of the automatic contents page, faster steps and more): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.2 — **2.1** (your own colours): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.1
+          **What's new in 2.3** (fixes after 2.2): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.3 — **2.2** (designing the title page and the contents page): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.2
 
           **Downloads**
 

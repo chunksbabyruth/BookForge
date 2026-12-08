@@ -8,7 +8,7 @@
 
 **[Download](#download)** · **[A tour](#a-tour-of-bookforge)** · **[What it does](#what-it-does)** · **[Binding](#binding-imposition)** · **[Output formats](#output-formats)** · **[Fonts](#fonts)** · **[Building from source](#building-from-source)**
 
-**New in 2.3:** "Chapter Mix" stays a word in Title Case, and the page designer's text boxes grow to fit their words. **New in 2.2:** design the title page and the contents page yourself. Choose **Designed** in Book Structure and the page designer lets you put text, pictures (one can cover the whole page), lines and boxes anywhere; a designed contents page gets its entries and real page numbers filled in, in the fonts, sizes and spacing you choose. The automatic contents page has exact settings of its own too. [See it below](#3-book-structure). (New in 2.1: [your own colours](#dark-light-or-your-own-colours).)
+**New in 2.3.1:** nothing is cut off any more in any of the 11 interface languages: rows of buttons wrap instead (the page designer's Undo and Redo were hidden), and the few words left in English are translated. **New in 2.3:** "Chapter Mix" stays a word in Title Case, and the page designer's text boxes grow to fit their words. **New in 2.2:** design the title page and the contents page yourself. Choose **Designed** in Book Structure and the page designer lets you put text, pictures (one can cover the whole page), lines and boxes anywhere; a designed contents page gets its entries and real page numbers filled in, in the fonts, sizes and spacing you choose. The automatic contents page has exact settings of its own too. [See it below](#3-book-structure). (New in 2.1: [your own colours](#dark-light-or-your-own-colours).)
 
 ## Download
 
@@ -212,8 +212,8 @@ Alegreya, Baskervville, Crimson Pro, EB Garamond, Gelasio, Libre Baskerville, Li
 Versions go up by 0.1 for each minor update (1.5.0, 1.6.0, 1.7.0, 1.8.0 ...), by 0.0.1 for a bug-fix or small feature update (1.5.1, 1.8.1), and to the next whole number for a big update (2.0.0). To publish one, set `APP_VERSION` in `bf_core.py` (and the numbers in `version_info.txt`), commit, then push a matching tag:
 
 ```
-git tag v2.3.0
-git push origin v2.3.0
+git tag v2.3.1
+git push origin v2.3.1
 ```
 
 GitHub then runs the tests, builds the program, checks that the fonts, their licences and the preview engine are inside it, and attaches `BookForge-Windows.zip` and `BookForge.exe` to the v2.1.0 release; the macOS and Linux workflow attaches its packages and the release notes to the same release. Check that the tag matches `APP_VERSION` before pushing it (the workflows don't check). **Run workflow** on the Actions tab also works: with the release tag left empty (the standard) both workflows only build and test, and their files stay downloadable from that run; type a tag and they attach the files to that release (the Windows build makes the release if it doesn't exist yet).

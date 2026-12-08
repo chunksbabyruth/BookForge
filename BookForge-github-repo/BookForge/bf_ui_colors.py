@@ -174,6 +174,15 @@ class ColorWindow:
         box.grid(row=0, column=0, sticky="nsw", padx=(0, int(14 * s)))
         self.rows = {}
         cols = self.colors()
+        # (2.3.1) the names as wide as the longest one in the interface language (16 letters cut "Приподнятая
+        # поверхность", "Vista previa de la página"...)
+        try:
+            import tkinter.font as tkfont
+            f = tkfont.Font(root=self.win, font=shell.ui(12))
+            longest = max(f.measure(T(bc.ROLE_LABEL[r])) for r in bc.ROLE_KEYS)
+            name_w = max(16, -(-longest // max(1, f.measure("0"))))
+        except (tk.TclError, ValueError):
+            name_w = 16
         for group in bc.GROUPS:
             tk.Label(box, text=T(group).upper(), background=C["bg.surface_alt"], foreground=C["text.faint"],
                      font=shell.ui(9.5, True)).pack(anchor="w", padx=int(12 * s), pady=(int(8 * s), int(2 * s)))
@@ -189,7 +198,7 @@ class ColorWindow:
                 chip.create_rectangle(1, 1, int(21 * s), int(21 * s), fill=cols[role], outline=C["border.strong"])
                 chip.pack(side="left", padx=(int(6 * s), int(8 * s)), pady=int(4 * s))
                 name = tk.Label(row, text=T(bc.ROLE_LABEL[role]), background=C["bg.surface_alt"],
-                                foreground=C["text.primary"], font=shell.ui(12), anchor="w", width=16)
+                                foreground=C["text.primary"], font=shell.ui(12), anchor="w", width=name_w)
                 name.pack(side="left")
                 code = tk.Label(row, text=cols[role], background=C["bg.surface_alt"], foreground=C["text.muted"],
                                 font=(th.MONO, 9))

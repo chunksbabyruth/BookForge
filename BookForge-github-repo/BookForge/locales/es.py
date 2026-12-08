@@ -2148,6 +2148,9 @@ STRINGS = {
     's4d3d388f7e': '- Páginas diseñadas (Estructura del libro → Portada o Página de índice →\n  Diseñada): se abre el diseñador de páginas ("Diseñar la portada..." o\n  "Diseñar la página de índice..." lo vuelve a abrir). Muestra la página a su\n  tamaño final con sus márgenes. Añade texto ({title}, {subtitle}, {author} y\n  {credit} se rellenan con los Detalles del libro), imágenes (una puede llenar\n  toda la página hasta el borde), líneas y cuadros; arrástralos, tira de los\n  tiradores, muévelos con las flechas (Mayús: 10 pt) o escribe medidas exactas.\n  Una página de índice diseñada tiene una lista del índice cuyos números de\n  página rellena BookForge, y tú eliges sus fuentes, tamaños, espaciado, sangría,\n  números y línea guía; una entrada puede tener su propio aspecto. Lo que muestra\n  el diseñador es lo que se imprime. Una página diseñada sustituye los ajustes de\n  esa página; Automático los recupera (el diseño se guarda). El libro\n  electrónico, el documento de Word y la página web reciben la portada diseñada\n  como una imagen.',
     's5d71ea65d7': '- El aspecto propio de la página de índice (Estructura del libro → Página de\n  índice → Tu propio aspecto): las fuentes de las entradas y de los números de\n  página, el espacio entre entradas, la sangría bajo una parte, la fuente, el\n  tamaño y el espacio bajo el encabezado, una línea o un carácter propio en lugar\n  de los puntos, y el número en el borde derecho o justo después del título. 0 e\n  "Igual que..." mantienen el aspecto automático. Solo el PDF de impresión y su\n  vista previa.',
     'sb98d07ae21': 'El cuadro es más pequeño que sus palabras, así que se imprimen más pequeñas para caber: haz el cuadro más alto para imprimirlas a su tamaño.',
+    'sf6fdbe48dc': 'Eliminar',
+    'sbf93e5ce8b': 'Vertical',
+    'sc8283858bc': '(normal)',
 }
 
 TEMPLATES = {

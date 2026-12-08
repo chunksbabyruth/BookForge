@@ -2148,6 +2148,9 @@ STRINGS = {
     's4d3d388f7e': '- Tasarlanmış sayfalar (Kitap yapısı → Başlık sayfası veya İçindekiler sayfası\n  → Tasarlanmış): sayfa tasarımcısı açılır ("Başlık sayfasını tasarla..." veya\n  "İçindekiler sayfasını tasarla..." onu yeniden açar). Sayfayı son boyutunda,\n  kenar boşluklarıyla gösterir. Metin ({title}, {subtitle}, {author} ve {credit}\n  Kitap ayrıntılarından doldurulur), resim (biri sayfanın tamamını kenara kadar\n  doldurabilir), çizgi ve kutu ekleyin; onları sürükleyin, tutamaçları çekin, ok\n  tuşlarıyla kaydırın (Shift: 10 pt) ya da tam ölçüleri yazın. Tasarlanmış bir\n  içindekiler sayfasında sayfa numaralarını BookForge\'un doldurduğu bir\n  içindekiler listesi vardır; yazı tiplerini, boyutları, aralığı, girintiyi,\n  numaraları ve dolguyu siz seçersiniz; bir girişin kendine özgü görünümü de\n  olabilir. Tasarımcıda ne görünüyorsa o basılır. Tasarlanmış bir sayfa o sayfanın\n  ayarlarının yerini alır; Otomatik onları geri getirir (tasarım saklanır).\n  E-kitap, Word belgesi ve web sayfası tasarlanmış başlık sayfasını resim olarak\n  alır.',
     's5d71ea65d7': '- İçindekiler sayfasının kendi görünümü (Kitap yapısı → İçindekiler sayfası →\n  Kendi görünümünüz): girişlerin ve sayfa numaralarının yazı tipleri, girişler\n  arası boşluk, bir bölümün altındaki girinti, başlığın yazı tipi, boyutu ve\n  altındaki boşluk, noktalar yerine bir çizgi ya da kendi karakteriniz, ve numara\n  sağ kenarda ya da başlığın hemen ardından. 0 ve "... ile aynı" otomatik\n  görünümü korur. Yalnızca baskı PDF\'i ve önizlemesi.',
     'sb98d07ae21': 'Kutu, içindeki sözcüklerden küçük; bu yüzden sığmaları için daha küçük basılırlar: kendi boyutlarında basılmaları için kutuyu yükseltin.',
+    'sf6fdbe48dc': 'Sil',
+    'sbf93e5ce8b': 'Dikey',
+    'sc8283858bc': '(normal)',
 }
 
 TEMPLATES = {

@@ -1153,3 +1153,44 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
 - [x] Version 2.3.0 (Robert, 2026-12-08: "LETS DO V2.3" - the fixes after 2.2 as their own release; V2.2 stays as
       it was): APP_VERSION "2.3.0", BUILD_DATE 2026-12-08, version_info.txt 2.3.0.0, README tag example,
       known-issues title, workflow release notes (V2.3).
+
+## 2.3.1 - nothing cut off in any language (2026-12-08)
+
+- [x] Robert (2026-12-08): "take a look at all recently implemented things and verify all the features and
+      translations work". Every 2.2 / 2.3 feature used in the window with the example book (the window's size kept,
+      the first chapter chosen, Title Case and "Chapter Mix", the contents page's own look in the PDF, both
+      designers - typing, dragging, resizing, undo, pictures, lines, boxes, a single entry, an entry's own look, a
+      list continuing on two pages - the page numbers against the pages the chapters start on, the seven kinds of
+      file, the busy messages, the colours and settings windows, the steps made ready in the background): all as
+      designed. Then every step and window in the 11 languages, on a 1440 x 900 and a 1366 x 768 screen.
+- [x] Found and fixed (2.2 / 2.3 windows): the designer's top row of buttons ran off the window - Undo and Redo cut
+      off or hidden (the contents page's in English too) - it goes on to a second row now, Undo and Redo together;
+      the {title} ... {credit} buttons, Duplicate / Delete and the Order buttons wrap the same way; the place and
+      size fields' names were cut to 7 letters ("По горизонтали"); the notes about the page were cut to one or two
+      lines (they are under the page and the panel now, across the window, with as many lines as they need, and the
+      page's picture is made a little smaller when the window would be taller than the screen); "Delete" and "Down"
+      were left in English (key names, so not listed: marked as texts now, 10 translations) and the font list
+      showed "Times (built-in)" untranslated. Book Structure: the line under Automatic / Designed ran off the card
+      in 5 languages and pushed the Design... button off it; the overview's rows ("Title page · designed", long
+      chapter names) ran under the column on the right - both wrap now.
+- [x] Older, found on the way: the colour names in Customize colours (2.1) were cut in 5 languages (now as wide as
+      the longest name; English unchanged); the window's title stayed in the language BookForge started in after
+      choosing another one. Checked in tests/test_fixes_231.py (every language, both screen sizes: 373 checks,
+      200 of them fail on the 2.3.0 code).
+- [x] Robert (2026-12-08): "Yes, fix them too" - the older labels of the steps (the same in 2.1) cut off in some
+      languages or on a 1366 x 768 screen: the sidebar's "YOUR WORKSPACE" and "New to bookbinding?" (wrap; its two
+      buttons on two rows when needed); Import Book's tick boxes (App.wrap_button: a ttk tick box or choice wraps at
+      its width), the second source choice (under the first when there's no room), the section-break markers hint;
+      Chapters & Contents' six buttons (two lines in a button when needed) and "use its chapter words" (under the
+      language list); hints beside a number box (Print & Export's offsets, paper thickness, Page Design's font
+      files: App._hint_beside); the sample page's One page / Spread (under the page counter when needed); Book
+      Structure's row names; the cards' headings (bf_ui_shell.Card: a title wraps beside its tag, again when the
+      tag's words change, e.g. "Exact page"); the Book Editor's chapter buttons (Add chapter on a row of its own when
+      needed); the Book Editor's "(default)" size translated; Import Book's "What happens next?" no longer stays
+      hidden after a preview and a language change on a 1366 x 768 screen (App._fit_import_side). Rows of buttons
+      use bf_ui_shell.flow (moved there from bf_ui_design). English looks as before (Linux's fonts: the help card's
+      Help button goes under Walkthrough - it was cut off). Checked: every step and window in the 11 languages on a
+      1440 x 900 and a 1366 x 768 screen, no text cut off; tests/test_fixes_231.py (441 checks).
+- [x] Version 2.3.1 (Robert, 2026-12-08: "New release V2.3.1" - V2.3 stays as it was): APP_VERSION "2.3.1",
+      BUILD_DATE 2026-12-08, version_info.txt 2.3.1.0, README tag example and "New in 2.3.1", known-issues title,
+      workflow release notes (V2.3.1).

@@ -42,6 +42,9 @@ TITLES = {"title": (N_("Design the title page"),
 UNDO_MAX = 80
 
 
+flow = shell.flow          # (2.3.1: rows of buttons that wrap instead of being cut off)
+
+
 class PageDesigner:
     def __init__(self, app, key):
         self.app, self.key = app, key
@@ -169,16 +172,18 @@ class PageDesigner:
                 ("Add box", self.add_box)]
         if self.key == "contents":
             adds += [("Add contents list", self.add_list), ("Add one entry...", self.add_entry_menu)]
+        buttons = []
         for text, cmd in adds:
             b = ttk.Button(bar, text=text, style=small, command=cmd)
-            b.pack(side="left", padx=(0, int(6 * s)))
+            buttons.append(b)
             if cmd == self.add_entry_menu:
                 self.entry_btn = b
-        tk.Frame(bar, width=int(14 * s), background=C["bg.surface"]).pack(side="left")
         self.undo_btn = ttk.Button(bar, text="Undo", style=small, command=self.undo)
-        self.undo_btn.pack(side="left", padx=(0, int(6 * s)))
         self.redo_btn = ttk.Button(bar, text="Redo", style=small, command=self.redo)
-        self.redo_btn.pack(side="left", padx=(0, int(6 * s)))
+        # (2.3.1) on a second row when the window is narrower than the buttons (Undo and Redo were cut off)
+        self.bar = bar
+        flow(bar, buttons + [(self.undo_btn, self.redo_btn)], gap=int(6 * s), row_gap=int(6 * s),
+             before={self.undo_btn: int(14 * s)})
 
         foot = tk.Frame(self.win, background=C["bg.surface"])
         foot.pack(side="bottom", fill="x", padx=int(16 * s), pady=int(12 * s))
@@ -192,6 +197,13 @@ class PageDesigner:
         ttk.Button(foot, text="Cancel", style=shell.button_style(app, "secondary", C["bg.surface"]),
                    command=self.cancel).pack(side="right", padx=(0, int(8 * s)))
 
+        # (2.3.1) the notes about the page across the whole window, above the buttons (under the page they had its
+        # width only, and two or three notes - or a longer language - ran past their lines and were cut off)
+        self.msg = tk.Label(self.win, background=C["bg.surface"], foreground=C["text.warm"], font=shell.ui(11),
+                            anchor="nw", justify="left", wraplength=int(700 * s), height=2)
+        self.msg.pack(side="bottom", fill="x", padx=int(16 * s), pady=(int(8 * s), 0))
+        self.msg.bind("<Configure>", self._msg_width, add="+")
+
         body = tk.Frame(self.win, background=C["bg.surface"])
         body.pack(fill="both", expand=True, padx=int(16 * s))
         body.columnconfigure(1, weight=1)
@@ -200,6 +212,7 @@ class PageDesigner:
         left.grid(row=0, column=0, sticky="nw")
         sh = self.app.winfo_screenheight()
         room = max(int(320 * s), min(int(760 * s), sh - int(390 * s)))
+        room = min(room, self.__dict__.get("_room") or room)    # (2.3.1: made smaller to fit the screen, below)
         self.k = room / self.H                              # pixels per point on the canvas
         self.pad = int(14 * s)
         self.pw_px, self.ph_px = int(round(self.W * self.k)), int(round(self.H * self.k))
@@ -207,8 +220,8 @@ class PageDesigner:
                             background=C["bg.app"], highlightthickness=1, highlightbackground=C["border.card"],
                             takefocus=1, cursor="arrow")
         self.cv.pack()
-        self.cv.create_rectangle(self.pad + 3, self.pad + 3, self.pad + self.pw_px + 3, self.pad + self.ph_px + 3,
-                                 fill="#000000", outline="", stipple="gray25")
+        self.shadow = self.cv.create_rectangle(self.pad + 3, self.pad + 3, self.pad + self.pw_px + 3,
+                                               self.pad + self.ph_px + 3, fill="#000000", outline="", stipple="gray25")
         self.img_item = self.cv.create_image(self.pad, self.pad, anchor="nw")
         pager = tk.Frame(left, background=C["bg.surface"])
         pager.pack(fill="x", pady=(int(6 * s), 0))
@@ -218,9 +231,6 @@ class PageDesigner:
         self.page_lab.pack(side="left", padx=int(8 * s))
         self.next_btn = ttk.Button(pager, text="›", width=3, style=small, command=lambda: self.go_page(1))
         self.next_btn.pack(side="left")
-        self.msg = tk.Label(left, background=C["bg.surface"], foreground=C["text.warm"], font=shell.ui(11),
-                            anchor="nw", justify="left", wraplength=self.pw_px + 2 * self.pad, height=3)
-        self.msg.pack(fill="x", pady=(int(4 * s), 0))
 
         self.props = shell.ScrollColumn(body, bg=C["bg.surface"])
         self.props.grid(row=0, column=1, sticky="nsew", padx=(int(16 * s), 0))
@@ -250,7 +260,17 @@ class PageDesigner:
         sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
         win.update_idletasks()
         want_w = self.pw_px + 2 * self.pad + int((340 + 3 * 16 + 30) * self.s)   # (the page, the panel, the gaps)
-        w, h = min(max(want_w, int(760 * self.s)), sw - 16), min(win.winfo_reqheight(), sh - 60)
+        w = min(max(want_w, int(760 * self.s)), sw - 16)
+        try:
+            # (2.3.1) the width first, then the height its contents need at that width: the description at the
+            # top and the buttons wrap onto more lines in a narrower window (the notes under the page were cut)
+            win.geometry(f"{w}x{max(100, win.winfo_reqheight())}")
+            for _i in range(3):
+                win.update_idletasks()
+        except tk.TclError:
+            pass
+        self._page_to_screen()
+        h = min(win.winfo_reqheight(), sh - 60)
         x = max(0, min(app.winfo_rootx() + int(30 * self.s), sw - w - 8))
         y = max(0, min(app.winfo_rooty() + int(20 * self.s), sh - h - 52))
         try:
@@ -258,6 +278,57 @@ class PageDesigner:
             win.minsize(min(w, int(760 * self.s)), min(h, int(520 * self.s)))
         except tk.TclError:
             pass
+
+    def _page_to_screen(self):
+        """(2.3.1) A smaller picture of the page when the window would be taller than the screen (two rows of buttons,
+        a longer description at the top, notes on more lines - a 900 or 768 pixel high screen): the notes under the
+        page stay in view. True when the page was made smaller."""
+        win = self.win
+        try:
+            over = win.winfo_reqheight() - (self.app.winfo_screenheight() - 60)
+            room = max(int(300 * self.s), self.ph_px - over)
+            if over <= 0 or room >= self.ph_px:
+                return False
+            self._room = room
+            self.k = room / self.H
+            self.pw_px, self.ph_px = int(round(self.W * self.k)), int(round(self.H * self.k))
+            self.cv.configure(width=self.pw_px + 2 * self.pad, height=self.ph_px + 2 * self.pad)
+            self.cv.coords(self.shadow, self.pad + 3, self.pad + 3, self.pad + self.pw_px + 3,
+                           self.pad + self.ph_px + 3)
+            self.props.canvas.configure(height=self.ph_px + 2 * self.pad)
+            self.render()
+            for _i in range(3):
+                win.update_idletasks()
+            return True
+        except tk.TclError:
+            return False
+
+    def _fit_height(self):
+        """(2.3.1) Taller when the notes under the page (or a wrapped row of buttons) need more room than the window
+        has, up to the screen's height; never smaller (a size you chose is kept)."""
+        self._fit_job = None
+        if not self.alive():
+            return
+        win = self.win
+        try:
+            sh = self.app.winfo_screenheight()
+            if win.winfo_height() >= sh - 62:
+                self._page_to_screen()
+            need, have = win.winfo_reqheight(), win.winfo_height()
+            if have > 1 and need > have + 2 and have < sh - 60:
+                h = min(need, sh - 60)
+                y = max(0, min(win.winfo_y(), sh - h - 52))
+                win.geometry(f"{win.winfo_width()}x{h}+{win.winfo_x()}+{y}")
+        except tk.TclError:
+            pass
+
+    def _fit_height_soon(self):
+        if self.__dict__.get("_fit_job") or not self.alive():
+            return
+        try:
+            self._fit_job = self.win.after(60, self._fit_height)
+        except tk.TclError:
+            self._fit_job = None
 
     def set_labels(self, labels):
         """A preview was made: its page numbers in the contents list."""
@@ -338,7 +409,31 @@ class PageDesigner:
                                "the right ones."))
         if not self.use_var.get():
             notes.append(T("Not used now: the automatic page is printed. Tick the box below to print this design."))
-        self.msg.configure(text="  ".join(notes))
+        text = "  ".join(notes)
+        if text != self.msg.cget("text"):
+            self.msg.configure(text=text)
+            self._size_msg()
+
+    def _size_msg(self):
+        """(2.3.1) As many lines as the notes need (at least 2, so the window doesn't jump for a short one)."""
+        try:
+            import tkinter.font as tkfont
+            self.msg.configure(height=0)
+            line = max(1, tkfont.Font(font=self.msg.cget("font")).metrics("linespace"))
+            lines = round((self.msg.winfo_reqheight() - 2) / line)
+            self.msg.configure(height=max(2, lines))
+        except (tk.TclError, ValueError):
+            return
+        self._fit_height_soon()
+
+    def _msg_width(self, e):
+        w = max(100, e.width - 4)
+        try:
+            if int(float(str(self.msg.cget("wraplength")))) != w:
+                self.msg.configure(wraplength=w)
+                self._size_msg()
+        except (tk.TclError, ValueError):
+            pass
 
     # ------------------------------------------------------------ the boxes over the page
     def to_px(self, fx, fy):
@@ -694,9 +789,9 @@ class PageDesigner:
                 f"{self.W / inch:.2f}", f"{self.H / inch:.2f}"))
             r = self._row(box, "Start again")
             small = shell.button_style(self.app, "secondary", C["bg.surface"], small=True)
-            ttk.Button(r, text="Start from the automatic page", style=small, command=self.start_auto).pack(
-                side="left", padx=(0, int(6 * s)))
-            ttk.Button(r, text="Clear the page", style=small, command=self.clear_page).pack(side="left")
+            flow(r, [ttk.Button(r, text="Start from the automatic page", style=small, command=self.start_auto),
+                     ttk.Button(r, text="Clear the page", style=small, command=self.clear_page)],
+                 gap=int(6 * s), row_gap=int(4 * s))
             self._finish(box)
             return
         kind = it.get("kind")
@@ -759,12 +854,15 @@ class PageDesigner:
             self._bools(box, it, [("Only on the first page", "first_only")])
         r = self._row(box, "")
         small = shell.button_style(self.app, "secondary", C["bg.surface"], small=True)
-        for text, cmd in (("Duplicate", self.duplicate), ("Delete", self.delete_item)):
-            ttk.Button(r, text=text, style=small, command=cmd).pack(side="left", padx=(0, int(6 * s)))
+        # (2.3.1: "Delete" marked as a text to translate - it was left in English; the rows wrap instead of being cut)
+        flow(r, [ttk.Button(r, text=text, style=small, command=cmd)
+                 for text, cmd in ((N_("Duplicate"), self.duplicate), (N_("Delete"), self.delete_item))],
+             gap=int(6 * s), row_gap=int(4 * s))
         r = self._row(box, "Order")
-        for text, where in (("To front", "front"), ("Forward", "up"), ("Backward", "down"), ("To back", "back")):
-            ttk.Button(r, text=text, style=small, command=lambda w=where: self.restack(w)).pack(
-                side="left", padx=(0, int(4 * s)))
+        flow(r, [ttk.Button(r, text=text, style=small, command=lambda w=where: self.restack(w))
+                 for text, where in ((N_("To front"), "front"), (N_("Forward"), "up"), (N_("Backward"), "down"),
+                                     (N_("To back"), "back"))],
+             gap=int(4 * s), row_gap=int(4 * s))
         self._finish(box)
 
     def _finish(self, box):
@@ -774,8 +872,10 @@ class PageDesigner:
     def _row(self, box, label):
         C, s = th.C, self.s
         if label:
+            # (2.3.1: wraps - a long label in some languages was cut off)
             tk.Label(box, text=T(label), background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11),
-                     anchor="w").grid(row=self._r, column=0, columnspan=2, sticky="w", pady=(int(8 * s), int(2 * s)))
+                     anchor="w", justify="left", wraplength=int(320 * s)).grid(
+                row=self._r, column=0, columnspan=2, sticky="w", pady=(int(8 * s), int(2 * s)))
             self._r += 1
         f = tk.Frame(box, background=C["bg.surface"])
         f.grid(row=self._r, column=0, columnspan=2, sticky="we", pady=(0 if label else int(8 * s), 0))
@@ -859,12 +959,12 @@ class PageDesigner:
         t.bind("<<Modified>>", typed)
         self.text_box = t
         r = self._row(box, "")
-        tk.Label(r, text=T("Put in:"), background=th.C["bg.surface"], foreground=th.C["text.muted"],
-                 font=shell.ui(10.5)).pack(side="left", padx=(0, 4))
+        put = tk.Label(r, text=T("Put in:"), background=th.C["bg.surface"], foreground=th.C["text.muted"],
+                       font=shell.ui(10.5))
         small = shell.button_style(self.app, "ghost", th.C["bg.surface"], small=True)
-        for f in bd.FIELDS:
-            ttk.Button(r, text="{" + f + "}", style=small,
-                       command=lambda f=f: (t.insert("insert", "{" + f + "}"), typed())).pack(side="left")
+        fields = [ttk.Button(r, text="{" + f + "}", style=small,
+                             command=lambda f=f: (t.insert("insert", "{" + f + "}"), typed())) for f in bd.FIELDS]
+        flow(r, [put] + fields, before={fields[0]: 4})      # (2.3.1: {credit} was cut off)
         self._hint(box, T("{title}, {subtitle}, {author} and {credit} print the words from Book Details, so the page "
                           "follows them when they change."))
 
@@ -917,7 +1017,7 @@ class PageDesigner:
         own = [("", T("The same as the entries") if same else T("The book's text font"))]
         if not same:
             own.append((bd.HEADINGS, T("The book's heading font")))
-        fams = [(f, f) for f in (getattr(self.app, "fonts", None) or [])]
+        fams = [(f, T(f)) for f in (getattr(self.app, "fonts", None) or [])]   # (2.3.1: "Times (built-in)" translated)
         pairs = own + fams
         names = [n for _v, n in pairs]
         cur = next((i for i, (val, _n) in enumerate(pairs) if val == (it.get(key) or "")), 0)
@@ -1067,22 +1167,24 @@ class PageDesigner:
 
     def _head_small(self, box, text):
         tk.Label(box, text=text, background=th.C["bg.surface"], foreground=th.C["text.primary"],
-                 font=shell.ui(12, True), anchor="w").grid(row=self._r, column=0, columnspan=2, sticky="w",
-                                                           pady=(int(16 * self.s), 0))
+                 font=shell.ui(12, True), anchor="w", justify="left", wraplength=int(320 * self.s)).grid(
+            row=self._r, column=0, columnspan=2, sticky="w", pady=(int(16 * self.s), 0))
         self._r += 1
 
     def _geom(self, box, it):
         r = self._row(box, "Place and size (in, from the page's top left corner)")
-        names = (("x", "Across"), ("y", "Down"), ("w", "Width"), ("h", "Height"))
+        # (2.3.1: "Down" marked as a text to translate - it was left in English; the names in their own columns,
+        # as wide as the longest - a fixed width of 7 letters cut "По горизонтали", "Horizontal", "Yükseklik")
+        names = (("x", N_("Across")), ("y", N_("Down")), ("w", N_("Width")), ("h", N_("Height")))
         size = {"x": self.W, "y": self.H, "w": self.W, "h": self.H}
         for i, (key, label) in enumerate(names):
-            f = tk.Frame(r, background=th.C["bg.surface"])
-            f.grid(row=i // 2, column=i % 2, sticky="w", padx=(0, int(10 * self.s)), pady=1)
-            tk.Label(f, text=T(label), background=th.C["bg.surface"], foreground=th.C["text.muted"],
-                     font=shell.ui(10.5), width=7, anchor="w").pack(side="left")
+            row, col = i // 2, (i % 2) * 2
+            tk.Label(r, text=T(label), background=th.C["bg.surface"], foreground=th.C["text.muted"],
+                     font=shell.ui(10.5), anchor="w").grid(row=row, column=col, sticky="w", pady=1,
+                                                           padx=(int(10 * self.s) if col else 0, int(4 * self.s)))
             v = tk.StringVar(value=f"{bd.num(it.get(key), -2, 3, 0) * size[key] / inch:.2f}")
-            sp = ttk.Spinbox(f, textvariable=v, from_=-20, to=40, increment=0.05, width=7, style=self.app.S("TSpinbox"))
-            sp.pack(side="left")
+            sp = ttk.Spinbox(r, textvariable=v, from_=-20, to=40, increment=0.05, width=7, style=self.app.S("TSpinbox"))
+            sp.grid(row=row, column=col + 1, sticky="w", pady=1)
 
             def typed(*_a, key=key, v=v):
                 if getattr(self, "_geom_updating", False):

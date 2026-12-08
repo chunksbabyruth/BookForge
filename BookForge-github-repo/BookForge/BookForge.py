@@ -460,7 +460,7 @@ class BookEditor:
     fonts, sizes and colours are tags on characters. bf_edit converts to and from the book model, which the
     preview and every output are made from, so edits always appear exactly as they will print."""
 
-    SIZES = ["(default)"] + [str(n) for n in (8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60)]
+    SIZES = [N_("(default)")] + [str(n) for n in (8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60)]
     SPACES = ["0", "6", "12", "18", "24", "36"]
     PAPER_W = 700             # the page's widest (at 100 %): the text keeps a comfortable reading width
     STYLE_SIZE = {"head": 16, "subtitle": 13, "anote": 10, "image": 11, "btitle": 24, "bsub": 15, "bauth": 13,
@@ -540,10 +540,32 @@ class BookEditor:
                 shell.Tip(b, (lambda t=txt: T(t)))
             self.ch_buttons.append(b)
         add, delete, up, down = self.ch_buttons
-        add.pack(side="left")
-        up.pack(side="left", padx=(6, 0))
-        down.pack(side="left", padx=(3, 0))
-        delete.pack(side="right")
+
+        def lay(_e=None):
+            """Add chapter, Move up, Move down on the left and Delete chapter on the right; (2.3.1) when they
+            don't fit beside each other (a longer "Add chapter" in some languages squeezed Delete to a sliver),
+            Add chapter on a row of its own and the three icons under it."""
+            try:
+                W = bf_.winfo_width()
+                if W <= 1:
+                    W = 10 ** 6
+                aw, uw, dw, xw = (b.winfo_reqwidth() for b in (add, up, down, delete))
+                h = max(b.winfo_reqheight() for b in self.ch_buttons)
+                if aw + 6 + uw + 3 + dw + 2 + xw <= W:
+                    x, y, total = aw + 6, 0, h
+                    add.place(x=0, y=0)
+                else:
+                    x, y, total = 0, h + 4, 2 * h + 4
+                    add.place(x=0, y=0)
+                up.place(x=x, y=y)
+                down.place(x=x + uw + 3, y=y)
+                delete.place(x=max(x + uw + 3 + dw + 6, W - xw), y=y)
+                if int(float(str(bf_.cget("height")) or 0)) != total:
+                    bf_.configure(height=total)
+            except tk.TclError:
+                pass
+        bf_.bind("<Configure>", lay, add="+")
+        lay()
         pw.add(nav, minsize=int(190 * sc), width=app.__dict__.get("_ed_nav_w") or int(252 * sc), stretch="never")
         pw.bind("<ButtonRelease-1>", lambda e: self._remember_width(), add="+")
 
@@ -591,8 +613,10 @@ class BookEditor:
         self.font_cb.pack(side="left", padx=(6, 0))
         self.font_cb.bind("<<ComboboxSelected>>", lambda e: self.set_value("ff|", "" if self.font_var.get().startswith("(") else self.font_var.get()))
         shell.Tip(self.font_cb, lambda: T("Font"))
-        sz = self.size_cb = ttk.Combobox(bar1, textvariable=self.size_var, values=self.SIZES, state="readonly", width=8,
+        # (2.3.1: "(default)" in the interface language - it was left in English - and the box wide enough for it)
+        sz = self.size_cb = ttk.Combobox(bar1, state="readonly", width=max(8, len(T(self.SIZES[0])) - 1),
                                          style=tcb, font=tfont)
+        self.size_choices = bf_i18n.Choices(sz, self.size_var, self.SIZES)
         sz.pack(side="left", padx=(6, 0))
         sz.bind("<<ComboboxSelected>>", lambda e: self.set_value("fs|", "" if self.size_var.get().startswith("(") else self.size_var.get()))
         shell.Tip(sz, lambda: T("Size (points)"))
@@ -1947,7 +1971,8 @@ class BookEditor:
         for b in self._worded:
             b.configure(compound="image" if compact else "left",
                         style="Icon.Tool.TButton" if compact else "Tool.TButton")
-        for cbx, wide, narrow in ((self.style_cb, 12, 10), (self.font_cb, 13, 11), (self.size_cb, 8, 7)):
+        sw = max(8, len(T(self.SIZES[0])) - 1)          # (2.3.1: room for "(default)" in the language)
+        for cbx, wide, narrow in ((self.style_cb, 12, 10), (self.font_cb, 13, 11), (self.size_cb, sw, sw - 1)):
             cbx.configure(width=narrow if compact else wide)
         for layout in self._bars:
             self.card.after_idle(layout)
@@ -3933,6 +3958,24 @@ class DesignPreview(PagePanel):
                            bg=C["bg.surface"])
             tg.grid(row=0, column=i, padx=(0 if i == 0 else 4, 0))
             self.view_tags[k] = tg
+
+        def fit_bar(_e=None):
+            """(2.3.1) One page / Spread under the arrows when the row is too narrow for all of it (longer words in
+            some languages squeezed "Page 3 of 13" to a few letters)."""
+            try:
+                W = bar.winfo_width()
+                need = (self.prev.winfo_reqwidth() + self.where.winfo_reqwidth() + 12 + self.next.winfo_reqwidth()
+                        + 10 + views.winfo_reqwidth())
+                two = W > 1 and need > W
+                if two != (int(views.grid_info().get("row", 0)) == 1):
+                    if two:
+                        views.grid_configure(row=1, column=0, columnspan=4, sticky="e", pady=(4, 0))
+                    else:
+                        views.grid_configure(row=0, column=3, columnspan=1, sticky="e", pady=0)
+            except (tk.TclError, ValueError):
+                pass
+        self._fit_bar = fit_bar
+        bar.bind("<Configure>", fit_bar, add="+")
         for w_ in (self.canvas,):
             w_.bind("<Left>", lambda e: self.step_page(-1))
             w_.bind("<Right>", lambda e: self.step_page(1))
@@ -4001,6 +4044,9 @@ class DesignPreview(PagePanel):
             else:
                 text = T("Pages: after a preview")
             self.where.configure(text=text)
+            fit = self.__dict__.get("_fit_bar")
+            if fit:
+                fit()
         except (tk.TclError, AttributeError):
             pass
 
@@ -4774,13 +4820,22 @@ class App(tk.Tk):
     def spin(self, p, r, text, key, lo, hi, inc, hint="", term=None):
         btn = self.lab(p, r, text, term=term)
         f = ttk.Frame(p, style=self.S("Card.TFrame"))
-        f.grid(row=r, column=1, sticky="w", padx=6, pady=3)
+        f.grid(row=r, column=1, sticky="we" if hint else "w", padx=6, pady=3)
         if term:
             bf_help.attach(f, term, btn)
         ttk.Spinbox(f, textvariable=self.var(key), from_=lo, to=hi, increment=inc,
                     width=8, style=self.S("TSpinbox")).pack(side="left")
         if hint:
-            ttk.Label(f, text=T(hint), style=self.S("CardHint.TLabel")).pack(side="left", padx=6)
+            self._hint_beside(f, T(hint))
+
+    def _hint_beside(self, f, text, padx=6):
+        """(2.3.1) A hint beside a control that wraps when the row is too narrow for it (it was cut off in some
+        languages and on a small screen). The frame should fill its cell."""
+        lab = ttk.Label(f, text=text, style=self.S("CardHint.TLabel"), justify="left",
+                        wraplength=int(150 * shell.scaling(self)))
+        lab.pack(side="left", fill="x", expand=True, padx=padx)
+        self.wrap_to_width(lab)
+        return lab
 
     def entry(self, p, r, text, key, width=40, term=None):
         btn = self.lab(p, r, text, term=term)
@@ -4791,8 +4846,9 @@ class App(tk.Tk):
         return e
 
     def check(self, p, r, text, key, c=0, span=2):
-        ttk.Checkbutton(p, text=T(text), variable=self.var(key), style=self.S("Card.TCheckbutton")).grid(
-            row=r, column=c, columnspan=span, sticky="w", padx=6, pady=2)
+        cb = ttk.Checkbutton(p, text=T(text), variable=self.var(key), style=self.S("Card.TCheckbutton"))
+        cb.grid(row=r, column=c, columnspan=span, sticky="we", padx=6, pady=2)
+        self.wrap_button(cb)            # (2.3.1: wraps instead of being cut off)
 
     def _raw(self, key):
         """What is typed in a setting's box, as text (a number box may hold something that isn't a number)."""
@@ -5060,6 +5116,37 @@ class App(tk.Tk):
             label.configure(wraplength=w)
         label.bind("<Configure>", fit, add="+")
         return label
+
+    @staticmethod
+    def wrap_button(btn, justify=None):
+        """(2.3.1) A tick box or choice (ttk) whose words wrap at the width it gets, instead of being cut off - in
+        some languages, or a narrow window. Grid or pack it to fill its cell ("we"); it gets a style of its own
+        (named after its style, so it looks the same) that carries the wrapping width."""
+        base = str(btn.cget("style")) or btn.winfo_class()
+        name = f"bfw{id(btn)}.{base}"
+        state = {}
+
+        def fit(e):
+            try:
+                if "room" not in state:          # (the box and its gap: the width it asks for less its words)
+                    import tkinter.font as tkfont
+                    st = ttk.Style(btn)
+                    font = st.lookup(base, "font") or "TkDefaultFont"
+                    words = tkfont.Font(root=btn, font=font).measure(str(btn.cget("text")))
+                    state["room"] = max(0, btn.winfo_reqwidth() - words) + 4
+                w = max(60, e.width - state["room"])
+                if state.get("w") == w:
+                    return
+                if w > state.get("w", 0) and state.get("last") == w:
+                    return                       # (as in wrap_to_width: never back and forth)
+                state["last"], state["w"] = state.get("w"), w
+                ttk.Style(btn).configure(name, wraplength=w, **({"justify": justify} if justify else {}))
+                if str(btn.cget("style")) != name:
+                    btn.configure(style=name)
+            except tk.TclError:
+                pass
+        btn.bind("<Configure>", fit, add="+")
+        return btn
 
     def group(self, parent, text, icon=None, desc=None, tag=None, teal=False, collapsible=False, advanced=False,
               opened=True, tight=True, outer=None, open_text=None, closed_text=None, cols=2, term=None, **grid):
@@ -5898,7 +5985,7 @@ class App(tk.Tk):
         grip.bind("<Double-Button-1>", lambda e: self._side_set_width(None))
         sh = self.side_head = tk.Frame(side, background=head)
         sh.pack(fill="x", padx=(int(25 * s), int(13 * s)), pady=(int(14 * s), int(4 * s)))
-        self.side_label = ttk.Label(sh, text="YOUR WORKSPACE", style="SideLabel.TLabel")
+        self.side_label = ttk.Label(sh, text="YOUR WORKSPACE", style="SideLabel.TLabel", justify="left")
         self.side_label.pack(side="left")
         self.side_btn = ttk.Button(sh, style=shell.button_style(self, "ghost", head, small=True),
                                    command=lambda: self._side_rail(not self._ui_prefs().get("sidebar_rail")))
@@ -5917,9 +6004,13 @@ class App(tk.Tk):
                          pad=(14, 13), outer=head)
         hc.pack(fill="x", pady=(int(14 * s), 0))
         hc.body.columnconfigure(0, weight=1)
-        ht = ttk.Label(hc.body, text="New to bookbinding?", style="SideTitle.TLabel", cursor="hand2",
-                       image=shell.icon("help", int(16 * s), C["accent.primary"]), compound="left")
+        ht = self.side_help_title = ttk.Label(hc.body, text="New to bookbinding?", style="SideTitle.TLabel",
+                                              cursor="hand2", justify="left", compound="left",
+                                              image=shell.icon("help", int(16 * s), C["accent.primary"]))
         ht.grid(row=0, column=0, sticky="w")
+        # (2.3.1: wraps at the card's width - it was cut off in some languages)
+        hc.body.bind("<Configure>", lambda e: ht.configure(wraplength=max(int(60 * s), e.width - int(22 * s))),
+                     add="+")
         hp = self.side_help_text = ttk.Label(
             hc.body, text="A short walkthrough shows the way through your first book, and the ? beside a setting "
                           "explains it. Click here for the full guide.", style="SideText.TLabel", justify="left",
@@ -5929,11 +6020,14 @@ class App(tk.Tk):
         for w in (ht, hp, hc):
             w.bind("<Button-1>", lambda e: self.show_help())
         hb = tk.Frame(hc.body, background=C["bg.surface"])          # (the same two things by keyboard)
-        hb.grid(row=2, column=0, sticky="w", pady=(int(8 * s), 0))
+        hb.grid(row=2, column=0, sticky="we", pady=(int(8 * s), 0))
         small = shell.button_style(self, "secondary", C["bg.surface"], small=True)
-        ttk.Button(hb, text="Walkthrough", style=small, command=lambda: self.start_walkthrough(restart=False)).pack(
-            side="left", padx=(0, int(6 * s)))
-        ttk.Button(hb, text="Help", style=small, command=self.show_help).pack(side="left")
+        # (2.3.1: on two rows when the sidebar is too narrow for both - "Help" was cut off)
+        shell.flow(hb, [ttk.Button(hb, text="Walkthrough", style=small,
+                                   command=lambda: self.start_walkthrough(restart=False)),
+                        ttk.Button(hb, text="Help", style=small, command=self.show_help)],
+                   gap=int(6 * s), row_gap=int(6 * s))
+        self._side_wraps()
 
         def fit_side(_e=None):
             """A short window: the help card makes way first, then the rows get shorter (Guided / Advanced always
@@ -6035,11 +6129,22 @@ class App(tk.Tk):
         try:
             if int(self.side.cget("width")) != px:
                 self.side.configure(width=px)
-            self.side_help_text.configure(wraplength=max(int(100 * s), px - int(60 * s)))
         except (tk.TclError, AttributeError):
             pass
+        self._side_wraps()
         if save:
             self._save_ui_prefs()
+
+    def _side_wraps(self):
+        """The sidebar's words wrap at its width: the help card's text, and (2.3.1) the "YOUR WORKSPACE" heading
+        beside the collapse button (cut off in some languages; the card's title follows the card)."""
+        s = shell.scaling(self)
+        px = self._side_width()
+        for name, room, least in (("side_help_text", 60, 100), ("side_label", 82, 60)):
+            try:
+                self.__dict__[name].configure(wraplength=max(int(least * s), px - int(room * s)))
+            except (KeyError, tk.TclError, AttributeError):
+                pass
 
     def _side_drag(self, e, done=False):
         if self._ui_prefs().get("sidebar_rail"):
@@ -6077,7 +6182,7 @@ class App(tk.Tk):
                 if not self.side_bottom.winfo_manager():
                     self.side_bottom.pack(side="bottom", fill="x", padx=int(14 * s), pady=(0, int(14 * s)))
                 self.nav.pack_configure(padx=int(13 * s))
-                self.side_help_text.configure(wraplength=max(int(100 * s), self._side_width() - int(60 * s)))
+                self._side_wraps()
             self.side_btn.configure(image=shell.icon("arrow" if on else "back", int(14 * s), C["text.muted"]))
             self.nav.set_room(None)
             self.after_idle(self._fit_side)
@@ -6655,12 +6760,14 @@ class App(tk.Tk):
         g.columnconfigure(0, weight=1)
         mf = ttk.Frame(g, style=self.S("Card.TFrame"))
         mf.grid(row=0, column=0, sticky="we", pady=(0, 12))
-        ttk.Radiobutton(mf, text="A file (EPUB, PDF, Word .docx, TXT, Markdown, HTML)", value="file",
-                        variable=self.var("source_mode"), command=self._mode_changed,
-                        style=self.S("Card.TRadiobutton")).grid(row=0, column=0, sticky="w", padx=(0, 24))
-        ttk.Radiobutton(mf, text="Text I paste or type below", value="paste",
-                        variable=self.var("source_mode"), command=self._mode_changed,
-                        style=self.S("Card.TRadiobutton")).grid(row=0, column=1, sticky="w")
+        # (2.3.1: the second choice goes under the first when there's no room beside it - it ran off the card)
+        shell.flow(mf, [ttk.Radiobutton(mf, text="A file (EPUB, PDF, Word .docx, TXT, Markdown, HTML)", value="file",
+                                        variable=self.var("source_mode"), command=self._mode_changed,
+                                        style=self.S("Card.TRadiobutton")),
+                        ttk.Radiobutton(mf, text="Text I paste or type below", value="paste",
+                                        variable=self.var("source_mode"), command=self._mode_changed,
+                                        style=self.S("Card.TRadiobutton"))],
+                   gap=24, row_gap=int(6 * s))
         fv = self.src_file_view = ttk.Frame(g, style=self.S("Card.TFrame"))
         fv.grid(row=1, column=0, sticky="we")
         fv.columnconfigure(0, weight=1)
@@ -6796,9 +6903,10 @@ class App(tk.Tk):
         sb.grid(row=7, column=0, columnspan=2, sticky="we")
         sb.columnconfigure(1, weight=1)
         self.entry(sb, 0, "Markers this text uses", "scene_markers", 50)
-        ttk.Label(sb, text="Comma-separated. Any paragraph that is just one of these becomes a centred "
-                           "section break.", style=self.S("CardHint.TLabel")).grid(row=1, column=1, sticky="w",
-                                                                                 padx=6)
+        hl = ttk.Label(sb, text="Comma-separated. Any paragraph that is just one of these becomes a centred "
+                                "section break.", style=self.S("CardHint.TLabel"), justify="left")
+        hl.grid(row=1, column=1, sticky="we", padx=6)
+        self.wrap_to_width(hl)          # (2.3.1: wraps instead of being cut off)
         self.check(sb, 2, "Also treat lines made only of symbols (~~~, ***, •••) as section breaks",
                    "scene_symbols")
         lk = ttk.Frame(d, style=self.S("Card.TFrame"))
@@ -6874,14 +6982,17 @@ class App(tk.Tk):
             pad = int(14 * shell.scaling(self))
             need = self.imp_side.card.winfo_reqheight() + pad
             fits = page._side_shown and need <= H
+            was_above = self.imp_side.card.winfo_ismapped()
             (self.imp_side.card.grid if fits else self.imp_side.card.grid_remove)()
             (self.imp_main.card.grid_remove if fits else self.imp_main.card.grid)()
             room = H - (need if fits else 0)
             nxt = self.imp_next
-            if nxt.winfo_ismapped() and nxt.winfo_y() + nxt.winfo_height() > H:
+            # (2.3.1: only while the summary is above it - alone in the column it always has room; a measurement
+            # taken with the summary above it hid it for good after a language change on a 1366 x 768 screen)
+            if was_above and nxt.winfo_ismapped() and nxt.winfo_y() + nxt.winfo_height() > H:
                 self._imp_next_cut = (H, need)  # (its lines wrapped once shown: too tall after all here)
             cut_h, cut_need = self.__dict__.get("_imp_next_cut", (0, 0))
-            ok = page._side_shown and nxt.winfo_reqheight() <= room and (H > cut_h or need < cut_need)
+            ok = page._side_shown and nxt.winfo_reqheight() <= room and (not fits or H > cut_h or need < cut_need)
             if ok and not nxt.winfo_ismapped():
                 self.after(200, self._fit_import_side)      # (check again once its lines have wrapped)
             (nxt.grid if ok else nxt.grid_remove)()
@@ -6890,8 +7001,9 @@ class App(tk.Tk):
 
     def _check_hint(self, parent, r, text, key, hint):
         """A check box with a line of explanation under it (both in one grid cell row pair)."""
-        ttk.Checkbutton(parent, text=T(text), variable=self.var(key), style=self.S("Card.TCheckbutton")).grid(
-            row=2 * r, column=0, sticky="w")
+        cb = ttk.Checkbutton(parent, text=T(text), variable=self.var(key), style=self.S("Card.TCheckbutton"))
+        cb.grid(row=2 * r, column=0, sticky="we")
+        self.wrap_button(cb)            # (2.3.1: wraps instead of being cut off)
         lab = ttk.Label(parent, text=hint, style=self.S("CardHint.TLabel"), justify="left")
         lab.grid(row=2 * r + 1, column=0, sticky="we", padx=(int(26 * shell.scaling(self)), 0), pady=(1, 6))
         self.wrap_to_width(lab)
@@ -7449,8 +7561,10 @@ class App(tk.Tk):
             tk.Frame(f, width=int(38 * s), height=1, background=C["bg.surface"]).grid(row=0, column=0, padx=(0, 12))
         tk.Label(f, image=shell.icon(icon_name, int(18 * s), C["accent.primary"]), background=C["bg.surface"],
                  bd=0).grid(row=0, column=1, rowspan=2, sticky="nw", padx=(0, 10), pady=(1, 0))
-        name = ttk.Label(f, text=title, style=self.S("CardStrong.TLabel"), justify="left")
-        name.grid(row=0, column=2, sticky="w")
+        name = ttk.Label(f, text=title, style=self.S("CardStrong.TLabel"), justify="left",
+                         wraplength=int(200 * s))
+        name.grid(row=0, column=2, sticky="we")
+        self.wrap_to_width(name)        # (2.3.1: wraps - "End pages (afterword, thanks, notes...)" was cut off)
         if key:
             name.bind("<Button-1>", lambda e: sw.invoke())
         state = ttk.Label(f, style=self.S("CardHint.TLabel"), justify="left")
@@ -7694,8 +7808,13 @@ class App(tk.Tk):
                 row.body.columnconfigure(1, weight=1)
                 tk.Label(row.body, image=shell.icon(ic, int(16 * shell.scaling(self)), C["accent.primary"]),
                          background=C["bg.surface_alt"], bd=0).grid(row=0, column=0, padx=(0, 10))
-                ttk.Label(row.body, text=name + (f"  ·  {how}" if how else ""),
-                          style="front.RaisedText.TLabel").grid(row=0, column=1, sticky="w")
+                # (2.3.1: on two lines when the row is too narrow - "Title page · designed" and long chapter
+                # names were cut off under the column on the right in some languages)
+                lab = ttk.Label(row.body, text=name + (f"  ·  {how}" if how else ""),
+                                style="front.RaisedText.TLabel", justify="left",
+                                wraplength=int(160 * shell.scaling(self)))
+                lab.grid(row=0, column=1, sticky="we")
+                self.wrap_to_width(lab)
                 ttk.Label(row.body, text=kinds[kind], style="front.RaisedHint.TLabel").grid(row=0, column=2,
                                                                                             sticky="e")
         self.after_idle(self._fit_order_side)
@@ -7762,12 +7881,13 @@ class App(tk.Tk):
         self.lang_disp = tk.StringVar()
         lcb = ttk.Combobox(lf, textvariable=self.lang_disp, values=self.lang_names, state="readonly", width=28,
                            style=self.S("TCombobox"))
-        lcb.pack(side="left")
         lcb.bind("<<ComboboxSelected>>", self._lang_chosen)
         self._trace_once("book_language", self._show_lang)
         self._trace_once("lang_words", self._show_lang)
-        ttk.Checkbutton(lf, text="use its chapter words", variable=self.var("lang_words"),
-                        style=self.S("Card.TCheckbutton")).pack(side="left", padx=(8, 0))
+        cw = ttk.Checkbutton(lf, text="use its chapter words", variable=self.var("lang_words"),
+                             style=self.S("Card.TCheckbutton"))
+        # (2.3.1: the tick box goes under the list when there's no room beside it - it was cut off)
+        shell.flow(lf, [lcb, cw], gap=8, row_gap=int(4 * shell.scaling(self)))
         self.lang_words_note = ttk.Label(lw, style=self.S("CardHint.TLabel"), wraplength=520, justify="left")
         self.lang_words_note.grid(row=1, column=1, sticky="we", padx=6)
         self.wrap_to_width(self.lang_words_note)
@@ -7847,9 +7967,10 @@ class App(tk.Tk):
                                            ("Move down", lambda: self.move_ch(1), "down"),
                                            ("Merge into previous", self._merge_asking, "layers"),
                                            ("Undo all changes", self.reset_chapters, "refresh"))):
-            ttk.Button(bot, text=txt, command=fn, style=self.S("TButton"),
-                       image=shell.icon(ic, int(14 * s), C["text.muted"]),
-                       compound="left").grid(row=n // 3, column=n % 3, sticky="we", padx=(0, 6), pady=3)
+            b = ttk.Button(bot, text=txt, command=fn, style=self.S("TButton"),
+                           image=shell.icon(ic, int(14 * s), C["text.muted"]), compound="left")
+            b.grid(row=n // 3, column=n % 3, sticky="nswe", padx=(0, 6), pady=3)
+            self.wrap_button(b, justify="center")      # (2.3.1: on two lines when too long for its third)
         for c in range(3):
             bot.columnconfigure(c, weight=1, uniform="b")
         self.hint(lst, 5, "Keys in the list: Space = skip / include, F2 or Enter = rename, Alt+↑ / Alt+↓ = "
@@ -8877,11 +8998,10 @@ class App(tk.Tk):
         self.fcombo(f, 1, 2, "Alignment", "align", ["Justified", "Left"], pad=False)
         self.fcombo(f, 2, 0, "Poems / verse", "verse_style", ["Centered italic", "Indented"])
         fb = ttk.Frame(f, style=self.S("Card.TFrame"))
-        fb.grid(row=2, column=1, columnspan=2, sticky="sw", pady=(0, 11))
+        fb.grid(row=2, column=1, columnspan=2, sticky="swe", pady=(0, 11))
         ttk.Button(fb, text="My fonts...", command=self.font_manager, style=self.S("TButton"),
                    image=shell.icon("plus", int(14 * s), C["text.muted"]), compound="left").pack(side="left")
-        ttk.Label(fb, text="use any font files, e.g. Medium + Medium Italic", style=self.S("CardHint.TLabel")).pack(
-            side="left", padx=8)
+        self._hint_beside(fb, T("use any font files, e.g. Medium + Medium Italic"), padx=8)
         cbx = ttk.Frame(f, style=self.S("Card.TFrame"))
         cbx.grid(row=3, column=0, columnspan=3, sticky="we")
         self.check(cbx, 0, "Bold titles and headings", "heading_bold", span=1)
@@ -9430,15 +9550,14 @@ class App(tk.Tk):
         # (BF-020) any other paper: one sheet's thickness, used only with "Custom thickness" in the list above
         self.lab(c, 3, "Paper thickness (one sheet)")
         tf = ttk.Frame(c, style=self.S("Card.TFrame"))
-        tf.grid(row=3, column=1, sticky="w", padx=6, pady=3)
+        tf.grid(row=3, column=1, sticky="we", padx=6, pady=3)
         sp = ttk.Spinbox(tf, textvariable=self.var("paper_thickness"), from_=0, to=2, increment=0.0005, width=8,
                          style=self.S("TSpinbox"))
         sp.pack(side="left")
         cu = ttk.Combobox(tf, state="readonly", width=4, values=PAPER_UNITS,
                           textvariable=self.var("paper_thickness_unit"), style=self.S("TCombobox"))
         cu.pack(side="left", padx=(4, 0))
-        ttk.Label(tf, text="ten sheets measured together ÷ 10", style=self.S("CardHint.TLabel")).pack(
-            side="left", padx=6)
+        self._hint_beside(tf, T("ten sheets measured together ÷ 10"))
         self._thickness_widgets = (sp, cu)
         self._trace_once("paper", self._paper_thickness_state)
         self._paper_thickness_state()
@@ -11012,15 +11131,24 @@ class App(tk.Tk):
         f.grid(row=2, column=2, columnspan=2, sticky="we", pady=(8, 0))
         v = tk.StringVar(value="auto")
         self.__dict__.setdefault("design_vars", {})[key] = v
-        for i, (val, label) in enumerate((("auto", "Automatic"), ("designed", "Designed"))):
-            ttk.Radiobutton(f, text=label, value=val, variable=v, style=self.S("Card.TRadiobutton"),
-                            command=lambda k=key: self._design_chosen(k)).grid(row=0, column=i, sticky="w",
-                                                                              padx=(0, 14))
-        ttk.Button(f, text=self.DESIGN_NAMES[key], style=self.S("TButton"),
-                   image=shell.icon("edit", int(14 * shell.scaling(self)), th.C["text.muted"]), compound="left",
-                   command=lambda k=key: self.design_page(k)).grid(row=0, column=2, sticky="w")
-        note = ttk.Label(f, style=self.S("CardHint.TLabel"), justify="left")
-        note.grid(row=1, column=0, columnspan=3, sticky="we", pady=(4, 0))
+        # (2.3.1: the Design... button goes under the two choices when there's no room beside them - it ran off the
+        # card in Russian on a 1366 x 768 screen)
+        top = ttk.Frame(f, style=self.S("Card.TFrame"))
+        top.grid(row=0, column=0, columnspan=4, sticky="we")
+        radios = tuple(ttk.Radiobutton(top, text=label, value=val, variable=v, style=self.S("Card.TRadiobutton"),
+                                       command=lambda k=key: self._design_chosen(k))
+                       for val, label in (("auto", "Automatic"), ("designed", "Designed")))
+        btn = ttk.Button(top, text=self.DESIGN_NAMES[key], style=self.S("TButton"),
+                         image=shell.icon("edit", int(14 * shell.scaling(self)), th.C["text.muted"]), compound="left",
+                         command=lambda k=key: self.design_page(k))
+        shell.flow(top, [radios, btn], gap=14, row_gap=int(6 * shell.scaling(self)))
+        # (2.3.1) the line starts narrow and then takes the row's width: unwrapped, a longer sentence (Spanish,
+        # Portuguese, Russian, Vietnamese, Punjabi) made the row wider than the card - the line ran off it and the
+        # Design... button was cut off
+        f.columnconfigure(3, weight=1)
+        note = ttk.Label(f, style=self.S("CardHint.TLabel"), justify="left",
+                         wraplength=int(300 * shell.scaling(self)))
+        note.grid(row=1, column=0, columnspan=4, sticky="we", pady=(4, 0))
         self.wrap_to_width(note)
         self.__dict__.setdefault("design_notes", {})[key] = note
 
@@ -11071,6 +11199,8 @@ class App(tk.Tk):
             pass
         bf_i18n.set_language(code)
         self._rebuild(dark=self.dark, keep_status=False)
+        # (2.3.1) the window's title in the new language too (it stayed in the language BookForge started in)
+        self.title(f"{APP_NAME} {APP_VERSION} (build {BUILD_DATE}) \u2014 one-click book maker by {APP_AUTHOR}")
         return True
 
     def _rebuild(self, dark, keep_status=True):

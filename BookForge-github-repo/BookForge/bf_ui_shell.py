@@ -641,6 +641,7 @@ class Card(Panel):
                                        image=icon(icon_name, int(18 * scaling(master)), C["accent.primary"]) if icon_name else "",
                                        compound="left")
             self.title_lab.grid(row=0, column=0, sticky="w")
+            self.head.bind("<Configure>", self._wrap_title, add="+")
             if collapsible:
                 self.toggle_btn = Tag(self.head, self._open_text if opened else self._closed_text, command=self.toggle,
                                       bg=self.fill)
@@ -650,7 +651,10 @@ class Card(Panel):
                 self.tag = Tag(self.head, tag, teal=teal, bg=self.fill)
                 self.tag.grid(row=0, column=2, sticky="e")
             if desc:
-                self.desc = ttk.Label(self.head, text=desc, style=f"{key}.CardHint.TLabel", justify="left")
+                # (2.3.1: starts narrow, then takes the heading's width - unwrapped, a longer line in some languages
+                # made the heading wider than its card)
+                self.desc = ttk.Label(self.head, text=desc, style=f"{key}.CardHint.TLabel", justify="left",
+                                      wraplength=int(160 * scaling(master)))
                 self.desc.grid(row=1, column=0, columnspan=3, sticky="we", pady=(4, 0))
                 wrap(self.desc)
         self.content = ttk.Frame(self.body, style=f"{key}.Card.TFrame")
@@ -658,6 +662,24 @@ class Card(Panel):
         self.content.columnconfigure(1, weight=1)
         if collapsible and not opened:
             self.content.grid_remove()
+
+    def _wrap_title(self, _e=None):
+        """(2.3.1) The title wraps when it is longer than the heading has room for beside its tag or button (in
+        some languages it ran past the card); again when the tag's words change ("Sample" -> "Exact page")."""
+        try:
+            right = [w for w in self.head.grid_slaves(row=0) if w is not self.title_lab]
+            for w in right:
+                if not getattr(w, "_bf_title_watch", False):
+                    w._bf_title_watch = True
+                    w.bind("<Configure>", self._wrap_title, add="+")
+            width = self.head.winfo_width()
+            if width <= 1:
+                return
+            room = max(60, width - sum(w.winfo_reqwidth() + 8 for w in right) - 26)
+            if int(float(str(self.title_lab.cget("wraplength")) or 0)) != room:
+                self.title_lab.configure(wraplength=room, justify="left")
+        except (tk.TclError, ValueError):
+            pass
 
     def set_open(self, opened):
         if not self.collapsible or opened == self.opened:
@@ -1629,6 +1651,39 @@ class Segmented(tk.Canvas):
 
 
 # ---------------------------------------------------------------- a step's page
+def flow(frame, widgets, gap=0, row_gap=0, before=None):
+    """(2.3.1) Widgets side by side in `frame`, going on to another row when the frame is narrower than they are
+    (button names are longer in some languages, and a smaller screen gives the window less room), so none is cut
+    off. A tuple of widgets stays together on one row (Undo and Redo). before: {widget: extra space before it} (none
+    at the start of a row). The widgets are children of frame."""
+    before = before or {}
+    items = [w if isinstance(w, tuple) else (w,) for w in widgets]
+
+    def lay(_e=None):
+        try:
+            width = frame.winfo_width()
+            if width <= 1:
+                width = 10 ** 6                      # (not on the screen yet: one row, laid out again when it is)
+            x = y = row_h = 0
+            for group in items:
+                need = sum(w.winfo_reqwidth() for w in group) + gap * (len(group) - 1)
+                extra = before.get(group[0], 0) if x else 0
+                if x and x + extra + need > width:
+                    x, y, extra, row_h = 0, y + row_h + row_gap, 0, 0
+                x += extra
+                for w in group:
+                    w.place(x=x, y=y)
+                    x += w.winfo_reqwidth() + gap
+                    row_h = max(row_h, w.winfo_reqheight())
+            if int(float(str(frame.cget("height")) or 0)) != y + row_h:
+                frame.configure(height=y + row_h)
+        except tk.TclError:
+            pass
+    frame.bind("<Configure>", lay, add="+")
+    lay()
+    return lay
+
+
 class ScrollColumn(tk.Frame):
     """A column of cards that scrolls on its own when they are taller than the room it has (a step's side column
     with more in it than a low window shows): the cards go in .inner. .bf_wheel(delta) scrolls it and returns

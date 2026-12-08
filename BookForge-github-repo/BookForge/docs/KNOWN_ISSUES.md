@@ -1,6 +1,6 @@
-**BookForge 2.3.0 — known issues and what still needs checking**
+**BookForge 2.3.1 — known issues and what still needs checking**
 
-Updated 2026-12-08, for the 2.3.0 release. Problems that were found and fixed are in the changelog; this list is
+Updated 2026-12-08, for the 2.3.1 release. Problems that were found and fixed are in the changelog; this list is
 what is still open. Please report anything else through GitHub Issues.
 
 
@@ -34,6 +34,9 @@ what is still open. Please report anything else through GitHub Issues.
   background, one at a time; a click in those seconds can wait for the step being prepared (up to about a second
   on a slow computer), as the first visit to a step used to. Measured on GitHub's Windows machine; please say if
   your computer behaves differently.
+- Texts in the 11 languages (2.3.1): every step and window was checked for cut-off words with Linux's fonts on a
+  1440 x 900 and a 1366 x 768 screen (tests/test_fixes_231.py, which GitHub runs on Windows and the Macs too, at
+  1920 x 1080). At Windows' 125 % - 175 % scaling, rows wrap the same way, but that was checked on Linux only.
 - The page designer (2.2.0) on Windows and macOS: dragging, the handles and the arrow keys were checked on Linux;
   the page is drawn by the same code as the PDF on every system.
 

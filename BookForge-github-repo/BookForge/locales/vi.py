@@ -2148,6 +2148,9 @@ STRINGS = {
     's4d3d388f7e': '- Trang tự thiết kế (Cấu trúc sách → Trang tên sách hoặc Trang mục lục → Tự\n  thiết kế): trình thiết kế trang mở ra ("Thiết kế trang tên sách..." hoặc\n  "Thiết kế trang mục lục..." mở lại nó). Nó hiển thị trang ở khổ thành phẩm, kèm\n  lề. Thêm chữ ({title}, {subtitle}, {author} và {credit} được điền từ Chi tiết\n  sách), hình (một hình có thể phủ kín cả trang đến mép), đường kẻ và khung; kéo\n  chúng, kéo các tay nắm, nhích bằng phím mũi tên (Shift: 10 pt) hoặc gõ kích thước\n  chính xác. Trang mục lục tự thiết kế có một danh sách mục lục mà BookForge điền số\n  trang, còn phông chữ, cỡ chữ, giãn cách, thụt lề, số và đường dẫn do bạn chọn;\n  một mục có thể có giao diện riêng. Trình thiết kế hiển thị thế nào thì in ra như\n  thế. Trang tự thiết kế thay cho các cài đặt của trang đó; Tự động trả lại chúng\n  (thiết kế vẫn được giữ). Sách điện tử, tài liệu Word và trang web nhận trang tên\n  sách tự thiết kế dưới dạng một hình.',
     's5d71ea65d7': '- Giao diện riêng của trang mục lục (Cấu trúc sách → Trang mục lục → Giao diện\n  của riêng bạn): phông chữ của các mục và số trang, khoảng cách giữa các mục,\n  thụt lề dưới một phần, phông chữ, cỡ chữ và khoảng cách dưới tiêu đề, một đường\n  kẻ hoặc ký tự của riêng bạn thay cho dấu chấm, và số ở mép phải hay ngay sau tên\n  mục. 0 và "Giống..." giữ giao diện tự động. Chỉ PDF để in và bản xem trước.',
     'sb98d07ae21': 'Khung nhỏ hơn chữ của nó, nên chữ được in nhỏ lại cho vừa: hãy kéo khung cao hơn để in chữ đúng cỡ.',
+    'sf6fdbe48dc': 'Xóa',
+    'sbf93e5ce8b': 'Dọc',
+    'sc8283858bc': '(mặc định)',
 }
 
 TEMPLATES = {
