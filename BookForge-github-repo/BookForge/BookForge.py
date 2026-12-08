@@ -6325,6 +6325,9 @@ class App(tk.Tk):
             if self.busy:                                  # (reading a book, making a preview: later)
                 self._warm_job = self.after(1000, self._warm_next)
                 return
+            if time.monotonic() - self.__dict__.get("_last_switch", 0.0) < 1.0 or self.__dict__.get("_panels_job"):
+                self._warm_job = self.after(600, self._warm_next)    # (steps being opened, a panel to redraw first)
+                return
             p = todo[0]
             p._bf_warm = True
             if not p.winfo_manager():
@@ -6353,6 +6356,7 @@ class App(tk.Tk):
                 return
         self.cur_page = i
         self._home_shown = False
+        self._last_switch = time.monotonic()      # (2.2.0: the steps are made ready only while nobody is switching)
         if self.shelf.current != i or self.shelf.home:
             self.shelf.current, self.shelf.home = i, False
             self.shelf.draw()

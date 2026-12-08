@@ -264,6 +264,9 @@ def settle(app):
     for i in range(len(th.TABS)):
         app.shelf.select(i)
         wait(app, lambda: False, 0.4)
+        # (its side panel is redrawn a moment after the step is shown: waited for, as a slow machine may need more
+        # than 0.4 s - GitHub's Intel Mac, 2.2.0)
+        wait(app, lambda: not app.__dict__.get("_panels_job"), 10)
     app.shelf.select(0)
     wait(app, lambda: False, 1.5)
 
