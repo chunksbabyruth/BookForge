@@ -3606,8 +3606,8 @@ class ContentsEditor:
         body = fam if fam.lower() in fams else th.DISPLAY
 
         def font(size, style=""):
-            return tkfont.Font(root=c, family=body, size=-max(4, int(round(size))),
-                               weight="bold" if "b" in style else "normal")
+            return shell.measured_font(c, family=body, size=-max(4, int(round(size))),
+                                       weight="bold" if "b" in style else "normal")
         m = {key: float(s.get(key) or 0.75) * 72 * k for key in ("margin_top", "margin_bottom", "margin_inner",
                                                                   "margin_outer")}
         left, right = x0 + m["margin_inner"], x0 + w - m["margin_outer"]
@@ -3765,9 +3765,31 @@ class PagePanel:
         self.btn.grid(row=0, column=1, sticky="e", padx=(8, 0))
         self.card.bind("<Configure>", self._fit, add="+")
         self.note.bind("<Configure>", self._note_grew, add="+")
-        self.canvas.bind("<Configure>", lambda e: self.draw())
+        self.canvas.bind("<Configure>", lambda e: self._draw_soon())
         self._photo = None
+        self._draw_job = None
         app.panel(step, self.draw)
+
+    def _draw_soon(self):
+        """(2.2.0) Draw the page once its size has settled: a step shown for the first time resizes the picture a
+        few times in a row, and each drawing measures the page's words again."""
+        if self._draw_job is not None:
+            try:
+                self.canvas.after_cancel(self._draw_job)
+            except (tk.TclError, ValueError):
+                pass
+        try:
+            self._draw_job = self.canvas.after(30, self._draw_settled)
+        except tk.TclError:
+            self._draw_job = None
+
+    def _draw_settled(self):
+        self._draw_job = None
+        try:
+            if self.canvas.winfo_exists():
+                self.draw()
+        except tk.TclError:
+            pass
 
     def show(self, kind):
         """Show another page (Title page / Dedication / Extra page)."""
@@ -4097,9 +4119,10 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
     top, bottom = y0 + m["margin_top"], y0 + h - m["margin_bottom"]
     tw = max(20, right - left)
 
-    def font(size, style="", fam_=None):
-        return tkfont.Font(root=c, family=fam_ or body, size=-max(4, int(round(size))),
-                           weight="bold" if "b" in style else "normal", slant="italic" if "i" in style else "roman")
+    def font(size, style="", fam_=None):           # (2.2.0: made once, and the widths of its words remembered)
+        return shell.measured_font(c, family=fam_ or body, size=-max(4, int(round(size))),
+                                   weight="bold" if "b" in style else "normal",
+                                   slant="italic" if "i" in style else "roman")
 
     def anchor_for(align):
         a = (align or "Centered")[0]
@@ -4674,6 +4697,7 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.bind("<Configure>", self._window_moved, add="+")
         self._poll_id = self.after(120, self.poll)
+        self._warm_pages_soon()
         threading.Thread(target=lambda: self.q.put(("fonts", bf_fonts.scan_installed())), daemon=True).start()
         if self.var("check_updates").get() and not os.environ.get("BOOKFORGE_NO_UPDATE_CHECK"):
             self.after(2500, self._startup_update_check)
@@ -6276,6 +6300,48 @@ class App(tk.Tk):
         if not page.winfo_manager():
             page.grid()
         page.tkraise()
+        page._bf_warm = True
+
+    # ---- (2.2.0) each step's page made ready in the background, so a step opens at once the first time too
+    def _warm_pages_soon(self, delay=1500):
+        job = self.__dict__.get("_warm_job")
+        if job:
+            try:
+                self.after_cancel(job)
+            except (tk.TclError, ValueError):
+                pass
+        self._warm_job = self.after(delay, self._warm_next)
+
+    def _warm_next(self):
+        """The first time a step is opened, Tk makes all of its controls and lays them out (up to a second on
+        Windows for the biggest steps; later visits take a tenth of that). Here one step at a time is laid out
+        behind the page in view while BookForge has nothing else to do, then taken away again: nothing is shown,
+        changed or given the focus, and the step then opens like one already seen."""
+        self._warm_job = None
+        try:
+            todo = [p for p in self.pages if not getattr(p, "_bf_warm", False)]
+            if not todo:
+                return
+            if self.busy:                                  # (reading a book, making a preview: later)
+                self._warm_job = self.after(1000, self._warm_next)
+                return
+            p = todo[0]
+            p._bf_warm = True
+            if not p.winfo_manager():
+                try:
+                    p.grid()
+                    p.lower()                              # (behind the page in view)
+                    self.update_idletasks()
+                finally:
+                    cur = getattr(self, "cur_page", None)
+                    shown = self.__dict__.get("home") if self.__dict__.get("_home_shown") or cur is None \
+                        else self.pages[cur]
+                    if p is not shown and p.winfo_manager():
+                        p.grid_remove()
+            if len(todo) > 1:
+                self._warm_job = self.after(150, self._warm_next)
+        except (tk.TclError, AttributeError, IndexError):
+            pass
 
     def show_tab(self, i):
         prev = getattr(self, "cur_page", None)
@@ -11050,6 +11116,7 @@ class App(tk.Tk):
             self._say(status, status_kind)
         if self.__dict__.get("_walk_on"):   # (an open walkthrough stays open, at its stage, in the new look)
             self.after_idle(lambda: self._walk_go(self._walk_stage(), navigate=False))
+        self._warm_pages_soon()             # (2.2.0: the new pages made ready in the background again)
         try:
             self.save_settings(os.path.join(app_dir(), "settings.json"))
         except Exception:

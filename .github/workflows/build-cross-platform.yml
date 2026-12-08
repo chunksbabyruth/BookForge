@@ -539,6 +539,7 @@ jobs:
           - Changing the **appearance while a preview or the printing files are being made** now tells you to wait, instead of closing Settings and doing nothing.
 
           **Also**
+          - **Steps open faster.** The first time a step was opened it could take a second or more (Tk makes all of its controls then). BookForge now gets each step ready in the background in the first seconds after it starts, so every step opens at once — on a Windows test machine the slowest, Print & Export, went from about 1.3 s to about 0.15 s.
           - BookForge **remembers the window's size, place and whether it was maximized**.
           - **Chapters & Contents** opens with the first chapter selected.
           - Releases are now named "Release V2.2", like the earlier ones.

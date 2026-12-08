@@ -12,6 +12,7 @@ through bf_i18n.T. Colours, sizes and fonts come from the design tokens (bf_ui_t
 import math
 import re
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import ttk
 
 import bf_theme as th
@@ -19,6 +20,8 @@ import bf_ui_tokens as tokens
 from bf_i18n import T
 
 _IMG = {}            # PhotoImages must stay referenced while Tk uses them
+_FONTS = {}          # (2.2.0) Tk fonts made once and kept: (the Tk interpreter, the font's description) -> Font
+_WIDTHS = {}         # (2.2.0) text widths already measured: (the font's description, text) -> pixels
 
 
 # ---------------------------------------------------------------- fonts (reference sizes are pixels at 96 dpi)
@@ -35,10 +38,47 @@ def display(px, italic=False):
     return (th.DISPLAY, pt(px), "bold") if not italic else (th.DISPLAY, pt(px), "italic")
 
 
+def measured_font(widget, **opts):
+    """(2.2.0) A Tk font for drawing and measuring text that is made once and kept, and that remembers the widths
+    it measured: the steps bar, tags and the sample pages measure the same words every time they are drawn, and
+    each measure is a call into Tk (slow on Windows). The same font description always gives the same widths;
+    forget_measures() starts again (a theme or language change)."""
+    key = (widget.tk, tuple(sorted((k, v if not isinstance(v, list) else tuple(v)) for k, v in opts.items())))
+    f = _FONTS.get(key)
+    if f is None:
+        if len(_FONTS) > 600:
+            _FONTS.clear()
+        f = _FONTS[key] = _MeasuredFont(widget, key[1], opts)
+    return f
+
+
+def forget_measures():
+    _FONTS.clear()
+    _WIDTHS.clear()
+
+
+class _MeasuredFont(tkfont.Font):
+    """A Tk font that remembers the widths it measured (see measured_font)."""
+
+    def __init__(self, widget, desc, opts):
+        super().__init__(root=widget, **opts)
+        self._desc = desc
+
+    def measure(self, text, displayof=None):
+        if displayof is not None:
+            return super().measure(text, displayof)
+        k = (self._desc, text)
+        w = _WIDTHS.get(k)
+        if w is None:
+            if len(_WIDTHS) > 40000:
+                _WIDTHS.clear()
+            w = _WIDTHS[k] = super().measure(text)
+        return w
+
+
 def fit_text(widget, text, font, room):
     """text shortened with … so it fits room pixels on one line in font (unchanged when it fits)."""
-    import tkinter.font as tkfont
-    fnt = tkfont.Font(root=widget, font=font)
+    fnt = measured_font(widget, font=font)
     if fnt.measure(text) <= room:
         return text
     while len(text) > 1 and fnt.measure(text.rstrip() + "…") > room:
@@ -692,11 +732,10 @@ class Tag(tk.Canvas):
         self.draw()
 
     def draw(self):
-        import tkinter.font as tkfont
         C = th.C
         s = scaling(self)
         f = ui(11 if not self.small else 10.5, True)
-        fnt = tkfont.Font(root=self, font=f)
+        fnt = measured_font(self, font=f)
         tw = fnt.measure(self.text)
         ic = int(14 * s) if self.icon_name else 0
         padx, h = int((11 if self.pill else 8) * s), int((30 if self.pill else 24) * s)
@@ -895,8 +934,7 @@ class Stepper(tk.Canvas):
                               image=rounded(w_, h_, int(9 * s), fill, edge, C["bg.head"], bw=2 if active and focus else 1))
             label_ = T(name)
             f = ui(12, True)
-            import tkinter.font as tkfont
-            fnt = tkfont.Font(root=self, font=f)
+            fnt = measured_font(self, font=f)
             d = int(25 * s)
             room = w_ - d - int(9 * s) - int(14 * s)
             while label_ and fnt.measure(label_) > room and len(label_) > 3:
@@ -1161,8 +1199,7 @@ class NavList(tk.Canvas):
     def _font(self, spec):
         f = self._fonts.get(spec)
         if f is None:
-            import tkinter.font as tkfont
-            f = self._fonts[spec] = tkfont.Font(root=self, font=spec)
+            f = self._fonts[spec] = measured_font(self, font=spec)
         return f
 
     def _fit(self, label, spec, room, two):
@@ -1292,11 +1329,10 @@ class PageList(tk.Canvas):
         self.vsb = vsb
         self.ys = []                     # each row's top
         self._job, self._drawn_top, self._fits = None, None, {}
-        import tkinter.font as tkfont
-        self.f_item = tkfont.Font(root=self, font=ui(12.5))
-        self.f_sel = tkfont.Font(root=self, font=ui(12.5, True))
-        self.f_head = tkfont.Font(root=self, font=ui(10.5, True))
-        self.f_note = tkfont.Font(root=self, font=ui(11.5))
+        self.f_item = measured_font(self, font=ui(12.5))
+        self.f_sel = measured_font(self, font=ui(12.5, True))
+        self.f_head = measured_font(self, font=ui(10.5, True))
+        self.f_note = measured_font(self, font=ui(11.5))
         self.configure(yscrollcommand=self._scrolled)
         self.bind("<Configure>", lambda e: self._draw_soon())
         self.bind("<Button-1>", self._click)
@@ -1579,9 +1615,8 @@ class Segmented(tk.Canvas):
                                                                          C["accent.primary"], bg))
             color = C["text.accent"] if on else C["text.muted"]
             f = ui(11.3, True)
-            import tkinter.font as tkfont
             txt = T(name)
-            measure = tkfont.Font(root=self, font=f).measure
+            measure = measured_font(self, font=f).measure
             ic_w, gap, room = int(13 * s), int(5 * s), half - int(12 * s)
             if measure(txt) + ic_w + gap > room:          # (a long word in another language: the icon goes,
                 ic_w = gap = 0                              #  then the word is shortened with …)

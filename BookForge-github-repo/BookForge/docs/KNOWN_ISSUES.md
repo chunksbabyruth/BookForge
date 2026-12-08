@@ -30,6 +30,10 @@ what is still open. Please report anything else through GitHub Issues.
 - Bengali in the interface on Windows (Hindi, Bengali and the other scripts need a font with their letters).
 - Custom colours (2.1.0): each change redraws the window, as switching dark / light does; on a slow computer that
   takes about a second. Checked on Linux; "More colours..." opens the computer's own colour picker.
+- Steps opening faster (2.2.0): in the first seconds after BookForge starts it gets each step ready in the
+  background, one at a time; a click in those seconds can wait for the step being prepared (up to about a second
+  on a slow computer), as the first visit to a step used to. Measured on GitHub's Windows machine; please say if
+  your computer behaves differently.
 - The page designer (2.2.0) on Windows and macOS: dragging, the handles and the arrow keys were checked on Linux;
   the page is drawn by the same code as the PDF on every system.
 

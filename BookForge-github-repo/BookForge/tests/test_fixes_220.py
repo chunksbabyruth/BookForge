@@ -9,6 +9,9 @@ Checked:
 - Chapters & Contents: the first chapter is chosen on arrival, so "Selected chapter" shows how it starts.
 - Light / dark and the Appearance choices while a preview or the printing files are being made say "wait until..."
   (before: nothing happened, and Settings closed).
+- Steps open faster (Robert, 2026-12-07: "the pages take a second or so"): a few seconds after BookForge starts (and
+  after a theme or language change, but not while it is busy) every step's page has been laid out behind the page
+  in view and taken away again - nothing shown, changed or focused; fonts made once measure exactly as new ones.
 Run: python tests/test_fixes_220.py"""
 import json
 import os
@@ -194,6 +197,50 @@ check(sw_.winfo_exists() and SAID and "Wait until" in SAID[-1][1] and app.dark =
 check(app.appearance()["mode"] == ("dark" if dark else "light"), "... nothing changed")
 sw_.destroy()
 app.busy = False
+app.destroy()
+
+# ---------------------------------------------------------------- faster steps
+print("== steps open faster ==")
+app = BF.App()
+app.geometry("1300x860+0+0")
+pump(app, 0.5)
+before = app.collect()
+focus0 = app.focus_get()
+shown0 = [p for p in app.pages + [app.home] if p.winfo_manager()]
+check(not all(getattr(p, "_bf_warm", False) for p in app.pages), "at first the steps' pages aren't made ready yet")
+pump(app, 6.0)
+check(all(getattr(p, "_bf_warm", False) for p in app.pages),
+      "a few seconds after starting, every step's page has been made ready in the background")
+check(len(shown0) == 1 and [p for p in app.pages + [app.home] if p.winfo_manager()] == shown0,
+      f"... and taken away again: the page in view is still the only one shown ({shown0[0].key})")
+check(app.collect() == before and not app.unsaved and app.focus_get() == focus0,
+      "... nothing changed: the same settings, nothing unsaved, the same focus")
+t0 = time.perf_counter()
+app.shelf.select(BF.th.tab_index("out"))
+app.update_idletasks()
+app.update()
+took = time.perf_counter() - t0
+page = app.pages[BF.th.tab_index("out")]
+check(page.winfo_ismapped() and not app.home.winfo_manager(), f"Print & Export opens ({took * 1000:.0f} ms)")
+f1 = BF.shell.measured_font(app, font=("TkDefaultFont", 11))
+f2 = BF.shell.measured_font(app, font=("TkDefaultFont", 11))
+import tkinter.font as tkfont                            # noqa: E402
+plain = tkfont.Font(root=app, font=("TkDefaultFont", 11))
+words = ["Chapter", "The Keeper's Bargain", "…", "Ünïcödé", ""]
+check(f1 is f2 and [f1.measure(w) for w in words] == [plain.measure(w) for w in words] ==
+      [f1.measure(w) for w in words], "a font made once measures exactly as a new one, every time")
+app._rebuild(not app.dark)
+later = [p for p in app.pages if p.key in ("info", "front", "chap", "lay", "edit")]
+check(not any(getattr(p, "_bf_warm", False) for p in later),
+      "after a theme change the new pages are to be made ready again")
+app.busy = True
+pump(app, 3.0)
+check(not any(getattr(p, "_bf_warm", False) for p in later),
+      "... not while BookForge is busy (reading a book, making a preview)")
+app.busy = False
+pump(app, 6.0)
+check(all(getattr(p, "_bf_warm", False) for p in app.pages) and page is not app.pages[BF.th.tab_index("out")] and
+      app.pages[BF.th.tab_index("out")].winfo_ismapped(), "... and the step in view stays in view")
 app.destroy()
 
 print(f"\n{len(FAILS)} failure(s)")

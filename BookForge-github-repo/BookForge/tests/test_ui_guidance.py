@@ -549,7 +549,13 @@ check(custom and all(str(w.cget("takefocus")) in ("1", "True") for w in custom),
 app.shelf.select(th.tab_index("out"))
 pump(0.4)
 page = app.pages[th.tab_index("out")]
-helps = {str(w) for w in walk(page) if isinstance(w, bf_help.HelpButton) and w.winfo_viewable()}
+helps = set()
+end = time.time() + 15                             # (a slow machine shows the step a little later: GitHub's Mac, 2.2.0)
+while time.time() < end:
+    helps = {str(w) for w in walk(page) if isinstance(w, bf_help.HelpButton) and w.winfo_viewable()}
+    if helps:
+        break
+    pump(0.2)
 w0, reached = page.inner, set()
 w = w0
 for _n in range(3000):

@@ -1119,6 +1119,14 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
 - [x] Robert's choices from the review: the window remembers its size, place and maximized state (ui.json);
       Chapters & Contents opens with the first chapter selected; a busy message for light / dark and appearance.
       Releases are named "Release Vx" by the workflows.
+- [x] Robert (evening): "the pages take a second or so". Measured on GitHub's Windows machine: the first visit to
+      a step 0.3-1.3 s (Tk makes all its controls then), later visits about 0.1 s. Each step's page is now laid
+      out in the background in the first seconds after start (and after a theme / language change; never while
+      busy), behind the page in view, then taken away (App._warm_pages_soon / _warm_next): first visits about
+      0.15 s. Fonts of the steps bar, sidebar, tags and sample pages are made once and keep their measured widths
+      (bf_ui_shell.measured_font); the sample page is drawn once its size has settled. The remembered window size
+      is checked again once the window is shown (Windows took the menu's height from it). Checked in
+      tests/test_fixes_220.py.
 - [x] Texts in the 11 languages (machine-drafted, like the rest); Help paragraph; engine record (designs and the
       contents look approved; bf_design.py recorded from now on). Checked in tests/test_fixes_220.py,
       tests/test_designs_220.py and tests/test_contents_look_220.py.
