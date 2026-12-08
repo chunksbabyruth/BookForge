@@ -5118,34 +5118,91 @@ class App(tk.Tk):
         return label
 
     @staticmethod
-    def wrap_button(btn, justify=None):
-        """(2.3.1) A tick box or choice (ttk) whose words wrap at the width it gets, instead of being cut off - in
-        some languages, or a narrow window. Grid or pack it to fill its cell ("we"); it gets a style of its own
-        (named after its style, so it looks the same) that carries the wrapping width."""
-        base = str(btn.cget("style")) or btn.winfo_class()
-        name = f"bfw{id(btn)}.{base}"
+    def wrap_button(btn):
+        """(2.3.1) A tick box, choice or button (ttk) whose words go on more lines at the width it gets, instead of
+        being cut off - in some languages, or a narrow window. Grid or pack it to fill its cell ("we"). The line
+        breaks are put in its words only when they don't fit (no style is changed: changing a ttk style redraws
+        every widget of the window, which made changing the colours or the language slow)."""
+        import tkinter.font as tkfont
         state = {}
 
-        def fit(e):
+        def lines(font, text, room):
+            out, cur = [], ""
+            for word in text.split(" "):
+                trial = (cur + " " + word) if cur else word
+                if font.measure(trial) <= room or not cur:
+                    cur = trial
+                else:
+                    out.append(cur)
+                    cur = word
+                while len(cur) > 1 and font.measure(cur) > room:      # (a word longer than the room: Chinese...)
+                    lo, hi = 1, len(cur) - 1                           # (the most letters that fit)
+                    while lo < hi:
+                        mid = (lo + hi + 1) // 2
+                        if font.measure(cur[:mid]) <= room:
+                            lo = mid
+                        else:
+                            hi = mid - 1
+                    out.append(cur[:lo])
+                    cur = cur[lo:]
+            out.append(cur)
+            return "\n".join(out)
+
+        def soon(_e=None):
+            """(after the layout has settled: the widths a window goes through while it is being laid out are
+            skipped)"""
+            job = state.pop("job", None)
+            if job:
+                try:
+                    btn.after_cancel(job)
+                except tk.TclError:
+                    pass
             try:
-                if "room" not in state:          # (the box and its gap: the width it asks for less its words)
-                    import tkinter.font as tkfont
-                    st = ttk.Style(btn)
-                    font = st.lookup(base, "font") or "TkDefaultFont"
-                    words = tkfont.Font(root=btn, font=font).measure(str(btn.cget("text")))
-                    state["room"] = max(0, btn.winfo_reqwidth() - words) + 4
-                w = max(60, e.width - state["room"])
-                if state.get("w") == w:
-                    return
-                if w > state.get("w", 0) and state.get("last") == w:
-                    return                       # (as in wrap_to_width: never back and forth)
-                state["last"], state["w"] = state.get("w"), w
-                ttk.Style(btn).configure(name, wraplength=w, **({"justify": justify} if justify else {}))
-                if str(btn.cget("style")) != name:
-                    btn.configure(style=name)
+                state["job"] = btn.after(60, fit)
             except tk.TclError:
                 pass
-        btn.bind("<Configure>", fit, add="+")
+
+        def fit():
+            state.pop("job", None)
+            try:
+                width = btn.winfo_width()
+                if not btn.winfo_viewable():
+                    state["w"] = None              # (a step not shown, or being made ready behind the one shown:
+                    return                         # its widths aren't the real ones - again when it is shown)
+            except tk.TclError:
+                return
+            if width == state.get("w"):
+                return
+            state["w"] = width
+            try:
+                shown = str(btn.cget("text"))
+                if shown != state.get("shown"):            # (its words, as set: again if they were changed)
+                    state.update(words=shown, shown=shown)
+                    state.pop("room", None)
+                    state.pop("need", None)
+                words = state["words"]
+                if "font" not in state:
+                    st = ttk.Style(btn)
+                    state["font"] = tkfont.Font(root=btn, font=st.lookup(str(btn.cget("style")) or btn.winfo_class(),
+                                                                        "font") or "TkDefaultFont")
+                font = state["font"]
+                if "room" not in state:                    # (the box or picture and the padding beside the words)
+                    state["room"] = max(0, btn.winfo_reqwidth() - font.measure(words)) + 4 \
+                        if "\n" not in shown else state.get("pad", 30)
+                    state["pad"] = state["room"]
+                room = width - state["room"]
+                if room < 40:
+                    return                                 # (not laid out yet)
+                if "need" not in state:
+                    state["need"] = font.measure(words)
+                want = words if state["need"] <= room else lines(font, words, room)
+                if want != shown:
+                    state["shown"] = want
+                    btn.configure(text=want)
+            except (tk.TclError, KeyError):
+                pass
+        btn.bind("<Configure>", soon, add="+")
+        btn._bf_refit = lambda: None if state.get("w") else soon()      # (shown again: bf_ui_shell.refit_wrapped)
         return btn
 
     def group(self, parent, text, icon=None, desc=None, tag=None, teal=False, collapsible=False, advanced=False,
@@ -6406,6 +6463,7 @@ class App(tk.Tk):
             page.grid()
         page.tkraise()
         page._bf_warm = True
+        shell.refit_wrapped_soon(page)       # (2.3.1: tick boxes laid out while the step was hidden wrap again)
 
     # ---- (2.2.0) each step's page made ready in the background, so a step opens at once the first time too
     def _warm_pages_soon(self, delay=1500):
@@ -7970,7 +8028,7 @@ class App(tk.Tk):
             b = ttk.Button(bot, text=txt, command=fn, style=self.S("TButton"),
                            image=shell.icon(ic, int(14 * s), C["text.muted"]), compound="left")
             b.grid(row=n // 3, column=n % 3, sticky="nswe", padx=(0, 6), pady=3)
-            self.wrap_button(b, justify="center")      # (2.3.1: on two lines when too long for its third)
+            self.wrap_button(b)                         # (2.3.1: on two lines when too long for its third)
         for c in range(3):
             bot.columnconfigure(c, weight=1, uniform="b")
         self.hint(lst, 5, "Keys in the list: Space = skip / include, F2 or Enter = rename, Alt+↑ / Alt+↓ = "

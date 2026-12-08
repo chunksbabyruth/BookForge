@@ -687,6 +687,7 @@ class Card(Panel):
         self.opened = opened
         if opened:
             self.content.grid()
+            refit_wrapped_soon(self.content)
         else:
             self.content.grid_remove()
         self.toggle_btn.set_text(self._open_text if opened else self._closed_text)
@@ -1682,6 +1683,27 @@ def flow(frame, widgets, gap=0, row_gap=0, before=None):
     frame.bind("<Configure>", lay, add="+")
     lay()
     return lay
+
+
+def refit_wrapped_soon(root):
+    """(2.3.1) A step or a card that was hidden is shown: its tick boxes and buttons that wrap their words
+    (App.wrap_button) look at their width again - they weren't measured while hidden, and showing them again
+    doesn't always tell them (their size is the same)."""
+    def go():
+        stack = [root]
+        try:
+            while stack:
+                w = stack.pop()
+                f = getattr(w, "_bf_refit", None)
+                if f:
+                    f()
+                stack.extend(w.winfo_children())
+        except tk.TclError:
+            pass
+    try:
+        root.after_idle(go)
+    except tk.TclError:
+        pass
 
 
 class ScrollColumn(tk.Frame):
