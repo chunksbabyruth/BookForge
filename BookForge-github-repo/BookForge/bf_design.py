@@ -206,18 +206,36 @@ def text_para(item, fonts, fields, cov_for=None, k=1.0):
 
 
 def text_height(item, pw, ph, fonts, fields, cov_for=None):
-    """(height the words need, height of the box) in points - the designer says when the words are taller."""
+    """(height the words need at their own size, height of the box) in points - the designer makes the box taller
+    to fit them, and says when they are printed smaller (a box made smaller than its words)."""
     x, y, w, h = box(item, pw, ph)
     p = text_para(item, fonts, fields, cov_for)
     return p.wrap(max(1.0, abs(w)), 10 ** 6)[1], abs(h)
+
+
+def fitted_text(item, w, h, fonts, fields, cov_for=None):
+    """(2.2.0) The words of a text box and their height, made smaller (never under MIN_SIZE) when they would be
+    taller than the box, so nothing runs past its edge: (paragraph, height, scale)."""
+    p = text_para(item, fonts, fields, cov_for)
+    need = p.wrap(max(1.0, w), 10 ** 6)[1]
+    if need <= h + 0.5:
+        return p, need, 1.0
+    size = num(item.get("size"), MIN_SIZE, MAX_SIZE, 18.0)
+    k = 1.0
+    while size * k > MIN_SIZE:
+        k = max(MIN_SIZE / size, k * 0.95)
+        p = text_para(item, fonts, fields, cov_for, k)
+        need = p.wrap(max(1.0, w), 10 ** 6)[1]
+        if need <= h + 0.5:
+            break
+    return p, need, k
 
 
 def _draw_text(c, item, pw, ph, ctx):
     x, y, w, h = box(item, pw, ph)
     x, w = min(x, x + w), abs(w)
     y, h = min(y, y + h), abs(h)
-    p = text_para(item, ctx["fonts"], ctx["fields"], ctx.get("cov_for"))
-    _w, ph_ = p.wrap(max(1.0, w), 10 ** 6)
+    p, ph_, _k = fitted_text(item, w, h, ctx["fonts"], ctx["fields"], ctx.get("cov_for"))
     va = item.get("valign", "top")
     yy = y + h - ph_ if va == "top" else (y + (h - ph_) / 2 if va == "middle" else y)
     p.drawOn(c, x, yy)

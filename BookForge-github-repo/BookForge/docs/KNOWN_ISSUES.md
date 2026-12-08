@@ -53,9 +53,10 @@ what is still open. Please report anything else through GitHub Issues.
   words are in the picture, not as text a reader can select or that changes size); the text file gets its words.
   A designed contents page is used in the PDF only; the e-book, Word document and web page keep their own
   contents, with Edit contents' changes.
-- The page designer places things on the page; it doesn't flow text from box to box. A text box doesn't grow:
-  words that need more room than the box run on past its lower edge, in the designer as in the PDF (the designer
-  says so), so make the box bigger or the text smaller.
+- The page designer places things on the page; it doesn't flow text from box to box. A text box grows to fit its
+  words as you change them; a box you make smaller than its words yourself keeps its size and its words print
+  smaller to fit it (never under 4 pt; the designer says so). Words changed later in Book Details (a longer
+  title) are fitted the same way.
 - The designer shows a designed contents list's page numbers from the last preview (Preview book); before the
   first preview the list has no numbers yet. The PDF always prints the right ones.
 - A project with a design is saved as project format 2: BookForge 2.1 and older say it was made by a newer

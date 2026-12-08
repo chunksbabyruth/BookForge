@@ -2062,7 +2062,6 @@ STRINGS = {
     's52432d8dfc': 'Otomatik içindekiler sayfası yerine bu tasarımı yazdır',
     'se9b450d14b': 'Tamam',
     'sbc177cdbf4': 'Sayfa çizilemedi ({0}).',
-    'se4d9b0492e': 'Sözcükler kutularından uzun: kutuyu uzatın ya da yazıyı küçültün.',
     's38299f045e': 'Bu giriş artık içindekilerde yok (çıkarıldı ya da silindi), bu yüzden yazdırılmaz.',
     's66f48b59b4': 'Listenin yazısı kutusuna sığması için % {0} küçültüldü.',
     's79e953472e': 'Liste bu tasarımla {0} sayfada sürer.',
@@ -2148,6 +2147,7 @@ STRINGS = {
     's47236a5059': 'Girişlerle aynı',
     's4d3d388f7e': '- Tasarlanmış sayfalar (Kitap yapısı → Başlık sayfası veya İçindekiler sayfası\n  → Tasarlanmış): sayfa tasarımcısı açılır ("Başlık sayfasını tasarla..." veya\n  "İçindekiler sayfasını tasarla..." onu yeniden açar). Sayfayı son boyutunda,\n  kenar boşluklarıyla gösterir. Metin ({title}, {subtitle}, {author} ve {credit}\n  Kitap ayrıntılarından doldurulur), resim (biri sayfanın tamamını kenara kadar\n  doldurabilir), çizgi ve kutu ekleyin; onları sürükleyin, tutamaçları çekin, ok\n  tuşlarıyla kaydırın (Shift: 10 pt) ya da tam ölçüleri yazın. Tasarlanmış bir\n  içindekiler sayfasında sayfa numaralarını BookForge\'un doldurduğu bir\n  içindekiler listesi vardır; yazı tiplerini, boyutları, aralığı, girintiyi,\n  numaraları ve dolguyu siz seçersiniz; bir girişin kendine özgü görünümü de\n  olabilir. Tasarımcıda ne görünüyorsa o basılır. Tasarlanmış bir sayfa o sayfanın\n  ayarlarının yerini alır; Otomatik onları geri getirir (tasarım saklanır).\n  E-kitap, Word belgesi ve web sayfası tasarlanmış başlık sayfasını resim olarak\n  alır.',
     's5d71ea65d7': '- İçindekiler sayfasının kendi görünümü (Kitap yapısı → İçindekiler sayfası →\n  Kendi görünümünüz): girişlerin ve sayfa numaralarının yazı tipleri, girişler\n  arası boşluk, bir bölümün altındaki girinti, başlığın yazı tipi, boyutu ve\n  altındaki boşluk, noktalar yerine bir çizgi ya da kendi karakteriniz, ve numara\n  sağ kenarda ya da başlığın hemen ardından. 0 ve "... ile aynı" otomatik\n  görünümü korur. Yalnızca baskı PDF\'i ve önizlemesi.',
+    'sb98d07ae21': 'Kutu, içindeki sözcüklerden küçük; bu yüzden sığmaları için daha küçük basılırlar: kendi boyutlarında basılmaları için kutuyu yükseltin.',
 }
 
 TEMPLATES = {

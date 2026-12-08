@@ -160,6 +160,25 @@ s_plate = settings(bookplate="On title page")
 _p, _b, logs = make(bt, s_plate, "title_plate")
 check(any("bookplate" in m and "designed" in m for m in logs), "the bookplate on a designed title page: the log says")
 
+# (2.2.0) words longer than their box are printed smaller to fit it: nothing runs past the box's edge
+long_words = "A very long subtitle that will not fit on one line of this narrow box at its size " * 2
+bl = copy.deepcopy(B10)
+bl.designs = {"title": {"use": True, "bg": "", "items": [
+    bd.new_item("text", text=long_words.strip(), size=24, x=0.2, y=0.3, w=0.6, h=0.1)]}}
+pl, _b, _l = make(bl, S, "title_small_box")
+with pdfplumber.open(pl) as pdf:
+    pg = pdf.pages[0]
+    chars = [c for c in pg.chars if c["text"].strip()]
+    top, bottom = 0.3 * pg.height, 0.4 * pg.height
+    words_back = re.sub(r"\s+", "", "".join(c["text"] for c in chars))
+check(chars and all(c["top"] >= top - 1 and c["bottom"] <= bottom + 1 for c in chars) and
+      max(c["size"] for c in chars) < 24 and words_back == re.sub(r"\s+", "", long_words),
+      f"words longer than their box print smaller, all of them inside the box ({max(c['size'] for c in chars):.1f} "
+      "pt instead of 24)")
+ok_fit = bd.fitted_text(bd.new_item("text", text="Short", size=20), 200, 100, bd.Fonts(S, ("Times-Roman",) * 4,
+                        ("Times-Bold",) * 4, lambda m: None), {})
+check(ok_fit[2] == 1.0, "words that fit keep their size")
+
 # exports
 s_all = settings(fmt_epub=True, fmt_docx=True, fmt_html=True, fmt_txt=True)
 bx = apply_info(copy.deepcopy(bt), dict(s_all))
@@ -333,6 +352,9 @@ app.shelf.select(front)
 pump(app, 0.6)
 dv = app.design_vars
 check(dv["title"].get() == "auto" and dv["contents"].get() == "auto", "Book Structure: both pages Automatic at first")
+app.var("title").set("The Remarkably Long and Winding Story of the Lighthouse Clockmaker and Her Steps")
+app.var("author").set("A. Writer")
+pump(app, 0.2)
 dv["title"].set("designed")
 app._design_chosen("title")
 pump(app, 1.0)
@@ -340,6 +362,11 @@ dw = app.design_win
 check(dw is not None and dw.alive() and dw.key == "title", "choosing Designed opens the designer")
 check(len(dw.design["items"]) >= 1 and any("{title}" in (it.get("text") or "") for it in dw.design["items"]),
       "it starts from the automatic page (its lines as boxes with {title}...)")
+check(all(bd.text_height(it, dw.W, dw.H, dw.fonts, dw.fields())[0] <=
+          bd.text_height(it, dw.W, dw.H, dw.fonts, dw.fields())[1] + 0.6
+          for it in dw.design["items"] if it["kind"] == "text"), "... each of its boxes big enough for its words")
+tx = sorted((it for it in dw.design["items"] if it["kind"] == "text"), key=lambda it: it["y"])
+check(all(a["y"] + a["h"] <= b["y"] + 1e-6 for a, b in zip(tx, tx[1:])), "... and none lands on another")
 n0 = len(dw.design["items"])
 dw.add_text()
 dw.add_line()
@@ -386,6 +413,37 @@ dw.select(dw.design["items"][-1]["id"])
 xx = dw.item()["x"]
 dw.nudge((1, 0), 10)
 check(abs(dw.item()["x"] - xx - 10 / dw.W) < 1e-6, "the arrow keys move it (10 pt with Shift)")
+# (2.2.0) a text box grows to fit its words
+dw.add_text()
+tb = dw.item()
+h0, u0 = tb["h"], len(dw.undo_stack)
+dw._set(tb, "text", "A title long enough to need several lines in this box once it is written out in full, " * 3)
+pump(app, 0.3)
+need, have = bd.text_height(tb, dw.W, dw.H, dw.fonts, dw.fields())
+check(tb["h"] > h0 and need <= have + 0.6, f"typing more words makes the box taller to fit them ({h0:.3f} -> "
+                                           f"{tb['h']:.3f} of the page)")
+h1 = tb["h"]
+dw._set(tb, "size", 40.0)
+pump(app, 0.3)
+need, have = bd.text_height(tb, dw.W, dw.H, dw.fonts, dw.fields())
+check(tb["h"] > h1 and need <= have + 0.6 and tb["y"] + tb["h"] <= 1.0 + 1e-6,
+      "a bigger size too, and the box stays on the page")
+dw.undo()
+check(abs(dw.item(tb["id"])["h"] - h1) < 1e-9 and dw.item(tb["id"])["size"] != 40.0,
+      "Undo takes back the size and the box's growth together")
+tb = dw.item(tb["id"])
+dw._set(tb, "h", 0.03)
+pump(app, 0.3)
+check(tb["h"] == 0.03 and "print smaller" in str(dw.msg.cget("text")),
+      "a box made smaller than its words by you keeps its size; the words print smaller (the designer says so)")
+low = bd.new_item("text", text="Words at the foot of the page that need a second line here", size=22, x=0.1,
+                  y=0.93, w=0.5, h=0.05)
+dw.add(low)
+dw._set(low, "size", 26.0)
+check(low["y"] + low["h"] <= 1.0 + 1e-6 and low["y"] < 0.93, "at the foot of the page the box grows upwards")
+dw.delete_item()
+dw.select(tb["id"])
+dw.delete_item()
 dw.select(None)
 dw._set(None, "bg", "#112233")
 pump(app, 0.4)

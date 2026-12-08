@@ -520,12 +520,24 @@ def roman(n):
 
 ROMAN_RE = re.compile(r"M{0,4}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})")
 # Words in front of a chapter / part number ("Chapter iii" -> "Chapter III"); after them a Roman numeral is
-# always written in capitals, even one that is also a word ("Chapter LI", "Book MIX" is still read as 1009).
+# written in capitals, also one that is a word ("Chapter LI" = 51) - but not (2.2.0) a word of ROMAN_WORDS worth
+# 500 or more, which is no likely chapter number ("Chapter Mix", "Part Di"); written in capitals in a title that
+# isn't all capitals it is kept as written ("Book MIX").
 NUMBER_WORDS = {"chapter", "chap", "part", "book", "volume", "vol", "section", "canto", "stave", "letter", "act",
                 "scene", "appendix", "no"}
 # Capital words that are also valid Roman numerals but are more often words or names ("THE MIX" -> "The Mix"):
 # kept as words unless a number word stands in front of them.
 ROMAN_WORDS = {"MIX", "MI", "DI", "LI", "DIX", "LIV", "DIV", "CIV"}
+
+
+def roman_value(up):
+    """The number a valid Roman numeral in capitals stands for ("MIX" -> 1009)."""
+    vals = {"M": 1000, "D": 500, "C": 100, "L": 50, "X": 10, "V": 5, "I": 1}
+    total = 0
+    for i, ch in enumerate(up):
+        v = vals[ch]
+        total += -v if i + 1 < len(up) and vals[up[i + 1]] > v else v
+    return total
 
 
 def _roman_word(word, prev):
@@ -536,7 +548,7 @@ def _roman_word(word, prev):
     if len(word) < 2 or not ROMAN_RE.fullmatch(up):
         return False
     if prev in NUMBER_WORDS:
-        return True
+        return up not in ROMAN_WORDS or roman_value(up) < 500     # (2.2.0: "Chapter Mix", not "Chapter MIX")
     return word.isupper() and up not in ROMAN_WORDS
 
 

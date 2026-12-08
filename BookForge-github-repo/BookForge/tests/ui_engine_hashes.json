@@ -27,7 +27,7 @@
  "files": {
   "bf_build.py": "000de42dd65c66095be4aae3413c35d02c69ee1cdedb44a72f926fbd543d0cec",
   "bf_core.py": "452bf6671d0a7342909d5597f8d1345de88fe8a8e04716d14d134684668fb919",
-  "bf_design.py": "a5aaeaf8ed82e1da8bbf324dd86871915317ed2bf5c760fce288f41a1d1f6ca7",
+  "bf_design.py": "afe09cb466e8e6197052af87db61c28a1864631ec33eb1322b8f061ed14bb362",
   "bf_edit.py": "4ca4087f721c89b2cd46a25b2a3375be0b5273598475fb79568d04506d30a7aa",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
   "bf_export.py": "e76d26bc2fad78c36b4b20e31806215d0942929a7fbfb908a98cef98cc36c71e",
@@ -37,7 +37,7 @@
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
   "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_pdf.py": "e969ea41d1f129ae7e4241628018e9fcc2bc1c0710b7b286dee2a01622356ecb",
+  "bf_pdf.py": "cc919d22dbc1e48852998fd33b68c5794ef376b7713f511712b416696b3fc41b",
   "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
   "bf_pictures.py": "6a0aed72383f4f1424bcd04f1e9a377aec182a3267e05d139e9c346d14cd9f10",
   "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
@@ -46,7 +46,7 @@
  "logic": {
   "bf_build.py": "bd7106879bfe0a4aff32934f8b89efe669b5af0aa46c97820b665a142abd9429",
   "bf_core.py": "8b01e1b973176424f52732f3c0c1f274455340ae5b5ce58deba50429b7dc8365",
-  "bf_design.py": "79b24d5428fed14606b91c117ad85431f4c7cf58d38246618d715ba3e958d39d",
+  "bf_design.py": "05d0588c741f54500901f729902005f6ebc61d9d7c74a1f5943259325d61c0b6",
   "bf_edit.py": "e86523ba258627ef58f1d71bfa7b59ccbadd831ccaa726c08c3b2e4c68d6ddf3",
   "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
   "bf_export.py": "7120a032a6e05f25feb493cda5a7a7161d11e64f550eb6e17ae89b5b1af0b0e6",
@@ -56,7 +56,7 @@
   "bf_keepfmt.py": "7fbb6bb46243d708818bad41c0923bc693cf334227993bb419c7aefd2fe94e29",
   "bf_matter.py": "a8095fc375084def22a8e6c44353d31fcd2f08033bc7e11a8b76c9c428c51d62",
   "bf_ocr.py": "db095a263fa5e863e304fa0071262c5e9ccb596b8a75bda37db2a50d212d182a",
-  "bf_pdf.py": "f4bcdfa6e52a74844f91e50c37da14530a28421c95d196de1c5603f3f8897df9",
+  "bf_pdf.py": "7f5442810ba50cadc7424225bbdc507e5901bc5c9650fd0d26476c51f1151bc6",
   "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
   "bf_pictures.py": "b3de2b1f306fd0c8e32ac5ad82c40fa90396ba12003c2c984373a89b6751ee50",
   "bf_script.py": "8065e05dbd0ee383aca48f25d041ffabbb4e415c527fc873e0635776ffdcfdc6",
@@ -102,6 +102,10 @@
   ],
   "2026-12-07 bf_design.py (new in 2.2.0, the page designer's drawing) is recorded from now on like the other engine modules": [
    "bf_design.py"
+  ],
+  "2026-12-07 evening, Robert's request: Title Case after a number word no longer reads a word worth 500 or more as a Roman numeral (\"Chapter Mix\", not \"Chapter MIX\") - bf_pdf.py roman_value / _roman_word; a designed page's text box prints its words smaller to fit the box instead of running past its edge (the designer grows boxes to fit) - bf_design.py fitted_text": [
+   "bf_design.py",
+   "bf_pdf.py"
   ]
  }
 }

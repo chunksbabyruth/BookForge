@@ -1127,6 +1127,18 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
       (bf_ui_shell.measured_font); the sample page is drawn once its size has settled. The remembered window size
       is checked again once the window is shown (Windows took the menu's height from it). Checked in
       tests/test_fixes_220.py.
+- [x] Robert (21:39): "Chapter Mix" printed "Chapter MIX" (read as the numeral 1009): after a number word a word
+      of ROMAN_WORDS worth 500 or more is a word now ("Chapter Mix", "Part Di"; "Chapter LI" / "Liv" / "CIV" stay
+      numerals, "Book MIX" written in capitals is kept). A designer text box grows to fit its words (typing, font,
+      size, bold / italic, line spacing, a narrower box; downwards, upwards at the foot of the page; a design
+      started from the automatic page too); a box made smaller than its words keeps its size and the words print
+      smaller to fit it (bf_design.fitted_text; never under 4 pt) - nothing runs past a box. Checked in
+      tests/test_title_case_200.py and tests/test_designs_220.py.
+- [x] Bug check (2026-12-07 night): every setting control in the window (145 settings, 726 values) set in turn in
+      the window with no window error, then a whole book (print PDF, imposed PDF, cover, EPUB, Word, web page,
+      text) made with each value, and again with a designed title page and contents page: no errors, no broken
+      files; the only refusals are impossible values with their message (sheet margins of 5000 / 10000 pt,
+      Custom signature sizes with none typed). Script: kept with the 2.2 work files (sweep_220.py).
 - [x] Texts in the 11 languages (machine-drafted, like the rest); Help paragraph; engine record (designs and the
       contents look approved; bf_design.py recorded from now on). Checked in tests/test_fixes_220.py,
       tests/test_designs_220.py and tests/test_contents_look_220.py.

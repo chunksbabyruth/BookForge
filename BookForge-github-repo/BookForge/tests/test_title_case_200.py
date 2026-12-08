@@ -52,6 +52,11 @@ CASES = {
     "THE MIX TAPE": "The Mix Tape", "MR. LI COMES HOME": "Mr. Li Comes Home", "A DIM LIGHT": "A Dim Light",
     "CIVIL WAR": "Civil War", "VIVID DREAMS": "Vivid Dreams", "MIDNIGHT": "Midnight", "LIVID": "Livid",
     "the vi editor": "The Vi Editor",
+    # 2.2.0: after a number word, a word that is also a numeral of 500 or more is a word ("Chapter Mix", not MIX;
+    # 1009 is no likely chapter number); in capitals in a title that isn't all capitals it is kept as written
+    "Chapter Mix": "Chapter Mix", "CHAPTER MIX": "Chapter Mix", "chapter mix": "Chapter Mix", "Part Di": "Part Di",
+    "Chapter Dix: the end": "Chapter Dix: The End", "Book MIX": "Book MIX", "chapter li": "Chapter LI",
+    "Chapter Liv": "Chapter LIV", "CHAPTER CIV": "Chapter CIV", "CHAPTER MCMXC": "Chapter MCMXC",
     # as before
     "the lord of the rings": "The Lord of the Rings", "A TALE OF TWO CITIES": "A Tale of Two Cities",
     "don't stop": "Don't Stop", "well-known facts": "Well-Known Facts", "I AM HERE": "I Am Here",

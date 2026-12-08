@@ -517,6 +517,7 @@ jobs:
           - The **page designer** shows the page at its trim size with its margins, drawn by the same code that makes the PDF, so what you see is what prints.
           - Put **text boxes** anywhere: any words, with *{title}*, *{subtitle}*, *{author}* and *{credit}* filled in from Book Details (so the page follows them when they change); any font, size, bold, italic, colour, alignment and line spacing.
           - Add **pictures**: fit inside a box, stretch, or **fill the whole page edge to edge** — delete all the text and the page can be one picture. Add **lines** and **boxes**, and give the page a background colour.
+          - **Text boxes grow to fit their words** as you type or change the font or size, so nothing runs past a box; a box you make smaller yourself prints its words smaller to fit.
           - **Drag** to move (it snaps to the edges, the centre and the margins), pull the **handles** to resize, nudge with the **arrow keys** (Shift = 10 pt) or type exact sizes in inches. Bring to front / send to back, duplicate, delete, **undo and redo**, start from the automatic page or from a clear one.
           - A designed page replaces that page's settings; **Automatic** brings them back, and your design is kept. It is saved in your project, pictures included.
           - The e-book, Word document and web page get the designed title page as a picture of the page; the text file gets its words.
@@ -532,7 +533,7 @@ jobs:
           - Each starts at *automatic*, which is exactly the 2.1 look; *Fit contents on one page* and the page count shown before a preview take them into account. (Print PDF and its preview.)
 
           **Fixed**
-          - **Title Case** now capitalises the first word after a colon or a dash ("Chapter 1: The Keeper's Bargain", not "the Keeper's"), and keeps acronyms and names with capitals inside them (NASA, McDonald's, O'Neill, iPhone) in titles that aren't all capitals.
+          - **Title Case** now capitalises the first word after a colon or a dash ("Chapter 1: The Keeper's Bargain", not "the Keeper's"), keeps acronyms and names with capitals inside them (NASA, McDonald's, O'Neill, iPhone) in titles that aren't all capitals, and no longer reads words such as "Mix" as Roman numerals ("Chapter Mix", not "Chapter MIX").
           - The **Customize colours** window fits a 1366-pixel-wide screen at 100 % (and a 1920 one at 150 %); before, its right side and Close button could be off the screen.
           - **Settings & storage** scrolls and fits a 768-pixel-high screen; before, its bottom (fonts, Close) could be off the screen.
           - On the **first start on a 1366 × 768 screen** the window now fits above the taskbar, so Back and Continue are visible.

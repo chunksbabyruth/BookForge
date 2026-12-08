@@ -2062,7 +2062,6 @@ STRINGS = {
     's52432d8dfc': 'Imprimir este desenho no lugar do sumário automático',
     'se9b450d14b': 'Concluído',
     'sbc177cdbf4': 'Não foi possível desenhar a página ({0}).',
-    'se4d9b0492e': 'As palavras são mais altas que a caixa: aumente a caixa ou diminua a letra.',
     's38299f045e': 'Esta entrada não está mais no sumário (omitida ou removida), então não é impressa.',
     's66f48b59b4': 'A letra da lista fica {0} % menor para caber na caixa.',
     's79e953472e': 'A lista continua em {0} páginas com este desenho.',
@@ -2148,6 +2147,7 @@ STRINGS = {
     's47236a5059': 'Igual às entradas',
     's4d3d388f7e': '- Páginas desenhadas (Estrutura do livro → Folha de rosto ou Página de\n  sumário → Desenhada): o designer de páginas abre ("Desenhar a folha de\n  rosto..." ou "Desenhar a página de sumário..." abre-o de novo). Mostra a\n  página no tamanho final, com as margens. Adicione texto ({title}, {subtitle},\n  {author} e {credit} vêm dos Detalhes do livro), imagens (uma pode preencher\n  a página inteira até à borda), linhas e caixas; arraste-os, puxe as alças,\n  mova com as setas (Shift: 10 pt) ou escreva medidas exatas. Uma página de\n  sumário desenhada tem uma lista do sumário cujos números de página o\n  BookForge preenche, e você escolhe as fontes, tamanhos, espaçamento, recuo,\n  números e guia; uma entrada pode ter a sua própria aparência. O que o\n  designer mostra é o que é impresso. Uma página desenhada substitui as\n  definições dessa página; Automático repõe-nas (o desenho fica guardado). O\n  e-book, o documento Word e a página web recebem a folha de rosto desenhada\n  como imagem.',
     's5d71ea65d7': '- A aparência própria da página de sumário (Estrutura do livro → Página de\n  sumário → A sua própria aparência): as fontes das entradas e dos números de\n  página, o espaço entre entradas, o recuo sob uma parte, a fonte, o tamanho e o\n  espaço abaixo do título, uma linha ou um caractere seu em vez dos pontos, e o\n  número na margem direita ou logo depois do título. 0 e "Igual a..." mantêm a\n  aparência automática. Só o PDF de impressão e a sua visualização.',
+    'sb98d07ae21': 'A caixa é menor do que as suas palavras, por isso elas são impressas mais pequenas para caber: aumente a altura da caixa para as imprimir no seu tamanho.',
 }
 
 TEMPLATES = {

@@ -2062,7 +2062,6 @@ STRINGS = {
     's52432d8dfc': 'Imprimir este diseño en lugar del índice automático',
     'se9b450d14b': 'Hecho',
     'sbc177cdbf4': 'No se pudo dibujar la página ({0}).',
-    'se4d9b0492e': 'Las palabras son más altas que su recuadro: haz el recuadro más alto o la letra más pequeña.',
     's38299f045e': 'Esta entrada ya no está en el índice (omitida o quitada), así que no se imprime.',
     's66f48b59b4': 'La letra de la lista se hace un {0} % más pequeña para que quepa en su recuadro.',
     's79e953472e': 'La lista sigue en {0} páginas con este diseño.',
@@ -2148,6 +2147,7 @@ STRINGS = {
     's47236a5059': 'Igual que las entradas',
     's4d3d388f7e': '- Páginas diseñadas (Estructura del libro → Portada o Página de índice →\n  Diseñada): se abre el diseñador de páginas ("Diseñar la portada..." o\n  "Diseñar la página de índice..." lo vuelve a abrir). Muestra la página a su\n  tamaño final con sus márgenes. Añade texto ({title}, {subtitle}, {author} y\n  {credit} se rellenan con los Detalles del libro), imágenes (una puede llenar\n  toda la página hasta el borde), líneas y cuadros; arrástralos, tira de los\n  tiradores, muévelos con las flechas (Mayús: 10 pt) o escribe medidas exactas.\n  Una página de índice diseñada tiene una lista del índice cuyos números de\n  página rellena BookForge, y tú eliges sus fuentes, tamaños, espaciado, sangría,\n  números y línea guía; una entrada puede tener su propio aspecto. Lo que muestra\n  el diseñador es lo que se imprime. Una página diseñada sustituye los ajustes de\n  esa página; Automático los recupera (el diseño se guarda). El libro\n  electrónico, el documento de Word y la página web reciben la portada diseñada\n  como una imagen.',
     's5d71ea65d7': '- El aspecto propio de la página de índice (Estructura del libro → Página de\n  índice → Tu propio aspecto): las fuentes de las entradas y de los números de\n  página, el espacio entre entradas, la sangría bajo una parte, la fuente, el\n  tamaño y el espacio bajo el encabezado, una línea o un carácter propio en lugar\n  de los puntos, y el número en el borde derecho o justo después del título. 0 e\n  "Igual que..." mantienen el aspecto automático. Solo el PDF de impresión y su\n  vista previa.',
+    'sb98d07ae21': 'El cuadro es más pequeño que sus palabras, así que se imprimen más pequeñas para caber: haz el cuadro más alto para imprimirlas a su tamaño.',
 }
 
 TEMPLATES = {

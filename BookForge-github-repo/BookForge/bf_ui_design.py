@@ -55,7 +55,8 @@ class PageDesigner:
         cur = bd.get(app.book, key)
         self.orig = bd.clone(cur)
         self.design = bd.clone(cur)
-        if not self.design["items"] and not self.design.get("bg"):
+        fresh = not self.design["items"] and not self.design.get("bg")
+        if fresh:
             self.design = bd.from_automatic(key, app.book, st, self.W, self.H)
         self.design["use"] = True
         self.undo_stack, self.redo_stack = [], []
@@ -66,6 +67,8 @@ class PageDesigner:
         self._drag = None
         self.photo = None
         self.fonts = self._fonts()
+        if fresh:
+            self.grow_all()
         self.entries = bd.entries_for(app.book, st) if key == "contents" else []
         # the page numbers of the last preview (the window keeps them: the preview typesets a copy of the book)
         self.labels = dict(getattr(app, "toc_labels", None) or getattr(app.book, "_toc_labels", {}) or {})
@@ -319,7 +322,8 @@ class PageDesigner:
         if it is not None and it.get("kind") == "text":
             need, have = bd.text_height(it, self.W, self.H, self.fonts, self.fields())
             if need > have + 1:
-                notes.append(T("The words are taller than their box: make the box taller or the type smaller."))
+                notes.append(T("The box is smaller than its words, so they print smaller to fit it: make the box "
+                               "taller to print them at their size."))
         if it is not None and it.get("kind") == "entry" and not any(e.get("uid") == it.get("uid") for e in self.entries):
             notes.append(T("This entry isn't in the contents any more (left out or removed), so it isn't printed."))
         if self.key == "contents":
@@ -647,6 +651,7 @@ class PageDesigner:
         use = self.design.get("use", True)
         self.design = bd.from_automatic(self.key, self.app.book, self.settings, self.W, self.H)
         self.design["use"] = use
+        self.grow_all()
         self.select(None)
         self.render()
 
@@ -790,12 +795,50 @@ class PageDesigner:
             row=self._r, column=0, columnspan=2, sticky="we", pady=(int(4 * self.s), 0))
         self._r += 1
 
+    # (2.2.0) a text box grows to fit its words when they change (the words, font, size, bold / italic, line
+    # spacing, or a narrower box); a box you make smaller yourself keeps its size and its words print smaller
+    GROW_KEYS = ("text", "font", "size", "bold", "italic", "spacing", "w")
+
+    def grow_to_fit(self, it):
+        """Make a text box taller (downwards; upwards at the foot of the page) so its words fit at their size.
+        True when it changed."""
+        if it is None or it.get("kind") != "text":
+            return False
+        need, have = bd.text_height(it, self.W, self.H, self.fonts, self.fields())
+        if need <= have + 0.5:
+            return False
+        y, h = bd.num(it.get("y"), -2, 3, 0), bd.num(it.get("h"), -3, 3, 0)
+        if h < 0:
+            y, h = y + h, -h
+        want = min(1.0, (need + 2.0) / self.H)
+        it["y"] = round(max(0.0, min(y, 1.0 - want)), 5)
+        it["h"] = round(want, 5)
+        return True
+
+    def grow_all(self):
+        """A design just made from the automatic page: each text box big enough for its lines (a long title on two
+        lines), and the boxes below it moved down by as much, so none lands on another."""
+        items = sorted(self.design["items"], key=lambda it: bd.num(it.get("y"), -2, 3, 0))
+        for i, it in enumerate(items):
+            bottom = bd.num(it.get("y"), -2, 3, 0) + abs(bd.num(it.get("h"), -3, 3, 0))
+            if self.grow_to_fit(it):
+                grew = it["y"] + it["h"] - bottom
+                for below in items[i + 1:]:
+                    if grew > 0 and bd.num(below.get("y"), -2, 3, 0) >= bottom - 1e-6:
+                        below["y"] = round(below["y"] + grew, 5)
+
     def _set(self, it, key, value, render=True):
         target = self.design if it is None else it
         if target.get(key) == value:
             return
         self._before_edit(key)
         target[key] = value
+        if it is not None and key in self.GROW_KEYS and self.grow_to_fit(it):
+            try:
+                self._geom_fields()
+                self.draw_overlay()
+            except (tk.TclError, AttributeError):
+                pass
         if render:
             self.render_soon()
 
