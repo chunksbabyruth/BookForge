@@ -1,6 +1,6 @@
-**BookForge 2.2.0 — known issues and what still needs checking**
+**BookForge 2.3.0 — known issues and what still needs checking**
 
-Updated 2026-12-07, for the 2.2.0 release. Problems that were found and fixed are in the changelog; this list is
+Updated 2026-12-08, for the 2.3.0 release. Problems that were found and fixed are in the changelog; this list is
 what is still open. Please report anything else through GitHub Issues.
 
 

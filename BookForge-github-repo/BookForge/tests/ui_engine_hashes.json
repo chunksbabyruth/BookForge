@@ -22,11 +22,14 @@
   ],
   "2026-12-07 version 2.2.0 (Robert): APP_VERSION 2.2.0": [
    "bf_core.py"
+  ],
+  "2026-12-08 version 2.3.0 (Robert): APP_VERSION 2.3.0, BUILD_DATE 2026-12-08": [
+   "bf_core.py"
   ]
  },
  "files": {
   "bf_build.py": "000de42dd65c66095be4aae3413c35d02c69ee1cdedb44a72f926fbd543d0cec",
-  "bf_core.py": "452bf6671d0a7342909d5597f8d1345de88fe8a8e04716d14d134684668fb919",
+  "bf_core.py": "c551b5dd68388dc3e70341d6111c32704d22fef9c5dba12232c506b8b4a22dda",
   "bf_design.py": "afe09cb466e8e6197052af87db61c28a1864631ec33eb1322b8f061ed14bb362",
   "bf_edit.py": "4ca4087f721c89b2cd46a25b2a3375be0b5273598475fb79568d04506d30a7aa",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",

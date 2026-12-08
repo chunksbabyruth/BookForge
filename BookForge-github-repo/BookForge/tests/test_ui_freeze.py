@@ -9,7 +9,8 @@ character may start a line (Chinese and Japanese); bf_pdf.py's number zone on th
 at 1 on first chapter" (GitHub issue #9); and the contents page's entry and page number sizes (bf_core, bf_pdf,
 bf_folio). In 2.2.0 (Robert's requests, 2026-12-07): Title Case after a colon or dash and with acronyms (bf_pdf); the
 designed title page and contents page (bf_design, new and recorded from then on; bf_core, bf_edit, bf_matter, bf_pdf,
-bf_export); and the automatic contents page's own look (bf_core, bf_pdf).
+bf_export); and the automatic contents page's own look (bf_core, bf_pdf). In 2.3.0 (2026-12-07/08): "Chapter Mix"
+in Title Case (bf_pdf) and words fitted to a designed text box (bf_design).
 Run: python tests/test_ui_freeze.py"""
 import ast
 import hashlib

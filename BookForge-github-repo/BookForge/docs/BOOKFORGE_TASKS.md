@@ -1127,7 +1127,12 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
       (bf_ui_shell.measured_font); the sample page is drawn once its size has settled. The remembered window size
       is checked again once the window is shown (Windows took the menu's height from it). Checked in
       tests/test_fixes_220.py.
-- [x] Robert (21:39): "Chapter Mix" printed "Chapter MIX" (read as the numeral 1009): after a number word a word
+- [x] Version 2.2.0 (Robert, 2026-12-07): APP_VERSION "2.2.0", BUILD_DATE 2026-12-07, version_info.txt 2.2.0.0,
+      README tag example, known-issues title, workflow release notes (V2.2).
+
+## 2.3.0 - fixes after 2.2 (2026-12-08)
+
+- [x] Robert (2026-12-07, 21:39): "Chapter Mix" printed "Chapter MIX" (read as the numeral 1009): after a number word a word
       of ROMAN_WORDS worth 500 or more is a word now ("Chapter Mix", "Part Di"; "Chapter LI" / "Liv" / "CIV" stay
       numerals, "Book MIX" written in capitals is kept). A designer text box grows to fit its words (typing, font,
       size, bold / italic, line spacing, a narrower box; downwards, upwards at the foot of the page; a design
@@ -1142,5 +1147,9 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
 - [x] Texts in the 11 languages (machine-drafted, like the rest); Help paragraph; engine record (designs and the
       contents look approved; bf_design.py recorded from now on). Checked in tests/test_fixes_220.py,
       tests/test_designs_220.py and tests/test_contents_look_220.py.
-- [x] Version 2.2.0 (Robert, 2026-12-07): APP_VERSION "2.2.0", BUILD_DATE 2026-12-07, version_info.txt 2.2.0.0,
-      README tag example, known-issues title, workflow release notes (V2.2).
+- [x] The steps are made ready in the background only while nobody is switching steps and no side panel is due
+      (App._warm_next); tests/test_i18n_200.py waits for each step's side panel after a language change (Print &
+      Export's was not redrawn within 0.4 s on GitHub's Intel Mac).
+- [x] Version 2.3.0 (Robert, 2026-12-08: "LETS DO V2.3" - the fixes after 2.2 as their own release; V2.2 stays as
+      it was): APP_VERSION "2.3.0", BUILD_DATE 2026-12-08, version_info.txt 2.3.0.0, README tag example,
+      known-issues title, workflow release notes (V2.3).
