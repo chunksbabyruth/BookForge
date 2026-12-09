@@ -1,6 +1,6 @@
-**BookForge 2.3.1 — known issues and what still needs checking**
+**BookForge 2.4.0 — known issues and what still needs checking**
 
-Updated 2026-12-08, for the 2.3.1 release. Problems that were found and fixed are in the changelog; this list is
+Updated 2026-12-09, for the 2.4.0 release. Problems that were found and fixed are in the changelog; this list is
 what is still open. Please report anything else through GitHub Issues.
 
 
@@ -39,6 +39,14 @@ what is still open. Please report anything else through GitHub Issues.
   1920 x 1080). At Windows' 125 % - 175 % scaling, rows wrap the same way, but that was checked on Linux only.
 - The page designer (2.2.0) on Windows and macOS: dragging, the handles and the arrow keys were checked on Linux;
   the page is drawn by the same code as the PDF on every system.
+- Switching steps (2.4.0): on Windows the pages' area isn't painted while the next step is made ready, then it is
+  painted whole. Measured on GitHub's Windows machine with screen grabs every 30-40 ms: 2.3.1 showed 3 to 50
+  part-drawn or blank frames per switch, 2.4.0 shows 0 to 3, but Book Structure can still take about a second the
+  first time it is opened (the window then waits instead of flashing). macOS and Linux have no such hold; there the
+  step is laid out before it is shown, which removes most of the flashing too.
+- The page designer's snap lines, the Bigger view window, two pages side by side and dragging a chapter in the list
+  (2.4.0) were checked on Linux and by the tests on GitHub's machines; dragging with a real mouse on Windows and
+  macOS still needs a check.
 
 **Open decisions**
 - On a fresh install the window starts in **Advanced** mode (as BookForge always did). Starting new users in

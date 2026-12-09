@@ -2220,7 +2220,6 @@ TEMPLATES = {
     's4d08e627f3': 'Esa imagen no se puede usar: {0}.',
     'sac21fa6dae': ' Se imprime con unas {0} pulgadas de ancho ({1} ppp).',
     'sf606d18c4a': 'Reemplazado {0} vez/veces en este capítulo.',
-    's49b24e858d': 'página {0} del libro',
     'sb85edd9913': 'hoja {0}, primera cara',
     's3a9bb47c66': 'hoja {0}, segunda cara',
     'sbb530f7878': 'hoja {0}, anverso (se imprime primero)',

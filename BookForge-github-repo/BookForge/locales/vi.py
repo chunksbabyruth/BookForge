@@ -2220,7 +2220,6 @@ TEMPLATES = {
     's4d08e627f3': 'Không dùng được hình đó: {0}.',
     'sac21fa6dae': ' In rộng khoảng {0} inch ({1} dpi).',
     'sf606d18c4a': 'Đã thay thế {0} lần trong chương này.',
-    's49b24e858d': 'trang {0} của sách',
     'sb85edd9913': 'tờ {0}, mặt thứ nhất',
     's3a9bb47c66': 'tờ {0}, mặt thứ hai',
     'sbb530f7878': 'tờ {0}, mặt trước (in trước)',

@@ -2220,7 +2220,6 @@ TEMPLATES = {
     's4d08e627f3': 'Essa imagem não pode ser usada: {0}.',
     'sac21fa6dae': ' Impressa com cerca de {0} de largura ({1} dpi).',
     'sf606d18c4a': 'Substituído(s) {0} vez(es) neste capítulo.',
-    's49b24e858d': 'página {0} do livro',
     'sb85edd9913': 'folha {0}, primeiro lado',
     's3a9bb47c66': 'folha {0}, segundo lado',
     'sbb530f7878': 'folha {0}, frente (imprimir primeiro)',

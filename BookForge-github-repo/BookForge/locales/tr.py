@@ -2220,7 +2220,6 @@ TEMPLATES = {
     's4d08e627f3': 'Bu resim kullanılamaz: {0}.',
     'sac21fa6dae': ' Yaklaşık {0} inç genişliğinde basılır ({1} dpi).',
     'sf606d18c4a': 'Bu bölümde {0} kez değiştirildi.',
-    's49b24e858d': 'kitabın {0}. sayfası',
     'sb85edd9913': 'tabaka {0}, birinci yüz',
     's3a9bb47c66': 'tabaka {0}, ikinci yüz',
     'sbb530f7878': 'tabaka {0}, ön yüz (önce basılır)',

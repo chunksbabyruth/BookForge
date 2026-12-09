@@ -1194,3 +1194,50 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
 - [x] Version 2.3.1 (Robert, 2026-12-08: "New release V2.3.1" - V2.3 stays as it was): APP_VERSION "2.3.1",
       BUILD_DATE 2026-12-08, version_info.txt 2.3.1.0, README tag example and "New in 2.3.1", known-issues title,
       workflow release notes (V2.3.1).
+
+## 2.4.0 - quality of life: Home, bigger previews, snap lines, no flashing (2026-12-09)
+
+- [x] Robert (2026-12-09): the preview can't be made bigger. All three places: a step's side column (the page
+      previews) was a fixed 390 px - it now grows with the window (390 until the cards have 880 px, then half of the
+      rest, up to 760; bf_ui_shell.StagePage.side_width_for) and its edge is a handle (drag; double-click: automatic
+      again; the width is the same on every step, ui.json "side_col_w"); every page preview has a Bigger view button
+      (and double-click on the page): the page in its own window that grows with it and follows the card (PageZoom);
+      the Preview window opened at 1000 x 920 (under the taskbar on a 768 or 900 px high screen) - it fits the screen
+      now and opens at the size it was closed at, or maximised (ui.json "preview_size", "preview_zoomed"); the page
+      designer's page now grows and shrinks with its window (bf_ui_design: ox / oy, _canvas_resized).
+- [x] Robert: Home "reverts you all the way back". Chose option 1, the book overview: with a book open, Home shows
+      Continue where you left off (the step you were on, a line of what it holds now, Continue: <step>, Preview book,
+      Save project, Generate printing files), Your book (title, author, source, chapters, pages from the last
+      preview, page size, the project) and The seven steps (each with a line of what it holds now - only real
+      states - and Open); no book: the welcome as before. BookForge opens at Home. On Home with a book the footer's
+      Continue goes back to the step (it said New project). The overview follows the book while it is shown. Ctrl+0
+      opens Home. Kept in the sidebar ("leave it at the side bar unless you can find a better place").
+- [x] Robert: the contents page designer's "invisible line". Root cause: snap_move drew the line tagged "ov" and
+      _motion then called draw_overlay, which deletes "ov" - every line was wiped the moment it was drawn. The lines
+      are drawn last now, with their names (Centre, Margin, Page edge, Lined up with another item); every line the
+      box touches is shown; resized edges and the ends of a line snap too; boxes snap to each other.
+- [x] Robert: switching steps froze and flashed the old screen. Measured on GitHub's Windows machine (screen grabs
+      every 30-40 ms during 12 switches, 2.3.1 against 2.4.0, temporary branch probe-switch-240): 2.3.1 showed 3-50
+      blank or part-drawn frames per switch and up to 2.3 s before the final page. Causes: the old page was taken
+      away before the new one was laid out, the step's words, panels and chapter preview were brought up to date
+      after it was shown, Chapters & Contents filled a hidden 16 px wide copy of the chapter preview with a whole
+      chapter (Tk then worked out its lines for about a second), wrapped tick boxes measured their words again on
+      every resize, and Book Structure made its overview anew (about 80 controls) every time. Now: a step is made
+      ready - words, layout, side panels - before it is shown, on Windows behind a held paint of the pages' area
+      (WM_SETREDRAW, then one RedrawWindow), one step at a time; the hidden chapter preview stays empty and the
+      shown one has at most 3000 letters; tick boxes measure each word once; the overview is made again only when
+      it changed. 0-3 part-drawn frames per switch on Windows.
+- [x] Review of every feature (Robert: "fix everything ... without breaking things"), found and fixed: the Preview
+      window's note ran under its buttons (it wraps at its own width now); the Preview window gets Two pages side by
+      side (1 alone, then 2-3...; kept in ui.json), Ctrl + mouse wheel zoom and Escape; Book Structure had no
+      picture of the contents page its settings make (a Contents page preview under the overview, when there is
+      room); Selected chapter's text didn't fill its card; the sidebar cut the open step's name ("Chapters &
+      Conte...": two lines now); the smaller windows (Settings & storage, My fonts, Fonts & licences, About...)
+      close with Escape; Home lists the last four projects (was one); chapters can be dragged to a new place in
+      the Chapters & Contents list (as Move up / Move down, the contents follow); the new keys in Help → Keyboard
+      shortcuts. Older, 2.3.1: wrap_to_width's function could be called with no event (test_ui_layout failed on
+      2.3.1: "fit() missing 1 required positional argument").
+- [x] Tests: tests/test_qol_240.py (each change above); test_ui_sidebar updated for Home's overview sections and
+      "Recent projects". 51 new texts in the 10 languages (machine-drafted, need a native speaker's review).
+- [x] Version 2.4.0 (Robert, 2026-12-09: "2.4.0 and push to GitHub"): APP_VERSION "2.4.0", BUILD_DATE 2026-12-09,
+      version_info.txt 2.4.0.0, README "New in 2.4" and tag example, known issues, workflow release notes (V2.4).
