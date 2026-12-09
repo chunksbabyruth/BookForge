@@ -5323,16 +5323,27 @@ class App(tk.Tk):
         import tkinter.font as tkfont
         state = {}
 
+        def width_of(font, text):
+            """(2.4.0) The width of a word, measured once (measuring every growing line again on each resize took
+            about a quarter of a second when Page Design was opened)."""
+            cache = state.setdefault("widths", {})
+            if text not in cache:
+                cache[text] = font.measure(text)
+            return cache[text]
+
         def lines(font, text, room):
-            out, cur = [], ""
+            out, cur, cur_w = [], "", 0
+            space = width_of(font, " ")
             for word in text.split(" "):
-                trial = (cur + " " + word) if cur else word
-                if font.measure(trial) <= room or not cur:
-                    cur = trial
+                ww = width_of(font, word)
+                trial_w = cur_w + space + ww if cur else ww
+                # (a word's width added to the line's: 2 px kept free for the letters' fitting between words)
+                if trial_w + (2 if cur else 0) <= room or not cur:
+                    cur, cur_w = ((cur + " " + word) if cur else word), trial_w
                 else:
                     out.append(cur)
-                    cur = word
-                while len(cur) > 1 and font.measure(cur) > room:      # (a word longer than the room: Chinese...)
+                    cur, cur_w = word, ww
+                while len(cur) > 1 and cur_w > room:                   # (a word longer than the room: Chinese...)
                     lo, hi = 1, len(cur) - 1                           # (the most letters that fit)
                     while lo < hi:
                         mid = (lo + hi + 1) // 2
@@ -5342,6 +5353,7 @@ class App(tk.Tk):
                             hi = mid - 1
                     out.append(cur[:lo])
                     cur = cur[lo:]
+                    cur_w = font.measure(cur)
             out.append(cur)
             return "\n".join(out)
 
@@ -5377,8 +5389,10 @@ class App(tk.Tk):
                     state.update(words=shown, shown=shown)
                     state.pop("room", None)
                     state.pop("need", None)
+                    state.pop("widths", None)
                 words = state["words"]
                 if "font" not in state:
+                    state.pop("widths", None)
                     st = ttk.Style(btn)
                     state["font"] = tkfont.Font(root=btn, font=st.lookup(str(btn.cget("style")) or btn.winfo_class(),
                                                                         "font") or "TkDefaultFont")
@@ -6315,6 +6329,7 @@ class App(tk.Tk):
         self._side_rail(bool(self._ui_prefs().get("sidebar_rail")), save=False)
         holder = tk.Frame(ws, background=C["bg.app"])
         holder.pack(side="left", fill="both", expand=True)
+        self._pages_holder = holder
         holder.rowconfigure(0, weight=1)
         holder.columnconfigure(0, weight=1)
         self.pages = []
@@ -6685,13 +6700,25 @@ class App(tk.Tk):
     def _show_page(self, page):
         """Show one step's page (or Home). The others are taken out of the layout - they keep everything and come
         back as they were - so Tab and Shift+Tab only reach controls you can see (2.0.0 stacked them, and Tab
-        could land on another step's hidden fields)."""
-        for p in list(self.pages) + [self.__dict__.get("home")]:
-            if p is not None and p is not page and p.winfo_manager():
+        could land on another step's hidden fields).
+        (2.4.0) The page coming in is laid out first, behind the one in view, and only then brought to the front;
+        the old one is taken away after that. Before, the old page went first and the new one was laid out and
+        painted bit by bit in its place, so for a moment the window showed parts of both (the old screen "over" the
+        new one). On Windows nothing in the pages' area is painted until the new page is complete."""
+        others = [p for p in list(self.pages) + [self.__dict__.get("home")]
+                  if p is not None and p is not page and p.winfo_manager()]
+        with shell.paint_held(self.__dict__.get("_pages_holder")):
+            if not page.winfo_manager():
+                page.grid()
+                if others:
+                    page.lower(others[0])
+                try:
+                    self.update_idletasks()
+                except tk.TclError:
+                    pass
+            page.tkraise()
+            for p in others:
                 p.grid_remove()
-        if not page.winfo_manager():
-            page.grid()
-        page.tkraise()
         page._bf_warm = True
         shell.refit_wrapped_soon(page)       # (2.3.1: tick boxes laid out while the step was hidden wrap again)
 
@@ -8348,6 +8375,8 @@ class App(tk.Tk):
                 (self.chap_preview_main.grid_remove if shown else self.chap_preview_main.grid)()
             except tk.TclError:
                 pass
+            if "ctree" in self.__dict__:
+                self.after_idle(self.show_preview)      # (2.4.0: the copy now in view is filled, the other emptied)
         self._page.side_listeners.append(side_shown)
         side_shown(self._page._side_shown)
         self.panel("chap", self._refresh_chap_pill)
@@ -13074,16 +13103,32 @@ class App(tk.Tk):
         except (tk.TclError, IndexError, ValueError, AttributeError):
             pass
 
+    CHAP_START_CHARS = 3000         # (2.4.0) "how it starts": the panel shows about a tenth of this
+
     def show_preview(self):
         sel = self._sel()
-        for head, txt in self.__dict__.get("previews") or [(None, self.preview)]:
-            self._show_chapter_start(sel, head, txt)
+        previews = self.__dict__.get("previews") or [(None, self.preview)]
+        for n, (head, txt) in enumerate(previews):
+            # (2.4.0) the copy that is hidden (the side column's, or the one at the end of the page) is left empty:
+            # filled while hidden, Tk worked out the lines of a whole chapter in a box a few pixels wide - about a
+            # second of work every time Chapters & Contents was opened or a chapter chosen
+            hidden = False
+            if len(previews) > 1:
+                try:
+                    page = self.pages[th.tab_index("chap")]
+                    hidden = (not page._side_shown) if n == 0 else page._side_shown
+                except (AttributeError, IndexError, tk.TclError):
+                    hidden = False
+            self._show_chapter_start(sel, head, txt, empty=hidden)
 
-    def _show_chapter_start(self, sel, head, txt):
+    def _show_chapter_start(self, sel, head, txt, empty=False):
         """How the selected chapter starts: the heading found in the text and its first paragraphs (with a line
         above: its number, whether it is printed and where it starts)."""
         txt.configure(state="normal")
         txt.delete("1.0", "end")
+        if empty:
+            txt.configure(state="disabled")
+            sel = []
         line = T("Choose a chapter in the list to see how it starts.")
         if self.book and len(sel) > 1:
             line = T("{0} chapters chosen: Skip / include works on all of them.").format(len(sel))
@@ -13102,20 +13147,29 @@ class App(tk.Tk):
             found = (ch.label + " / " if ch.label else "") + ch.title
             txt.insert("end", T("Heading found in your text:") + f"\n\u201c{found}\u201d\n\n", "found")
             shown = 0
+            room = self.CHAP_START_CHARS
             for b in ch.blocks:
-                if shown >= 12:
+                if shown >= 12 or room <= 0:
                     txt.insert("end", "...")
                     break
+                tag = ()
                 if b.kind == "anote":
-                    txt.insert("end", f"[{b.label or T('Note')}] {plain(b.text)}\n\n", "note")
+                    piece, tag = f"[{b.label or T('Note')}] {plain(b.text)}", ("note",)
                 elif b.kind == "scene":
-                    txt.insert("end", "* * *\n\n")
+                    piece = "* * *"
                 elif b.kind == "verse":
-                    txt.insert("end", "\n".join(plain(l) for l in b.lines) + "\n\n")
+                    piece = "\n".join(plain(l) for l in b.lines)
                 elif b.kind == "image":
-                    txt.insert("end", T("[picture]") + "\n\n")
+                    piece = T("[picture]")
                 else:
-                    txt.insert("end", plain(b.text) + "\n\n")
+                    piece = plain(b.text)
+                if len(piece) > room:               # (2.4.0) a very long paragraph: its start, then "…"
+                    cut = piece[:room]
+                    piece = (cut[:cut.rfind(" ")] if " " in cut[room // 2:] else cut).rstrip() + " \u2026"
+                    room = 0
+                else:
+                    room -= len(piece)
+                txt.insert("end", piece + "\n\n", *tag)
                 shown += 1
         txt.configure(state="disabled")
         if head is not None:

@@ -9,8 +9,10 @@
 Only interface drawing lives here: every control still sets the same setting (App.var) as before, and every text goes
 through bf_i18n.T. Colours, sizes and fonts come from the design tokens (bf_ui_tokens, via bf_theme).
 """
+import contextlib
 import math
 import re
+import sys
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk
@@ -1684,6 +1686,36 @@ def flow(frame, widgets, gap=0, row_gap=0, before=None):
     frame.bind("<Configure>", lay, add="+")
     lay()
     return lay
+
+
+HOLD_PAINT = True        # (2.4.0) Windows: hold the painting of the pages' area while a step is switched
+
+
+@contextlib.contextmanager
+def paint_held(widget):
+    """(2.4.0, Windows only) Nothing in widget's area is painted while the block runs; it is painted once, whole,
+    at the end - so switching steps never shows half of the new page over the old one. Elsewhere: nothing.
+    (WM_SETREDRAW on the widget's window, switched back on in every case.)"""
+    hwnd = None
+    if HOLD_PAINT and sys.platform == "win32" and widget is not None:
+        try:
+            import ctypes
+            hwnd = int(widget.winfo_id())
+            ctypes.windll.user32.SendMessageW(hwnd, 0x000B, 0, 0)          # WM_SETREDRAW, off
+        except Exception:
+            hwnd = None
+    try:
+        yield
+    finally:
+        if hwnd:
+            try:
+                import ctypes
+                user32 = ctypes.windll.user32
+                user32.SendMessageW(hwnd, 0x000B, 1, 0)                     # WM_SETREDRAW, on
+                # RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME: the whole area painted again, once
+                user32.RedrawWindow(hwnd, None, None, 0x0001 | 0x0004 | 0x0080 | 0x0400)
+            except Exception:
+                pass
 
 
 def refit_wrapped_soon(root):
