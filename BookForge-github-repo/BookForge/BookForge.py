@@ -6800,6 +6800,7 @@ class App(tk.Tk):
                 self._side_refresh()
                 self._footer_mode()
                 self._settle()
+            self._settle(0.3)
         finally:
             self._switching = False
 
@@ -6888,6 +6889,7 @@ class App(tk.Tk):
         try:
             with shell.paint_held(self.__dict__.get("_pages_holder")):
                 self._show_tab_now(i)
+            self._settle(0.3)                   # (and painted now, all of it, before anything else happens)
         finally:
             self._switching = False
 
