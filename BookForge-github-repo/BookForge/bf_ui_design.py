@@ -68,6 +68,7 @@ class PageDesigner:
         self._edit_key = None
         self._render_job = None
         self._drag = None
+        self._guides = []             # (2.4.0) the snap lines shown while a box is dragged: (axis, where, name)
         self.photo = None
         self.fonts = self._fonts()
         if fresh:
@@ -206,20 +207,24 @@ class PageDesigner:
 
         body = tk.Frame(self.win, background=C["bg.surface"])
         body.pack(fill="both", expand=True, padx=int(16 * s))
-        body.columnconfigure(1, weight=1)
+        # (2.4.0) the page's column gets the room a bigger window gives (the settings column keeps its width), and
+        # the page grows with it - it used to keep the size it opened at
+        body.columnconfigure(0, weight=1)
         body.rowconfigure(0, weight=1)
         left = tk.Frame(body, background=C["bg.surface"])
-        left.grid(row=0, column=0, sticky="nw")
+        left.grid(row=0, column=0, sticky="nsew")
         sh = self.app.winfo_screenheight()
         room = max(int(320 * s), min(int(760 * s), sh - int(390 * s)))
         room = min(room, self.__dict__.get("_room") or room)    # (2.3.1: made smaller to fit the screen, below)
         self.k = room / self.H                              # pixels per point on the canvas
         self.pad = int(14 * s)
+        self.ox = self.oy = self.pad                        # (2.4.0) where the page's corner is on the canvas
         self.pw_px, self.ph_px = int(round(self.W * self.k)), int(round(self.H * self.k))
         self.cv = tk.Canvas(left, width=self.pw_px + 2 * self.pad, height=self.ph_px + 2 * self.pad,
                             background=C["bg.app"], highlightthickness=1, highlightbackground=C["border.card"],
                             takefocus=1, cursor="arrow")
-        self.cv.pack()
+        self.cv.pack(fill="both", expand=True)
+        self.cv.bind("<Configure>", self._canvas_resized, add="+")
         self.shadow = self.cv.create_rectangle(self.pad + 3, self.pad + 3, self.pad + self.pw_px + 3,
                                                self.pad + self.ph_px + 3, fill="#000000", outline="", stipple="gray25")
         self.img_item = self.cv.create_image(self.pad, self.pad, anchor="nw")
@@ -292,9 +297,11 @@ class PageDesigner:
             self._room = room
             self.k = room / self.H
             self.pw_px, self.ph_px = int(round(self.W * self.k)), int(round(self.H * self.k))
+            self.ox = self.oy = self.pad
             self.cv.configure(width=self.pw_px + 2 * self.pad, height=self.ph_px + 2 * self.pad)
             self.cv.coords(self.shadow, self.pad + 3, self.pad + 3, self.pad + self.pw_px + 3,
                            self.pad + self.ph_px + 3)
+            self.cv.coords(self.img_item, self.pad, self.pad)
             self.props.canvas.configure(height=self.ph_px + 2 * self.pad)
             self.render()
             for _i in range(3):
@@ -345,6 +352,28 @@ class PageDesigner:
             self.render()
 
     # ------------------------------------------------------------ the page picture
+    def _canvas_resized(self, e):
+        """(2.4.0) The page fills the room its canvas has: drag the window bigger (or maximise it) and the page is
+        drawn bigger, centred; smaller, and it gets smaller. Only the picture's scale changes - the design is kept
+        in fractions of the page, so nothing in it moves."""
+        cw, ch = e.width, e.height
+        if cw < 60 or ch < 60:
+            return
+        k = min((cw - 2 * self.pad) / self.W, (ch - 2 * self.pad) / self.H)
+        k = max(k, 120 / self.H)
+        pw, ph = int(round(self.W * k)), int(round(self.H * k))
+        ox, oy = max(self.pad, (cw - pw) // 2), self.pad
+        if (pw, ph, ox, oy) == (self.pw_px, self.ph_px, self.ox, self.oy):
+            return
+        self.k, self.pw_px, self.ph_px, self.ox, self.oy = k, pw, ph, ox, oy
+        try:
+            self.cv.coords(self.shadow, ox + 3, oy + 3, ox + pw + 3, oy + ph + 3)
+            self.cv.coords(self.img_item, ox, oy)
+            self.draw_overlay()
+        except tk.TclError:
+            return
+        self.render_soon(60)
+
     def render_soon(self, delay=120):
         if self._render_job:
             try:
@@ -437,10 +466,10 @@ class PageDesigner:
 
     # ------------------------------------------------------------ the boxes over the page
     def to_px(self, fx, fy):
-        return self.pad + fx * self.pw_px, self.pad + fy * self.ph_px
+        return self.ox + fx * self.pw_px, self.oy + fy * self.ph_px
 
     def to_frac(self, px, py):
-        return (px - self.pad) / max(1, self.pw_px), (py - self.pad) / max(1, self.ph_px)
+        return (px - self.ox) / max(1, self.pw_px), (py - self.oy) / max(1, self.ph_px)
 
     def shown_items(self):
         return [it for it in self.design["items"] if not (self.page_i and it.get("first_only"))]
@@ -463,6 +492,7 @@ class PageDesigner:
                                     tags="ov")
         it = self.item()
         if it is None or (self.page_i and it.get("first_only")):
+            self._draw_guides()
             return
         acc = C["accent.primary"]
         a, b, c, d = self.item_px(it)
@@ -471,12 +501,55 @@ class PageDesigner:
             cv.create_line(a, b, c, d, fill=acc, width=2, tags="ov")
             for hx, hy in ((a, b), (c, d)):
                 cv.create_rectangle(hx - hs, hy - hs, hx + hs, hy + hs, fill="#FFFFFF", outline=acc, tags="ov")
+            self._draw_guides()
             return
         l, t, r, btm = min(a, c), min(b, d), max(a, c), max(b, d)
         cv.create_rectangle(l, t, r, btm, outline="#FFFFFF", width=3, tags="ov")
         cv.create_rectangle(l, t, r, btm, outline=acc, width=2, tags="ov")
         for name, (hx, hy) in self.handle_points(l, t, r, btm).items():
             cv.create_rectangle(hx - hs, hy - hs, hx + hs, hy + hs, fill="#FFFFFF", outline=acc, tags="ov")
+        self._draw_guides()
+
+    GUIDE_INK = "#E0337A"       # (2.4.0) the snap lines: one bright colour that shows on white, cream and dark pages
+
+    def _draw_guides(self):
+        """(2.4.0) The lines a box snaps to while it is dragged, drawn over everything: a line across the whole page
+        (and a little past it) with its name at the end - Centre, Margin, Page edge or Lined up with another item.
+        Before 2.4.0 the line was drawn and then wiped at once by the redraw of the selection, so it never showed."""
+        cv = self.cv
+        cv.delete("guide")
+        if not self._guides:
+            return
+        ink, s = self.GUIDE_INK, self.s
+        width = max(1, int(round(1.5 * s)))
+        over = int(8 * s)
+        done = set()
+        for axis, where, name in self._guides:
+            if (axis, round(where, 4)) in done:
+                continue
+            done.add((axis, round(where, 4)))
+            if axis == "x":
+                px, _ = self.to_px(where, 0)
+                cv.create_line(px, self.oy - over, px, self.oy + self.ph_px + over, fill=ink, width=width,
+                               dash=(6, 3), tags=("guide", "ov"))
+                lx, ly, anchor = px + int(4 * s), self.oy + int(3 * s), "nw"
+                if px > self.ox + self.pw_px * 0.7:
+                    lx, anchor = px - int(4 * s), "ne"
+            else:
+                _, py = self.to_px(0, where)
+                cv.create_line(self.ox - over, py, self.ox + self.pw_px + over, py, fill=ink, width=width,
+                               dash=(6, 3), tags=("guide", "ov"))
+                lx, ly, anchor = self.ox + int(4 * s), py - int(3 * s), "sw"
+                if py < self.oy + self.ph_px * 0.15:
+                    ly, anchor = py + int(3 * s), "nw"
+            t = cv.create_text(lx, ly, text=T(name), anchor=anchor, fill="#FFFFFF", font=shell.ui(9, True),
+                               tags=("guide", "ov"))
+            bx = cv.bbox(t)
+            if bx:
+                pad = int(3 * s)
+                r = cv.create_rectangle(bx[0] - pad, bx[1] - 1, bx[2] + pad, bx[3] + 1, fill=ink, outline="",
+                                        tags=("guide", "ov"))
+                cv.tag_lower(r, t)
 
     @staticmethod
     def handle_points(l, t, r, b):
@@ -548,13 +621,16 @@ class PageDesigner:
         dr["moved"] = True
         x, y, w, h = dr["geom"]
         hd = dr["handle"]
+        self._guides = []
         if hd is None:
             x, y = x + dx, y + dy
             x, y = self.snap_move(it, x, y, w, h)
         elif hd == "start":
             x, y, w, h = x + dx, y + dy, w - dx, h - dy
+            x, y, w, h = self.snap_edges(it, x, y, w, h, left=True, top=True)
         elif hd == "end":
             w, h = w + dx, h + dy
+            x, y, w, h = self.snap_edges(it, x, y, w, h, right=True, bottom=True)
         else:
             if "w" in hd:
                 x, w = x + dx, w - dx
@@ -564,6 +640,9 @@ class PageDesigner:
                 y, h = y + dy, h - dy
             if "s" in hd:
                 h = h + dy
+            # (2.4.0) a resized edge snaps to the same lines as a moved box
+            x, y, w, h = self.snap_edges(it, x, y, w, h, left="w" in hd, right="e" in hd, top="n" in hd,
+                                         bottom="s" in hd)
             mn = 4 / max(1, self.pw_px)
             if w < mn:
                 if "w" in hd:
@@ -580,6 +659,7 @@ class PageDesigner:
     def _release(self, _e):
         dr = self._drag
         self._drag = None
+        self._guides = []
         self.cv.delete("guide")
         if dr and dr["moved"]:
             self.undo_stack.append(dr["before"])
@@ -588,36 +668,80 @@ class PageDesigner:
             self._edit_key = None
             self.render()
 
-    def snap_move(self, it, x, y, w, h):
-        """Moving: the box's edges and middle snap to the page's middle, edges and margins (a line shows which)."""
-        self.cv.delete("guide")
+    def snap_targets(self, it):
+        """The lines a box snaps to (fractions of the page): the page's edges, margins and middle first, then
+        (2.4.0) the edges and middles of the other items on the page, so boxes line up with each other."""
         mi, mo, mt, mb = self.margins
-        gx = [0.0, mi / self.W, 0.5, 1 - mo / self.W, 1.0]
-        gy = [0.0, mt / self.H, 0.5, 1 - mb / self.H, 1.0]
-        tol_x, tol_y = 6 / max(1, self.pw_px), 6 / max(1, self.ph_px)
+        gx = [(0.0, N_("Page edge")), (mi / self.W, N_("Margin")), (0.5, N_("Centre")), (1 - mo / self.W, N_("Margin")),
+              (1.0, N_("Page edge"))]
+        gy = [(0.0, N_("Page edge")), (mt / self.H, N_("Margin")), (0.5, N_("Centre")), (1 - mb / self.H, N_("Margin")),
+              (1.0, N_("Page edge"))]
+        for o in self.shown_items():
+            if o is it or o.get("id") == it.get("id"):
+                continue
+            ox, oy, ow, oh = (bd.num(o.get(k), -2, 3, 0) for k in ("x", "y", "w", "h"))
+            gx += [(v, N_("Lined up with another item")) for v in (ox, ox + ow / 2, ox + ow)]
+            gy += [(v, N_("Lined up with another item")) for v in (oy, oy + oh / 2, oy + oh)]
+        return gx, gy
+
+    @staticmethod
+    def _nearest(points, targets, tol):
+        """(distance to move, target, name) for the point closest to a target within tol (the page's own lines
+        win a tie: they come first), or None."""
         best = None
-        for off in (0.0, w / 2, w):
-            for g in gx:
-                d = g - (x + off)
-                if abs(d) <= tol_x and (best is None or abs(d) < abs(best[0])):
-                    best = (d, g)
+        for p in points:
+            for g, name in targets:
+                d = g - p
+                if abs(d) <= tol and (best is None or abs(d) < abs(best[0]) - 1e-9):
+                    best = (d, g, name)
+        return best
+
+    def _lined_up(self, axis, points, targets, px):
+        """Every line the box now touches gets shown (its middle on the Centre and its top on a Margin: both)."""
+        for g, name in targets:
+            if any(abs(g - p) * px < 0.6 for p in points):
+                self._guides.append((axis, g, name))
+
+    def snap_move(self, it, x, y, w, h):
+        """Moving: the box's edges and middle snap to the page's middle, edges and margins and to the other items
+        (a line shows which, with its name)."""
+        gx, gy = self.snap_targets(it)
+        tol_x, tol_y = 6 / max(1, self.pw_px), 6 / max(1, self.ph_px)
+        best = self._nearest((x, x + w / 2, x + w), gx, tol_x)
         if best:
             x += best[0]
-            px, _ = self.to_px(best[1], 0)
-            self.cv.create_line(px, self.pad, px, self.pad + self.ph_px, fill=th.C["accent.primary"], dash=(4, 2),
-                                tags=("guide", "ov"))
-        best = None
-        for off in (0.0, h / 2, h):
-            for g in gy:
-                d = g - (y + off)
-                if abs(d) <= tol_y and (best is None or abs(d) < abs(best[0])):
-                    best = (d, g)
+            self._lined_up("x", (x, x + w / 2, x + w), gx, self.pw_px)
+        best = self._nearest((y, y + h / 2, y + h), gy, tol_y)
         if best:
             y += best[0]
-            _, py = self.to_px(0, best[1])
-            self.cv.create_line(self.pad, py, self.pad + self.pw_px, py, fill=th.C["accent.primary"], dash=(4, 2),
-                                tags=("guide", "ov"))
+            self._lined_up("y", (y, y + h / 2, y + h), gy, self.ph_px)
         return x, y
+
+    def snap_edges(self, it, x, y, w, h, left=False, right=False, top=False, bottom=False):
+        """(2.4.0) Resizing (or moving one end of a line): the edges being dragged snap to the same lines."""
+        gx, gy = self.snap_targets(it)
+        tol_x, tol_y = 6 / max(1, self.pw_px), 6 / max(1, self.ph_px)
+        if left:
+            best = self._nearest((x,), gx, tol_x)
+            if best:
+                x, w = x + best[0], w - best[0]
+                self._guides.append(("x", best[1], best[2]))
+        elif right:
+            best = self._nearest((x + w,), gx, tol_x)
+            if best:
+                w += best[0]
+                self._guides.append(("x", best[1], best[2]))
+        if top:
+            best = self._nearest((y,), gy, tol_y)
+            if best:
+                y, h = y + best[0], h - best[0]
+                self._guides.append(("y", best[1], best[2]))
+        elif bottom:
+            best = self._nearest((y + h,), gy, tol_y)
+            if best:
+                h += best[0]
+                self._guides.append(("y", best[1], best[2]))
+        return x, y, w, h
 
     def _double(self, e):
         ident, _h = self.hit(e.x, e.y)
