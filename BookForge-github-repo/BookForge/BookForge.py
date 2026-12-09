@@ -8467,6 +8467,11 @@ class App(tk.Tk):
         for key, d in (("<Alt-Up>", -1), ("<Alt-Down>", 1), ("<Control-Up>", -1), ("<Control-Down>", 1)):
             self.ctree.bind(key, lambda e, d=d: (self.move_ch(d), "break")[1])
         self.ctree.bind("<FocusIn>", lambda e: self._ensure_chapter_focus())
+        # (2.4.0) drag a chapter up or down the list to move it (as Move up / Move down, one place at a time)
+        self.ctree.bind("<Button-1>", self._chdrag_start, add="+")
+        self.ctree.bind("<B1-Motion>", self._chdrag_move)
+        self.ctree.bind("<ButtonRelease-1>", self._chdrag_end, add="+")
+        self.ctree.tag_configure("droptarget", background=th.C["bg.selected"])
         bot = ttk.Frame(lst, style=self.S("Card.TFrame"))
         bot.grid(row=4, column=0, sticky="we", pady=(10, 0))
         for n, (txt, fn, ic) in enumerate((("Rename", self.rename_ch, "edit"), ("Skip / include", self.toggle_ch, "x"),
@@ -13433,6 +13438,79 @@ class App(tk.Tk):
             self.ctree.selection_set(str(j))
             self._changed()
             self.ctree.see(str(j))
+
+    # ---- (2.4.0) dragging a chapter to another place in the list
+    def _chdrag_start(self, e):
+        self._chdrag = None
+        tv = self.ctree
+        if not self.book or tv.identify_region(e.x, e.y) != "cell" or tv.identify_column(e.x) == "#1" \
+                or e.state & 0x0005:                     # (Shift / Ctrl + click: choosing several, as before)
+            return
+        row = tv.identify_row(e.y)
+        if row:
+            self._chdrag = {"row": row, "y": e.y, "on": False, "to": None}
+
+    def _chdrag_target(self, e):
+        tv = self.ctree
+        row = tv.identify_row(e.y)
+        if not row:
+            kids = tv.get_children()
+            if not kids:
+                return None
+            row = kids[0] if e.y < 10 else kids[-1]
+        return row
+
+    def _chdrag_move(self, e):
+        dr = self.__dict__.get("_chdrag")
+        if not dr:
+            return None
+        tv = self.ctree
+        if not dr["on"]:
+            if abs(e.y - dr["y"]) < 8 or len(self._sel()) != 1:
+                return "break" if dr["on"] else None
+            dr["on"] = True
+            tv.configure(cursor="sb_v_double_arrow")
+        to = self._chdrag_target(e)
+        if to != dr["to"]:
+            if dr["to"] and tv.exists(dr["to"]):
+                tv.item(dr["to"], tags=tuple(t for t in tv.item(dr["to"], "tags") if t != "droptarget"))
+            if to and to != dr["row"]:
+                tv.item(to, tags=tuple(tv.item(to, "tags")) + ("droptarget",))
+            dr["to"] = to
+        # (near the top or the bottom of the list it scrolls)
+        h = tv.winfo_height()
+        if e.y < 24:
+            tv.yview_scroll(-1, "units")
+        elif e.y > h - 12:
+            tv.yview_scroll(1, "units")
+        return "break"
+
+    def _chdrag_end(self, e):
+        dr = self.__dict__.get("_chdrag")
+        self._chdrag = None
+        if not dr or not dr["on"]:
+            return None
+        tv = self.ctree
+        try:
+            tv.configure(cursor="")
+            if dr["to"] and tv.exists(dr["to"]):
+                tv.item(dr["to"], tags=tuple(t for t in tv.item(dr["to"], "tags") if t != "droptarget"))
+        except tk.TclError:
+            pass
+        try:
+            i, j = int(dr["row"]), int(dr["to"]) if dr["to"] is not None else None
+        except (TypeError, ValueError):
+            return "break"
+        if j is None or i == j or not self.book or not (0 <= j < len(self.book.chapters)):
+            return "break"
+        step = 1 if j > i else -1
+        for k in range(i, j, step):
+            self.swap_chapters(k, k + step)
+        self.ctree.selection_set(str(j))
+        self._changed()
+        self.ctree.see(str(j))
+        self._say(T("Chapter moved. “Undo all changes” puts the chapters back as they were found."))
+        return "break"
 
     def swap_chapters(self, i, j):
         """Chapters i and j change places (Move up / Move down on the Chapters step or in Specific Text Edit).
