@@ -370,6 +370,8 @@ if have_display:
         same row, or - in the redesigned cards, where the label is above its box - on the row under it."""
         out = []
         for lw in texts.get(label, []):
+            if str(lw).startswith(str(getattr(app, "home_ov", "") or "-")):
+                continue                    # (2.4.0: Home's overview names the book's size too - no control there)
             gi = lw.grid_info()
             r, c = int(gi["row"]), int(gi["column"])
             for w in lw.master.grid_slaves(row=r, column=1) + lw.master.grid_slaves(row=r + 1, column=c):
