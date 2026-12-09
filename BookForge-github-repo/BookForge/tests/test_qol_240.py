@@ -345,6 +345,11 @@ check(BF.T("You were on step {0} of 7: {1}.").format(lay + 1, BF.T(th.TABS[lay][
 labels = [str(w.cget("text")) for w in app.home_steps.winfo_children() if isinstance(w, BF.ttk.Label)]
 check(all(BF.T(t[1]) in labels for t in th.TABS), "The seven steps lists every step")
 check(BF.T("Read from {0}.").format("book.txt") in labels, "... with real lines (Import Book: read from book.txt)")
+btns = [app.home_cont_btn] + [w for w in app.home_cont_btn.master.winfo_children() if w is not app.home_cont_btn]
+boxes = [(w.winfo_x(), w.winfo_y(), w.winfo_x() + w.winfo_width(), w.winfo_y() + w.winfo_height()) for w in btns]
+overlap = any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for i, a in enumerate(boxes)
+              for b in boxes[i + 1:])
+check(not overlap, f"the Continue button and the tools beside it don't overlap ({boxes})")
 check(str(app.next_btn.cget("text")) == BF.T("Continue"), "the footer says Continue (not New project)")
 app.go_next()
 pump(app, 0.5)

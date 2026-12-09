@@ -11141,8 +11141,8 @@ class App(tk.Tk):
                             compound="left", image=shell.icon("save", int(14 * s), C["text.muted"])),
                  ttk.Button(bar, text="Generate printing files", style="Tool.TButton", command=self.build,
                             compound="left", image=shell.icon("printer", int(14 * s), C["text.muted"]))]
-        shell.flow(bar, [self.home_cont_btn] + tools, gap=int(8 * s), row_gap=int(8 * s),
-                   before={tools[0]: int(10 * s)})
+        self.home_cont_flow = shell.flow(bar, [self.home_cont_btn] + tools, gap=int(8 * s), row_gap=int(8 * s),
+                                         before={tools[0]: int(10 * s)})
         self.home_book = self.group(ov, "Your book", icon="book", row=1, column=0, padx=(0, 14), cols=1)
         self.home_steps = self.group(ov, "The seven steps", icon="list", row=1, column=1, cols=1)
         ov.grid_remove()
@@ -11238,6 +11238,7 @@ class App(tk.Tk):
                 self.home_cont_line.configure(text=T("Next: step {0} of 7, {1}.").format(i + 1, name))
             self.home_cont_hint.configure(text=self._step_line(th.TABS[i][0], st))
             self.home_cont_btn.configure(text=T("Continue: {0}").format(name))
+            self.after_idle(self.home_cont_flow)    # (the button's new words: the row laid out again)
             # the book at a glance
             g = self.home_book
             for w in g.winfo_children():
