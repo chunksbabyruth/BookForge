@@ -6355,6 +6355,10 @@ class App(tk.Tk):
         self.bind_all("<Control-Tab>", lambda e: self.shelf.select((self.shelf.current + 1) % len(th.TABS)))
         self._foot.lift()          # (Tab order: top bar, steps, sidebar, the step's page, then the footer's buttons)
         self.show_tab(0)
+        # (2.4.0) BookForge opens at Home (a window drawn again for light / dark or a language goes back to the step
+        # that was open: _rebuild selects it after this)
+        self._last_step = None
+        self.show_home()
         self._refresh_header()
 
     # ---- the sidebar (UI Phase 11): Home, the open step, and that step's sections (navigation only - every setting
@@ -6486,7 +6490,9 @@ class App(tk.Tk):
             except tk.TclError:
                 return False
         if where == "home":
-            return [x for x in self.__dict__.get("home_secs", ()) if shown(x[3])]
+            ov = shown(self.__dict__.get("home_ov")) if self.__dict__.get("home_ov") is not None else False
+            return [x for x in self.__dict__.get("home_secs", ()) if shown(x[3]) and
+                    (ov or x[0] not in ("s:h_continue", "s:h_book", "s:h_steps"))]
         if where == "edit":
             ed = self.__dict__.get("editor")
             book = self.book
@@ -6669,6 +6675,7 @@ class App(tk.Tk):
             return
         self._home_shown = True
         self._refresh_home()
+        self._home_sig = self._home_sig_now()
         self._show_page(self.home)
         self.shelf.home = True
         self.shelf.draw()
@@ -6741,6 +6748,7 @@ class App(tk.Tk):
                 self.shelf.draw()
                 return
         self.cur_page = i
+        self._last_step = i                       # (2.4.0: Home's Continue comes back here)
         self._home_shown = False
         self._last_switch = time.monotonic()      # (2.2.0: the steps are made ready only while nobody is switching)
         if self.shelf.current != i or self.shelf.home:
@@ -6772,7 +6780,10 @@ class App(tk.Tk):
         home = self._home_shown
         last = not home and self.cur_page == len(th.TABS) - 1
         self.back_btn.configure(text=T("Recent projects") if home else T("Back"))
-        self.next_btn.configure(text=T("New project") if home else T("Continue"))
+        # (2.4.0) on Home with a book open, the footer's main button goes back to your step (it said New project,
+        # which started a new book)
+        self.next_btn.configure(text=(T("Continue") if self.book is not None else T("New project")) if home
+                                else T("Continue"))
         if last:
             self.next_btn.pack_forget()
             if not self.build_btn.winfo_ismapped():
@@ -6791,7 +6802,9 @@ class App(tk.Tk):
             self.shelf.select(self.cur_page - 1)
 
     def go_next(self):
-        if self._home_shown:
+        if self._home_shown and self.book is not None:
+            self.continue_work()
+        elif self._home_shown:
             self.new_book()
             if not self.busy:
                 self.shelf.select(0)
@@ -6923,11 +6936,37 @@ class App(tk.Tk):
             pass
         return done
 
+    HOME_KEYS = ("title", "author", "page_size", "font_family", "body_size", "imp_layout", "fmt_impose", "title_page",
+                 "toc", "the_end", "source_path", "source_mode")
+
+    def _home_follow(self):
+        """(2.4.0) Home's overview follows the book while it is shown (a project opened, a book read, a preview made,
+        a save): checked with the top bar's card, about once a second, and redrawn only when something changed."""
+        if not self.__dict__.get("_home_shown") or self.__dict__.get("home_ov") is None:
+            return
+        sig = self._home_sig_now()
+        if sig is not None and sig != self.__dict__.get("_home_sig"):
+            self._home_sig = sig
+            self._refresh_home()
+            self._side_refresh()
+            self._footer_mode()
+
+    def _home_sig_now(self):
+        try:
+            return (id(self.book) if self.book is not None else None, self.__dict__.get("book_rev", 0),
+                    tuple(str(self.var(k).get()) for k in self.HOME_KEYS), self.unsaved, self.edited,
+                    getattr(self, "project_path", None), getattr(self, "_last_pages", 0),
+                    tuple(sorted(self._steps_done())), self.__dict__.get("_built_state") is not None,
+                    bf_i18n.language())
+        except (tk.TclError, AttributeError):
+            return None
+
     def _refresh_header(self):
         try:
             self.shelf.set_done(self._steps_done())
         except (tk.TclError, AttributeError):
             pass
+        self._home_follow()
         try:
             title = self.var("title").get().strip() or (self.book.title if self.book is not None else "")
             size = self.var("page_size").get()
@@ -10807,11 +10846,17 @@ class App(tk.Tk):
         self.hero_art = tk.Canvas(hero.body, width=int(300 * s), height=int(180 * s), highlightthickness=0,
                                   background=C["bg.surface"])
         self.hero_art.grid(row=0, column=1, rowspan=3, sticky="e", padx=(int(20 * s), 0))
+        self.home_hero = hero
+        self.home_page = page
+        # (2.4.0) with a book open, Home is that book's overview (in the welcome's place): where you were, the
+        # book at a glance and the seven steps - nothing on it is estimated
+        self._home_overview(t)
         # Guided / Advanced
         modes = tk.Frame(t, background=C["bg.app"])
         modes.grid(row=1, column=0, columnspan=3, sticky="nsew", pady=(0, 14))
         modes.columnconfigure(0, weight=1, uniform="m")
         modes.columnconfigure(1, weight=1, uniform="m")
+        self.home_modes_head = ttk.Label(modes, text="Start another book", style="Section.Head.TLabel")
         for col, (mode, title, ic, colour, text, btn, primary) in enumerate((
                 ("guided", "Guided mode", "sparkle", C["accent.primary"],
                  "Make your book step by step, with the main settings of each step, clear explanations and live "
@@ -10820,7 +10865,7 @@ class App(tk.Tk):
                  "Full access to page design, typography, chapter structure, imposition, signature settings and "
                  "detailed printing tools.", "Start an advanced project", False))):
             pnl = shell.Panel(modes, "src.Card.TFrame", radius=13, pad=(22, 20))
-            pnl.grid(row=0, column=col, sticky="nsew", padx=(0, 14) if col == 0 else 0)
+            pnl.grid(row=1, column=col, sticky="nsew", padx=(0, 14) if col == 0 else 0)
             pnl.body.columnconfigure(0, weight=1)
             ttk.Label(pnl.body, text=title, image=shell.icon(ic, int(25 * s), colour), compound="left",
                       style="ModeTitle.TLabel").grid(row=0, column=0, sticky="w")
@@ -10848,14 +10893,202 @@ class App(tk.Tk):
                   ).grid(row=0, column=0, sticky="w")
         self.hint(g, 1, "Print PDFs · Imposed PDFs · Covers · EPUB, Word and web page", pady=(6, 0))
         cards = [w for w in t.winfo_children() if isinstance(w, shell.Card)]
-        by = {c.grid_info().get("column"): c for c in cards if c.winfo_manager() == "grid"}
-        self.home_secs = [("s:h_start", N_("Start a new book"), "sparkle", modes),       # (the sidebar's sections)
+        by = {c.grid_info().get("column"): c for c in cards if c.winfo_manager() == "grid"
+              and str(c.grid_info().get("row")) == "2"}
+        self.home_secs = [("s:h_continue", N_("Continue where you left off"), "arrow", self.home_cont.card),
+                          ("s:h_book", N_("Your book"), "book", self.home_book.card),
+                          ("s:h_steps", N_("The seven steps"), "list", self.home_steps.card),
+                          ("s:h_start", N_("Start a new book"), "sparkle", modes),       # (the sidebar's sections)
                           ("s:h_first", N_("Your first book"), "book", by.get(0)),
                           ("s:h_recent", N_("Recent project"), "folder", by.get(1)),
                           ("s:h_formats", N_("Supported formats"), "file", by.get(2))]
         self.home_secs = [x for x in self.home_secs if x[3] is not None]
         self.hero_art.bind("<Configure>", lambda e: self._draw_hero_book())
         return page
+
+    def _home_overview(self, t):
+        """(2.4.0) Home with a book open: Continue where you left off, Your book, The seven steps."""
+        C = th.C
+        s = shell.scaling(self)
+        ov = self.home_ov = tk.Frame(t, background=C["bg.app"])
+        ov.grid(row=0, column=0, columnspan=3, sticky="nsew")
+        ov.columnconfigure(0, weight=1, uniform="ov")
+        ov.columnconfigure(1, weight=1, uniform="ov")
+        g = self.home_cont = self.group(ov, "Continue where you left off", icon="arrow", row=0, column=0, columnspan=2,
+                                        cols=1)
+        g.columnconfigure(0, weight=1)
+        self.home_cont_line = ttk.Label(g, style="src.CardStrong.TLabel", justify="left")
+        self.home_cont_line.grid(row=0, column=0, sticky="we")
+        self.wrap_to_width(self.home_cont_line)
+        self.home_cont_hint = self.hint(g, 1, "", pady=(4, 0))
+        bar = ttk.Frame(g, style="src.Card.TFrame")
+        bar.grid(row=2, column=0, sticky="we", pady=(int(12 * s), 0))
+        self.home_cont_btn = ttk.Button(bar, style="CardPrimary.TButton", compound="left", command=self.continue_work,
+                                        image=shell.icon("arrow", int(15 * s), C["text.on_button"]))
+        tools = [ttk.Button(bar, text="Preview book", style="Tool.TButton", command=self.preview_book, compound="left",
+                            image=shell.icon("eye", int(14 * s), C["text.muted"])),
+                 ttk.Button(bar, text="Save project", style="Tool.TButton", command=self.save_project_dialog,
+                            compound="left", image=shell.icon("save", int(14 * s), C["text.muted"])),
+                 ttk.Button(bar, text="Generate printing files", style="Tool.TButton", command=self.build,
+                            compound="left", image=shell.icon("printer", int(14 * s), C["text.muted"]))]
+        shell.flow(bar, [self.home_cont_btn] + tools, gap=int(8 * s), row_gap=int(8 * s),
+                   before={tools[0]: int(10 * s)})
+        self.home_book = self.group(ov, "Your book", icon="book", row=1, column=0, padx=(0, 14), cols=1)
+        self.home_steps = self.group(ov, "The seven steps", icon="list", row=1, column=1, cols=1)
+        ov.grid_remove()
+
+    def continue_work(self):
+        """Home's Continue: back to the step you were on (it is as you left it, scrolled to the same place)."""
+        self.shelf.select(self._continue_step())
+
+    def _continue_step(self):
+        last = self.__dict__.get("_last_step")
+        if last is not None:
+            return last
+        if self.book is not None and th.tab_index("src") in self._steps_done():
+            return th.tab_index("info")             # (a book already read - from a project: its details next)
+        return 0
+
+    def _step_line(self, key, s):
+        """One line for a step on Home's overview: what it holds now, from the book and the settings."""
+        book = self.book
+        if key == "src":
+            if book is None:
+                return T("No book chosen yet.")
+            name = T("the text you pasted") if s.get("source_mode") == "paste" else \
+                os.path.basename(s.get("source_path") or "") or T("the text you pasted")
+            if th.tab_index("src") in self._steps_done():
+                return T("Read from {0}.").format(name)
+            return T("{0} has changed since it was read: open this step to read it again.").format(name)
+        if key == "info":
+            return self._walk_status_line("info", s)
+        if key == "front":
+            on = [T(n) for k, n in (("title_page", "Title page"), ("toc", "Contents page"), ("the_end", "THE END"))
+                  if s.get(k)]
+            return " · ".join(on) if on else T("No pages added before or after the chapters.")
+        if key == "chap":
+            if getattr(book, "fixed_pdf", ""):
+                return T("A PDF printed as it is: no chapters to check.")
+            n = len([c for c in book.chapters if c.include and c.level == 1])
+            txt = T("1 chapter") if n == 1 else T(f"{n} chapters")
+            return txt + (" · " + T("contents edited") if book.toc else "")
+        if key == "lay":
+            return self._walk_status_line("lay", s)
+        if key == "edit":
+            return T("Edited by you.") if self.edited else T("No edits (optional).")
+        if key == "out":
+            parts = [T(s.get("imp_layout") or "")] if s.get("fmt_impose") else [T("No imposed PDF")]
+            if th.tab_index("out") in self._steps_done():
+                parts.append(T("Printing files made from these settings."))
+            elif self.__dict__.get("_built_state"):
+                parts.append(T("Changed since the printing files were made."))
+            else:
+                parts.append(T("Printing files not made yet."))
+            return " · ".join(p for p in parts if p)
+        return ""
+
+    def _walk_status_line(self, key, s):
+        i = next((n for n, w in enumerate(self.WALK) if w.get("step") == key), None)
+        try:
+            return self._walk_status(i) if i is not None else ""
+        except Exception:
+            return ""
+
+    def _refresh_overview(self):
+        """Fill Home's overview from the book and the settings as they are now; with no book, the welcome shows."""
+        ov = self.__dict__.get("home_ov")
+        if ov is None:
+            return
+        sc = shell.scaling(self)
+        has = self.book is not None
+        try:
+            page = self.home_page
+            if has:
+                ov.grid()
+                self.home_hero.grid_remove()
+                self.home_modes_head.grid(row=0, column=0, columnspan=2, sticky="w", pady=(int(4 * sc), int(10 * sc)))
+                page.title.configure(text=T("Your book"))
+                page.subtitle.configure(text=T("Pick up where you left off, see every step at a glance, or start "
+                                               "another book."))
+            else:
+                ov.grid_remove()
+                self.home_hero.grid()
+                self.home_modes_head.grid_remove()
+                page.title.configure(text=T("Welcome to BookForge"))
+                page.subtitle.configure(text=T("Everything you need to turn a digital book into a professional "
+                                               "print-ready edition."))
+            if not has:
+                return
+            st = self.collect()
+            i = self._continue_step()
+            name = T(th.TABS[i][1])
+            if self.__dict__.get("_last_step") is not None:
+                self.home_cont_line.configure(text=T("You were on step {0} of 7: {1}.").format(i + 1, name))
+            else:
+                self.home_cont_line.configure(text=T("Next: step {0} of 7, {1}.").format(i + 1, name))
+            self.home_cont_hint.configure(text=self._step_line(th.TABS[i][0], st))
+            self.home_cont_btn.configure(text=T("Continue: {0}").format(name))
+            # the book at a glance
+            g = self.home_book
+            for w in g.winfo_children():
+                w.destroy()
+            title = (st.get("title") or self.book.title or "").strip() or T("Untitled book")
+            author = (st.get("author") or self.book.author or "").strip() or "—"
+            rows = [("Title", title), ("Author", author)]
+            if getattr(self.book, "fixed_pdf", ""):
+                rows.append(("Source", T(f"PDF, {self.book.fixed_pages} pages")))
+            else:
+                src_name = T("the text you pasted") if st.get("source_mode") == "paste" else \
+                    os.path.basename(st.get("source_path") or "")
+                if src_name:
+                    rows.append(("Source", src_name))
+                nch = len([c for c in self.book.chapters if c.include and c.level == 1])
+                rows.append(("Chapters", str(nch)))
+            n, fresh = self._pages_known(st)
+            rows.append(("Pages", (str(n) + ("" if fresh else "  (" + T("settings changed since the preview") + ")"))
+                         if n else T("after a preview")))
+            try:
+                w_, h_ = page_size_inches(st)
+                rows.append(("Book page size", f"{w_:g} × {h_:g} in"))
+            except Exception:
+                pass
+            path = getattr(self, "project_path", None)
+            if path and not self.unsaved:
+                rows.append(("Project", T("Saved as {0}").format(os.path.basename(path))))
+            elif path:
+                rows.append(("Project", T("{0} - not saved since your last changes").format(os.path.basename(path))))
+            else:
+                rows.append(("Project", T("Not saved as a project yet")))
+            g.columnconfigure(0, weight=0)
+            g.columnconfigure(1, weight=1)
+            for r, (k, v) in enumerate(rows):
+                ttk.Label(g, text=k, style="src.CardHint.TLabel").grid(row=r, column=0, sticky="nw", pady=2,
+                                                                      padx=(0, int(14 * sc)))
+                lab = ttk.Label(g, text=v, style="src.CardText.TLabel", justify="left")
+                lab.grid(row=r, column=1, sticky="we", pady=2)
+                self.wrap_to_width(lab)
+            # the seven steps
+            g = self.home_steps
+            for w in g.winfo_children():
+                w.destroy()
+            g.columnconfigure(0, weight=0)
+            g.columnconfigure(1, weight=1)
+            done = self._steps_done()
+            for r, (key, label, _c) in enumerate(th.TABS):
+                mark = "\u2713" if r in done else str(r + 1)
+                ttk.Label(g, text=mark, style="src.CardAccent.TLabel" if r in done else "src.CardHint.TLabel",
+                          width=2, anchor="center").grid(row=2 * r, column=0, rowspan=2, sticky="n", pady=(4, 0))
+                ttk.Label(g, text=label, style="src.CardStrong.TLabel").grid(row=2 * r, column=1, sticky="w",
+                                                                             pady=(4, 0))
+                line = ttk.Label(g, text=self._step_line(key, st), style="src.CardHint.TLabel", justify="left")
+                line.grid(row=2 * r + 1, column=1, sticky="we", pady=(0, 4))
+                self.wrap_to_width(line)
+                ttk.Button(g, text="Open", style="Tool.TButton", command=lambda r=r: self.shelf.select(r)).grid(
+                    row=2 * r, column=2, rowspan=2, sticky="e", padx=(int(8 * sc), 0))
+            bf_i18n.translate_tree(g)
+            bf_i18n.translate_tree(self.home_book)
+        except (tk.TclError, AttributeError):
+            pass
 
     def start_project(self, mode):
         """Home: Guided / Advanced - the chosen experience, a new book (your settings stay), then step 1."""
@@ -10866,6 +11099,7 @@ class App(tk.Tk):
         self.shelf.select(0)
 
     def _refresh_home(self):
+        self._refresh_overview()
         g = getattr(self, "home_recent", None)
         if g is None:
             return

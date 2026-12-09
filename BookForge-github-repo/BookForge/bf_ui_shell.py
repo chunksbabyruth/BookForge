@@ -1983,6 +1983,8 @@ def register_styles(st, root):
     reset_styles()
     st.configure("Stage.Title.TLabel", background=C["bg.app"], foreground=C["text.primary"], font=display(26))
     st.configure("Stage.Sub.TLabel", background=C["bg.app"], foreground=C["text.muted"], font=ui(12.4))
+    # (2.4.0) a heading between groups of cards on the page (Home: "Start another book")
+    st.configure("Section.Head.TLabel", background=C["bg.app"], foreground=C["text.primary"], font=ui(14, True))
     # (UI Phase 10) the heading of the smaller windows (Settings, My fonts, Fonts & licences): on the card colour
     st.configure("Dialog.Title.TLabel", background=C["bg.surface"], foreground=C["text.primary"], font=display(21))
     st.configure("Dialog.Sub.TLabel", background=C["bg.surface"], foreground=C["text.muted"], font=ui(11.5))
