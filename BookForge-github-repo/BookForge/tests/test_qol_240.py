@@ -458,6 +458,27 @@ app._chdrag_end(Ev(x + 5, y3 + h3 // 2))
 pump(app, 0.4)
 check(app.book.chapters[2].uid == first_uid and app._sel() == [2] and app.edited,
       "dragging a chapter in the list moves it (chosen where it went, the book changed)")
+# dragging an entry in Edit contents
+app.edit_contents()
+pump(app, 1.0)
+cw = app.contents_win
+ctv = cw.tree
+titles0 = [r["title"] or r["auto"] for r in cw.rows]
+x, y, w_, h_ = ctv.bbox("0", "#2")
+x2, y2, w2, h2 = ctv.bbox("2", "#2")
+cw._drag_start(Ev(x + 5, y + h_ // 2))
+cw._drag_move(Ev(x + 5, y + h_ // 2 + 12))
+cw._drag_move(Ev(x + 5, y2 + h2 // 2))
+cw._drag_end(Ev(x + 5, y2 + h2 // 2))
+pump(app, 0.3)
+titles1 = [r["title"] or r["auto"] for r in cw.rows]
+check(titles1[2] == titles0[0] and titles1[:2] == titles0[1:3] and ctv.selection() == ("2",),
+      f"Edit contents: dragging an entry moves it ({titles0[:3]} -> {titles1[:3]})")
+try:
+    if cw.alive():
+        cw.w.destroy()
+except Exception:
+    pass
 check(not errors, "no errors in the window" + ("" if not errors else f": {errors[:2]}"))
 app._no_save = True
 app.destroy()

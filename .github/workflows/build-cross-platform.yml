@@ -532,7 +532,7 @@ jobs:
           - Each step is now made ready completely — its words, its layout and its previews — before it is shown, so the window no longer flashes a blank or half-drawn page. On Windows the area is painted once, whole. Opening Chapters & Contents no longer spends about a second working out the lines of a hidden copy of the chapter preview, and Book Structure no longer rebuilds its overview every time.
 
           **Also new or fixed**
-          - Drag a chapter up or down the Chapters & Contents list to move it (its contents entry moves with it).
+          - Drag a chapter up or down the Chapters & Contents list to move it (its contents entry moves with it), and drag an entry in Edit table of contents the same way.
           - The Selected chapter box fills its card; the sidebar shows the open step's whole name on two lines; Esc closes Settings & storage, My fonts, Fonts & licences and the other smaller windows; new shortcuts listed in Help → Keyboard shortcuts.
           - Fixed an error that could be reported while a window was being laid out (a hint's line wrapping).
 

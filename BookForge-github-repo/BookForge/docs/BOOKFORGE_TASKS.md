@@ -1237,7 +1237,7 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
       room); Selected chapter's text didn't fill its card; the sidebar cut the open step's name ("Chapters &
       Conte...": two lines now); the smaller windows (Settings & storage, My fonts, Fonts & licences, About...)
       close with Escape; Home lists the last four projects (was one); chapters can be dragged to a new place in
-      the Chapters & Contents list (as Move up / Move down, the contents follow); the new keys in Help → Keyboard
+      the Chapters & Contents list (as Move up / Move down, the contents follow), and entries in Edit table of contents; the new keys in Help → Keyboard
       shortcuts. Older, 2.3.1: wrap_to_width's function could be called with no event (test_ui_layout failed on
       2.3.1: "fit() missing 1 required positional argument").
 - [x] Tests: tests/test_qol_240.py (each change above); test_ui_sidebar updated for Home's overview sections and

@@ -3249,6 +3249,11 @@ class ContentsEditor:
         sb.grid(row=0, column=1, sticky="ns")
         tv.bind("<Double-1>", self._double)
         tv.bind("<<TreeviewSelect>>", lambda e: self._selected())
+        # (2.4.0) drag an entry up or down to move it (as Move up / Move down)
+        tv.tag_configure("droptarget", background=th.C["bg.selected"])
+        tv.bind("<Button-1>", self._drag_start, add="+")
+        tv.bind("<B1-Motion>", self._drag_move)
+        tv.bind("<ButtonRelease-1>", self._drag_end, add="+")
         for key, fn in (("<F2>", lambda: self._edit_inline("entry")), ("<F3>", lambda: self._edit_inline("page")),
                         ("<space>", self.toggle), ("<Alt-Up>", lambda: self.move(-1)),
                         ("<Alt-Down>", lambda: self.move(1)), ("<Control-Up>", lambda: self.move(-1)),
@@ -3543,6 +3548,57 @@ class ContentsEditor:
             return
         self.rows[i], self.rows[i + d] = self.rows[i + d], self.rows[i]
         self.fill(i + d)
+
+    # ---- (2.4.0) dragging an entry to another place
+    def _drag_start(self, e):
+        tv = self.tree
+        row = tv.identify_row(e.y) if tv.identify_region(e.x, e.y) == "cell" else ""
+        self._drag = {"row": row, "y": e.y, "on": False, "to": None} if row else None
+
+    def _drag_move(self, e):
+        dr = self.__dict__.get("_drag")
+        if not dr:
+            return None
+        tv = self.tree
+        if not dr["on"]:
+            if abs(e.y - dr["y"]) < 8:
+                return None
+            dr["on"] = True
+            tv.configure(cursor="sb_v_double_arrow")
+        to = tv.identify_row(e.y)
+        if not to:
+            kids = tv.get_children()
+            to = (kids[0] if e.y < 10 else kids[-1]) if kids else None
+        if to != dr["to"]:
+            for r in (dr["to"],):
+                if r and tv.exists(r):
+                    tv.item(r, tags=tuple(t for t in tv.item(r, "tags") if t != "droptarget"))
+            if to and to != dr["row"]:
+                tv.item(to, tags=tuple(tv.item(to, "tags")) + ("droptarget",))
+            dr["to"] = to
+        if e.y < 24:
+            tv.yview_scroll(-1, "units")
+        elif e.y > tv.winfo_height() - 12:
+            tv.yview_scroll(1, "units")
+        return "break"
+
+    def _drag_end(self, e):
+        dr = self.__dict__.get("_drag")
+        self._drag = None
+        if not dr or not dr["on"]:
+            return None
+        tv = self.tree
+        try:
+            tv.configure(cursor="")
+            i, j = int(dr["row"]), int(dr["to"]) if dr["to"] is not None else None
+        except (tk.TclError, TypeError, ValueError):
+            return "break"
+        if j is None or i == j or not (0 <= i < len(self.rows) and 0 <= j < len(self.rows)):
+            self.fill(i if 0 <= i < len(self.rows) else None)
+            return "break"
+        self.rows.insert(j, self.rows.pop(i))
+        self.fill(j)
+        return "break"
 
     def indent(self):
         i = self._sel()
