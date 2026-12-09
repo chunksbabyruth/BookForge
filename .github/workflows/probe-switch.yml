@@ -44,8 +44,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $out | Out-Null
           $probe = "$PWD/probe/probe_switch_frames.py"
           python $probe "$PWD/../base/BookForge-github-repo/BookForge" base_231 $out 0
-          python $probe "$PWD/BookForge-github-repo/BookForge" v2_hold $out 1
-          python $probe "$PWD/BookForge-github-repo/BookForge" v2_nohold $out 0
+          python $probe "$PWD/BookForge-github-repo/BookForge" v3_hold $out 1
 
       - name: Keep the results in the branch
         if: always()
