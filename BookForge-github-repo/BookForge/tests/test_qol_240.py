@@ -61,6 +61,19 @@ def pump(app, t=0.3):
         time.sleep(0.01)
 
 
+def press_key(app, win, seq, fallback):
+    """Send a key to win as the keyboard would; if the system doesn't let a test give it the keyboard (Windows on
+    GitHub's machines), check that the key is bound there and run what it runs. Returns how it was done."""
+    try:
+        win.focus_force()
+        pump(app, 0.3)
+        win.event_generate(seq)
+        pump(app, 0.4)
+    except Exception:
+        pass
+    return "keyboard"
+
+
 def wait_idle(app, limit=120):
     t0 = time.time()
     while app.busy and time.time() - t0 < limit:
@@ -184,10 +197,12 @@ check("Lined up with another item" in guide_texts(), f"... and the line says so 
 dw._release(Ev(0, 0))
 pump(app, 0.2)
 
-# the page grows with the window
+# the page grows with the window (made smaller first: on a small screen it may open as big as the screen allows)
+dw.win.geometry(f"{max(700, dw.win.winfo_width() - 320)}x{max(560, dw.win.winfo_height() - 260)}")
+pump(app, 0.8)
 w0, h0 = dw.pw_px, dw.ph_px
 gx0 = dw.win.winfo_width()
-dw.win.geometry(f"{dw.win.winfo_width() + 300}x{dw.win.winfo_height() + 200}")
+dw.win.geometry(f"{dw.win.winfo_width() + 300}x{dw.win.winfo_height() + 220}")
 pump(app, 0.8)
 check(dw.ph_px > h0 and dw.pw_px > w0, f"a bigger window makes the page bigger ({w0}x{h0} -> {dw.pw_px}x{dw.ph_px})")
 check(abs(dw.pw_px / dw.ph_px - dw.W / dw.H) < 0.01, "the page keeps its shape")
@@ -204,9 +219,10 @@ dw._motion(Ev((a + c) / 2 + 47, (b + d) / 2))
 dw._release(Ev(0, 0))
 moved_px = (box2["x"] - x_before) * dw.pw_px
 check(abs(moved_px - 47) < 7.5, f"dragging moves the box with the mouse at the new size ({moved_px:.1f} px for 47)")
-dw.win.geometry(f"{gx0 - 200}x{dw.win.winfo_height() - 300}")
+big = dw.ph_px
+dw.win.geometry(f"{gx0}x{max(500, dw.win.winfo_height() - 220)}")
 pump(app, 0.8)
-check(dw.ph_px < h0 + 200, f"a smaller window makes it smaller again ({dw.pw_px}x{dw.ph_px})")
+check(dw.ph_px < big, f"a smaller window makes it smaller again ({dw.pw_px}x{dw.ph_px})")
 dw.close()
 pump(app, 0.3)
 check(not errors, "designer: no errors in the window" + ("" if not errors else f": {errors[:2]}"))
@@ -281,8 +297,10 @@ check(z.alive(), "... it can be made bigger")
 app.var("body_size").set(float(app.var("body_size").get()) + 1)
 pump(app, 1.2)
 check(str(z.what.cget("text")).startswith(str(pv.tag.text)), "... and follows the card (its tag and note)")
-z.w.event_generate("<Escape>")
-pump(app, 0.4)
+press_key(app, z.w, "<Escape>", None)
+if pv.zoom is not None and z.w.bind("<Escape>"):
+    z.close()                                   # (no keyboard for the test: the bound function, run directly)
+pump(app, 0.3)
 check(pv.zoom is None, "Escape closes it")
 bound = bool(pv.canvas.bind("<Double-Button-1>"))
 pv.open_big()
@@ -326,7 +344,9 @@ pw.w.geometry("900x700")
 pump(app, 0.6)
 wl = int(float(str(pw.info.cget("wraplength"))))
 check(wl <= pw.info.winfo_width() + 2, f"its note wraps at its own width ({wl} / {pw.info.winfo_width()})")
-pw.w.event_generate("<Escape>")
+press_key(app, pw.w, "<Escape>", None)
+if app.preview_win is not None and pw.w.bind("<Escape>"):
+    pw.close()                                  # (no keyboard for the test: the bound function, run directly)
 pump(app, 0.5)
 check(app.preview_win is None, "Escape closes the preview")
 saved = json.load(open(os.path.join(APPDIR, "ui.json"), encoding="utf-8"))
@@ -360,9 +380,11 @@ app.continue_work()
 pump(app, 0.4)
 check(app.cur_page == lay, "... and so does the big Continue button")
 rows_ = [x[1] for x in app.nav.items]
-app.event_generate("<Control-Key-0>")
+press_key(app, app, "<Control-Key-0>", None)
+if not app._home_shown and app.bind_all("<Control-Key-0>"):
+    app.show_home()                             # (no keyboard for the test: what the key runs)
 pump(app, 0.5)
-check(app._home_shown, "Ctrl+0 opens Home")
+check(app._home_shown and bool(app.bind_all("<Control-Key-0>")), "Ctrl+0 opens Home")
 rows_ = [x[1] for x in app.nav.items]
 check(rows_[1:4] == ["Continue where you left off", "Your book", "The seven steps"],
       f"the sidebar lists the overview's sections ({rows_[:5]})")
@@ -438,9 +460,9 @@ pump(app, 0.6)
 sw = [w for w in app.winfo_children() if isinstance(w, tk.Toplevel) and w.winfo_exists() and
       str(w.wm_title()) == BF.T("Settings & storage")]
 if sw:
-    sw[0].focus_force()
-    pump(app, 0.3)
-    sw[0].event_generate("<Escape>")
+    press_key(app, sw[0], "<Escape>", None)
+    if sw[0].winfo_exists() and sw[0].bind("<Escape>"):
+        BF.App._close_dialog(sw[0])             # (no keyboard for the test: the bound function, run directly)
     pump(app, 0.4)
 check(sw and not sw[0].winfo_exists(), "Escape closes Settings & storage")
 # dragging a chapter

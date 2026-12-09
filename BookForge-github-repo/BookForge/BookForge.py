@@ -2766,6 +2766,15 @@ class BookEditor:
         self.app.preview_book()
 
 
+def _prefs_of(app):
+    """The window's ui.json settings, or nothing when the preview is opened by something that isn't BookForge's own
+    window (the packaged-app checks open it on a plain Tk window)."""
+    try:
+        return app._ui_prefs()
+    except AttributeError:
+        return {}
+
+
 class PreviewWindow:
     """Shows the preview: the book's pages and, when imposition is on, the printing sheets."""
 
@@ -2779,7 +2788,7 @@ class PreviewWindow:
         # 1000 x 920 - on a 768 or 900 pixel high screen its buttons were under the taskbar); maximised again if it
         # was maximised; the pages grow with the window
         sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
-        want = app._ui_prefs().get("preview_size") or "1000x920"
+        want = _prefs_of(app).get("preview_size") or "1000x920"
         try:
             pw_, ph_ = (int(v) for v in str(want).lower().split("x"))
         except (TypeError, ValueError):
@@ -2787,7 +2796,7 @@ class PreviewWindow:
         pw_, ph_ = max(min(600, sw - 40), min(pw_, sw - 40)), max(min(480, sh - 80), min(ph_, sh - 80))
         w.geometry(f"{pw_}x{ph_}+{max(0, (sw - pw_) // 2)}+{max(0, (sh - ph_) // 2 - 30)}")
         w.minsize(min(560, sw - 40), min(420, sh - 80))
-        if app._ui_prefs().get("preview_zoomed"):
+        if _prefs_of(app).get("preview_zoomed"):
             try:
                 w.state("zoomed")
             except tk.TclError:
@@ -2809,7 +2818,7 @@ class PreviewWindow:
         ttk.Label(top, text="Zoom", style="Paper.TLabel").pack(side="right", padx=(0, 6))
         # (2.4.0) the book's pages as they face each other in the bound book: 1 alone (a right-hand page), then
         # 2-3, 4-5...; kept for the next preview
-        self.spread = tk.BooleanVar(value=bool(app._ui_prefs().get("preview_spread")))
+        self.spread = tk.BooleanVar(value=bool(_prefs_of(app).get("preview_spread")))
         self.spread_btn = ttk.Checkbutton(top, text="Two pages side by side", variable=self.spread,
                                           style="Paper.TCheckbutton", command=self._spread_changed)
         self.spread_btn.pack(side="right", padx=(0, 16))
@@ -2969,7 +2978,7 @@ class PreviewWindow:
 
     def _spread_changed(self):
         try:
-            p = self.app._ui_prefs()
+            p = _prefs_of(self.app)
             if self.spread.get():
                 p["preview_spread"] = True
             else:
@@ -3127,7 +3136,7 @@ class PreviewWindow:
     def _remember_size(self):
         """(2.4.0) The size (or maximised) is kept in ui.json for the next preview."""
         try:
-            p = self.app._ui_prefs()
+            p = _prefs_of(self.app)
             zoomed = self.w.wm_state() == "zoomed"
             try:
                 zoomed = zoomed or bool(int(self.w.attributes("-zoomed")))
