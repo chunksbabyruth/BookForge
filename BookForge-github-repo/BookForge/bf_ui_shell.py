@@ -1320,7 +1320,8 @@ class NavList(tk.Canvas):
                 elif int(42 * s) + name_w + int(10 * s) + nw <= W - int(24 * s):   # short rows: beside it
                     self.create_text(W - int(24 * s), ny, anchor="e", text=note, fill=C["text.faint"], font=nf)
             room = W - int(42 * s) - int(26 * s)
-            out, cut = self._fit(T(name), font, room, sec and not note and h >= int(36 * s))
+            # (2.4.0) the open step's own row may take two lines too ("Chapters & Conte…" was cut)
+            out, cut = self._fit(T(name), font, room, not note and h >= int(36 * s))
             if cut:
                 self._cut.add(i)
             step = int(8 * s) if len(out) == 2 else 0

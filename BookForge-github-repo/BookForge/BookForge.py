@@ -2807,11 +2807,17 @@ class PreviewWindow:
         z.bind("<<ComboboxSelected>>", lambda e: self.render())
         z._bf_choices = bf_i18n.Choices(z, self.zoom, self.ZOOMS)
         ttk.Label(top, text="Zoom", style="Paper.TLabel").pack(side="right", padx=(0, 6))
+        # (2.4.0) the book's pages as they face each other in the bound book: 1 alone (a right-hand page), then
+        # 2-3, 4-5...; kept for the next preview
+        self.spread = tk.BooleanVar(value=bool(app._ui_prefs().get("preview_spread")))
+        self.spread_btn = ttk.Checkbutton(top, text="Two pages side by side", variable=self.spread,
+                                          style="Paper.TCheckbutton", command=self._spread_changed)
+        self.spread_btn.pack(side="right", padx=(0, 16))
         navrow = ttk.Frame(w, padding=(10, 2, 10, 8), style="Paper.TFrame")
         navrow.pack(fill="x")
         nav = ttk.Frame(navrow, style="Paper.TFrame")
         nav.pack()
-        for txt, fn in (("\u23EE", lambda: self.go(0)), ("\u25C0  Previous", lambda: self.go(self.i - 1))):
+        for txt, fn in (("\u23EE", lambda: self.go(0)), ("\u25C0  Previous", lambda: self.step(-1))):
             ttk.Button(nav, text=txt, style="Header.TButton", command=fn).pack(side="left", padx=2)
         self.page_var = tk.StringVar()
         ent = ttk.Entry(nav, textvariable=self.page_var, width=5, justify="center", style=app.S("TEntry"))
@@ -2819,7 +2825,7 @@ class PreviewWindow:
         ent.bind("<Return>", lambda e: self._jump())
         self.of = ttk.Label(nav, style="Paper.TLabel")
         self.of.pack(side="left", padx=(0, 8))
-        for txt, fn in (("Next  \u25B6", lambda: self.go(self.i + 1)), ("\u23ED", lambda: self.go(len(self.items) - 1))):
+        for txt, fn in (("Next  \u25B6", lambda: self.step(1)), ("\u23ED", lambda: self.go(len(self.items) - 1))):
             ttk.Button(nav, text=txt, style="Header.TButton", command=fn).pack(side="left", padx=2)
         bot = ttk.Frame(w, padding=(10, 8), style="Paper.TFrame")
         bot.pack(side="bottom", fill="x")
@@ -2833,6 +2839,10 @@ class PreviewWindow:
         ttk.Button(bot, text="\u270E  Edit this chapter", style="Header.TButton",
                    command=self.edit_here).pack(side="right", padx=(0, 8), ipady=5)
         self.info.pack(side="left", fill="x", expand=True)          # (after the buttons: they keep their room)
+        # (2.4.0) the line wraps at the room it really has (it wrapped at 420 px and ran under the buttons)
+        self.info.bind("<Configure>", lambda e: self.info.configure(wraplength=max(120, e.width - 4))
+                       if abs(int(float(str(self.info.cget("wraplength")) or 0)) - max(120, e.width - 4)) > 2 else None,
+                       add="+")
         body = tk.Frame(w, background=th.PAPER)
         body.pack(fill="both", expand=True)
         self.canvas = tk.Canvas(body, background=th.TROUGH, highlightthickness=0)
@@ -2847,9 +2857,13 @@ class PreviewWindow:
         self.canvas.bind("<Button-4>", lambda e: self.canvas.yview_scroll(-1, "units"))
         self.canvas.bind("<Button-5>", lambda e: self.canvas.yview_scroll(1, "units"))
         for key, d in (("<Left>", -1), ("<Right>", 1), ("<Prior>", -1), ("<Next>", 1)):
-            w.bind(key, lambda e, d=d: self.go(self.i + d))
+            w.bind(key, lambda e, d=d: self.step(d))
         w.bind("<Home>", lambda e: self.go(0))
         w.bind("<End>", lambda e: self.go(len(self.items) - 1))
+        w.bind("<Escape>", lambda e: self.close())               # (2.4.0)
+        # (2.4.0) Ctrl + the mouse wheel: the next / the previous zoom
+        for seq, d in (("<Control-MouseWheel>", None), ("<Control-Button-4>", 1), ("<Control-Button-5>", -1)):
+            self.canvas.bind(seq, lambda e, d=d: self._wheel_zoom(d if d is not None else (1 if e.delta > 0 else -1)))
         self.load(result)
 
     # ---- data
@@ -2938,6 +2952,51 @@ class PreviewWindow:
         self.render()
 
     # ---- drawing
+    def _wheel_zoom(self, d):
+        try:
+            i = self.ZOOMS.index(self.zoom.get())
+        except ValueError:
+            i = 0
+        # Fit page < Fit width < Actual size (bigger to the right)
+        i = max(0, min(len(self.ZOOMS) - 1, i + d))
+        if self.ZOOMS[i] != self.zoom.get():
+            self.zoom.set(self.ZOOMS[i])
+            self.render()
+        return "break"
+
+    def _spreads(self):
+        return bool(self.spread.get()) and self.mode == "pages" and len(self.items) > 1
+
+    def _spread_changed(self):
+        try:
+            p = self.app._ui_prefs()
+            if self.spread.get():
+                p["preview_spread"] = True
+            else:
+                p.pop("preview_spread", None)
+            self.app._save_ui_prefs()
+        except (tk.TclError, AttributeError):
+            pass
+        self.render()
+
+    def _pair(self, i):
+        """The two facing pages (from 0) shown with page i: (left or None, right or None)."""
+        if i <= 0:
+            return None, 0
+        left = i if i % 2 == 1 else i - 1
+        return left, (left + 1 if left + 1 < len(self.items) else None)
+
+    def step(self, d):
+        """Previous / Next (and the arrow keys): one page, or one pair of facing pages."""
+        if not self._spreads():
+            self.go(self.i + d)
+            return
+        left, right = self._pair(self.i)
+        if d > 0:
+            self.go((right if right is not None else left) + 1)
+        else:
+            self.go((left if left is not None else 0) - 1)
+
     def go(self, i):
         if self.items:
             self.i = max(0, min(i, len(self.items) - 1))
@@ -2964,9 +3023,32 @@ class PreviewWindow:
         try:
             cw, ch = max(200, self.canvas.winfo_width() - 30), max(200, self.canvas.winfo_height() - 30)
             z = self.zoom.get()
-            img = bf_pdfin.render_page(
-                self._doc(path), idx, lambda pw, ph: min(cw / pw, ch / ph) if z == "Fit page" else (
-                    cw / pw if z == "Fit width" else 96 / 72), may_draw_forms=False)[0]
+            pair = self._pair(self.i) if self._spreads() else None
+            if pair:
+                cw = max(100, cw // 2)
+                pages = []
+                for k in pair:
+                    if k is None:
+                        pages.append(None)
+                        continue
+                    p_, ix_, _l = self.items[k]
+                    pages.append(bf_pdfin.render_page(
+                        self._doc(p_), ix_, lambda pw, ph: min(cw / pw, ch / ph) if z == "Fit page" else (
+                            cw / pw if z == "Fit width" else 96 / 72), may_draw_forms=False)[0])
+                ref = next(im for im in pages if im is not None)
+                from PIL import Image as _Image
+                img = _Image.new("RGB", (ref.width * 2, max(im.height for im in pages if im is not None)),
+                                 th.TROUGH if str(th.TROUGH).startswith("#") else "#808080")
+                for n_, im in enumerate(pages):
+                    if im is not None:
+                        img.paste(im.convert("RGB"), (n_ * ref.width + (ref.width - im.width if n_ == 0 else 0), 0))
+                nums = [k + 1 for k in pair if k is not None]
+                label = (T("pages {0}-{1} of the book").format(nums[0], nums[-1]) if len(nums) > 1 else
+                         T("page {0} of the book").format(nums[0]))
+            else:
+                img = bf_pdfin.render_page(
+                    self._doc(path), idx, lambda pw, ph: min(cw / pw, ch / ph) if z == "Fit page" else (
+                        cw / pw if z == "Fit width" else 96 / 72), may_draw_forms=False)[0]
             self.photo = ImageTk.PhotoImage(img)
         except Exception as e:
             # Say so in the window instead of leaving it blank (details go to last_error.txt).
@@ -2988,9 +3070,19 @@ class PreviewWindow:
         x = max(15, (c.winfo_width() - img.width) // 2)
         c.create_rectangle(x + 4, 19, x + img.width + 4, 19 + img.height, fill="#000000", outline="", stipple="gray25")
         c.create_image(x, 15, anchor="nw", image=self.photo)
+        if self._spreads():                         # (the fold between the two pages)
+            c.create_line(x + img.width // 2, 15, x + img.width // 2, 15 + img.height, fill="#9A9A9A")
         c.configure(scrollregion=(0, 0, max(c.winfo_width(), img.width + 30), img.height + 30))
         self.page_var.set(str(self.i + 1))
         self.of.configure(text=f"of {len(self.items)}   \u2014   {label}")
+        try:                                        # (2.4.0) Two pages side by side: only for the book's pages
+            if self.mode == "pages" and len(self.items) > 1:
+                if not self.spread_btn.winfo_manager():
+                    self.spread_btn.pack(side="right", padx=(0, 16))
+            elif self.spread_btn.winfo_manager():
+                self.spread_btn.pack_forget()
+        except tk.TclError:
+            pass
 
     # ---- buttons
     def mark_stale(self, why):
@@ -5298,9 +5390,13 @@ class App(tk.Tk):
     @staticmethod
     def wrap_to_width(label):
         """Let a hint/message label wrap to the width its column really gets (narrow windows included)."""
-        def fit(e):
-            w = max(40, e.width - 4)
-            cur = int(str(label.cget("wraplength")) or 0)
+        def fit(e=None):
+            # (2.4.0) also when Tk calls it with no event (2.3.1: "fit() missing 1 required positional argument")
+            try:
+                w = max(40, (e.width if e is not None else label.winfo_width()) - 4)
+                cur = int(float(str(label.cget("wraplength")) or 0))
+            except (tk.TclError, ValueError, AttributeError):
+                return
             if cur == w:
                 return
             # Two labels side by side can make each other's columns wider and narrower in turn (each new
@@ -6368,6 +6464,7 @@ class App(tk.Tk):
         for i in range(len(th.TABS)):
             self.bind_all(f"<Control-Key-{i + 1}>", lambda e, i=i: self.shelf.select(i))
         self.bind_all("<Control-Tab>", lambda e: self.shelf.select((self.shelf.current + 1) % len(th.TABS)))
+        self.bind_all("<Control-Key-0>", lambda e: self.show_home())      # (2.4.0: Home, the book's overview)
         self._foot.lift()          # (Tab order: top bar, steps, sidebar, the step's page, then the footer's buttons)
         self.show_tab(0)
         # (2.4.0) BookForge opens at Home (a window drawn again for light / dark or a language goes back to the step
@@ -7925,6 +8022,11 @@ class App(tk.Tk):
                 self.order_main = o.card
             else:
                 self.order_side = o.card
+        # (2.4.0) the contents page as this step's settings make it (they had no preview here); in the side column
+        # under the overview when there is room for both
+        self.front_toc_panel = PagePanel(self, side, "front", "contents", "Contents page preview",
+                                         "Your contents page with the settings on this step", row=1)
+        side.rowconfigure(1, weight=1)
         self._page.side_listeners.append(lambda shown: self._fit_order_side())
         side.bind("<Configure>", lambda e: self._fit_order_side(), add="+")
         self._fit_order_side()
@@ -7943,6 +8045,11 @@ class App(tk.Tk):
             fits = page._side_shown and card.winfo_reqheight() <= side.winfo_height()
             (card.grid if fits else card.grid_remove)()
             (self.order_main.grid_remove if fits else self.order_main.grid)()
+            toc = self.__dict__.get("front_toc_panel")
+            if toc is not None:                 # (2.4.0) the contents preview only with room for a useful page
+                room = side.winfo_height() - (card.winfo_reqheight() + int(14 * shell.scaling(self)) if fits else 0)
+                (toc.card.grid if page._side_shown and room >= int(380 * shell.scaling(self)) else
+                 toc.card.grid_remove)()
         except tk.TclError:
             pass
 
@@ -8196,6 +8303,13 @@ class App(tk.Tk):
             return
         C = th.C
         order = self._reading_order(self.collect())
+        # (2.4.0) made again only when something in it changed: it was made anew - about 80 controls - every time
+        # Book Structure was opened or a setting changed (most of the second it took to open on Windows)
+        sig = (tuple(map(str, order[:14])), tuple(id(b) for b in boxes), bf_i18n.language(), C["bg.surface_alt"])
+        if sig == self.__dict__.get("_struct_sig") and all(b.winfo_children() for b in boxes):
+            self.after_idle(self._fit_order_side)
+            return
+        self._struct_sig = sig
         # (not "Front" / "Back": those words are the window's Back button in the translations)
         kinds = {"Front": T("Front matter"), "Text": T("Main text"), "Back": T("Back matter")}
         for box in boxes:
@@ -8360,6 +8474,11 @@ class App(tk.Tk):
         for key, d in (("<Alt-Up>", -1), ("<Alt-Down>", 1), ("<Control-Up>", -1), ("<Control-Down>", 1)):
             self.ctree.bind(key, lambda e, d=d: (self.move_ch(d), "break")[1])
         self.ctree.bind("<FocusIn>", lambda e: self._ensure_chapter_focus())
+        # (2.4.0) drag a chapter up or down the list to move it (as Move up / Move down, one place at a time)
+        self.ctree.bind("<Button-1>", self._chdrag_start, add="+")
+        self.ctree.bind("<B1-Motion>", self._chdrag_move)
+        self.ctree.bind("<ButtonRelease-1>", self._chdrag_end, add="+")
+        self.ctree.tag_configure("droptarget", background=th.C["bg.selected"])
         bot = ttk.Frame(lst, style=self.S("Card.TFrame"))
         bot.grid(row=4, column=0, sticky="we", pady=(10, 0))
         for n, (txt, fn, ic) in enumerate((("Rename", self.rename_ch, "edit"), ("Skip / include", self.toggle_ch, "x"),
@@ -8403,6 +8522,12 @@ class App(tk.Tk):
                             columnspan=1 if parent is side else 2, tight=False, cols=1)
             pv.rowconfigure(1, weight=1)
             pv.columnconfigure(0, weight=1)
+            if parent is side:                  # (2.4.0) the chapter's start fills the side column's height
+                try:
+                    pv.card.stretch = True
+                    pv.card.body.rowconfigure(1, weight=1)
+                except AttributeError:
+                    pass
             head = ttk.Label(pv, style=self.S("CardAccent.TLabel"), justify="left")
             head.grid(row=0, column=0, sticky="we", pady=(0, 8))
             self.wrap_to_width(head)
@@ -10968,7 +11093,7 @@ class App(tk.Tk):
             side="left", padx=(0, 8))
         ttk.Button(fb, text="Open beginner guide", style="Tool.TButton", image=shell.icon("help", int(14 * s),
                    C["text.muted"]), compound="left", command=self.show_help).pack(side="left")
-        g = self.group(t, "Recent project", icon="folder", row=2, column=1, padx=(0, 14))
+        g = self.group(t, "Recent projects", icon="folder", row=2, column=1, padx=(0, 14))
         self.home_recent = g
         g = self.group(t, "Supported formats", icon="file", row=2, column=2)
         ttk.Label(g, text="EPUB · PDF · DOCX · TXT · MD · HTML", style="src.CardText.TLabel"
@@ -10982,7 +11107,7 @@ class App(tk.Tk):
                           ("s:h_steps", N_("The seven steps"), "list", self.home_steps.card),
                           ("s:h_start", N_("Start a new book"), "sparkle", modes),       # (the sidebar's sections)
                           ("s:h_first", N_("Your first book"), "book", by.get(0)),
-                          ("s:h_recent", N_("Recent project"), "folder", by.get(1)),
+                          ("s:h_recent", N_("Recent projects"), "folder", by.get(1)),
                           ("s:h_formats", N_("Supported formats"), "file", by.get(2))]
         self.home_secs = [x for x in self.home_secs if x[3] is not None]
         self.hero_art.bind("<Configure>", lambda e: self._draw_hero_book())
@@ -11190,14 +11315,23 @@ class App(tk.Tk):
                 w.destroy()
             recent = self.recent_projects()
             if recent:
-                p = recent[0]
-                ttk.Label(g, text=os.path.splitext(os.path.basename(p))[0], style="src.CardStrong.TLabel").grid(
-                    row=0, column=0, sticky="w")
-                when = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(p)))
-                ttk.Label(g, text=T(f"Saved {when}"), style="src.CardHint.TLabel").grid(row=1, column=0, sticky="w",
-                                                                                         pady=(3, 6))
-                ttk.Button(g, text="Open", style="Tool.TButton", command=lambda: self.open_project(p)).grid(
-                    row=2, column=0, sticky="w")
+                # (2.4.0) the last few projects, each with its own Open (2.3.1 showed only the last one)
+                g.columnconfigure(0, weight=1)
+                r = 0
+                for p in recent[:4]:
+                    try:
+                        when = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(p)))
+                    except OSError:
+                        continue
+                    name = ttk.Label(g, text=os.path.splitext(os.path.basename(p))[0], style="src.CardStrong.TLabel")
+                    name.grid(row=r, column=0, sticky="w", pady=(6 if r else 0, 0))
+                    ttk.Label(g, text=T(f"Saved {when}"), style="src.CardHint.TLabel").grid(row=r + 1, column=0,
+                                                                                             sticky="w")
+                    ttk.Button(g, text="Open", style="Tool.TButton", command=lambda p=p: self.open_project(p)).grid(
+                        row=r, column=1, rowspan=2, sticky="e", padx=(8, 0))
+                    r += 2
+                ttk.Button(g, text="Open project...", style="Tool.TButton", command=self.open_project_dialog).grid(
+                    row=r, column=0, columnspan=2, sticky="w", pady=(8, 0))
             else:
                 self.hint(g, 0, "No projects yet. Save one with Save (top right) and it is listed here.")
                 ttk.Button(g, text="Open project...", style="Tool.TButton", command=self.open_project_dialog).grid(
@@ -11990,6 +12124,9 @@ class App(tk.Tk):
         """(UI Phase 10) The heading of a smaller window, as the other windows have one: its name and a line.
         paper: the window has the page colour (not the card colour)."""
         s = shell.scaling(self)
+        # (2.4.0) Escape closes it, the same way as its close button (its own close handling, if it has one)
+        if not w.bind("<Escape>"):
+            w.bind("<Escape>", lambda e, w=w: self._close_dialog(w))
         hd = ttk.Frame(w, padding=(int(16 * s), int(14 * s), int(16 * s), 0),
                        style=self.S("Page.TFrame") if paper else self.S("Card.TFrame"))
         hd.pack(side="top", fill="x")
@@ -12025,6 +12162,18 @@ class App(tk.Tk):
             x = max(0, min(self.winfo_rootx() + 60, sw - ww - 8))
             y = max(0, min(self.winfo_rooty() + 40, sh - hh - 60))
             w.geometry(f"+{x}+{y}")
+        except tk.TclError:
+            pass
+
+    @staticmethod
+    def _close_dialog(w):
+        """Close a smaller window as its title bar's close button does."""
+        try:
+            cmd = w.protocol("WM_DELETE_WINDOW")
+            if cmd:
+                w.tk.call(cmd)
+            else:
+                w.destroy()
         except tk.TclError:
             pass
 
@@ -13296,6 +13445,79 @@ class App(tk.Tk):
             self.ctree.selection_set(str(j))
             self._changed()
             self.ctree.see(str(j))
+
+    # ---- (2.4.0) dragging a chapter to another place in the list
+    def _chdrag_start(self, e):
+        self._chdrag = None
+        tv = self.ctree
+        if not self.book or tv.identify_region(e.x, e.y) != "cell" or tv.identify_column(e.x) == "#1" \
+                or e.state & 0x0005:                     # (Shift / Ctrl + click: choosing several, as before)
+            return
+        row = tv.identify_row(e.y)
+        if row:
+            self._chdrag = {"row": row, "y": e.y, "on": False, "to": None}
+
+    def _chdrag_target(self, e):
+        tv = self.ctree
+        row = tv.identify_row(e.y)
+        if not row:
+            kids = tv.get_children()
+            if not kids:
+                return None
+            row = kids[0] if e.y < 10 else kids[-1]
+        return row
+
+    def _chdrag_move(self, e):
+        dr = self.__dict__.get("_chdrag")
+        if not dr:
+            return None
+        tv = self.ctree
+        if not dr["on"]:
+            if abs(e.y - dr["y"]) < 8 or len(self._sel()) != 1:
+                return "break" if dr["on"] else None
+            dr["on"] = True
+            tv.configure(cursor="sb_v_double_arrow")
+        to = self._chdrag_target(e)
+        if to != dr["to"]:
+            if dr["to"] and tv.exists(dr["to"]):
+                tv.item(dr["to"], tags=tuple(t for t in tv.item(dr["to"], "tags") if t != "droptarget"))
+            if to and to != dr["row"]:
+                tv.item(to, tags=tuple(tv.item(to, "tags")) + ("droptarget",))
+            dr["to"] = to
+        # (near the top or the bottom of the list it scrolls)
+        h = tv.winfo_height()
+        if e.y < 24:
+            tv.yview_scroll(-1, "units")
+        elif e.y > h - 12:
+            tv.yview_scroll(1, "units")
+        return "break"
+
+    def _chdrag_end(self, e):
+        dr = self.__dict__.get("_chdrag")
+        self._chdrag = None
+        if not dr or not dr["on"]:
+            return None
+        tv = self.ctree
+        try:
+            tv.configure(cursor="")
+            if dr["to"] and tv.exists(dr["to"]):
+                tv.item(dr["to"], tags=tuple(t for t in tv.item(dr["to"], "tags") if t != "droptarget"))
+        except tk.TclError:
+            pass
+        try:
+            i, j = int(dr["row"]), int(dr["to"]) if dr["to"] is not None else None
+        except (TypeError, ValueError):
+            return "break"
+        if j is None or i == j or not self.book or not (0 <= j < len(self.book.chapters)):
+            return "break"
+        step = 1 if j > i else -1
+        for k in range(i, j, step):
+            self.swap_chapters(k, k + step)
+        self.ctree.selection_set(str(j))
+        self._changed()
+        self.ctree.see(str(j))
+        self._say(T("Chapter moved. “Undo all changes” puts the chapters back as they were found."))
+        return "break"
 
     def swap_chapters(self, i, j):
         """Chapters i and j change places (Move up / Move down on the Chapters step or in Specific Text Edit).

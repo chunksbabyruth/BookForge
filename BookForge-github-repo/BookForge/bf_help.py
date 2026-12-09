@@ -522,12 +522,23 @@ SHORTCUTS = [
     (N_("Anywhere in BookForge"), [
         ("Ctrl+S", N_("Save the project")), ("Ctrl+P", N_("Preview the book")),
         ("Ctrl+G", N_("Generate the printing files")), ("Ctrl+1 … Ctrl+7", N_("Go to step 1 to 7")),
+        ("Ctrl+0", N_("Go to Home: your book at a glance")),
         ("Ctrl+Tab", N_("Go to the next step")), ("F1", N_("Explain the setting that has the keyboard focus "
                                                          "(or open Help)")),
         ("Tab / Shift+Tab", N_("Move to the next / previous control")),
         ("Space", N_("Press the focused button, or tick or untick the focused box")),
         ("Enter / Space", N_("Open the explanation of the focused “?”")),
         ("Esc", N_("Close an explanation, the walkthrough or the Help window"))]),
+    (N_("Preview window"), [("← → / Page Up, Page Down", N_("The page before / after (two pages side by side: the "
+                                                             "two before / after)")),
+                            ("Home / End", N_("The first / the last page")),
+                            (N_("Ctrl + mouse wheel"), N_("Zoom: Fit page, Fit width, Actual size")),
+                            ("Esc", N_("Close the preview"))]),
+    (N_("Page designer"), [("← → ↑ ↓", N_("Move the chosen item by 1 pt (with Shift: 10 pt)")),
+                           ("Ctrl+Z / Ctrl+Y", N_("Undo / redo")), ("Ctrl+D", N_("Duplicate the chosen item")),
+                           ("Delete", N_("Delete the chosen item")),
+                           (N_("Dragging"), N_("Items snap to the page's middle, margins and edges and to each "
+                                               "other; a coloured line shows which"))]),
     (N_("Help window"), [("Ctrl+F", N_("Go to the search box")), ("Enter", N_("In the search box: the next match"))]),
     (N_("Book Editor"), [
         ("Ctrl+B / Ctrl+I / Ctrl+U", N_("Bold / italic / underline")), ("Ctrl+Z / Ctrl+Y", N_("Undo / redo")),
