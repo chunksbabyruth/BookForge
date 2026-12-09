@@ -128,6 +128,7 @@ PATHS = {
     "warn": '<path d="M12 3 2 20h20Z"/><path d="M12 10v5M12 17.5v.5"/>',
     "download": '<path d="M12 3v13m-5-5 5 5 5-5"/><path d="M3 14v6h18v-6"/>',
     "grip": '<path d="M9 6v.5M15 6v.5M9 12v.5M15 12v.5M9 18v.5M15 18v.5"/>',
+    "expand": '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',          # (2.4.0: a bigger view of a page)
     # (UI Phase 7: Page Design's sections)
     "type": '<path d="M2 19 7.5 5 13 19M4.3 14h6.4"/><circle cx="18" cy="15.5" r="3.2"/><path d="M21.2 11.5V19"/>',
     "align": '<path d="M4 5h16M4 9.5h10M4 14h16M4 18.5h10"/>',
@@ -1777,6 +1778,8 @@ class StagePage(tk.Frame):
     scrolls (.canvas, .vsb, .inner, .wheel() - as the old ScrollPage) and a side column (.side) for previews and
     summaries that stays in view. The side column is hidden when the window is too narrow for two columns."""
 
+    SIDE_GAP, CARDS_MIN, CARDS_ROOMY, SIDE_MAX = 14, 430, 880, 760
+
     def __init__(self, master, key, title, subtitle, icon_name, side=True, side_width=390):
         C = th.C
         s = scaling(master)
@@ -1821,14 +1824,30 @@ class StagePage(tk.Frame):
         self.canvas.bind("<Configure>", lambda e: self._fit())
         self._need = -1
         self.after(300, self._watch)
-        self.side_width = int(side_width * s)
+        self.side_base = int(side_width * s)      # the side column's width as made before 2.4.0: its narrowest
+        self.side_width = self.side_base
+        self.side_pref = None                    # (2.4.0) a width chosen by dragging its edge (px); None: automatic
+        self.on_side_width = None                # f(px or None, done): the window keeps the chosen width
         self.side = None
+        self.side_grip = None
         self._side_shown = False
         self.side_listeners = []            # f(shown): told when the side column is shown or hidden (narrow window)
         if side:
             self.side = tk.Frame(body, background=C["bg.app"], width=self.side_width)
             self.side.grid_propagate(False)
             self.side.columnconfigure(0, weight=1)
+            # (2.4.0) the gap between the cards and the side column is a handle: drag it to make the side column
+            # (and the page previews in it) wider or narrower; a double-click gives it back its automatic width
+            g = self.side_grip = tk.Canvas(body, width=int(self.SIDE_GAP * s), highlightthickness=0, bd=0,
+                                           background=C["bg.app"], cursor="sb_h_double_arrow", takefocus=0)
+            g.bind("<Configure>", lambda e: self._draw_grip())
+            g.bind("<Enter>", lambda e: self._draw_grip(True))
+            g.bind("<Leave>", lambda e: self._draw_grip(False))
+            g.bind("<B1-Motion>", self._grip_drag)
+            g.bind("<ButtonRelease-1>", lambda e: self._grip_drag(e, done=True))
+            g.bind("<Double-Button-1>", lambda e: self.set_side_pref(None, done=True))
+            self._grip_hot = False
+            self._body_w = 0
             self.body.bind("<Configure>", self._layout, add="+")
 
     def _set_scroll(self, a, b):
@@ -1843,19 +1862,89 @@ class StagePage(tk.Frame):
         for fn in getattr(self, "scroll_listeners", ()):     # (the sidebar marks the section in view - Phase 11)
             fn()
 
-    def _layout(self, e):
+    def side_width_for(self, body_w):
+        """(2.4.0) The side column's width in a page body body_w px wide: the width chosen by dragging, else as made
+        (390) until the cards have a roomy 880 px, then half of the room beyond that (up to 760) - so a bigger
+        window gives bigger previews; never so wide that the cards get less than 430 px."""
+        s = scaling(self)
+        gap = int(self.SIDE_GAP * s)
+        if self.side_pref:
+            want = int(self.side_pref)
+        else:
+            extra = body_w - gap - self.side_base - int(self.CARDS_ROOMY * s)
+            want = self.side_base + max(0, extra) // 2
+        want = min(want, int(self.SIDE_MAX * s), body_w - gap - int(self.CARDS_MIN * s))
+        return max(self.side_base, want)
+
+    def _layout(self, e=None):
         """Two columns when there is room (the cards at least 430 px wide), else the cards only."""
         s = scaling(self)
-        room = e.width - self.side_width - int(14 * s)
-        show = room >= int(430 * s)
+        bw = e.width if e is not None else self.body.winfo_width()
+        self._body_w = bw
+        room = bw - self.side_base - int(self.SIDE_GAP * s)
+        show = room >= int(self.CARDS_MIN * s)
+        if show:
+            w = self.side_width_for(bw)
+            if w != self.side_width:
+                self.side_width = w
+                try:
+                    self.side.configure(width=w)
+                except tk.TclError:
+                    pass
         if show != self._side_shown:
             self._side_shown = show
             if show:
-                self.side.grid(row=0, column=1, sticky="nsew", padx=(int(14 * s), 0))
+                self.side_grip.grid(row=0, column=1, sticky="ns")
+                self.side.grid(row=0, column=2, sticky="nsew")
             else:
                 self.side.grid_remove()
+                self.side_grip.grid_remove()
             for f in self.side_listeners:
                 f(show)
+
+    def set_side_pref(self, px, done=False):
+        """A side column width chosen by dragging (px), or None for the automatic width; tells the window."""
+        self.side_pref = int(px) if px else None
+        if self._body_w:
+            self._layout()
+        if self.on_side_width:
+            self.on_side_width(self.side_pref, done)
+
+    def _grip_drag(self, e, done=False):
+        if not self._side_shown:
+            return
+        if done and not getattr(self, "_grip_moved", False):
+            return                      # (a click or a double-click isn't a drag)
+        self._grip_moved = not done
+        try:
+            right = self.side.winfo_rootx() + self.side.winfo_width()
+        except tk.TclError:
+            return
+        s = scaling(self)
+        px = right - e.x_root - int(self.SIDE_GAP * s) // 2
+        bw = self._body_w or self.body.winfo_width()
+        px = max(self.side_base, min(int(self.SIDE_MAX * s), bw - int((self.SIDE_GAP + self.CARDS_MIN) * s), px))
+        self.set_side_pref(px, done=done)
+
+    def _draw_grip(self, hot=None):
+        g = self.side_grip
+        if g is None:
+            return
+        if hot is not None:
+            self._grip_hot = hot
+        try:
+            g.delete("all")
+            W, H = g.winfo_width(), g.winfo_height()
+            if W < 2 or H < 2:
+                return
+            C = th.C
+            s = scaling(self)
+            col = C["accent.primary"] if self._grip_hot else C["border.subtle"]
+            h = int(44 * s)
+            y0 = max(0, H // 2 - h // 2)
+            g.create_line(W // 2, y0, W // 2, y0 + h, fill=col, width=max(2, int(3 * s)), capstyle="round")
+        except tk.TclError:
+            pass
 
     def _watch(self):
         """The page's content can get taller or shorter without any event (a line wrapping again, a card opened):

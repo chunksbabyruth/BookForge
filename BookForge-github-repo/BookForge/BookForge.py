@@ -2775,7 +2775,26 @@ class PreviewWindow:
         self.app, self.result, self.docs, self.i, self.mode = app, None, {}, 0, "pages"
         self.w = w = tk.Toplevel(app)
         w.title("Preview")
-        w.geometry("1000x920")
+        # (2.4.0) opens at the size it was closed at (ui.json), never taller or wider than the screen (it opened at
+        # 1000 x 920 - on a 768 or 900 pixel high screen its buttons were under the taskbar); maximised again if it
+        # was maximised; the pages grow with the window
+        sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+        want = app._ui_prefs().get("preview_size") or "1000x920"
+        try:
+            pw_, ph_ = (int(v) for v in str(want).lower().split("x"))
+        except (TypeError, ValueError):
+            pw_, ph_ = 1000, 920
+        pw_, ph_ = max(min(600, sw - 40), min(pw_, sw - 40)), max(min(480, sh - 80), min(ph_, sh - 80))
+        w.geometry(f"{pw_}x{ph_}+{max(0, (sw - pw_) // 2)}+{max(0, (sh - ph_) // 2 - 30)}")
+        w.minsize(min(560, sw - 40), min(420, sh - 80))
+        if app._ui_prefs().get("preview_zoomed"):
+            try:
+                w.state("zoomed")
+            except tk.TclError:
+                try:
+                    w.attributes("-zoomed", True)
+                except tk.TclError:
+                    pass
         w.configure(background=th.PAPER)
         w.protocol("WM_DELETE_WINDOW", self.close)
         top = ttk.Frame(w, padding=(10, 8, 10, 2), style="Paper.TFrame")
@@ -3013,7 +3032,27 @@ class PreviewWindow:
         self.close()
         self.app.build()
 
+    def _remember_size(self):
+        """(2.4.0) The size (or maximised) is kept in ui.json for the next preview."""
+        try:
+            p = self.app._ui_prefs()
+            zoomed = self.w.wm_state() == "zoomed"
+            try:
+                zoomed = zoomed or bool(int(self.w.attributes("-zoomed")))
+            except (tk.TclError, ValueError):
+                pass
+            if zoomed:
+                p["preview_zoomed"] = True
+            else:
+                p.pop("preview_zoomed", None)
+                if self.w.winfo_width() > 200 and self.w.winfo_height() > 200:
+                    p["preview_size"] = f"{self.w.winfo_width()}x{self.w.winfo_height()}"
+            self.app._save_ui_prefs()
+        except (tk.TclError, AttributeError):
+            pass
+
     def close(self):
+        self._remember_size()
         self._release()
         try:
             self.w.destroy()
@@ -3766,6 +3805,13 @@ class PagePanel:
         self.card = g.card
         self.tag = shell.Tag(self.card.head, "Sample", bg=C["bg.surface"])
         self.tag.grid(row=0, column=2, sticky="e")
+        # (2.4.0) the page in its own window, as big as you like (also: double-click the page)
+        sc = shell.scaling(app)
+        self.big_btn = ttk.Button(self.card.head, style="Tool.TButton", command=self.open_big, width=2,
+                                  image=shell.icon("expand", int(14 * sc), C["text.muted"]))
+        self.big_btn.grid(row=0, column=3, sticky="e", padx=(int(6 * sc), 0))
+        shell.Tip(self.big_btn, lambda: T("Bigger view"))
+        self.zoom = None
         g.columnconfigure(0, weight=1)
         top = 0
         self.pick = {}
@@ -3779,6 +3825,8 @@ class PagePanel:
             top = 1
         self.canvas = tk.Canvas(g, background=C["bg.surface"], highlightthickness=0, height=300, width=200)
         self.canvas.grid(row=top, column=0, columnspan=2, sticky="nsew")
+        self.canvas_home = self.canvas
+        self.canvas.bind("<Double-Button-1>", lambda e: self.open_big())
         foot = ttk.Frame(g, style=app.S("Card.TFrame"))
         foot.grid(row=top + 1, column=0, columnspan=2, sticky="we", pady=(10, 0))
         foot.columnconfigure(0, weight=1)
@@ -3794,6 +3842,43 @@ class PagePanel:
         self._photo = None
         self._draw_job = None
         app.panel(step, self.draw)
+
+    def open_big(self):
+        """(2.4.0) Bigger view: this page in its own window that you can make as big as the screen."""
+        if self.zoom is not None and self.zoom.alive():
+            self.zoom.w.deiconify()
+            self.zoom.w.lift()
+            self.zoom.w.focus_force()
+            return
+        self.zoom = PageZoom(self)
+
+    def draw_on(self, canvas):
+        """Draw this page on another canvas (the Bigger view) exactly as on the card's own; the card keeps its own
+        picture. Returns the pictures the other canvas now shows (they must be kept while it shows them)."""
+        home, photo, photos = self.canvas, self._photo, list(self.__dict__.get("_photos", []))
+        self.canvas = canvas
+        try:
+            self.draw()
+            return [self._photo] + list(self.__dict__.get("_photos", []))
+        finally:
+            self.canvas = home
+            self._photo = photo
+            if "_photos" in self.__dict__:
+                self._photos = photos
+
+    def _backdrop(self, c, W, H):
+        """The rounded panel behind the page (2.4.0: kept by the card for its own size only - the shared cache kept
+        one picture for every size the window was ever dragged to); the Bigger view has a plain backdrop."""
+        C = th.C
+        if c is not self.canvas_home:
+            c.configure(background=C["bg.surface_alt"])
+            return
+        key = (W, H, C["bg.surface_alt"], C["border.subtle"], C["bg.surface"])
+        if self.__dict__.get("_bg_key") != key:
+            from PIL import ImageTk
+            self._bg_img = ImageTk.PhotoImage(shell.rounded_pil(W, H, 11, key[2], key[3], key[4]))
+            self._bg_key = key
+        c.create_image(0, 0, anchor="nw", image=self._bg_img)
 
     def _draw_soon(self):
         """(2.2.0) Draw the page once its size has settled: a step shown for the first time resizes the picture a
@@ -3857,8 +3942,9 @@ class PagePanel:
         if W < 60 or H < 60:
             return
         c.delete("all")
-        c.create_image(0, 0, anchor="nw", image=shell.rounded(W, H, 11, C["bg.surface_alt"], C["border.subtle"],
-                                                               C["bg.surface"]))
+        self._backdrop(c, W, H)
+        if c is self.canvas_home and self.zoom is not None:
+            self.zoom.draw_soon()                   # (2.4.0) the Bigger view follows the card
         s = app.collect()
         try:
             pw, ph = page_size_inches(s)
@@ -4082,8 +4168,9 @@ class DesignPreview(PagePanel):
             imgs.append(img)
             fresh, why = fresh and fr, why or wy
         c.delete("all")
-        c.create_image(0, 0, anchor="nw", image=shell.rounded(W, H, 11, C["bg.surface_alt"], C["border.subtle"],
-                                                               C["bg.surface"]))
+        self._backdrop(c, W, H)
+        if c is self.canvas_home and self.zoom is not None:
+            self.zoom.draw_soon()                   # (2.4.0) the Bigger view follows the card
         ref = next((im for im in imgs if im is not None), None)
         if ref is None:
             super().draw()
@@ -4119,6 +4206,116 @@ class DesignPreview(PagePanel):
             self.tag.set_text("Out of date")
             self.note.configure(text=T(why) + " " + T("Click Update preview to see your changes."))
         self._bar(idx, n)
+
+
+class PageZoom:
+    """(2.4.0) Bigger view: a side panel's page (sample or exact) in a window of its own that can be made as big as
+    the screen - the page grows with the window. It shows exactly what the card shows, drawn by the same code, and
+    follows the card (a setting changed, Update preview, another page chosen); the arrows and One page / Spread of
+    Page Design's preview work here too."""
+
+    def __init__(self, panel):
+        self.panel = panel
+        app = panel.app
+        C = th.C
+        s = shell.scaling(app)
+        self._job = None
+        self._keep = []
+        w = self.w = tk.Toplevel(app)
+        try:
+            title = str(panel.card.title_lab.cget("text"))
+        except (AttributeError, tk.TclError):
+            title = T(panel.title)
+        w.title(title)
+        w.configure(background=C["bg.surface"])
+        w.protocol("WM_DELETE_WINDOW", self.close)
+        sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+        try:
+            pw, ph = page_size_inches(app.collect())
+        except Exception:
+            pw, ph = 6.0, 9.0
+        H = max(int(420 * s), min(sh - int(120 * s), int(sh * 0.86)))
+        cols = 2 if getattr(panel, "spread", False) else 1
+        W = max(int(420 * s), min(sw - int(80 * s), int((H - int(110 * s)) * pw / ph * cols) + int(60 * s)))
+        x, y = max(0, (sw - W) // 2), max(0, (sh - H) // 2 - int(20 * s))
+        w.geometry(f"{W}x{H}+{x}+{y}")
+        w.minsize(int(320 * s), int(360 * s))
+        bar = tk.Frame(w, background=C["bg.surface"])
+        bar.pack(side="top", fill="x", padx=int(14 * s), pady=(int(10 * s), int(6 * s)))
+        small = shell.button_style(app, "secondary", C["bg.surface"], small=True)
+        ttk.Button(bar, text="Close", style=small, command=self.close).pack(side="right")
+        ttk.Button(bar, text="Update preview", style=small, command=app.panel_preview).pack(
+            side="right", padx=(0, int(6 * s)))
+        if hasattr(panel, "step_page"):
+            for txt, d in (("\u203A", 1), ("\u2039", -1)):
+                ttk.Button(bar, text=txt, width=3, style=small, command=lambda d=d: self.step(d)).pack(
+                    side="right", padx=(0, int(6 * s)))
+        self.what = tk.Label(bar, background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11),
+                             anchor="w", justify="left")
+        self.what.pack(side="left", fill="x", expand=True)
+        self.what.bind("<Configure>", lambda e: self.what.configure(wraplength=max(100, e.width - 4)), add="+")
+        self.canvas = tk.Canvas(w, background=C["bg.surface_alt"], highlightthickness=0, bd=0)
+        self.canvas.pack(fill="both", expand=True, padx=int(14 * s), pady=(0, int(14 * s)))
+        self.canvas.bind("<Configure>", lambda e: self.draw_soon())
+        w.bind("<Escape>", lambda e: self.close())
+        for key, d in (("<Left>", -1), ("<Right>", 1), ("<Prior>", -1), ("<Next>", 1)):
+            w.bind(key, lambda e, d=d: self.step(d))
+        w.after(50, self._focus)
+
+    def _focus(self):
+        try:
+            self.w.focus_force()
+        except tk.TclError:
+            pass
+
+    def alive(self):
+        try:
+            return bool(self.w.winfo_exists())
+        except tk.TclError:
+            return False
+
+    def step(self, d):
+        if hasattr(self.panel, "step_page"):
+            self.panel.step_page(d)
+
+    def draw_soon(self):
+        if not self.alive():
+            return
+        if self._job is not None:
+            try:
+                self.w.after_cancel(self._job)
+            except (tk.TclError, ValueError):
+                pass
+        try:
+            self._job = self.w.after(40, self.draw)
+        except tk.TclError:
+            self._job = None
+
+    def draw(self):
+        self._job = None
+        if not self.alive():
+            return
+        try:
+            self._keep = self.panel.draw_on(self.canvas)
+            parts = [str(self.panel.tag.text)]
+            try:
+                where = str(self.panel.where.cget("text"))
+                if where and where != T("Pages: after a preview"):
+                    parts.append(where)
+            except (AttributeError, tk.TclError):
+                pass
+            note = str(self.panel.note.cget("text"))
+            self.what.configure(text=" \u00B7 ".join(p for p in parts if p) + ("\n" + note if note else ""))
+        except tk.TclError:
+            pass
+
+    def close(self):
+        try:
+            self.w.destroy()
+        except tk.TclError:
+            pass
+        if self.panel.zoom is self:
+            self.panel.zoom = None
 
 
 def _wrap_words(text, fnt, first_w, rest_w):
@@ -6138,6 +6335,9 @@ class App(tk.Tk):
             build(fr)
             self._guide_strip(page, key)
             self.pages.append(page)
+            if page.side is not None:            # (2.4.0) the side column's width, as you dragged it (ui.json)
+                page.side_pref = self._side_col_px()
+                page.on_side_width = self._side_col_changed
         self._sec_build = None
         self.k = "src"
         self.home = self._home_page(holder)
@@ -6246,6 +6446,29 @@ class App(tk.Tk):
         except (tk.TclError, AttributeError):
             pass
         if save:
+            self._save_ui_prefs()
+
+    # ---- (2.4.0) the step's side column (the page previews): it grows with the window, and its edge can be dragged;
+    # the width chosen is the same on every step and kept in ui.json ("side_col_w", design pixels)
+    def _side_col_px(self):
+        try:
+            w = float(self._ui_prefs().get("side_col_w") or 0)
+        except (TypeError, ValueError):
+            w = 0
+        return int(w * shell.scaling(self)) if w > 0 else None
+
+    def _side_col_changed(self, px, done):
+        p = self._ui_prefs()
+        if px:
+            p["side_col_w"] = int(round(px / shell.scaling(self)))
+        else:
+            p.pop("side_col_w", None)
+        for page in self.__dict__.get("pages") or []:
+            if page.side is not None and page.side_pref != px:
+                page.side_pref = px
+                if page._body_w:
+                    page._layout()
+        if done:
             self._save_ui_prefs()
 
     def _side_where(self):
