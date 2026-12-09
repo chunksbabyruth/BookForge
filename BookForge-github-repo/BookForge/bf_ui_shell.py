@@ -1689,6 +1689,8 @@ def flow(frame, widgets, gap=0, row_gap=0, before=None):
 
 
 HOLD_PAINT = True        # (2.4.0) Windows: hold the painting of the pages' area while a step is switched
+# RedrawWindow: RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME (+ RDW_UPDATENOW 0x100: painted at once)
+HOLD_REDRAW = 0x0001 | 0x0004 | 0x0080 | 0x0400 | 0x0100
 
 
 @contextlib.contextmanager
@@ -1712,8 +1714,7 @@ def paint_held(widget):
                 import ctypes
                 user32 = ctypes.windll.user32
                 user32.SendMessageW(hwnd, 0x000B, 1, 0)                     # WM_SETREDRAW, on
-                # RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME: the whole area painted again, once
-                user32.RedrawWindow(hwnd, None, None, 0x0001 | 0x0004 | 0x0080 | 0x0400)
+                user32.RedrawWindow(hwnd, None, None, HOLD_REDRAW)            # the whole area painted again, once
             except Exception:
                 pass
 
