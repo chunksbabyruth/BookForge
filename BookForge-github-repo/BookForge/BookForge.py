@@ -2807,11 +2807,17 @@ class PreviewWindow:
         z.bind("<<ComboboxSelected>>", lambda e: self.render())
         z._bf_choices = bf_i18n.Choices(z, self.zoom, self.ZOOMS)
         ttk.Label(top, text="Zoom", style="Paper.TLabel").pack(side="right", padx=(0, 6))
+        # (2.4.0) the book's pages as they face each other in the bound book: 1 alone (a right-hand page), then
+        # 2-3, 4-5...; kept for the next preview
+        self.spread = tk.BooleanVar(value=bool(app._ui_prefs().get("preview_spread")))
+        self.spread_btn = ttk.Checkbutton(top, text="Two pages side by side", variable=self.spread,
+                                          style="Paper.TCheckbutton", command=self._spread_changed)
+        self.spread_btn.pack(side="right", padx=(0, 16))
         navrow = ttk.Frame(w, padding=(10, 2, 10, 8), style="Paper.TFrame")
         navrow.pack(fill="x")
         nav = ttk.Frame(navrow, style="Paper.TFrame")
         nav.pack()
-        for txt, fn in (("\u23EE", lambda: self.go(0)), ("\u25C0  Previous", lambda: self.go(self.i - 1))):
+        for txt, fn in (("\u23EE", lambda: self.go(0)), ("\u25C0  Previous", lambda: self.step(-1))):
             ttk.Button(nav, text=txt, style="Header.TButton", command=fn).pack(side="left", padx=2)
         self.page_var = tk.StringVar()
         ent = ttk.Entry(nav, textvariable=self.page_var, width=5, justify="center", style=app.S("TEntry"))
@@ -2819,7 +2825,7 @@ class PreviewWindow:
         ent.bind("<Return>", lambda e: self._jump())
         self.of = ttk.Label(nav, style="Paper.TLabel")
         self.of.pack(side="left", padx=(0, 8))
-        for txt, fn in (("Next  \u25B6", lambda: self.go(self.i + 1)), ("\u23ED", lambda: self.go(len(self.items) - 1))):
+        for txt, fn in (("Next  \u25B6", lambda: self.step(1)), ("\u23ED", lambda: self.go(len(self.items) - 1))):
             ttk.Button(nav, text=txt, style="Header.TButton", command=fn).pack(side="left", padx=2)
         bot = ttk.Frame(w, padding=(10, 8), style="Paper.TFrame")
         bot.pack(side="bottom", fill="x")
@@ -2833,6 +2839,10 @@ class PreviewWindow:
         ttk.Button(bot, text="\u270E  Edit this chapter", style="Header.TButton",
                    command=self.edit_here).pack(side="right", padx=(0, 8), ipady=5)
         self.info.pack(side="left", fill="x", expand=True)          # (after the buttons: they keep their room)
+        # (2.4.0) the line wraps at the room it really has (it wrapped at 420 px and ran under the buttons)
+        self.info.bind("<Configure>", lambda e: self.info.configure(wraplength=max(120, e.width - 4))
+                       if abs(int(float(str(self.info.cget("wraplength")) or 0)) - max(120, e.width - 4)) > 2 else None,
+                       add="+")
         body = tk.Frame(w, background=th.PAPER)
         body.pack(fill="both", expand=True)
         self.canvas = tk.Canvas(body, background=th.TROUGH, highlightthickness=0)
@@ -2847,7 +2857,7 @@ class PreviewWindow:
         self.canvas.bind("<Button-4>", lambda e: self.canvas.yview_scroll(-1, "units"))
         self.canvas.bind("<Button-5>", lambda e: self.canvas.yview_scroll(1, "units"))
         for key, d in (("<Left>", -1), ("<Right>", 1), ("<Prior>", -1), ("<Next>", 1)):
-            w.bind(key, lambda e, d=d: self.go(self.i + d))
+            w.bind(key, lambda e, d=d: self.step(d))
         w.bind("<Home>", lambda e: self.go(0))
         w.bind("<End>", lambda e: self.go(len(self.items) - 1))
         self.load(result)
@@ -2938,6 +2948,39 @@ class PreviewWindow:
         self.render()
 
     # ---- drawing
+    def _spreads(self):
+        return bool(self.spread.get()) and self.mode == "pages" and len(self.items) > 1
+
+    def _spread_changed(self):
+        try:
+            p = self.app._ui_prefs()
+            if self.spread.get():
+                p["preview_spread"] = True
+            else:
+                p.pop("preview_spread", None)
+            self.app._save_ui_prefs()
+        except (tk.TclError, AttributeError):
+            pass
+        self.render()
+
+    def _pair(self, i):
+        """The two facing pages (from 0) shown with page i: (left or None, right or None)."""
+        if i <= 0:
+            return None, 0
+        left = i if i % 2 == 1 else i - 1
+        return left, (left + 1 if left + 1 < len(self.items) else None)
+
+    def step(self, d):
+        """Previous / Next (and the arrow keys): one page, or one pair of facing pages."""
+        if not self._spreads():
+            self.go(self.i + d)
+            return
+        left, right = self._pair(self.i)
+        if d > 0:
+            self.go((right if right is not None else left) + 1)
+        else:
+            self.go((left if left is not None else 0) - 1)
+
     def go(self, i):
         if self.items:
             self.i = max(0, min(i, len(self.items) - 1))
@@ -2964,9 +3007,32 @@ class PreviewWindow:
         try:
             cw, ch = max(200, self.canvas.winfo_width() - 30), max(200, self.canvas.winfo_height() - 30)
             z = self.zoom.get()
-            img = bf_pdfin.render_page(
-                self._doc(path), idx, lambda pw, ph: min(cw / pw, ch / ph) if z == "Fit page" else (
-                    cw / pw if z == "Fit width" else 96 / 72), may_draw_forms=False)[0]
+            pair = self._pair(self.i) if self._spreads() else None
+            if pair:
+                cw = max(100, cw // 2)
+                pages = []
+                for k in pair:
+                    if k is None:
+                        pages.append(None)
+                        continue
+                    p_, ix_, _l = self.items[k]
+                    pages.append(bf_pdfin.render_page(
+                        self._doc(p_), ix_, lambda pw, ph: min(cw / pw, ch / ph) if z == "Fit page" else (
+                            cw / pw if z == "Fit width" else 96 / 72), may_draw_forms=False)[0])
+                ref = next(im for im in pages if im is not None)
+                from PIL import Image as _Image
+                img = _Image.new("RGB", (ref.width * 2, max(im.height for im in pages if im is not None)),
+                                 th.TROUGH if str(th.TROUGH).startswith("#") else "#808080")
+                for n_, im in enumerate(pages):
+                    if im is not None:
+                        img.paste(im.convert("RGB"), (n_ * ref.width + (ref.width - im.width if n_ == 0 else 0), 0))
+                nums = [k + 1 for k in pair if k is not None]
+                label = (T("pages {0}-{1} of the book").format(nums[0], nums[-1]) if len(nums) > 1 else
+                         T("page {0} of the book").format(nums[0]))
+            else:
+                img = bf_pdfin.render_page(
+                    self._doc(path), idx, lambda pw, ph: min(cw / pw, ch / ph) if z == "Fit page" else (
+                        cw / pw if z == "Fit width" else 96 / 72), may_draw_forms=False)[0]
             self.photo = ImageTk.PhotoImage(img)
         except Exception as e:
             # Say so in the window instead of leaving it blank (details go to last_error.txt).
@@ -2988,9 +3054,19 @@ class PreviewWindow:
         x = max(15, (c.winfo_width() - img.width) // 2)
         c.create_rectangle(x + 4, 19, x + img.width + 4, 19 + img.height, fill="#000000", outline="", stipple="gray25")
         c.create_image(x, 15, anchor="nw", image=self.photo)
+        if self._spreads():                         # (the fold between the two pages)
+            c.create_line(x + img.width // 2, 15, x + img.width // 2, 15 + img.height, fill="#9A9A9A")
         c.configure(scrollregion=(0, 0, max(c.winfo_width(), img.width + 30), img.height + 30))
         self.page_var.set(str(self.i + 1))
         self.of.configure(text=f"of {len(self.items)}   \u2014   {label}")
+        try:                                        # (2.4.0) Two pages side by side: only for the book's pages
+            if self.mode == "pages" and len(self.items) > 1:
+                if not self.spread_btn.winfo_manager():
+                    self.spread_btn.pack(side="right", padx=(0, 16))
+            elif self.spread_btn.winfo_manager():
+                self.spread_btn.pack_forget()
+        except tk.TclError:
+            pass
 
     # ---- buttons
     def mark_stale(self, why):
@@ -5298,9 +5374,13 @@ class App(tk.Tk):
     @staticmethod
     def wrap_to_width(label):
         """Let a hint/message label wrap to the width its column really gets (narrow windows included)."""
-        def fit(e):
-            w = max(40, e.width - 4)
-            cur = int(str(label.cget("wraplength")) or 0)
+        def fit(e=None):
+            # (2.4.0) also when Tk calls it with no event (2.3.1: "fit() missing 1 required positional argument")
+            try:
+                w = max(40, (e.width if e is not None else label.winfo_width()) - 4)
+                cur = int(float(str(label.cget("wraplength")) or 0))
+            except (tk.TclError, ValueError, AttributeError):
+                return
             if cur == w:
                 return
             # Two labels side by side can make each other's columns wider and narrower in turn (each new
@@ -7925,6 +8005,11 @@ class App(tk.Tk):
                 self.order_main = o.card
             else:
                 self.order_side = o.card
+        # (2.4.0) the contents page as this step's settings make it (they had no preview here); in the side column
+        # under the overview when there is room for both
+        self.front_toc_panel = PagePanel(self, side, "front", "contents", "Contents page preview",
+                                         "Your contents page with the settings on this step", row=1)
+        side.rowconfigure(1, weight=1)
         self._page.side_listeners.append(lambda shown: self._fit_order_side())
         side.bind("<Configure>", lambda e: self._fit_order_side(), add="+")
         self._fit_order_side()
@@ -7943,6 +8028,11 @@ class App(tk.Tk):
             fits = page._side_shown and card.winfo_reqheight() <= side.winfo_height()
             (card.grid if fits else card.grid_remove)()
             (self.order_main.grid_remove if fits else self.order_main.grid)()
+            toc = self.__dict__.get("front_toc_panel")
+            if toc is not None:                 # (2.4.0) the contents preview only with room for a useful page
+                room = side.winfo_height() - (card.winfo_reqheight() + int(14 * shell.scaling(self)) if fits else 0)
+                (toc.card.grid if page._side_shown and room >= int(380 * shell.scaling(self)) else
+                 toc.card.grid_remove)()
         except tk.TclError:
             pass
 
@@ -8403,6 +8493,12 @@ class App(tk.Tk):
                             columnspan=1 if parent is side else 2, tight=False, cols=1)
             pv.rowconfigure(1, weight=1)
             pv.columnconfigure(0, weight=1)
+            if parent is side:                  # (2.4.0) the chapter's start fills the side column's height
+                try:
+                    pv.card.stretch = True
+                    pv.card.body.rowconfigure(1, weight=1)
+                except AttributeError:
+                    pass
             head = ttk.Label(pv, style=self.S("CardAccent.TLabel"), justify="left")
             head.grid(row=0, column=0, sticky="we", pady=(0, 8))
             self.wrap_to_width(head)

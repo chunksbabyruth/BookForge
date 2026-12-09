@@ -154,6 +154,8 @@ def apply(root):
     st.configure("Paper.TFrame", background=PAPER)
     st.configure("Paper.TLabel", background=PAPER, foreground=INK)
     st.configure("PaperHint.TLabel", background=PAPER, foreground=MUTED)
+    st.configure("Paper.TCheckbutton", background=PAPER, foreground=INK)        # (2.4.0: the preview's Two pages)
+    st.map("Paper.TCheckbutton", background=[("active", PAPER)])
     st.configure("Brand.TLabel", background=PAPER, foreground=INK, font=(DISPLAY, 17, "bold"))
     st.configure("Maker.TLabel", background=PAPER, foreground=MUTED, font=(UI, 10, "italic"))
     st.configure("Treeview", background=CARD, fieldbackground=CARD, foreground=INK, bordercolor=C["border.subtle"],
