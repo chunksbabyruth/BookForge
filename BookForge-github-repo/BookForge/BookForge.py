@@ -3890,9 +3890,10 @@ class PagePanel:
     OPTIONAL = {"dedication": (N_("Dedication Preview"), "dedication"),
                 "note": (N_("Extra Page Preview"), "note")}
 
-    def __init__(self, app, parent, step, kind, title, desc, row=0, choices=None):
+    def __init__(self, app, parent, step, kind, title, desc, row=0, choices=None, min_h=240):
         C = th.C
         self.app, self.step, self.kind, self.title = app, step, kind, title
+        self.min_h = min_h                          # (2.4.0) the smallest the page's picture gets
         g = app.group(parent, title, icon="eye", desc=desc, row=row, column=0, pady=(0, 14), tight=False, cols=1)
         self.card = g.card
         self.tag = shell.Tag(self.card.head, "Sample", bg=C["bg.surface"])
@@ -4022,7 +4023,7 @@ class PagePanel:
     def _fit_h(self, height):
         try:
             other = self.card.body.winfo_reqheight() - int(self.canvas.cget("height"))
-            want = max(240, height - 2 * self.card.py - other)
+            want = max(self.min_h, height - 2 * self.card.py - other)
             if abs(int(self.canvas.cget("height")) - want) > 3:
                 self.canvas.configure(height=want)
         except tk.TclError:
@@ -8027,7 +8028,7 @@ class App(tk.Tk):
         # (2.4.0) the contents page as this step's settings make it (they had no preview here); in the side column
         # under the overview when there is room for both
         self.front_toc_panel = PagePanel(self, side, "front", "contents", "Contents page preview",
-                                         "Your contents page with the settings on this step", row=1)
+                                         "Your contents page with the settings on this step", row=1, min_h=150)
         side.rowconfigure(1, weight=1)
         self._page.side_listeners.append(lambda shown: self._fit_order_side())
         side.bind("<Configure>", lambda e: self._fit_order_side(), add="+")
@@ -8050,7 +8051,7 @@ class App(tk.Tk):
             toc = self.__dict__.get("front_toc_panel")
             if toc is not None:                 # (2.4.0) the contents preview only with room for a useful page
                 room = side.winfo_height() - (card.winfo_reqheight() + int(14 * shell.scaling(self)) if fits else 0)
-                (toc.card.grid if page._side_shown and room >= int(380 * shell.scaling(self)) else
+                (toc.card.grid if page._side_shown and room >= int(300 * shell.scaling(self)) else
                  toc.card.grid_remove)()
         except tk.TclError:
             pass
