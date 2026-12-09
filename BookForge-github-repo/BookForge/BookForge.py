@@ -3038,7 +3038,7 @@ class PreviewWindow:
                 ref = next(im for im in pages if im is not None)
                 from PIL import Image as _Image
                 img = _Image.new("RGB", (ref.width * 2, max(im.height for im in pages if im is not None)),
-                                 th.TROUGH if str(th.TROUGH).startswith("#") else "#808080")
+                                 th.TROUGH if str(th.TROUGH).startswith("#") else "#8A8A8A")
                 for n_, im in enumerate(pages):
                     if im is not None:
                         img.paste(im.convert("RGB"), (n_ * ref.width + (ref.width - im.width if n_ == 0 else 0), 0))
@@ -3071,7 +3071,7 @@ class PreviewWindow:
         c.create_rectangle(x + 4, 19, x + img.width + 4, 19 + img.height, fill="#000000", outline="", stipple="gray25")
         c.create_image(x, 15, anchor="nw", image=self.photo)
         if self._spreads():                         # (the fold between the two pages)
-            c.create_line(x + img.width // 2, 15, x + img.width // 2, 15 + img.height, fill="#9A9A9A")
+            c.create_line(x + img.width // 2, 15, x + img.width // 2, 15 + img.height, fill="#8A8A8A")
         c.configure(scrollregion=(0, 0, max(c.winfo_width(), img.width + 30), img.height + 30))
         self.page_var.set(str(self.i + 1))
         self.of.configure(text=f"of {len(self.items)}   \u2014   {label}")
