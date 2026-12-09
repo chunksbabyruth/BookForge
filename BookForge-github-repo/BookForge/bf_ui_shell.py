@@ -1689,8 +1689,10 @@ def flow(frame, widgets, gap=0, row_gap=0, before=None):
 
 
 HOLD_PAINT = True        # (2.4.0) Windows: hold the painting of the pages' area while a step is switched
-# RedrawWindow: RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME (+ RDW_UPDATENOW 0x100: painted at once)
-HOLD_REDRAW = 0x0001 | 0x0004 | 0x0080 | 0x0400 | 0x0100
+_HELD = {}               # (window: how many holds are open - only the last one to end paints)
+# RedrawWindow: RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_FRAME | RDW_UPDATENOW (painted at once, nothing erased
+# first: on Windows the measured best of four ways, 2026-12-09)
+HOLD_REDRAW = 0x0001 | 0x0080 | 0x0400 | 0x0100
 
 
 @contextlib.contextmanager
@@ -1703,13 +1705,17 @@ def paint_held(widget):
         try:
             import ctypes
             hwnd = int(widget.winfo_id())
-            ctypes.windll.user32.SendMessageW(hwnd, 0x000B, 0, 0)          # WM_SETREDRAW, off
+            _HELD[hwnd] = _HELD.get(hwnd, 0) + 1
+            if _HELD[hwnd] == 1:                                               # (held already: nothing more)
+                ctypes.windll.user32.SendMessageW(hwnd, 0x000B, 0, 0)          # WM_SETREDRAW, off
         except Exception:
             hwnd = None
     try:
         yield
     finally:
         if hwnd:
+            _HELD[hwnd] -= 1
+        if hwnd and not _HELD[hwnd]:
             try:
                 import ctypes
                 user32 = ctypes.windll.user32

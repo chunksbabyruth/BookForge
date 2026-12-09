@@ -6688,14 +6688,23 @@ class App(tk.Tk):
         if getattr(self, "cur_page", None) is not None and th.TABS[self.cur_page][0] == "edit" and \
                 not self._home_shown and not self._commit_editor():
             return
-        self._home_shown = True
-        self._refresh_home()
-        self._home_sig = self._home_sig_now()
-        self._show_page(self.home)
-        self.shelf.home = True
-        self.shelf.draw()
-        self._side_refresh()
-        self._footer_mode()
+        if self.__dict__.get("_switching"):
+            self.after_idle(self.show_home)
+            return
+        self._switching = True
+        try:
+            with shell.paint_held(self.__dict__.get("_pages_holder")):
+                self._home_shown = True
+                self._refresh_home()
+                self._home_sig = self._home_sig_now()
+                self._show_page(self.home)
+                self.shelf.home = True
+                self.shelf.draw()
+                self._side_refresh()
+                self._footer_mode()
+                self._settle()
+        finally:
+            self._switching = False
 
     def _show_page(self, page):
         """Show one step's page (or Home). The others are taken out of the layout - they keep everything and come
@@ -6774,6 +6783,21 @@ class App(tk.Tk):
                 self.shelf.current = prev
                 self.shelf.draw()
                 return
+        if self.__dict__.get("_switching"):
+            # (2.4.0) another step asked for while one is being shown (a click or Ctrl+number meanwhile): next
+            self.after_idle(lambda: self.shelf.select(i))
+            return
+        self._switching = True
+        try:
+            with shell.paint_held(self.__dict__.get("_pages_holder")):
+                self._show_tab_now(i)
+        finally:
+            self._switching = False
+
+    def _show_tab_now(self, i):
+        """(2.4.0) Everything a step needs before it is seen is done before it is shown - its words brought up to
+        date, laid out, its side panels drawn - so it appears whole, at once (2.3.1 showed the page first and then
+        filled it in: the screen changed several times over about a second on Windows)."""
         self.cur_page = i
         self._last_step = i                       # (2.4.0: Home's Continue comes back here)
         self._home_shown = False
@@ -6783,13 +6807,13 @@ class App(tk.Tk):
             self.shelf.draw()
         if th.TABS[i][0] == "src":
             self.update_source_note()
-        self._show_page(self.pages[i])
         if th.TABS[i][0] == "info" and "info_hints" in self.__dict__:
             self._refresh_info_pill()
             self._refresh_info_page()           # (its hints and sections at once: the page doesn't jump a moment later)
         if th.TABS[i][0] == "front" and "front_states" in self.__dict__:
             self._refresh_front_page()
             self._refresh_structure()
+        self._show_page(self.pages[i])
         # Steps that show what was read from the source (title/author, contents, chapters, text) read it first
         if th.TABS[i][0] in ("info", "front", "chap", "edit") and not self.busy:
             self.after(50, self.auto_scan)
@@ -6797,10 +6821,39 @@ class App(tk.Tk):
             self.editor.on_show()
         if th.TABS[i][0] == "chap":
             self._toc_fit_soon()
-            self.after(80, self._select_first_chapter)
+            self._select_first_chapter()
         self._side_refresh()
         self._footer_mode()
-        self._panels_soon()
+        self._settle()
+        self._refresh_panels_now()
+        self._settle(0.25)
+
+    def _settle(self, limit=0.5):
+        """(2.4.0) Let the page finish laying itself out - words that wrap again at their real width, sizes that
+        follow - before it is shown (at most limit seconds). Only the window's own drawing and sizing events and
+        its idle work are run here; a click or key meanwhile waits for the next step (see show_tab)."""
+        import _tkinter
+        end = time.monotonic() + limit
+        try:
+            while time.monotonic() < end:
+                n = 0
+                while n < 400 and self.tk.dooneevent(_tkinter.WINDOW_EVENTS | _tkinter.DONT_WAIT):
+                    n += 1
+                self.update_idletasks()
+                if n == 0:
+                    break
+        except tk.TclError:
+            pass
+
+    def _refresh_panels_now(self):
+        """The side panels of the step in view drawn now (not a quarter of a second after it appeared)."""
+        job = self.__dict__.get("_panels_job")
+        if job:
+            try:
+                self.after_cancel(job)
+            except (tk.TclError, ValueError):
+                pass
+        self._refresh_panels()
 
     def _footer_mode(self):
         """Back / Continue for the step that is open; the last step makes the printing files."""
