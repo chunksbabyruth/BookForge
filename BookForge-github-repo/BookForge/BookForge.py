@@ -8303,6 +8303,13 @@ class App(tk.Tk):
             return
         C = th.C
         order = self._reading_order(self.collect())
+        # (2.4.0) made again only when something in it changed: it was made anew - about 80 controls - every time
+        # Book Structure was opened or a setting changed (most of the second it took to open on Windows)
+        sig = (tuple(map(str, order[:14])), tuple(id(b) for b in boxes), bf_i18n.language(), C["bg.surface_alt"])
+        if sig == self.__dict__.get("_struct_sig") and all(b.winfo_children() for b in boxes):
+            self.after_idle(self._fit_order_side)
+            return
+        self._struct_sig = sig
         # (not "Front" / "Back": those words are the window's Back button in the translations)
         kinds = {"Front": T("Front matter"), "Text": T("Main text"), "Back": T("Back matter")}
         for box in boxes:
