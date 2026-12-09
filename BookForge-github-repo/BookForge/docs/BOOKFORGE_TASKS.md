@@ -1226,7 +1226,10 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
       ready - words, layout, side panels - before it is shown, on Windows behind a held paint of the pages' area
       (WM_SETREDRAW, then one RedrawWindow), one step at a time; the hidden chapter preview stays empty and the
       shown one has at most 3000 letters; tick boxes measure each word once; the overview is made again only when
-      it changed. 0-3 part-drawn frames per switch on Windows.
+      it changed. Result on GitHub's Windows machine: 0-4 part-drawn frames per switch (2.3.1: 3-50) and the final page
+      sooner (out of Print & Export to Home 1.9 s -> 0.7 s, Page Design -> Book Editor 1.5 s -> 0.8 s), except the
+      first time Book Structure is opened after starting: its many controls are painted for the first time then,
+      about 0.7 s of drawing on that machine (later visits 0.35-0.4 s, 2.3.1: 1.1-1.3 s every time).
 - [x] Review of every feature (Robert: "fix everything ... without breaking things"), found and fixed: the Preview
       window's note ran under its buttons (it wraps at its own width now); the Preview window gets Two pages side by
       side (1 alone, then 2-3...; kept in ui.json), Ctrl + mouse wheel zoom and Escape; Book Structure had no

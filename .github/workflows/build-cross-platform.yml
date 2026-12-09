@@ -509,28 +509,38 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v2.3.1 — every language, nothing cut off**
+          **BookForge v2.4 — easier to use**
 
-          BookForge 2.3.1 is a small update to 2.3. Every feature of 2.2 and 2.3 was gone through again in the window, and every step and window was opened in all 11 interface languages on a large screen and on a 1366 × 768 laptop screen. Everything worked, but some words were cut off or left in English. Those are fixed. Books and projects print exactly as in 2.3.
+          BookForge 2.4 is a quality-of-life update: Home knows your book, page previews get as big as you want, the page designer shows what a box lines up with, and switching between steps no longer flashes. Every feature was gone through again; books and projects print exactly as in 2.3.1.
 
-          **Fixed in the page designer**
-          - The top row of buttons ran off the window: **Undo and Redo were cut off or hidden** (on the contents page in English too). The buttons now go on to a second row when the window is narrower than they are, with Undo and Redo kept together.
-          - The {title} … {credit} buttons, Duplicate / Delete and the Order buttons wrap the same way, and the names of the place and size fields are no longer cut short.
-          - The notes about the page (for example "The box is smaller than its words…") were cut to one or two lines. They now run across the window above the buttons, with as many lines as they need, and the page's picture gets a little smaller when the window would be taller than the screen.
-          - "Delete", "Down" and the built-in font names ("Times (built-in)") were in English in every language. They are translated now.
+          **Home**
+          - BookForge now opens at **Home**. With a book open, Home is that book's overview: **Continue where you left off** takes you straight back to the step you were on (scrolled to the same place), with Preview book, Save project and Generate printing files beside it; **Your book** shows the title, author, source, chapters, pages and project; **The seven steps** lists each step with what it holds now (only what BookForge really knows) and an Open button. With no book open, Home is the welcome page as before.
+          - On Home with a book open, the bottom bar's Continue goes back to your step (it used to say New project). **Ctrl+0** opens Home from anywhere. Home lists your last four projects.
 
-          **Fixed everywhere else**
-          - Book Structure: the line under Automatic / Designed ran off the card in some languages and pushed the Design… button out of view. The overview's rows ("Title page · designed", long chapter names) ran under the column on the right. Both wrap now.
-          - Older labels cut off in some languages or on a small screen, now wrapping instead: the sidebar's heading and its "New to bookbinding?" card, Import Book's tick boxes, the second source choice and a hint, Chapters & Contents' buttons and "use its chapter words", the sample page's page counter, hints beside number boxes, the cards' headings, and the Book Editor's chapter buttons.
-          - Customize colours: colour names were cut off in five languages.
-          - The window's title stays in the language you choose while BookForge is open, and the Book Editor's "(default)" size is translated.
-          - Import Book's "What happens next?" card no longer disappears after a preview and a language change on a small screen.
+          **Bigger previews**
+          - The preview column beside each step's settings grows with the window, and its edge can be dragged to make it wider (double-click the edge for the automatic width). The width is kept.
+          - Every page preview has a **Bigger view** button (or double-click the page): the page in its own window, as big as your screen, following every change you make.
+          - The Preview window fits your screen, opens at the size you last left it, can show **two pages side by side** as they face each other in the bound book, zooms with Ctrl + the mouse wheel and closes with Esc. Its note no longer runs under its buttons.
+          - Book Structure now shows a picture of the contents page its settings make.
+
+          **Page designer**
+          - The line a box snaps to is now shown while you drag: the page's middle, a margin, the page's edge, or **another box** — each with its name. Before, the box snapped but the line never appeared.
+          - Resized edges and the ends of a line snap too, and boxes snap to each other.
+          - The page grows with the designer's window (make the window bigger, or maximise it).
+
+          **Switching steps**
+          - Each step is now made ready completely — its words, its layout and its previews — before it is shown, so the window no longer flashes a blank or half-drawn page. On Windows the area is painted once, whole. Opening Chapters & Contents no longer spends about a second working out the lines of a hidden copy of the chapter preview, and Book Structure no longer rebuilds its overview every time.
+
+          **Also new or fixed**
+          - Drag a chapter up or down the Chapters & Contents list to move it (its contents entry moves with it).
+          - The Selected chapter box fills its card; the sidebar shows the open step's whole name on two lines; Esc closes Settings & storage, My fonts, Fonts & licences and the other smaller windows; new shortcuts listed in Help → Keyboard shortcuts.
+          - Fixed an error that could be reported while a window was being laid out (a hint's line wrapping).
 
           **Checked**
-          - Every 2.2 / 2.3 feature used in the window with an example book: the remembered window size, the first chapter selected, Title Case, the contents page's own look, both page designers, the page numbers of a designed contents page against the real pages, all seven kinds of file, and the busy messages.
-          - A new test goes through every step and window in all 11 languages on both screen sizes. The full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux.
+          - Every change has its own test, and the full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux. Switching steps was measured on GitHub's Windows machine with screen grabs: from up to 50 blank or half-drawn frames per switch in 2.3.1 to 0-4 (the first opening of Book Structure after starting still shows its first drawing for a moment).
+          - The 51 new texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
 
-          **What's new in 2.3** (fixes after 2.2): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.3 — **2.2** (designing the title page and the contents page): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.2
+          **What's new in 2.3.1** (nothing cut off in any language): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.3.1 — **2.3** (fixes after 2.2): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.3
 
           **Downloads**
 

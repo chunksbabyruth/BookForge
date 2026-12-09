@@ -41,8 +41,9 @@ what is still open. Please report anything else through GitHub Issues.
   the page is drawn by the same code as the PDF on every system.
 - Switching steps (2.4.0): on Windows the pages' area isn't painted while the next step is made ready, then it is
   painted whole. Measured on GitHub's Windows machine with screen grabs every 30-40 ms: 2.3.1 showed 3 to 50
-  part-drawn or blank frames per switch, 2.4.0 shows 0 to 3, but Book Structure can still take about a second the
-  first time it is opened (the window then waits instead of flashing). macOS and Linux have no such hold; there the
+  part-drawn or blank frames per switch, 2.4.0 shows 0 to 4. The exception is the first time Book Structure is
+  opened after BookForge starts: its controls are drawn for the first time then, which took about 0.7 s on that
+  (slow, no graphics card) machine and can be seen happening; later visits are quick. macOS and Linux have no such hold; there the
   step is laid out before it is shown, which removes most of the flashing too.
 - The page designer's snap lines, the Bigger view window, two pages side by side and dragging a chapter in the list
   (2.4.0) were checked on Linux and by the tests on GitHub's machines; dragging with a real mouse on Windows and
