@@ -1312,7 +1312,6 @@ STRINGS = {
     'sa3b1edc9ba': 'Dosyanızdan baskı dosyalarına kısa bir tur ve katlama, dikme ve yapıştırma kılavuzu.',
     's571ca58440': 'Turu başlat',
     'sc42f41cbc2': 'Başlangıç rehberini aç',
-    's64041c5733': 'Son proje',
     'sdf1bdc5f44': 'Desteklenen biçimler',
     's5c480edb53': 'EPUB · PDF · DOCX · TXT · MD · HTML',
     's064f239f5c': "Baskı PDF'leri · Yerleştirilmiş PDF'ler · Kapaklar · EPUB, Word ve web sayfası",

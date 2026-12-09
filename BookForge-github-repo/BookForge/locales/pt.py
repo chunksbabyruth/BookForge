@@ -1312,7 +1312,6 @@ STRINGS = {
     'sa3b1edc9ba': 'Um tour curto do seu arquivo até os arquivos de impressão, e um guia para dobrar, costurar e colar.',
     's571ca58440': 'Iniciar o tour',
     'sc42f41cbc2': 'Abrir o guia para iniciantes',
-    's64041c5733': 'Projeto recente',
     'sdf1bdc5f44': 'Formatos aceitos',
     's5c480edb53': 'EPUB · PDF · DOCX · TXT · MD · HTML',
     's064f239f5c': 'PDFs para imprimir · PDFs com imposição · Capas · EPUB, Word e página web',

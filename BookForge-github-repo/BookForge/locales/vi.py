@@ -1312,7 +1312,6 @@ STRINGS = {
     'sa3b1edc9ba': 'Một phần hướng dẫn ngắn từ tệp của bạn đến các tệp in, và hướng dẫn gấp, khâu và dán.',
     's571ca58440': 'Bắt đầu hướng dẫn',
     'sc42f41cbc2': 'Mở hướng dẫn cho người mới',
-    's64041c5733': 'Dự án gần đây',
     'sdf1bdc5f44': 'Định dạng hỗ trợ',
     's5c480edb53': 'EPUB · PDF · DOCX · TXT · MD · HTML',
     's064f239f5c': 'PDF để in · PDF bình trang · Bìa · EPUB, Word và trang web',

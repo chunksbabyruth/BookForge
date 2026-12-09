@@ -1312,7 +1312,6 @@ STRINGS = {
     'sa3b1edc9ba': 'Un breve recorrido desde tu archivo hasta los archivos de impresión, y una guía para doblar, coser y pegar.',
     's571ca58440': 'Empezar el recorrido',
     'sc42f41cbc2': 'Abrir la guía para principiantes',
-    's64041c5733': 'Proyecto reciente',
     'sdf1bdc5f44': 'Formatos admitidos',
     's5c480edb53': 'EPUB · PDF · DOCX · TXT · MD · HTML',
     's064f239f5c': 'PDF para imprimir · PDF con imposición · Cubiertas · EPUB, Word y página web',

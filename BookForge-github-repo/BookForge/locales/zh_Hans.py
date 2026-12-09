@@ -1312,7 +1312,6 @@ STRINGS = {
     'sa3b1edc9ba': '从你的文件到印刷文件的简短导览，以及折叠、缝线和粘合指南。',
     's571ca58440': '开始导览',
     'sc42f41cbc2': '打开入门指南',
-    's64041c5733': '最近的项目',
     'sdf1bdc5f44': '支持的格式',
     's5c480edb53': 'EPUB · PDF · DOCX · TXT · MD · HTML',
     's064f239f5c': '印刷 PDF · 拼版 PDF · 封面 · EPUB、Word 和网页',
