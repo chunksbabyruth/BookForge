@@ -127,7 +127,7 @@ r = rows()
 # (2.4.0) with a book open, Home is the book's overview first: its three sections come before the others
 overview = ["Continue where you left off", "Your book", "The seven steps"] if app.book is not None else []
 check(r[0][:3:2] == ("home", 0) and nav.active == 0 and [x[1] for x in r[1:]] ==
-      overview + ["Start a new book", "Your first book", "Recent project", "Supported formats"] and
+      overview + ["Start a new book", "Your first book", "Recent projects", "Supported formats"] and
       all(x[2] == 1 for x in r[1:]), f"Home: Home, then its sections ({[x[1] for x in r]})")
 for i, (key, label, _c) in enumerate(th.TABS):
     app.shelf.select(i)

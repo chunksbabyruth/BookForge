@@ -2860,6 +2860,10 @@ class PreviewWindow:
             w.bind(key, lambda e, d=d: self.step(d))
         w.bind("<Home>", lambda e: self.go(0))
         w.bind("<End>", lambda e: self.go(len(self.items) - 1))
+        w.bind("<Escape>", lambda e: self.close())               # (2.4.0)
+        # (2.4.0) Ctrl + the mouse wheel: the next / the previous zoom
+        for seq, d in (("<Control-MouseWheel>", None), ("<Control-Button-4>", 1), ("<Control-Button-5>", -1)):
+            self.canvas.bind(seq, lambda e, d=d: self._wheel_zoom(d if d is not None else (1 if e.delta > 0 else -1)))
         self.load(result)
 
     # ---- data
@@ -2948,6 +2952,18 @@ class PreviewWindow:
         self.render()
 
     # ---- drawing
+    def _wheel_zoom(self, d):
+        try:
+            i = self.ZOOMS.index(self.zoom.get())
+        except ValueError:
+            i = 0
+        # Fit page < Fit width < Actual size (bigger to the right)
+        i = max(0, min(len(self.ZOOMS) - 1, i + d))
+        if self.ZOOMS[i] != self.zoom.get():
+            self.zoom.set(self.ZOOMS[i])
+            self.render()
+        return "break"
+
     def _spreads(self):
         return bool(self.spread.get()) and self.mode == "pages" and len(self.items) > 1
 
@@ -6448,6 +6464,7 @@ class App(tk.Tk):
         for i in range(len(th.TABS)):
             self.bind_all(f"<Control-Key-{i + 1}>", lambda e, i=i: self.shelf.select(i))
         self.bind_all("<Control-Tab>", lambda e: self.shelf.select((self.shelf.current + 1) % len(th.TABS)))
+        self.bind_all("<Control-Key-0>", lambda e: self.show_home())      # (2.4.0: Home, the book's overview)
         self._foot.lift()          # (Tab order: top bar, steps, sidebar, the step's page, then the footer's buttons)
         self.show_tab(0)
         # (2.4.0) BookForge opens at Home (a window drawn again for light / dark or a language goes back to the step
@@ -11064,7 +11081,7 @@ class App(tk.Tk):
             side="left", padx=(0, 8))
         ttk.Button(fb, text="Open beginner guide", style="Tool.TButton", image=shell.icon("help", int(14 * s),
                    C["text.muted"]), compound="left", command=self.show_help).pack(side="left")
-        g = self.group(t, "Recent project", icon="folder", row=2, column=1, padx=(0, 14))
+        g = self.group(t, "Recent projects", icon="folder", row=2, column=1, padx=(0, 14))
         self.home_recent = g
         g = self.group(t, "Supported formats", icon="file", row=2, column=2)
         ttk.Label(g, text="EPUB · PDF · DOCX · TXT · MD · HTML", style="src.CardText.TLabel"
@@ -11078,7 +11095,7 @@ class App(tk.Tk):
                           ("s:h_steps", N_("The seven steps"), "list", self.home_steps.card),
                           ("s:h_start", N_("Start a new book"), "sparkle", modes),       # (the sidebar's sections)
                           ("s:h_first", N_("Your first book"), "book", by.get(0)),
-                          ("s:h_recent", N_("Recent project"), "folder", by.get(1)),
+                          ("s:h_recent", N_("Recent projects"), "folder", by.get(1)),
                           ("s:h_formats", N_("Supported formats"), "file", by.get(2))]
         self.home_secs = [x for x in self.home_secs if x[3] is not None]
         self.hero_art.bind("<Configure>", lambda e: self._draw_hero_book())
@@ -11286,14 +11303,23 @@ class App(tk.Tk):
                 w.destroy()
             recent = self.recent_projects()
             if recent:
-                p = recent[0]
-                ttk.Label(g, text=os.path.splitext(os.path.basename(p))[0], style="src.CardStrong.TLabel").grid(
-                    row=0, column=0, sticky="w")
-                when = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(p)))
-                ttk.Label(g, text=T(f"Saved {when}"), style="src.CardHint.TLabel").grid(row=1, column=0, sticky="w",
-                                                                                         pady=(3, 6))
-                ttk.Button(g, text="Open", style="Tool.TButton", command=lambda: self.open_project(p)).grid(
-                    row=2, column=0, sticky="w")
+                # (2.4.0) the last few projects, each with its own Open (2.3.1 showed only the last one)
+                g.columnconfigure(0, weight=1)
+                r = 0
+                for p in recent[:4]:
+                    try:
+                        when = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(p)))
+                    except OSError:
+                        continue
+                    name = ttk.Label(g, text=os.path.splitext(os.path.basename(p))[0], style="src.CardStrong.TLabel")
+                    name.grid(row=r, column=0, sticky="w", pady=(6 if r else 0, 0))
+                    ttk.Label(g, text=T(f"Saved {when}"), style="src.CardHint.TLabel").grid(row=r + 1, column=0,
+                                                                                             sticky="w")
+                    ttk.Button(g, text="Open", style="Tool.TButton", command=lambda p=p: self.open_project(p)).grid(
+                        row=r, column=1, rowspan=2, sticky="e", padx=(8, 0))
+                    r += 2
+                ttk.Button(g, text="Open project...", style="Tool.TButton", command=self.open_project_dialog).grid(
+                    row=r, column=0, columnspan=2, sticky="w", pady=(8, 0))
             else:
                 self.hint(g, 0, "No projects yet. Save one with Save (top right) and it is listed here.")
                 ttk.Button(g, text="Open project...", style="Tool.TButton", command=self.open_project_dialog).grid(
@@ -12086,6 +12112,9 @@ class App(tk.Tk):
         """(UI Phase 10) The heading of a smaller window, as the other windows have one: its name and a line.
         paper: the window has the page colour (not the card colour)."""
         s = shell.scaling(self)
+        # (2.4.0) Escape closes it, the same way as its close button (its own close handling, if it has one)
+        if not w.bind("<Escape>"):
+            w.bind("<Escape>", lambda e, w=w: self._close_dialog(w))
         hd = ttk.Frame(w, padding=(int(16 * s), int(14 * s), int(16 * s), 0),
                        style=self.S("Page.TFrame") if paper else self.S("Card.TFrame"))
         hd.pack(side="top", fill="x")
@@ -12121,6 +12150,18 @@ class App(tk.Tk):
             x = max(0, min(self.winfo_rootx() + 60, sw - ww - 8))
             y = max(0, min(self.winfo_rooty() + 40, sh - hh - 60))
             w.geometry(f"+{x}+{y}")
+        except tk.TclError:
+            pass
+
+    @staticmethod
+    def _close_dialog(w):
+        """Close a smaller window as its title bar's close button does."""
+        try:
+            cmd = w.protocol("WM_DELETE_WINDOW")
+            if cmd:
+                w.tk.call(cmd)
+            else:
+                w.destroy()
         except tk.TclError:
             pass
 
