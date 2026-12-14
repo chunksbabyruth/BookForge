@@ -17,6 +17,19 @@ fractions of the finished page, from its top left corner, so a design follows a 
     list      (contents only) the contents entries - the same entries as the automatic contents, with Edit contents'
               changes - with their page numbers, in its own font, sizes, spacing, indent, leader and numbers
     entry     (contents only) one contents entry: its words, its page number or both
+    number    (2.6.0, page designs only) the page number: its point is the middle of its box; its own font, size,
+              colour, alignment, words before / after it ("\u2014 " ... " \u2014", "Page "), a line above it; the
+              numerals and numbering come from Page numbers & headers (pictures too, fitted to the box)
+
+2.6.0 (GitHub issue #11): every odd and every even page of the book can have its own design too, drawn with the page:
+
+    book.designs["page_odd"]  = {"use": bool, "bg": ..., "items": [...]}   # "use": odd AND even pages are designed
+    book.designs["page_even"] = {"bg": ..., "items": [...]}                 # ("use" comes from page_odd)
+
+Their items have two more keys (read with defaults, so older designs are unchanged): "layer" ("front": printed over
+the page's text, the standard; "behind": under it) and "on" (the kinds of page the item shows on besides ordinary
+text pages: the title page, pages before the first chapter, blank pages, pages with a placed picture, chapter opening
+pages - SHOW_ON). Text boxes there can also hold {chapter} (what the running header prints), {part} and {page}.
 
 The PDF draws a design with this module (DesignedPage); the designer window draws the same page through the same code
 (page_pdf), so it shows exactly what prints. The contents' page numbers come from the typesetting pass before
@@ -37,8 +50,15 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.platypus import Flowable, Paragraph
 from reportlab.platypus.tableofcontents import IndexingFlowable
 
-KINDS = ("text", "picture", "line", "box", "list", "entry")
-PAGES = ("title", "contents")
+KINDS = ("text", "picture", "line", "box", "list", "entry", "number")
+PAGES = ("title", "contents")                   # designs that take a whole page
+SIDES = ("page_odd", "page_even")               # (2.6.0) designs drawn on every odd / even page of the book
+LAYERS = ("front", "behind")                    # (2.6.0) over the page's text (standard) / under it
+# (2.6.0) the kinds of page an odd / even page item can also show on ("Shows on"); an ordinary text page shows every
+# item. A page of several kinds (a blank page before the first chapter) shows the items ticked for all of them.
+SHOW_ON = ("title", "front", "blank", "pictures", "openers")
+SHOW_ON_STANDARD = {"title": False, "front": True, "blank": False, "pictures": True, "openers": True}
+TEXT_MODES = ("around", "through_top", "through_behind")   # (2.6.0) the text and a number inside the text area
 ALIGNS = ("left", "center", "right", "justify")
 VALIGNS = ("top", "middle", "bottom")
 FITS = ("fit", "fill", "stretch")
@@ -47,6 +67,7 @@ NUMBERS = ("right", "after", "none")
 SHOWS = ("both", "text", "number")              # an entry box: its words and number, the words only, the number only
 OVERFLOWS = ("continue", "shrink")              # a list longer than its box: more pages with the same design / smaller
 FIELDS = ("title", "subtitle", "author", "credit")
+PAGE_FIELDS = ("chapter", "part", "page")      # (2.6.0) odd / even page designs: the page's own words
 SAME_BODY = ""                                  # an item's font: "" = the book's body font
 HEADINGS = "(headings)"                         # ... or the book's heading font
 BUILTIN_FONTS = ("Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic")   # (when nothing else can be used)
@@ -83,6 +104,10 @@ def new_item(kind, **kw):
             base.update(x=0.12, y=0.22, w=0.76, h=0.66)
         else:
             base.update(h=0.05)
+    elif kind == "number":
+        base.update(font=SAME_BODY, size=10.0, bold=False, italic=False, color="#000000", align="center",
+                    before="", after="", rule=0.0, pic_place="middle", text_mode="around", clear=6.0, min_w=1.5,
+                    x=0.4, y=0.92, w=0.2, h=0.05)
     base.update(kw)
     return base
 
@@ -120,6 +145,85 @@ def used_any(book):
     return isinstance(d, dict) and any(isinstance(v, dict) and (v.get("use") or v.get("items")) for v in d.values())
 
 
+def project_format(book):
+    """(2.6.0) The project file format a book needs: 3 with odd / even page designs (or 2.6.0's later page designs
+    and changes), 2 with only a title or contents design, 1 with none - so a BookForge too old to print the designs
+    says the project is from a newer BookForge instead of opening it and printing automatic pages."""
+    d = getattr(book, "designs", None)
+    if not isinstance(d, dict):
+        return 1
+    for key in SIDES + ("chapter",):
+        v = d.get(key)
+        if isinstance(v, dict) and (v.get("use") or v.get("items")):
+            return 3
+    if isinstance(d.get("changes"), list) and d["changes"]:
+        return 3
+    return 2 if used_any(book) else 1
+
+
+def page_designs(book):
+    """(2.6.0) (odd design, even design) when the book's odd and even pages are designed, else None (automatic).
+    Never changes the book."""
+    d = getattr(book, "designs", None)
+    odd = d.get("page_odd") if isinstance(d, dict) else None
+    if not isinstance(odd, dict) or not odd.get("use"):
+        return None
+    even = d.get("page_even")
+    if not isinstance(even, dict):
+        even = empty()
+    for des in (odd, even):
+        if not isinstance(des.get("items"), list):
+            des["items"] = []
+    return odd, even
+
+
+def layer_of(item):
+    """(2.6.0) "behind" (printed under the page's text) or "front" (over it, the standard). A number whose text
+    goes through it "behind" is always behind."""
+    if item.get("kind") == "number" and item.get("text_mode") == "through_behind":
+        return "behind"
+    return "behind" if item.get("layer") == "behind" else "front"
+
+
+def shows_on(item):
+    """(2.6.0) The item's "Shows on" ticks, each read with its standard."""
+    on = item.get("on") if isinstance(item.get("on"), dict) else {}
+    return {k: bool(on.get(k, SHOW_ON_STANDARD[k])) for k in SHOW_ON}
+
+
+def shows_here(item, kinds):
+    """(2.6.0) Does the item print on a page of these kinds (a set from SHOW_ON; empty = an ordinary text page)?"""
+    on = shows_on(item)
+    return all(on.get(k, True) for k in kinds)
+
+
+def has_behind(design):
+    """(2.6.0) Does the design print anything under the page's text (a background colour or a behind item)?"""
+    return bool(design) and (color(design.get("bg")) is not None or
+                             any(layer_of(i) == "behind" for i in design.get("items") or []))
+
+
+def mirrored(design, twins=True):
+    """(2.6.0) A copy of a design flipped left to right across the page (each box at x -> 1 - x - w, a line's ends
+    swapped, left and right alignment swapped), for a left-hand page. Its items get new ids; twins=True keeps the
+    id each was made from ("twin")."""
+    out = clone(design)
+    for item in out.get("items") or []:
+        x = num(item.get("x"), -1.0, 2.0, 0.0)
+        w = num(item.get("w"), -2.0, 3.0, 0.0)
+        if item.get("kind") == "line":
+            item["x"], item["w"] = 1.0 - x, -w
+        else:
+            item["x"] = 1.0 - x - w
+        a = item.get("align")
+        if a in ("left", "right"):
+            item["align"] = "right" if a == "left" else "left"
+        if twins:
+            item["twin"] = item.get("id")
+        item["id"] = new_id()
+    return out
+
+
 # ---------------------------------------------------------------- reading an item safely
 def num(v, lo, hi, default):
     try:
@@ -147,8 +251,10 @@ def box(item, pw, ph):
 
 
 def fill_fields(text, fields):
-    """{title}, {subtitle}, {author}, {credit} -> the book's words (anything else in braces stays as typed)."""
-    return re.sub(r"\{(title|subtitle|author|credit)\}", lambda m: fields.get(m.group(1), "") or "", text or "")
+    """{title}, {subtitle}, {author}, {credit} -> the book's words; (2.6.0) on odd / even pages also {chapter}, {part}
+    and {page} (the fields the page has: anything else in braces stays as typed)."""
+    return re.sub(r"\{(title|subtitle|author|credit|chapter|part|page)\}",
+                  lambda m: (fields.get(m.group(1)) or "") if m.group(1) in fields else m.group(0), text or "")
 
 
 def fields_of(book):
@@ -300,6 +406,78 @@ def _draw_box(c, item, pw, ph, ctx):
         c.setStrokeColor(stroke)
         c.setLineWidth(width)
     c.rect(x, y, w, h, stroke=1 if stroke is not None and width > 0 else 0, fill=1 if fill is not None else 0)
+    c.restoreState()
+
+
+# ---------------------------------------------------------------- the page number (2.6.0, page designs)
+def number_look(item, fonts):
+    """(font name, size) of a number item."""
+    return (fonts.pick(item.get("font", ""), bool(item.get("bold")), bool(item.get("italic"))),
+            num(item.get("size"), MIN_SIZE, MAX_SIZE, 10.0))
+
+
+def _draw_number(c, item, pw, ph, ctx):
+    """The page's number (ctx["number"] = (label, value) - nothing when the page has none), its words before and
+    after it, in the item's look, its middle at the middle of the item's box. Pictures (Numerals: digit / whole-number
+    pictures, ctx["folio"]) are fitted to the box, whole-number pictures centred there, digit pictures standing on
+    the text's line when pic_place is "baseline" (as the automatic top / bottom numbers do) or centred; words before /
+    after them sit level with their middle. rule > 0: a line that long, 2 pt above the number, centred on its point
+    of alignment (Rule above)."""
+    got = ctx.get("number")
+    if not got or not got[0]:
+        return
+    label, value = got[0], got[1] if len(got) > 1 else None
+    x, y, w, h = box(item, pw, ph)
+    x, w = min(x, x + w), abs(w)
+    y, h = min(y, y + h), abs(h)
+    font, size = number_look(item, ctx["fonts"])
+    align = item.get("align") if item.get("align") in ("left", "right") else "center"
+    ax = x if align == "left" else (x + w if align == "right" else x + w / 2)
+    cy = y + h / 2
+    base = cy - size * 0.35
+    before, after = str(item.get("before") or ""), str(item.get("after") or "")
+    col = color(item.get("color"), colors.black)
+    folio = ctx.get("folio")
+    parts = folio.parts(value[0]) if folio is not None and folio.pictures and value and not value[1] else None
+    c.saveState()
+    c.setFillColor(col)
+    if parts:
+        import bf_folio
+        wb, wa = stringWidth(before, font, size), stringWidth(after, font, size)
+        hgt = folio.fit(parts, folio.auto_height(size), max_w=max(1.0, w - wb - wa), max_h=max(1.0, h))
+        yb = base if item.get("pic_place") == "baseline" and folio.mode == bf_folio.DIGIT_IMAGES else cy - hgt / 2
+        yb = min(max(yb, y), y + h - hgt)
+        sz = folio.sizes(parts, hgt)
+        gap = folio.gap if folio.mode == bf_folio.DIGIT_IMAGES else 0
+        wp = sum(a for a, _b in sz) + gap * (len(sz) - 1)
+        total = wb + wp + wa
+        left = ax if align == "left" else (ax - total if align == "right" else ax - total / 2)
+        wy = yb + hgt / 2 - size * 0.35
+        c.setFont(font, size)
+        if before:
+            c.drawString(left, wy, before)
+        px = left + wb
+        for (reader, _pw, _ph), (a, b) in zip(parts, sz):
+            c.drawImage(reader, px, yb, a, b, mask="auto")
+            px += a + gap
+        if after:
+            c.drawString(left + wb + wp, wy, after)
+        top = yb + hgt
+    else:
+        txt = before + label + after
+        c.setFont(font, size)
+        if align == "center":
+            c.drawCentredString(ax, base, txt)
+        elif align == "right":
+            c.drawRightString(ax, base, txt)
+        else:
+            c.drawString(ax, base, txt)
+        top = base + size
+    rule = num(item.get("rule"), 0.0, 2000.0, 0.0)
+    if rule > 0:
+        c.setStrokeColor(col)
+        c.setLineWidth(0.5)
+        c.line(ax - rule / 2, top + 2, ax + rule / 2, top + 2)
     c.restoreState()
 
 
@@ -470,21 +648,30 @@ def _draw_rows(c, item, rows, x, top, w, fonts, labels, k, links=True):
 
 
 # ---------------------------------------------------------------- drawing a page
-def draw(c, design, pw, ph, ctx, page_i=0):
+def draw(c, design, pw, ph, ctx, page_i=0, layer=None, kinds=None):
     """Draw a design on a canvas page of pw x ph points. ctx: {"fonts": Fonts, "fields", "log", "cov" (optional),
     "labels": {uid: page label, ("key", uid): link key} (contents), "entries": [...] (contents),
-    "layout": {item id: (scale, pages)} (contents lists)}. page_i: which page of a contents list (0 = the first)."""
+    "layout": {item id: (scale, pages)} (contents lists), "number": (label, value) and "folio" (2.6.0: the page's
+    number, page designs)}. page_i: which page of a contents list (0 = the first). (2.6.0) layer: "front" / "behind"
+    = only that layer's items (the background colour is behind), None = everything; kinds: the page's kinds
+    (SHOW_ON) = only the items that show on it, None = every item."""
     c.saveState()
     bg = color(design.get("bg"))
-    if bg is not None:
+    if bg is not None and layer != "front":
         c.setFillColor(bg)
         c.rect(0, 0, pw, ph, stroke=0, fill=1)
     for item in design.get("items") or []:
         if page_i and item.get("first_only"):
             continue
+        if layer is not None and layer_of(item) != layer:
+            continue
+        if kinds is not None and not shows_here(item, kinds):
+            continue
         kind = item.get("kind")
         try:
-            if kind == "text":
+            if kind == "number":
+                _draw_number(c, item, pw, ph, ctx)
+            elif kind == "text":
                 _draw_text(c, item, pw, ph, ctx)
             elif kind == "picture":
                 _draw_picture(c, item, pw, ph, ctx)
@@ -667,6 +854,73 @@ def from_automatic(kind, book, s, pw, ph):
         items.append(new_item("list", size=round(body * 0.92, 1), leader="dots" if s.get("toc_dots") else "none",
                               x=left, y=mt / ph + th + 20 / ph, w=width, h=(ph - mb) / ph - (mt / ph + th + 20 / ph)))
     return {"use": True, "bg": "", "items": items}
+
+
+def auto_sides(book, s, pw, ph):
+    """(2.6.0) "Start from my current settings": the odd and even page designs that print what the automatic pages
+    print now (Page numbers & headers): the number where Position puts it, in the same font and size, Rule above /
+    Dashes / Plain as its line and words, its hide ticks as "Shows on", and with Running headers the same headers
+    as text boxes ({chapter} on odd pages, {title} on even ones) on the pages that have them. Worked out from the
+    values the automatic page furniture uses (bf_pdf.build_pdf, bf_folio.anchor), so the two print the same."""
+    import bf_folio
+    mt, mb = float(s["margin_top"]) * inch, float(s["margin_bottom"]) * inch
+    mi, mo = float(s["margin_inner"]) * inch, float(s["margin_outer"]) * inch
+    fw, fh = pw - mi - mo, ph - mt - mb
+    size = float(s["body_size"])
+    nsize = max(9.0, size * 0.8)
+    hs = max(8.5, size * 0.75)
+    pos = s.get("pn_position") or "Bottom center"
+    custom = None
+    if pos == bf_folio.CUSTOM:
+        try:
+            custom = bf_folio.custom_values(s)
+        except ValueError:
+            custom = (50.0, 96.0, True)
+    out = []
+    for odd in (True, False):
+        items = []
+        if pos != "None":
+            x, y, how = bf_folio.anchor(pos, odd, pw, ph, mi, mo, mt, mb, fw, fh, nsize, custom)
+            cy = y + nsize * 0.35
+            centred = how == "center" and pos not in (bf_folio.MIDDLE, bf_folio.CUSTOM)
+            rule = s.get("pn_style") == "Rule above" and centred
+            if pos == bf_folio.CUSTOM:
+                half_w, half_h = min(x, pw - x, 54.0), min(cy, ph - cy, 1.5 * nsize)
+                left, width = x - half_w, 2 * half_w
+                mode = "around" if s.get("pn_custom_wrap") or not s.get("pn_custom_over_text") else "through_top"
+                place = "middle"
+            elif pos == bf_folio.MIDDLE:
+                width = max(1.0, mo - 4)
+                left, half_h = x - width / 2, min(fh / 2, 2 * nsize)
+                mode, place = "around", "middle"
+            else:
+                if pos.startswith("Top"):
+                    lo, hi = ph - mt + 2, ph - mt * 0.1
+                else:
+                    lo, hi = mb * 0.1, mb - 2 - (3 if rule else 0)
+                half_h = max(0.5, min(cy - lo, hi - cy))
+                left = x if how == "left" else (x - fw if how == "right" else x - fw / 2)
+                width = fw
+                mode, place = "around", "baseline"
+            on = {"title": not s.get("pn_hide_title"), "front": True, "blank": not s.get("pn_hide_blank", True),
+                  "pictures": True, "openers": not s.get("pn_hide_openers")}
+            dashes = s.get("pn_style") == "Dashes"
+            items.append(new_item("number", font=SAME_BODY, size=round(nsize, 3), italic=bool(rule), align=how,
+                                  before="\u2014 " if dashes else "", after=" \u2014" if dashes else "",
+                                  rule=80.0 if rule else 0.0, pic_place=place, text_mode=mode,
+                                  clear=float(s.get("pn_wrap_clear") or 6.0), min_w=float(s.get("pn_wrap_min") or 1.5),
+                                  x=left / pw, y=(ph - cy - half_h) / ph, w=width / pw, h=2 * half_h / ph, on=on))
+        if s.get("running_heads"):
+            bottom = ph - mt * 0.55 - hs * 0.25
+            h = max(hs * 1.2, min(ph - bottom - 2, hs * 3.6))
+            items.append(new_item("text", text="{chapter}" if odd else "{title}", font=SAME_BODY, size=round(hs, 3),
+                                  italic=True, align="center", valign="bottom", spacing=1.2,
+                                  x=(mi if odd else mo) / pw, y=(ph - bottom - h) / ph, w=fw / pw, h=h / ph,
+                                  on={k: False for k in SHOW_ON}))
+        out.append({"use": True, "bg": "", "items": items})
+    odd_d, even_d = out
+    even_d.pop("use", None)
+    return odd_d, even_d
 
 
 def clone(design):

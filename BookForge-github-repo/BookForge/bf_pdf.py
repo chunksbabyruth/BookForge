@@ -740,11 +740,12 @@ class FootnoteFlush(Flowable):
 
 class Anchor(Marker):
     def __init__(self, key, outline, olevel, toc_text=None, toc_level=0, title="", opener=False,
-                 body_start=False, uid=None):
+                 body_start=False, uid=None, part=False):
         Marker.__init__(self, self._run)
         self.key, self.outline, self.olevel = key, outline, olevel
         self.toc_text, self.toc_level, self.title = toc_text, toc_level, title
         self.opener, self.body_start, self.uid = opener, body_start, uid
+        self.part = part                    # (2.6.0) a part's heading: its title is the pages' {part}
 
     def _run(self, canv, doc):
         p = canv.getPageNumber()
@@ -753,6 +754,8 @@ class Anchor(Marker):
         if self.opener:
             doc.bf["opener"][p] = True
             doc.bf["cur"] = self.title
+        if self.part:
+            doc.bf["part"] = self.title             # (2.6.0) {part} in the page designs
         doc.bf.setdefault("anchors", {})[self.key] = p      # where each chapter starts (for the preview)
         canv.bookmarkPage(self.key)
         canv.addOutlineEntry(self.outline, self.key, level=self.olevel, closed=True)
@@ -2548,6 +2551,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     # (2.2.0) designed title / contents pages (bf_design): their fonts, Book Details words and glyph fallbacks
     dctx = {"fonts": bf_design.Fonts(s, (R, B, I, BI), (HR, HB, HI, HBI), log), "fields": bf_design.fields_of(book),
             "log": log, "cov_for": cov_for}
+    # (2.6.0, GitHub issue #11) the odd and even page designs, or None: the automatic page furniture as before
+    pdes = bf_design.page_designs(book)
     runts = bool(s.get("avoid_runts", True))
     body_styles = ("body", "flush", "quote", "item", "anote")
 
@@ -2794,7 +2799,9 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         room = fh - _block_height(block + plate, fw, fh) - 2
         story.append(Spacer(1, top if top <= room else max(0.0, room)))
         story.extend(block)
-        if s.get("pn_hide_title"):
+        if pdes is not None:            # (2.6.0) designed pages: the items' "Shows on: the title page" decide
+            story.append(Marker(lambda c, d: d.bf.setdefault("titlepage", {}).__setitem__(c.getPageNumber(), True)))
+        elif s.get("pn_hide_title"):
             story.append(Marker(lambda c, d: d.bf["nonum"].__setitem__(c.getPageNumber(), True)))
         story.extend(plate)
     started = bool(s["title_page"])
@@ -3057,7 +3064,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             ce = toc_by_uid[ch.uid]
             story.append(Anchor(f"ch{ci}", plain(disp), 0, toc_text=toc_apply(esc(ce["text"]), ce["level"]),
                                 toc_level=ce["level"], title=plain(title or lbl), opener=True, body_start=first,
-                                uid=ch.uid))
+                                uid=ch.uid, part=True))
             # the part's title block starts part_pos % down the text area (30 % = where it always was)
             head = ([P(esc(lbl), st["plabel"])] if lbl else []) + ([P(esc(title), st["part"])] if title else []) + \
                 ([Rule(1.4 * inch, 0.8, 8, diamond=True, align=pta)] if s["ornament"] else [])
@@ -3292,16 +3299,16 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     # ---- Page furniture
     pn_custom = None                    # "Custom position" (BF-003): % of the finished page, see bf_folio
     pn_wrap = False                     # BF-004
-    if s.get("pn_position") == bf_folio.CUSTOM:
+    if pdes is None and s.get("pn_position") == bf_folio.CUSTOM:     # (2.6.0: designed pages have their own number)
         pn_custom = bf_folio.custom_values(s)            # (a plain ValueError when the values can't be used)
         if bf_folio.custom_in_text(pn_custom, W, H, mi, mo, mt, mb):
             if s.get("pn_custom_wrap"):
                 pn_wrap = True                     # BF-004: the text flows around the numbers (see ZoneFrame)
             elif not s.get("pn_custom_over_text"):
                 raise ValueError("The custom page-number position is inside the text area, so the numbers would "
-                                 "print over the text (BookForge doesn't move the text out of their way). Move it "
-                                 "into a margin, or tick \u201cAllow it inside the text area\u201d (Page Design step, "
-                                 "Page numbers & headers).")
+                                 "print over the text. Move it into a margin, or choose how the text meets it under "
+                                 "\u201cWhen the number is inside the text area\u201d (Page Design step, Page "
+                                 "numbers & headers): it goes through the number, or flows around it.")
             else:
                 folio.note_once("over", "Page numbers: the custom position is inside the text area, so the numbers "
                                         "print over the text there (you allowed it; the text is not moved out of "
@@ -3334,8 +3341,57 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             canv.setLineWidth(0.5)
             canv.line(x - 40, yb + h + 2, x + 40, yb + h + 2)
 
+    behind = pdes is not None and any(bf_design.has_behind(d) for d in pdes)
+
+    def page_kinds(doc, p):
+        """(2.6.0) What kind of page p is, for the design items' "Shows on" (bf_design.SHOW_ON); none = an
+        ordinary text page. The same facts the automatic furniture goes by."""
+        kinds = set()
+        if doc.bf.get("titlepage", {}).get(p):
+            kinds.add("title")
+        bs = doc.bf.get("body_start")
+        if not bs or p < bs:
+            kinds.add("front")
+        if not doc.bf["content"].get(p):
+            kinds.add("blank")
+        if doc.bf.get("plate", {}).get(p):
+            kinds.add("pictures")
+        if doc.bf["opener"].get(p):
+            kinds.add("openers")
+        return kinds
+
+    def designed_furniture(canv, doc, p):
+        """(2.6.0, GitHub issue #11) Page p's odd or even page design instead of the automatic number and running
+        header. Full-page pictures, designed pages and the blank pages added at the start or end get nothing, as
+        before. The behind layer (a background colour, behind items) goes in the form the page drew first
+        (behind_start), so it prints under the page's text."""
+        nothing = doc.bf.get("fullpage", {}).get(p) or doc.bf["userblank"].get(p)
+        design = None if nothing else pdes[0 if p % 2 == 1 else 1]
+        ctx = kinds = None
+        if design is not None:
+            label = doc.page_label(p)
+            head = plain(doc.bf.get("cur") or book.title)        # {chapter}: what the running header prints
+            if len(head) > 70:
+                head = head[:67] + "..."
+            fields = dict(dctx["fields"], chapter=head, part=doc.bf.get("part", ""), page=label or "")
+            number = (label, doc.page_value(p)) if label and not doc.bf["nonum"].get(p) else None
+            ctx = dict(dctx, fields=fields, number=number, folio=folio)
+            kinds = page_kinds(doc, p)
+            bf_design.draw(canv, design, W, H, ctx, layer="front", kinds=kinds)
+        if behind:
+            canv.beginForm(f"bfbg{p}")     # (always defined: a form used and never defined can't be saved)
+            if design is not None:
+                bf_design.draw(canv, design, W, H, ctx, layer="behind", kinds=kinds)
+            canv.endForm()
+
+    def behind_start(canv, doc):
+        canv.doForm(f"bfbg{canv.getPageNumber()}")     # (2.6.0) the page's behind layer, under everything on it
+
     def furniture(canv, doc):
         p = canv.getPageNumber()
+        if pdes is not None:
+            designed_furniture(canv, doc, p)
+            return
         if doc.bf.get("fullpage", {}).get(p) or doc.bf["userblank"].get(p):
             if pn_wrap and doc.bf.get("fullpage", {}).get(p):
                 doc._zone_hidden_now.add(p)     # (BF-004: no number there, so no zone next pass)
@@ -3398,8 +3454,14 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                   topMargin=mt, bottomMargin=mb, title=book.title, author=book.author,
                   creator="BookForge by ChunksBabyRuth")
     doc.folio = folio
-    templates = [PageTemplate("odd", [odd_f], onPageEnd=furniture, autoNextPageTemplate="even"),
-                 PageTemplate("even", [even_f], onPageEnd=furniture, autoNextPageTemplate="odd")]
+    if behind:                                   # (2.6.0) the designs' behind layer
+        templates = [PageTemplate("odd", [odd_f], onPage=behind_start, onPageEnd=furniture,
+                                  autoNextPageTemplate="even"),
+                     PageTemplate("even", [even_f], onPage=behind_start, onPageEnd=furniture,
+                                  autoNextPageTemplate="odd")]
+    else:
+        templates = [PageTemplate("odd", [odd_f], onPageEnd=furniture, autoNextPageTemplate="even"),
+                     PageTemplate("even", [even_f], onPageEnd=furniture, autoNextPageTemplate="odd")]
     doc.addPageTemplates(templates)
     if pn_wrap:                                  # BF-004: frames around the number on the pages that have one
         wrap_clear, wrap_min = bf_folio.wrap_settings(s)

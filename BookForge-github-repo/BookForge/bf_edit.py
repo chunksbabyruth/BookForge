@@ -32,7 +32,7 @@ _OUT = {"b": "b", "i": "i", "u": "u", "s": "strike", "sup": "super", "sub": "sub
 BR = "\u21b5"                                             # a line break inside a paragraph (shown as the ↵ sign)
 # Project files: 1 = BookForge 1.x - 2.1; 2 = a project with a designed title or contents page (2.2.0), so an older
 # BookForge says to update instead of opening it without the design. A project without one is still written as 1.
-PROJECT_FORMAT = 2
+PROJECT_FORMAT = 3       # 3 (2.6.0): odd / even page designs; 2 (2.2.0): title / contents designs
 
 
 # --------------------------------------------------------------------------- markup <-> runs
@@ -257,7 +257,7 @@ def save_project(path, book, settings, app_version):
             except ValueError:                         # (another drive on Windows: no relative path)
                 pass
     import bf_design
-    data = {"bookforge_project": PROJECT_FORMAT if bf_design.used_any(book) else 1, "app_version": app_version,
+    data = {"bookforge_project": bf_design.project_format(book), "app_version": app_version,
             "settings": settings, "book": _enc(book)}
     if not getattr(book, "designs", None):
         data["book"].pop("designs", None)          # (no design: the project is written exactly as 2.1 wrote it)

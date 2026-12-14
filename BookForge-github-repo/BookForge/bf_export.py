@@ -1256,7 +1256,11 @@ def build_docx(book, s, out_path):
             center(xhead, float(s["sub_size"]), bold=True, brk=True, after=12, align=tl["ch_align"])
         page_of(xm, brk=not xhead)
 
-    if s["pn_position"] != "None":
+    import bf_design
+    pdes = bf_design.page_designs(book)
+    if pdes is not None:            # (2.6.0) odd / even page designs: their numbers and words in Word's odd / even
+        word_page_designs(d, sec, book, s, pdes, has_parts)    # headers and footers
+    elif s["pn_position"] != "None":
         fp = sec.footer.paragraphs[0] if not bf_folio.word_in_header(s) else sec.header.paragraphs[0]
         # left / right as chosen; centred for the centre, the outside edge and the middle of the edge (Word keeps
         # page numbers in the header or footer - the printing notes say so, see bf_folio.word_note)
@@ -1287,6 +1291,122 @@ def build_docx(book, s, out_path):
     d.core_properties.title = book.title
     d.core_properties.author = book.author
     d.save(out_path)
+
+
+def _word_field(p, instr):
+    """A Word field (PAGE, STYLEREF...) in paragraph p: Word fills it in on each page."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    r = p.add_run()
+    for kind in ("begin", "instr", "end"):
+        if kind == "instr":
+            el = OxmlElement("w:instrText")
+            el.set(qn("xml:space"), "preserve")
+            el.text = instr
+        else:
+            el = OxmlElement("w:fldChar")
+            el.set(qn("w:fldCharType"), kind)
+        r._r.append(el)
+    return r
+
+
+def word_design_items(design, s):
+    """(2.6.0) The items of an odd / even page design that go into Word's header and footer:
+    [("header" | "footer", item)], top to bottom. Page numbers always (in the header when their middle is in the
+    page's top half), text boxes when their middle is in the top or bottom margin. Pictures, lines, boxes and
+    anything else on the page aren't carried (Word has no fixed pages; the printing notes say so)."""
+    mt = float(s["margin_top"])
+    mb = float(s["margin_bottom"])
+    _pw, ph = page_size_inches(s)
+    out = []
+    for it in design.get("items") or []:
+        kind = it.get("kind")
+        y = import_num(it.get("y")) + import_num(it.get("h")) / 2           # the item's middle, from the top
+        if kind == "number":
+            out.append(("header" if y < 0.5 else "footer", y, it))
+        elif kind == "text" and (y * ph <= mt or y * ph >= ph - mb):
+            out.append(("header" if y < 0.5 else "footer", y, it))
+    return [(w, it) for w, _y, it in sorted(out, key=lambda e: e[1])]
+
+
+def import_num(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return 0.0
+    return x if x == x else 0.0
+
+
+def word_page_designs(d, sec, book, s, pdes, has_parts):
+    """(2.6.0, GitHub issue #11) Word's odd and even headers and footers from the odd and even page designs: one
+    paragraph per number or text box (word_design_items), in its alignment, size, bold and italic. The page number
+    is Word's PAGE field (in Word's Roman format when the book's numerals are Roman), {page} the same field,
+    {chapter} / {part} Word's STYLEREF fields for the chapter / part headings (so Word fills in each page's own),
+    the Book Details words as they are."""
+    import re as _re
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Pt
+    import bf_design
+    fmt = bf_folio.word_number_format(s)
+    if fmt:
+        pg = OxmlElement("w:pgNumType")
+        pg.set(qn("w:fmt"), fmt)
+        sp = sec._sectPr
+        later = [c for c in sp if c.tag in {qn("w:" + n) for n in (
+            "cols", "formProt", "vAlign", "noEndnote", "titlePg", "textDirection", "bidi", "rtlGutter",
+            "docGrid", "printerSettings", "sectPrChange")}]
+        if later:
+            later[0].addprevious(pg)
+        else:
+            sp.append(pg)
+    d.settings.odd_and_even_pages_header_footer = True
+    chapter_style = "Heading 2" if has_parts else "Heading 1"
+    fields = {"chapter": f'STYLEREF "{chapter_style}"', "part": 'STYLEREF "Heading 1"' if has_parts else None,
+              "page": "PAGE"}
+    book_words = bf_design.fields_of(book)
+    for design, header, footer in ((pdes[0], sec.header, sec.footer),
+                                   (pdes[1], sec.even_page_header, sec.even_page_footer)):
+        header.is_linked_to_previous = False
+        footer.is_linked_to_previous = False
+        used = {"header": 0, "footer": 0}
+        for where, it in word_design_items(design, s):
+            part = header if where == "header" else footer
+            p = part.paragraphs[0] if not used[where] else part.add_paragraph()
+            used[where] += 1
+            p.alignment = {"left": WD_ALIGN_PARAGRAPH.LEFT, "right": WD_ALIGN_PARAGRAPH.RIGHT}.get(
+                it.get("align"), WD_ALIGN_PARAGRAPH.CENTER)
+            runs = []
+            if it.get("kind") == "number":
+                if it.get("before"):
+                    runs.append(p.add_run(str(it.get("before"))))
+                runs.append(_word_field(p, "PAGE"))
+                if it.get("after"):
+                    runs.append(p.add_run(str(it.get("after"))))
+            else:
+                text = str(it.get("text") or "")
+                for i, piece in enumerate(_re.split(r"\{(chapter|part|page)\}", text)):
+                    if i % 2:
+                        if fields.get(piece):
+                            runs.append(_word_field(p, fields[piece]))
+                    else:
+                        words = bf_design.fill_fields(piece, book_words).replace("\r\n", "\n")
+                        for j, line in enumerate(words.split("\n")):
+                            if j:
+                                if not runs:
+                                    runs.append(p.add_run())
+                                runs[-1].add_break()
+                            if line:
+                                runs.append(p.add_run(line))
+            size = bf_design.num(it.get("size"), bf_design.MIN_SIZE, bf_design.MAX_SIZE, 10.0)
+            for r in runs:
+                r.font.size = Pt(size)
+                r.font.bold = bool(it.get("bold")) or None
+                r.font.italic = bool(it.get("italic")) or None
+                f = it.get("font") or ""
+                if f and f != bf_design.HEADINGS:
+                    r.font.name = f
 
 
 # --------------------------------------------------------------------------

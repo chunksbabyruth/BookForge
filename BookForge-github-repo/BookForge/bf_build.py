@@ -222,7 +222,18 @@ def format_limits(book, s):
                                 if bf_matter.is_edited(book, k) for b in (bf_matter.override(book, k) or [])):
         lines.append("The text file has no pictures: the pictures on the edited front/back pages are in the other "
                    "formats.")
-    if s.get("fmt_docx") and not getattr(book, "fixed_pdf", "") and bf_folio.word_note(s):
+    import bf_design
+    pdes = bf_design.page_designs(book) if not getattr(book, "fixed_pdf", "") else None
+    if pdes is not None:                 # (2.6.0) odd / even page designs
+        if s.get("fmt_docx"):
+            lines.append("Word document: the page numbers and the words in the top and bottom margins of the odd and "
+                         "even page designs are in Word's odd and even headers and footers. Pictures, lines, boxes, "
+                         "background colours and anything else in the designs are in the print PDF and the printing "
+                         "sheets only (Word has no fixed pages).")
+        if s.get("fmt_epub") or s.get("fmt_html") or s.get("fmt_txt"):
+            lines.append("The e-book, web page and text file have no fixed pages, so the odd and even page designs are "
+                         "in the print PDF and the printing sheets only.")
+    elif s.get("fmt_docx") and not getattr(book, "fixed_pdf", "") and bf_folio.word_note(s):
         lines.append(bf_folio.word_note(s))
     if bf_matter.is_edited(book, "blurb") and not s.get("fmt_cover") and (s.get("fmt_pdf") or s.get("fmt_impose")
                                                                          or others):
