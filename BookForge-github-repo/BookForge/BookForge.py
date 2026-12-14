@@ -381,13 +381,14 @@ TIPS
   page - across from the spine (fold) edge, down from the top (50 across, 96
   down = centred near the bottom). "Mirror on facing pages" measures from the
   spine on every page, so left and right pages mirror each other; without it
-  the point is measured from the left edge of every page. A point inside the
-  text area needs "Allow it inside the text area": the number then prints
-  over the text (BookForge does not move the text). Left / right is the
+  the point is measured from the left edge of every page. For a point inside
+  the text area, choose under "When the number is inside the text area":
+  "The text goes through it" prints the number over the text; "The text
+  flows around it" moves the text out of its way (below). Left / right is the
   page's place in the book, also on the printing sheets. The Word file keeps
   its numbers in the header or footer.
 - Text around the page number: with a custom position inside the text area,
-  tick "Text flows around the number" and the text runs beside the number
+  choose "The text flows around it" and the text runs beside the number
   (on the wider side) and at full width above and below it, kept the
   clearance you set away from it - like a picture in a magazine. Where less
   than "Narrowest text beside it" is left, the text goes below the number.
@@ -5429,8 +5430,9 @@ class App(tk.Tk):
                 return f"{problem}\n\n(Page Design → Page numbers & headers)"
             if inside and not s.get("pn_custom_over_text") and not s.get("pn_custom_wrap"):
                 return ("The custom page-number position is inside the text area, so the numbers would print over "
-                        "the text (BookForge doesn't move the text out of their way). Move it into a margin, or "
-                        "tick \u201cAllow it inside the text area\u201d.\n\n(Page Design → Page numbers & headers)")
+                        "the text. Move it into a margin, or choose how the text meets it under \u201cWhen the "
+                        "number is inside the text area\u201d: it goes through the number, or flows around it."
+                        "\n\n(Page Design → Page numbers & headers)")
         if s.get("sheet_size") == "Custom" and s.get("fmt_impose"):
             if getattr(self, "_sheet_error", ""):
                 return f"The custom printer paper size can't be used yet: {self._sheet_error}\n\n(Print & Export → Printer & paper)"
@@ -9183,22 +9185,80 @@ class App(tk.Tk):
 
     # ------------------------------------------------------------ page numbers as pictures
     # ------------------------------------------------------------ page numbers: custom position (BF-003)
+    # (2.5.0, GitHub issue #11) A Custom position inside the text area prints one of three ways. The window shows
+    # them as one choice; the book keeps them in the two settings it has always used, so projects and presets of
+    # every version load and print exactly as before: "around" = pn_custom_wrap (BF-004, it wins over the other
+    # setting, as it always has), "over" = pn_custom_over_text, "margin" = neither.
+    PN_INSIDE = (("margin", N_("Not allowed: keep it in a margin")),
+                 ("over", N_("The text goes through it (the number prints over the text)")),
+                 ("around", N_("The text flows around it")))
+    PN_INSIDE_TRACE = "pn_inside"          # (the trace's own name; not shown)
+
+    def pn_inside_choice(self, s=None):
+        """The choice for a number inside the text area ("margin" / "over" / "around"), from the two settings."""
+        s = s if s is not None else {k: self.var(k).get() for k in ("pn_custom_over_text", "pn_custom_wrap")}
+        if s.get("pn_custom_wrap"):
+            return "around"
+        return "over" if s.get("pn_custom_over_text") else "margin"
+
+    def _pn_inside_chosen(self):
+        """A choice made in the window: only the setting(s) it is about are written (choosing "around" leaves
+        "Allow it inside the text area" as it was, which "around" always overruled)."""
+        want = self.pn_inside_var.get()
+        if want == self.pn_inside_choice():
+            return
+        if want == "around":
+            self.var("pn_custom_wrap").set(True)
+        else:
+            self.var("pn_custom_wrap").set(False)
+            self.var("pn_custom_over_text").set(want == "over")
+
+    def _pn_inside_shown(self):
+        """The choice follows the two settings (a project, a preset, Undo... can change them)."""
+        v = self.__dict__.get("pn_inside_var")
+        if v is not None and v.get() != self.pn_inside_choice():
+            v.set(self.pn_inside_choice())
+
     def _custom_position_box(self, n, row):
         """Under "Position", only for "Custom position": where the middle of the number sits, in % of the finished
-        book page (across from the spine / fold, down from the top), mirrored on facing pages or not, a picture
-        of a left- and right-hand page with the number on them, and what the numbers mean in inches."""
-        box = ttk.Frame(n, style=self.S("Card.TFrame"))
-        box.grid(row=row, column=0, columnspan=2, sticky="we", padx=(18, 0), pady=(0, 4))
+        book page (across from the spine / fold, down from the top), mirrored on facing pages or not, what happens
+        when it is inside the text area, a picture of a left- and right-hand page with the number on them, and
+        what the numbers mean in inches. Above it, for the other positions, a line saying Custom position exists
+        (2.5.0: people didn't find it)."""
+        holder = ttk.Frame(n, style=self.S("Card.TFrame"))
+        holder.grid(row=row, column=0, columnspan=2, sticky="we")
+        holder.columnconfigure(0, weight=1)
+        self.pn_position_hint = self.hint(holder, 0, "Custom position: put the number anywhere on the page, even "
+                                                     "inside the text - the text can flow around it or go through "
+                                                     "it.", span=1, pady=(0, 4))
+        box = ttk.Frame(holder, style=self.S("Card.TFrame"))
+        box.grid(row=1, column=0, sticky="we", padx=(18, 0), pady=(0, 4))
         box.columnconfigure(1, weight=1)
         self.pn_custom_box = box
         self.spin(box, 0, "Across (% from the spine)", "pn_custom_x", 0, 100, 1, "0 = spine, 100 = outside")
         self.spin(box, 1, "Down (% from the top)", "pn_custom_y", 0, 100, 1, "0 = top, 100 = bottom")
         self.check(box, 2, "Mirror on facing pages", "pn_custom_mirror")
-        self.check(box, 3, "Allow it inside the text area (prints over the text)", "pn_custom_over_text")
-        self.check(box, 4, "Text flows around the number (instead of printing over it)", "pn_custom_wrap")  # BF-004
+        inside_lab = ttk.Label(box, text="When the number is inside the text area:", style=self.S("Card.TLabel"),
+                               justify="left")
+        inside_lab.grid(row=3, column=0, columnspan=2, sticky="we", padx=6, pady=(6, 1))
+        self.wrap_to_width(inside_lab)
+        ch = ttk.Frame(box, style=self.S("Card.TFrame"))
+        ch.grid(row=4, column=0, columnspan=2, sticky="we", padx=(18, 0))
+        ch.columnconfigure(0, weight=1)
+        self.pn_inside_var = tk.StringVar(value=self.pn_inside_choice())
+        self.pn_inside_radios = []
+        for i, (val, label) in enumerate(self.PN_INSIDE):
+            rb = ttk.Radiobutton(ch, text=T(label), value=val, variable=self.pn_inside_var,
+                                 style=self.S("Card.TRadiobutton"), command=self._pn_inside_chosen)
+            rb.grid(row=i, column=0, sticky="we", padx=6, pady=1)
+            self.wrap_button(rb)
+            self.pn_inside_radios.append(rb)
+        for key in ("pn_custom_over_text", "pn_custom_wrap"):
+            self._trace_once(key, self._pn_inside_shown, self.PN_INSIDE_TRACE)
         self.spin(box, 5, "Clearance around the number (pt)", "pn_wrap_clear", 0, bf_folio.WRAP_CLEAR_MAX, 1)
         self.spin(box, 6, "Narrowest text beside it (in)", "pn_wrap_min", bf_folio.WRAP_MIN_RANGE[0],
                   bf_folio.WRAP_MIN_RANGE[1], 0.1, "less: the text goes below it")
+        self.pn_wrap_rows = box.grid_slaves(row=5) + box.grid_slaves(row=6)   # (only for "flows around")
         self.pn_custom_canvas = tk.Canvas(box, width=236, height=150, highlightthickness=0, background=th.CARD)
         self.pn_custom_canvas.grid(row=7, column=0, columnspan=2, sticky="w", padx=6, pady=(4, 2))
         self.pn_custom_msg = ttk.Label(box, style=self.S("CardHint.TLabel"), justify="left", wraplength=420)
@@ -9244,11 +9304,19 @@ class App(tk.Tk):
         if box is None:
             return
         try:
-            if self.var("pn_position").get() != bf_folio.CUSTOM:
+            custom = self.var("pn_position").get() == bf_folio.CUSTOM
+            hint = self.__dict__.get("pn_position_hint")
+            if hint is not None:                             # (the line about Custom position: for the others)
+                hint.grid_remove() if custom else hint.grid()
+            if not custom:
                 box.grid_remove()
                 return
             box.grid()
             s = self.collect()
+            choice = self.pn_inside_choice(s)
+            self._pn_inside_shown()
+            for w in self.__dict__.get("pn_wrap_rows", ()):  # clearance and narrowest: only for "flows around"
+                w.grid() if choice == "around" else w.grid_remove()
             vals, problem, W, H, (mi, mo, mt, mb), inside = self.custom_position_state(s)
             c = self.pn_custom_canvas
             c.delete("all")
@@ -9256,14 +9324,40 @@ class App(tk.Tk):
             k = min((cw - 16) / (2 * W), (chh - 22) / H)
             pw_, ph_ = W * k, H * k
             x0, y0 = (cw - 2 * pw_) / 2, 4
+            try:                                             # the body text's line pitch and the number's size
+                size = float(s.get("body_size") or 11)
+                lead = size * float(s.get("line_spacing") or 1.3)
+            except (TypeError, ValueError):
+                size, lead = 11.0, 14.3
+            nsize = max(9.0, size * 0.8)                     # (as the PDF draws it: bf_pdf furniture)
+            clear, min_w = bf_folio.wrap_settings(s)
             for left in (True, False):                       # the left-hand (even) and right-hand (odd) page
                 px = x0 if left else x0 + pw_
                 c.create_rectangle(px, y0, px + pw_, y0 + ph_, fill="#FFFFFF", outline="#8A8A8A")
                 tl = px + (mo if left else mi) * k
                 tr = px + pw_ - (mi if left else mo) * k
                 c.create_rectangle(tl, y0 + mt * k, tr, y0 + ph_ - mb * k, fill="#E3E3E3", outline="")
+                nx = ny = None
                 if vals is not None:
                     nx, ny = bf_folio.custom_point(vals, not left, W, H)
+                # (2.5.0) the text as lines, so the three choices can be told apart: around the number (the same
+                # zone the PDF makes, bf_folio.wrap_zone), under it ("goes through"), or as they are
+                x_a, x_b = (mo, W - mi) if left else (mi, W - mo)       # the text area across, in points
+                zone = None
+                if nx is not None and choice == "around":
+                    bw = nsize                       # ("13" in the PDF's Times digits: 2 x 0.5 em)
+                    zone = bf_folio.wrap_zone(nx, ny, bw, nsize, (x_a, mb, x_b, H - mt), clear, lead, min_w)
+                pitch = max(lead, 3.2 / k)                   # (lines at least 3 px apart, so the picture stays clear)
+                yy = H - mt - pitch * 0.8
+                while yy > mb + 1:
+                    segs = [(x_a, x_b)]
+                    if zone is not None and zone["zone"][1] - 0.01 <= yy <= zone["zone"][3] + 0.01:
+                        segs = [zone["side"]] if zone["side"] is not None else []
+                    for a, b in segs:
+                        c.create_line(px + a * k + 1, y0 + (H - yy) * k, px + b * k - 1, y0 + (H - yy) * k,
+                                      fill="#8A8A8A", width=1)
+                    yy -= pitch
+                if nx is not None:
                     cx, cy = px + nx * k, y0 + (H - ny) * k
                     c.create_text(cx, cy, text="12" if left else "13", fill="#B03A2E",
                                   font=th.semi(8))
@@ -9283,8 +9377,8 @@ class App(tk.Tk):
             elif inside and not s.get("pn_custom_over_text"):
                 warn = True
                 msg.append(T("This is inside the text area (grey): the numbers would print over the text, so the "
-                             "preview and the printing files are not made. Move it into a margin or tick "
-                             "\u201cAllow it inside the text area\u201d."))
+                             "preview and the printing files are not made. Move it into a margin, or choose how "
+                             "the text meets it under \u201cWhen the number is inside the text area\u201d."))
             elif inside:
                 warn = True
                 msg.append(T("This is inside the text area (grey): the numbers print over the text. BookForge "

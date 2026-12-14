@@ -85,7 +85,10 @@ for k, ws in app.texts.items():
     found.setdefault(k, []).append(ws)
 # settings shown through a helper control that stores the real value (translated or converted for display)
 MIRRORS = {"split_mode": "split_disp", "book_language": "lang_disp", "sheet_unit": "unit_disp", "sheet_w": "sheet_entries",
-           "sheet_h": "sheet_entries", "dark_mode": "dark_btn", "custom_fonts": "font_count"}
+           "sheet_h": "sheet_entries", "dark_mode": "dark_btn", "custom_fonts": "font_count",
+           # (2.6.0, issue #11) one choice, "When the number is inside the text area", shown with its own variable and
+           # kept in these two settings (tests/test_number_choice_260.py checks the two ways between them)
+           "pn_custom_over_text": "pn_inside_var", "pn_custom_wrap": "pn_inside_var"}
 DATA_ONLY = {"ocr_path", "custom_font_path"}         # carried through unchanged; no control (Phase 0 inventory)
 missing = []
 for k, d in bf_core.DEFAULTS.items():

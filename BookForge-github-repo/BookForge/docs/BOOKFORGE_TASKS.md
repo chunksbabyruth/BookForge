@@ -1244,3 +1244,49 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
       "Recent projects". 51 new texts in the 10 languages (machine-drafted, need a native speaker's review).
 - [x] Version 2.4.0 (Robert, 2026-12-09: "2.4.0 and push to GitHub"): APP_VERSION "2.4.0", BUILD_DATE 2026-12-09,
       version_info.txt 2.4.0.0, README "New in 2.4" and tag example, known issues, workflow release notes (V2.4).
+
+## 2.6.0 (in progress) - GitHub issue #11: page designs for odd, even and chapter title pages, single pages, Book flow; then Forgemaster
+
+Plan (Robert, 2026-12-14, version 3): Book Forge\BookForge 2.5.0 (planned)\BookForge 2.5.0 plan - issue 11 page designer.md
+(also in the Project), and Book Forge\BookForge 2.6.0 (planned)\BookForge 2.6.0 plan - Forgemaster.md (the wizard, built
+after the page designs). Robert (2026-12-14): everything ships together as BookForge 2.6.0; nothing goes to GitHub until
+all of it is finished, then the branch is pushed and the V2.6 release published (Windows, macOS and Linux downloads,
+full notes) in one go. Until then: local commits on branch bookforge-2.6.0 and a checkpoint per phase in his Book Forge
+folder (BookForge 2.6.0 (in progress)). The plan's recommended choices (the "(a)" of each decision) are used until he
+answers them.
+
+- [x] Phase 0 - baseline: GitHub main = 3b77a25 = the 2.4.0 source in Robert's folder; full suite run on it before
+      any change (Linux, Python 3.12.3, Tk 8.6, xvfb, the workflow's packages incl. pdfplumber; results in the
+      Phase 1 report). The comparison PDF sets for "Automatic = 2.4.0" are made at the start of Phase 2.
+- [x] Phase 1 - "text flows around the number, or goes through it" made easy to find (window only; bf_pdf,
+      bf_folio and bf_core untouched, so the engine-hash record is unchanged). Page Design > Page numbers & headers:
+      - the Custom position box's two ticks ("Allow it inside the text area", "Text flows around the number") are
+        one choice, "When the number is inside the text area": Not allowed: keep it in a margin / The text goes
+        through it (the number prints over the text) / The text flows around it. It is kept in the same two
+        settings (around = pn_custom_wrap, which always overruled the other; over = pn_custom_over_text; margin =
+        neither): projects and presets of every version load and print as before; choosing "around" leaves
+        pn_custom_over_text as it was; a combination is never rewritten just by being shown (App.pn_inside_choice,
+        _pn_inside_chosen, _pn_inside_shown).
+      - Clearance and Narrowest text beside it only show for "flows around".
+      - The small two-page picture draws the text as grey lines: around the number (the zone from
+        bf_folio.wrap_zone, as the PDF makes it) or under it.
+      - Under Position, for the other positions: "Custom position: put the number anywhere on the page, even inside
+        the text - the text can flow around it or go through it." (hidden once Custom position is chosen).
+      - The two messages that named the old tick (the box's message and the preview's refusal in settings_problem)
+        name the new choice; the help's two paragraphs and both READMEs too.
+      - 9 new texts (6 retired) in the 10 languages (machine-drafted; the help paragraphs keep each language's 2.4
+        wording with only the changed sentence replaced).
+      - Not changed on purpose: bf_pdf's own refusal (only reached when building from the command line, the window
+        refuses first) still names the old tick; it changes in Phase 2, when bf_pdf changes anyway.
+      - Tests: tests/test_number_choice_260.py (28 checks, new); test_ui_census and test_ui_layout told about the
+        approved change (MIRRORS; D2 for the refusal's wording; the two old tick boxes are the one choice). Full
+        suite on the final code (Linux, Python 3.12.3, Tk 8.6, 1920 x 1200): 73 files, 4,804 passed, 0 failed,
+        8 skipped (2.4.0 baseline: 72 files, 4,773 passed, 8 skipped; its 2 test_qol_240 failures at 1600 x 1000
+        are the screen size - 71/71 at 1920 x 1200).
+- [ ] Phase 2 - odd and even page designs (engine + designer tabs).
+- [ ] Phase 3 - chapter title page design.
+- [ ] Phase 4 - the text flows around (or goes through) a designed number.
+- [ ] Phase 5 - Book flow checks.
+- [ ] Phase 6 - Single pages.
+- [ ] Phase 7 - flow fixes (only if Robert says yes, Decision 13).
+- [ ] Phase 8 - finish (docs, translations, GitHub Actions on all systems, packaged apps, release notes draft).
