@@ -336,6 +336,9 @@ def norm_text(b):
     t = re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z?", "<DATE>", t)
     t = re.sub(r"urn:uuid:[0-9a-f-]{36}", "urn:uuid:<ID>", t)
     t = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<ID>", t)
+    # (2.6.0) the printing notes' "Book flow:" lines (the book in numbers, its flow checks) are new since the 2.0.0
+    # record: compared without them (tests/test_book_flow_260.py checks them)
+    t = re.sub(r"(?ms)^- Book flow: .*?(?:\n\n|\Z)", "", t)
     return t
 
 
