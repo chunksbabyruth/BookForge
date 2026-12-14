@@ -1283,9 +1283,55 @@ answers them.
         suite on the final code (Linux, Python 3.12.3, Tk 8.6, 1920 x 1200): 73 files, 4,804 passed, 0 failed,
         8 skipped (2.4.0 baseline: 72 files, 4,773 passed, 8 skipped; its 2 test_qol_240 failures at 1600 x 1000
         are the screen size - 71/71 at 1920 x 1200).
-- [ ] Phase 2 - odd and even page designs (engine + designer tabs).
-- [ ] Phase 3 - chapter title page design.
-- [ ] Phase 4 - the text flows around (or goes through) a designed number.
+- [x] Phase 2 - odd and even page designs (engine + designer tabs).
+      - book.designs["page_odd"] (its "use": odd AND even pages designed) and ["page_even"]: the page number item
+        (font, size, bold / italic, colour, alignment, words before / after, a line above it, how the text meets it,
+        Numerals and Numbering from Page numbers & headers, pictures fitted to its box), text boxes with {chapter}
+        {part} {page} besides the Book Details fields, pictures, lines, boxes, a background colour; each item "front"
+        or "behind" the text (behind = a form placed at the page's start and always defined at its end) and "Shows
+        on" the title page / pages before the first chapter / blank pages / pages with a placed picture / chapter
+        openings (an ordinary text page shows every item).
+      - bf_pdf: the page furniture draws the page's design instead of the automatic number and running header; with
+        Automatic the old code runs (onPageEnd=auto_furniture). Comparison books (work/compare_sets.py: 183 books,
+        3,184 print and imposed pages - positions x styles x numerals, running headers, New / Right-hand / Continuous,
+        numbering modes, Quarto / rotated Folio / Octavo, pictures, parts, notes pages, footnotes): identical to 2.4.0.
+      - "Start from my current settings" (bf_design.auto_sides) = Automatic: 66 configurations, every word, picture
+        and line at 0.00 pt.
+      - Word: odd / even headers and footers (PAGE, STYLEREF for {chapter} / {part}); projects: format 3 only with
+        these designs; printing notes for Word and the reflowing formats.
+      - Window: Page Design > Page designs (first section, open in Guided mode); the page designer's Odd / Even tabs
+        over a page of the book's own text; the text area's edges are the margins (mirrored on even pages, undo);
+        Add page number, Shows on, Layer, Copy the odd page (mirrored / as is); the settings the designs replace are
+        greyed with a line saying so; the side preview sketches the design; three small pictures.
+- [x] Phase 3 - chapter title page design.
+      - book.designs["chapter"] (use, items, text_top = "Text starts here", mirror_even): {chapter_label}
+        {chapter_title} {chapter_subtitle} {chapter_number}; a line item can carry the ornament's diamond.
+      - bf_pdf: for New page / Right-hand page and a chapter with a number line or title, ChapterPageStart (before
+        the chapter's Anchor) marks the page and gives it a text frame from "Text starts here" (the template's own
+        frames come back on the next page); the automatic heading isn't printed; contents numbers, bookmarks and
+        running heads still point at the page; mirrored on even pages; titles made smaller to fit are named in the
+        notes; Continuous mode keeps automatic headings (a note says so); parts unchanged.
+      - "Start from my current settings" (bf_design.auto_chapter) = Automatic: 9 heading configurations (number line
+        styles, ornament, Drop chapter start down, alignments, sizes, bold off, sub-headings, drop caps, Right-hand
+        page starts, contents, Roman front matter): every word of the book at 0.00 pt.
+      - Window: the Chapter title page tab (only its "Text starts here" line moves; mirrored on even pages; the
+        chapter's words on the sample), its own Automatic / Designed choice; Drop chapter start down and Hide number
+        on chapter opening pages greyed (Chapter styling's sizes, ornament and alignment are not: they also style
+        parts, the contents title and other headings - a line says so).
+      - Tests: tests/test_page_designs_260.py, tests/test_chapter_designs_260.py, tests/test_ui_page_designs_260.py;
+        test_ui_layout (nine sections). 74 new texts in the 10 languages (machine-drafted).
+- [x] Phase 4 - the text flows around (or goes through) a designed number.
+      - BF-004's zones (zone_frames, ZoneFrame, ZoneSettle) around the number the page's design draws
+        (bf_design.number_rect: its width and height for that page's label, words before / after, pictures), with
+        the item's own clearance and narrowest text; odd and even pages each around their own number, decided at the
+        page's start as before; a designed chapter page around its number in the same pass (BookDoc._chapter_page,
+        under "Text starts here"); pages where the number doesn't show (Shows on, no number) get no zone, from the
+        pass before, as BF-004 does. "Goes through it" (on top / behind) makes no zone. Fit contents on one page
+        counts the odd design's number. The designer's page of text flows around the number (sample_frames).
+      - Automatic and Custom position's own "text flows around": the same code (183 comparison books identical to
+        2.4.0; tests/test_number_wrap_200.py passes unchanged).
+      - Tests: tests/test_designed_number_wrap_260.py (odd / even places, clearance, words, Roman, digit pictures,
+        Shows on, chapter pages, all three together, goes through, the designer's sample).
 - [ ] Phase 5 - Book flow checks.
 - [ ] Phase 6 - Single pages.
 - [ ] Phase 7 - flow fixes (only if Robert says yes, Decision 13).

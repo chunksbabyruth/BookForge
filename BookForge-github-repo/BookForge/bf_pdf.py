@@ -1475,16 +1475,19 @@ class BookDoc(BaseDocTemplate):
         full = getattr(tmpl, "_bf_full", None) or tmpl.frames[0]
         H = self.pagesize[1]
         newf = Frame(full._x1, full._y1, full._width, max(1.0, H - top - full._y1), 0, 0, 0, 0, id=f"chapter{p}")
-        if not hasattr(self, "_bf_frames_back"):
-            self._bf_frames_back = []
-        self._bf_frames_back.append((tmpl, tmpl.frames))
-        tmpl.frames = [newf]
-        newf._frameBGs = list(getattr(fr, "_frameBGs", None) or [])
-        newf._debug = getattr(fr, "_debug", 0)
-        self.frame = newf
         for k in ("zone_pages", "zone_clear"):        # (BF-004: no automatic number zone on this page)
             self.bf.get(k, set()).discard(p)
         self.bf.get("zone_rects", {}).pop(p, None)
+        self.bf.setdefault("chapter_top", {})[p] = top
+        zf = getattr(self, "_chapter_zone", None)     # (the text flows around the chapter design's number)
+        frames = (zf(self, p, top, p if fields.get("first") else None) if zf is not None else None) or [newf]
+        if not hasattr(self, "_bf_frames_back"):
+            self._bf_frames_back = []
+        self._bf_frames_back.append((tmpl, tmpl.frames))
+        tmpl.frames = frames
+        frames[0]._frameBGs = list(getattr(fr, "_frameBGs", None) or [])
+        frames[0]._debug = getattr(fr, "_debug", 0)
+        self.frame = frames[0]
 
     def _zone_drop_number(self, p):
         self.bf["nonum"][p] = True
@@ -2367,11 +2370,31 @@ def contents_fit_note(fit, ahead=False):
             "one page\u201d if more contents pages are fine.")
 
 
-def number_band(s, R="Times-Roman"):
+def number_band(s, R="Times-Roman", book=None):
     """BF-004: the height (pt) of the band a page number takes out of the text area when the text flows around it
     (for "Fit contents on one page": the contents page has its number too). 0 when the option is off or the number
     is in a margin. Worked out for a three-digit number on a right-hand page (the height doesn't depend on the
-    digits; the band is the same on left-hand pages)."""
+    digits; the band is the same on left-hand pages). (2.6.0) With odd / even page designs: the odd pages' number."""
+    pdes = bf_design.page_designs(book) if book is not None else None
+    if pdes is not None:
+        it = bf_design.number_item(pdes[0])
+        if it is None or it.get("text_mode", "around") != "around":
+            return 0.0
+        try:
+            pw, ph = page_size_inches(s)
+            W, H = pw * inch, ph * inch
+            mt, mb = float(s["margin_top"]) * inch, float(s["margin_bottom"]) * inch
+            mi, mo = float(s["margin_inner"]) * inch, float(s["margin_outer"]) * inch
+            lead = float(s["body_size"]) * float(s["line_spacing"])
+        except (ValueError, KeyError, TypeError):
+            return 0.0
+        x, y, w, h = bf_design.box(it, W, H)
+        size = bf_design.num(it.get("size"), bf_design.MIN_SIZE, bf_design.MAX_SIZE, 10.0)
+        bw = pdfmetrics.stringWidth(str(it.get("before") or "") + "000" + str(it.get("after") or ""), R, size)
+        z = bf_folio.wrap_zone(x + w / 2, y + h / 2, bw, size, (mi, mb, W - mo, H - mt),
+                               bf_design.num(it.get("clear"), 0.0, 144.0, 6.0), lead,
+                               bf_design.num(it.get("min_w"), 0.0, 20.0, 1.5) * inch)
+        return 0.0 if z is None else z["zone"][3] - z["zone"][1]
     if s.get("pn_position") != bf_folio.CUSTOM or not s.get("pn_custom_wrap"):
         return 0.0
     try:
@@ -2410,7 +2433,7 @@ def contents_fit_estimate(book, s, log=lambda m: None):
     t_font, t_size, gap = contents_title_look(s, HT, ts, log)
     title = Paragraph(esc(bf_core.setting_word(s, "toc_title")), ParagraphStyle("toct", fontName=t_font,
                                                                                fontSize=t_size, leading=t_size * 1.3))
-    room = fh - title.wrap(fw, fh)[1] - gap - number_band(s, R)       # (BF-004: the number's band is taken)
+    room = fh - title.wrap(fw, fh)[1] - gap - number_band(s, R, book)   # (BF-004: the number's band is taken)
     fb_names, emoji_plan = fallback_setup(book, s, R, lambda m: None)
     cov = Coverage(look.get("font", (R,))[0], fb_names, emoji_plan)
 
@@ -3015,7 +3038,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             # through every typesetting pass. Not possible at a readable size: the normal contents (as with the
             # option off) and a warning.
             gap = st["toct"].spaceAfter
-            room = fh - title_p.wrap(fw, fh)[1] - gap - number_band(s, R)    # (BF-004)
+            room = fh - title_p.wrap(fw, fh)[1] - gap - number_band(s, R, book)    # (BF-004)
             tcov = cov_for(toc_look.get("font", (R,))[0])
             fit_entries = [dict(e, text=tcov.apply(fix_fonts(e["markup"]), tsize) if e.get("markup")
                                 else tcov.apply(esc(e["text"]), tsize)) for e in shown]
@@ -3156,7 +3179,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                     subs.append(plain(blocks.pop(0).text))
                 story.append(ChapterPageStart({"chapter_label": plain(lbl), "chapter_title": plain(title),
                                                "chapter_subtitle": "\n".join(subs), "chapter_number": str(chap_no),
-                                               "uid": ch.uid}, ctop))
+                                               "uid": ch.uid, "first": first}, ctop))
             story.append(anchor)
             first = False
             sink = None
@@ -3369,6 +3392,25 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 folio.note_once("over", "Page numbers: the custom position is inside the text area, so the numbers "
                                         "print over the text there (you allowed it; the text is not moved out of "
                                         "their way).", info=True)
+    # (2.6.0, GitHub issue #11) a designed page number the text flows around: the BF-004 zones, around that number
+    wrap_items = []                     # (design, its number item, text area (x0, y0, x1, y1) of an odd page)
+
+    def around(des, top):
+        it = bf_design.number_item(des)
+        if it is None or it.get("text_mode", "around") != "around":
+            return None
+        bx, by, bw_, bh_ = bf_design.box(it, W, H)
+        x0_, x1_ = min(bx, bx + bw_), max(bx, bx + bw_)
+        y0_, y1_ = min(by, by + bh_), max(by, by + bh_)
+        for left in (mi, mo):                          # (either side: an odd and an even page)
+            if x0_ < left + fw and x1_ > left and y0_ < H - top and y1_ > mb:
+                return it
+        return None
+    if pdes is not None:
+        wrap_items += [it for it in (around(pdes[0], mt), around(pdes[1], mt)) if it is not None]
+    cwrap = cdes is not None and not cont and around(cdes, ctop) is not None
+    dwrap = bool(wrap_items) or cwrap
+    pn_wrap = pn_wrap or dwrap
 
     def draw_number_pictures(canv, parts, pos, x, y, how, rule, dashes, nsize):
         """A page number drawn as pictures (bf_folio.Folio), kept inside the margin it sits in: digit pictures
@@ -3457,6 +3499,12 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         elif not (doc.bf.get("fullpage", {}).get(p) or doc.bf["userblank"].get(p)):
             design, ctx, kinds = page_design_ctx(doc, p, cp)
             bf_design.draw(canv, design, W, H, ctx, layer="front", kinds=kinds)
+            if pn_wrap:                                # (BF-004: no number printed here, so no zone next pass)
+                it = bf_design.number_item(design)
+                if it is None or ctx["number"] is None or (kinds is not None and not bf_design.shows_here(it, kinds)):
+                    doc._zone_hidden_now.add(p)
+        elif pn_wrap and doc.bf.get("fullpage", {}).get(p):
+            doc._zone_hidden_now.add(p)
         if behind:
             canv.beginForm(f"bfbg{p}")     # (always defined: a form used and never defined can't be saved)
             if design is not None:
@@ -3544,8 +3592,19 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     doc.addPageTemplates(templates)
     if pn_wrap:                                  # BF-004: frames around the number on the pages that have one
         wrap_clear, wrap_min = bf_folio.wrap_settings(s)
+        note_clear, note_min = wrap_clear, wrap_min      # (what the notes say)
+        if pdes is not None and wrap_items or pn_custom is None and cwrap:
+            it0 = (wrap_items or [bf_design.number_item(cdes)])[0]       # (2.6.0) the designed number's own
+            note_clear = bf_design.num(it0.get("clear"), 0.0, 144.0, 6.0)
+            note_min = bf_design.num(it0.get("min_w"), 0.0, 20.0, 1.5) * inch
         templates[0]._bf_full, templates[1]._bf_full = odd_f, even_f
-        doc._bf_text_area = lambda pg: ((mi if pg % 2 else mo), mb, fw, fh)
+
+        def text_area(pg):
+            ct = doc.bf.get("chapter_top", {}).get(pg)     # (2.6.0: a designed chapter page's text starts lower)
+            if ct is not None:
+                return (mi if pg % 2 else mo), mb, fw, H - ct - mb
+            return (mi if pg % 2 else mo), mb, fw, fh
+        doc._bf_text_area = text_area
         doc._zone_union = doc._zone_union_done = False
         doc._zone_passes = 0
         lead_body = st["body"].leading
@@ -3568,6 +3627,64 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             txt = f"\u2014 {label} \u2014" if dashes else label
             return pdfmetrics.stringWidth(txt, R, nsize), nsize
 
+        def design_zone(d, pg, des, label, bs):
+            """(2.6.0) The page design's number the text flows around on page pg: (cx, cy, w, h, clear, narrowest)
+            or None (no number there, or its text goes through it)."""
+            it = bf_design.number_item(des)
+            if it is None or it.get("text_mode", "around") != "around":
+                return None
+            ctx = dict(dctx, number=(label, d.page_value(pg, bs)), folio=folio)
+            r = bf_design.number_rect(it, ctx, W, H)
+            if r is None:
+                return None
+            return r + (bf_design.num(it.get("clear"), 0.0, 144.0, 6.0),
+                        bf_design.num(it.get("min_w"), 0.0, 20.0, 1.5) * inch)
+
+        def zone_parts(d, pg, px, py, bw, bh, clear, min_w, area):
+            """The frames of page pg around a number of bw x bh pt centred on (px, py), in the text area
+            area = (x0, y0, width, height): above it, beside it, below it (BF-004)."""
+            x0, y0, aw, ah = area
+            z = bf_folio.wrap_zone(px, py, bw, bh, (x0, y0, x0 + aw, y0 + ah), clear, lead_body, min_w)
+            if z is None:
+                return None
+            zx0, zy0, zx1, zy1 = z["zone"]
+            parts_ = []
+            if y0 + ah - zy1 >= 1:
+                parts_.append(("above", x0, zy1, aw, y0 + ah - zy1))
+            if z["side"] is not None:
+                parts_.append(("beside", z["side"][0], zy0, z["side"][1] - z["side"][0], zy1 - zy0))
+            else:
+                d.bf.setdefault("zone_clear", set()).add(pg)
+            if zy0 - y0 >= 1:
+                parts_.append(("below", x0, y0, aw, zy0 - y0))
+            frames = []
+            for i, (role, fx, fy, w_, h_) in enumerate(parts_):
+                f = ZoneFrame(fx, fy, w_, h_, 0, 0, 0, 0, id=f"{role}{pg}")
+                f.role, f.follows, f.more, f.first = role, i > 0, i < len(parts_) - 1, i == 0
+                f.zlead, f.zbottom, f.zarea_bottom = lead_body, py - bh / 2 - clear, y0
+                frames.append(f)
+            if frames:
+                d.bf.setdefault("zone_pages", set()).add(pg)
+                # what is kept free for sure: the number's box + the clearance, across to the side of the text
+                # area (the frames move by whole lines around it, see handle_frameEnd)
+                d.bf.setdefault("zone_rects", {})[pg] = (
+                    (zx0, max(y0, py - bh / 2 - clear), zx1, min(y0 + ah, py + bh / 2 + clear)), z["side"])
+            return frames or None
+
+        def chapter_zone(d, pg, top, bs):
+            """(2.6.0) A designed chapter page's frames around its number (its text from top pt down), or None."""
+            if not cwrap or pg in (d._zone_dropped_prev or ()):
+                return None
+            label = d.page_label(pg, bs)
+            if not label:
+                return None
+            got = design_zone(d, pg, cdes if pg % 2 == 1 else cdes_even, label, bs)
+            if got is None:
+                return None
+            px, py, bw, bh, clear, min_w = got
+            return zone_parts(d, pg, px, py, bw, bh, clear, min_w, ((mi if pg % 2 else mo), mb, fw, H - top - mb))
+        doc._chapter_zone = chapter_zone
+
         def zone_frames(d, pg):
             if pg in (d._zone_dropped_prev or ()):
                 d._zone_drop_number(pg)            # (decided last pass: the page needs its whole text area)
@@ -3585,35 +3702,19 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             if not label:
                 return None
             odd = pg % 2 == 1
-            bw, bh = number_box(d, pg, label, odd, bs)
-            px, py = bf_folio.custom_point(pn_custom, odd, W, H)
-            x0 = mi if odd else mo
-            z = bf_folio.wrap_zone(px, py, bw, bh, (x0, mb, x0 + fw, mb + fh), wrap_clear, lead_body, wrap_min)
-            if z is None:
-                return None
-            zx0, zy0, zx1, zy1 = z["zone"]
-            parts_ = []
-            if mb + fh - zy1 >= 1:
-                parts_.append(("above", x0, zy1, fw, mb + fh - zy1))
-            if z["side"] is not None:
-                parts_.append(("beside", z["side"][0], zy0, z["side"][1] - z["side"][0], zy1 - zy0))
+            if pdes is not None:                   # (2.6.0) the odd / even design's number
+                got = design_zone(d, pg, pdes[0 if odd else 1], label, bs)
+                if got is None:
+                    return None
+                px, py, bw, bh, clear, min_w = got
+            elif pn_custom is not None:
+                bw, bh = number_box(d, pg, label, odd, bs)
+                px, py = bf_folio.custom_point(pn_custom, odd, W, H)
+                clear, min_w = wrap_clear, wrap_min
             else:
-                d.bf.setdefault("zone_clear", set()).add(pg)
-            if zy0 - mb >= 1:
-                parts_.append(("below", x0, mb, fw, zy0 - mb))
-            frames = []
-            for i, (role, fx, fy, w_, h_) in enumerate(parts_):
-                f = ZoneFrame(fx, fy, w_, h_, 0, 0, 0, 0, id=f"{role}{pg}")
-                f.role, f.follows, f.more, f.first = role, i > 0, i < len(parts_) - 1, i == 0
-                f.zlead, f.zbottom, f.zarea_bottom = lead_body, py - bh / 2 - wrap_clear, mb
-                frames.append(f)
-            if frames:
-                d.bf.setdefault("zone_pages", set()).add(pg)
-                # what is kept free for sure: the number's box + the clearance, across to the side of the text
-                # area (the frames move by whole lines around it, see handle_frameEnd)
-                d.bf.setdefault("zone_rects", {})[pg] = (
-                    (zx0, max(mb, py - bh / 2 - wrap_clear), zx1, min(mb + fh, py + bh / 2 + wrap_clear)), z["side"])
-            return frames or None
+                return None                        # (2.6.0: only designed chapter pages have zones - their own)
+            x0 = mi if odd else mo
+            return zone_parts(d, pg, px, py, bw, bh, clear, min_w, (x0, mb, fw, fh))
 
         doc.zone_fn = zone_frames
         for i in range(len(story) - 1, -1, -1):
@@ -3642,13 +3743,13 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     if pn_wrap:                                  # BF-004: what the last pass did, in plain words
         zp = sorted(doc.bf.get("zone_pages", ()))
         folio.note_once("wrap", f"Page numbers: the text flows around the numbers inside the text area on "
-                                f"{len(zp)} page(s), {wrap_clear:g} pt clear of them. The Word file, e-book, web "
+                                f"{len(zp)} page(s), {note_clear:g} pt clear of them. The Word file, e-book, web "
                                 f"page and text file have no fixed pages, so this is in the print PDF and the "
                                 f"printing sheets only.", info=True)
         clear_pages = sorted(doc.bf.get("zone_clear", ()))
         if clear_pages:
             folio.note_once("wrap_clear", f"Page numbers: on {len(clear_pages)} page(s) there was less than "
-                                          f"{wrap_min / 72:g} in of room beside the number, so the text "
+                                          f"{note_min / 72:g} in of room beside the number, so the text "
                                           f"continues below it there (no text beside the number).", info=True)
         if doc.bf.get("zone_skips"):
             folio.note_once("wrap_skip", "Page numbers: pictures, tables, drop capitals and other parts that "

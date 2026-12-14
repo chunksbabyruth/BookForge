@@ -462,6 +462,47 @@ def number_look(item, fonts):
             num(item.get("size"), MIN_SIZE, MAX_SIZE, 10.0))
 
 
+def number_item(design):
+    """(2.6.0) A design's page number item, or None."""
+    return next((it for it in (design or {}).get("items") or [] if it.get("kind") == "number"), None)
+
+
+def number_rect(item, ctx, pw, ph):
+    """(2.6.0) The number as _draw_number draws it on this page (ctx["number"], ctx["folio"], ctx["fonts"]): its
+    middle and size (cx, cy, w, h) in points - the box the text flows around - or None when it draws nothing. Words
+    before / after it count (as the automatic number's dashes do)."""
+    got = ctx.get("number")
+    if not got or not got[0]:
+        return None
+    label, value = got[0], got[1] if len(got) > 1 else None
+    x, y, w, h = box(item, pw, ph)
+    x, w = min(x, x + w), abs(w)
+    y, h = min(y, y + h), abs(h)
+    font, size = number_look(item, ctx["fonts"])
+    align = item.get("align") if item.get("align") in ("left", "right") else "center"
+    ax = x if align == "left" else (x + w if align == "right" else x + w / 2)
+    cy = y + h / 2
+    before, after = str(item.get("before") or ""), str(item.get("after") or "")
+    folio = ctx.get("folio")
+    parts = folio.parts(value[0]) if folio is not None and folio.pictures and value and not value[1] else None
+    if parts:
+        import bf_folio
+        wb, wa = stringWidth(before, font, size), stringWidth(after, font, size)
+        hgt = folio.fit(parts, folio.auto_height(size), max_w=max(1.0, w - wb - wa), max_h=max(1.0, h))
+        yb = cy - size * 0.35 if item.get("pic_place") == "baseline" and folio.mode == bf_folio.DIGIT_IMAGES \
+            else cy - hgt / 2
+        yb = min(max(yb, y), y + h - hgt)
+        sz = folio.sizes(parts, hgt)
+        gap = folio.gap if folio.mode == bf_folio.DIGIT_IMAGES else 0
+        total = wb + sum(a for a, _b in sz) + gap * (len(sz) - 1) + wa
+        mid_y, tall = yb + hgt / 2, max(hgt, size if (before or after) else 0)
+    else:
+        total = stringWidth(before + label + after, font, size)
+        mid_y, tall = cy, size
+    left = ax if align == "left" else (ax - total if align == "right" else ax - total / 2)
+    return left + total / 2, mid_y, total, tall
+
+
 def _draw_number(c, item, pw, ph, ctx):
     """The page's number (ctx["number"] = (label, value) - nothing when the page has none), its words before and
     after it, in the item's look, its middle at the middle of the item's box. Pictures (Numerals: digit / whole-number
@@ -824,7 +865,35 @@ class DesignedPage(Flowable):
 
 
 # ---------------------------------------------------------------- the designer's picture of the page
-def draw_sample(c, sample):
+def sample_frames(design, ctx, pw, ph):
+    """(2.6.0) The designer's text frames around the design's number when "the text flows around it" and it is
+    inside the text area (the same zone as the book: bf_folio.wrap_zone, the item's clearance and narrowest text):
+    [(x, y, w, h), ...] above, beside and below it - or None (one frame: the text area)."""
+    sample = ctx.get("sample")
+    it = number_item(design)
+    if sample is None or it is None or it.get("text_mode", "around") != "around":
+        return None
+    r = number_rect(it, ctx, pw, ph)
+    if r is None:
+        return None
+    import bf_folio
+    x, y, w, h = sample["area"]
+    z = bf_folio.wrap_zone(r[0], r[1], r[2], r[3], (x, y, x + w, y + h), num(it.get("clear"), 0.0, 144.0, 6.0),
+                           sample["leading"], num(it.get("min_w"), 0.0, 20.0, 1.5) * inch)
+    if z is None:
+        return None
+    zx0, zy0, zx1, zy1 = z["zone"]
+    out = []
+    if y + h - zy1 >= 1:
+        out.append((x, zy1, w, y + h - zy1))
+    if z["side"] is not None:
+        out.append((z["side"][0], zy0, z["side"][1] - z["side"][0], zy1 - zy0))
+    if zy0 - y >= 1:
+        out.append((x, y, w, zy0 - y))
+    return out
+
+
+def draw_sample(c, sample, frames=None):
     """(2.6.0) The designer's page of real text: sample = {"area": (x, y, w, h) in points (the text area),
     "paras": [plain words, ...], "font", "size", "leading", "align" ("justify" / "left"), "indent", "space"} -
     the book's own paragraphs typeset in its body font, size, line spacing, alignment, first-line indent and space
@@ -833,17 +902,21 @@ def draw_sample(c, sample):
     x, y, w, h = sample["area"]
     if w < 2 or h < 2:
         return
+    frames = frames or [(x, y, w, h)]
     st = ParagraphStyle("sample", fontName=sample["font"], fontSize=sample["size"], leading=sample["leading"],
                         alignment=TA_JUSTIFY if sample.get("align") == "justify" else TA_LEFT,
                         firstLineIndent=sample.get("indent", 0.0), spaceAfter=sample.get("space", 0.0))
     story = [Paragraph(html.escape(p, quote=False), st) for p in sample.get("paras") or [] if p.strip()]
-    fr = Frame(x, y, w, h, 0, 0, 0, 0)
     try:
-        for para in story:
-            if not fr.add(para, c, trySplit=0):
-                parts = fr.split(para, c)       # (the paragraph that reaches the bottom: as much as fits)
-                if parts:
-                    fr.add(parts[0], c)
+        for fx, fy, fw_, fh_ in frames:          # (2.6.0: above, beside and below a number the text flows around)
+            fr = Frame(fx, fy, fw_, fh_, 0, 0, 0, 0)
+            while story:
+                if fr.add(story[0], c, trySplit=0):
+                    story.pop(0)
+                    continue
+                parts = fr.split(story[0], c)   # (the paragraph that reaches the frame's foot: what fits)
+                if parts and fr.add(parts[0], c):
+                    story[0:1] = parts[1:]
                 break
     except Exception:                    # (a sample that can't be typeset never stops the designer)
         pass
@@ -860,7 +933,7 @@ def page_pdf(design, pw, ph, ctx, page_i=0):
     c.rect(0, 0, pw, ph, stroke=0, fill=1)
     if ctx.get("sample") is not None:
         draw(c, design, pw, ph, ctx, page_i, layer="behind")
-        draw_sample(c, ctx["sample"])
+        draw_sample(c, ctx["sample"], sample_frames(design, ctx, pw, ph))
         draw(c, design, pw, ph, ctx, page_i, layer="front")
     else:
         draw(c, design, pw, ph, ctx, page_i)
