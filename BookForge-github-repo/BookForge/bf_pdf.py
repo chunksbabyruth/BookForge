@@ -1394,6 +1394,20 @@ class EndPicturePage(ActionFlowable):
             doc.handle_pageBreak()
 
 
+class ChapterPageStart(ActionFlowable):
+    """(2.6.0, GitHub issue #11) A chapter starts on a designed chapter title page: run at the top of the page the
+    chapter starts on (after its page break), before its Anchor. It marks the page as that chapter's page (its
+    words for the design's fields) and makes the page's text start at the design's "Text starts here" line
+    (top: points from the page's top), instead of under the automatic heading (which isn't printed)."""
+
+    def __init__(self, fields, top):
+        ActionFlowable.__init__(self)
+        self.fields, self.top = fields, top
+
+    def apply(self, doc):
+        doc._chapter_page(self.fields, self.top)
+
+
 class BookDoc(BaseDocTemplate):
     folio = bf_folio.Folio()           # how the numbers are written (build_pdf sets the book's own)
 
@@ -1418,6 +1432,9 @@ class BookDoc(BaseDocTemplate):
         # Odd (right-hand) pages use the "odd" frame, even pages the "even" one, so the inside margin is
         # always on the spine side. (ReportLab's autoNextPageTemplate alone kept each template for two
         # pages in a row, putting the wide inside margin on the outside of every other pair of pages.)
+        for t_, frames in getattr(self, "_bf_frames_back", None) or ():
+            t_.frames = frames                      # (2.6.0) after a chapter title page: the template's own frames
+        self._bf_frames_back = []
         if len(self.pageTemplates) == 2:
             self.pageTemplate = self.pageTemplates[0 if (self.page + 1) % 2 else 1]
         if self.zone_fn is not None:                 # BF-004: the page's frames around its number
@@ -1443,6 +1460,31 @@ class BookDoc(BaseDocTemplate):
         full._debug = getattr(old, "_debug", 0)
         self.bf["nonum"][p] = True
         self._zone_dropped_now.add(p)
+
+    def _chapter_page(self, fields, top):
+        """(2.6.0) See ChapterPageStart: page p is the chapter's title page; its text frame starts top pt from the
+        page's top, the sides and bottom as the text area's. Only at the top of a page, before anything is on it
+        (it always is: the chapter's page break comes first); otherwise the page is left as it is."""
+        p = self.page
+        self.bf.setdefault("chapter_page", {})[p] = fields
+        fr = self.frame
+        if not getattr(fr, "_atTop", 0):
+            self.bf.setdefault("chapter_late", set()).add(p)
+            return
+        tmpl = self.pageTemplate
+        full = getattr(tmpl, "_bf_full", None) or tmpl.frames[0]
+        H = self.pagesize[1]
+        newf = Frame(full._x1, full._y1, full._width, max(1.0, H - top - full._y1), 0, 0, 0, 0, id=f"chapter{p}")
+        if not hasattr(self, "_bf_frames_back"):
+            self._bf_frames_back = []
+        self._bf_frames_back.append((tmpl, tmpl.frames))
+        tmpl.frames = [newf]
+        newf._frameBGs = list(getattr(fr, "_frameBGs", None) or [])
+        newf._debug = getattr(fr, "_debug", 0)
+        self.frame = newf
+        for k in ("zone_pages", "zone_clear"):        # (BF-004: no automatic number zone on this page)
+            self.bf.get(k, set()).discard(p)
+        self.bf.get("zone_rects", {}).pop(p, None)
 
     def _zone_drop_number(self, p):
         self.bf["nonum"][p] = True
@@ -2553,6 +2595,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             "log": log, "cov_for": cov_for}
     # (2.6.0, GitHub issue #11) the odd and even page designs, or None: the automatic page furniture as before
     pdes = bf_design.page_designs(book)
+    cdes = bf_design.chapter_design(book)              # (2.6.0) the chapter title page design, or None
+    ctop = bf_design.text_top(cdes, H, mt, mb, lead) if cdes is not None else 0.0     # its "Text starts here"
     runts = bool(s.get("avoid_runts", True))
     body_styles = ("body", "flush", "quote", "item", "anote")
 
@@ -3102,24 +3146,36 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 # link (its page number, opening page and running head) goes with them; it used to stay
                 # behind, so the contents gave the page before the one the chapter starts on.
                 anchor.keepWithNext = 1
+            # (2.6.0, GitHub issue #11) a designed chapter title page: the design prints the chapter's words; its
+            # text starts at the design's "Text starts here" line (the automatic heading isn't printed)
+            cpage = cdes is not None and not cont and bool(lbl or title)
+            if cpage:
+                blocks = list(ch.blocks)
+                subs = []
+                while blocks and blocks[0].kind == "subtitle":
+                    subs.append(plain(blocks.pop(0).text))
+                story.append(ChapterPageStart({"chapter_label": plain(lbl), "chapter_title": plain(title),
+                                               "chapter_subtitle": "\n".join(subs), "chapter_number": str(chap_no),
+                                               "uid": ch.uid}, ctop))
             story.append(anchor)
             first = False
             sink = None
-            if tl["sink"] > 0 and not cont:          # "Drop chapter start down": the title block starts lower
-                sink = KeepTop(1, tl["sink"] * inch)
-                top_space = AtTopAgain(sink)
-                story.extend([sink, top_space])
-                top_at = len(story)
-            if lbl:
-                story.append(P(esc(lbl), st["label"]))
-            if title:
-                story.append(P(esc(title), st["ctitle"]))
-            blocks = list(ch.blocks)
-            while blocks and blocks[0].kind == "subtitle":
-                story.append(P(blocks.pop(0).text, st["csub"]))
-            if s["ornament"]:
-                story.append(Rule(1.4 * inch, 0.8, 6, diamond=True, align=cha))
-                story.append(Spacer(1, 10))
+            if not cpage:
+                if tl["sink"] > 0 and not cont:      # "Drop chapter start down": the title block starts lower
+                    sink = KeepTop(1, tl["sink"] * inch)
+                    top_space = AtTopAgain(sink)
+                    story.extend([sink, top_space])
+                    top_at = len(story)
+                if lbl:
+                    story.append(P(esc(lbl), st["label"]))
+                if title:
+                    story.append(P(esc(title), st["ctitle"]))
+                blocks = list(ch.blocks)
+                while blocks and blocks[0].kind == "subtitle":
+                    story.append(P(blocks.pop(0).text, st["csub"]))
+                if s["ornament"]:
+                    story.append(Rule(1.4 * inch, 0.8, 6, diamond=True, align=cha))
+                    story.append(Spacer(1, 10))
             fresh = True
             cap_pending = bool(s["drop_cap"])
             if sink is not None:
@@ -3341,7 +3397,12 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             canv.setLineWidth(0.5)
             canv.line(x - 40, yb + h + 2, x + 40, yb + h + 2)
 
-    behind = pdes is not None and any(bf_design.has_behind(d) for d in pdes)
+    designs_on = pdes is not None or cdes is not None
+    behind = any(bf_design.has_behind(d) for d in (list(pdes or ()) + ([cdes] if cdes is not None else [])))
+    # (2.6.0) a chapter title page on an even page (New page): the design mirrored, unless it shouldn't be
+    cdes_even = bf_design.mirrored(cdes, twins=False) if cdes is not None and cdes.get("mirror_even", True) \
+        else cdes
+    shrunk_titles = []                                 # chapters whose title was made smaller to fit its box
 
     def page_kinds(doc, p):
         """(2.6.0) What kind of page p is, for the design items' "Shows on" (bf_design.SHOW_ON); none = an
@@ -3360,23 +3421,41 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             kinds.add("openers")
         return kinds
 
-    def designed_furniture(canv, doc, p):
-        """(2.6.0, GitHub issue #11) Page p's odd or even page design instead of the automatic number and running
-        header. Full-page pictures, designed pages and the blank pages added at the start or end get nothing, as
-        before. The behind layer (a background colour, behind items) goes in the form the page drew first
-        (behind_start), so it prints under the page's text."""
-        nothing = doc.bf.get("fullpage", {}).get(p) or doc.bf["userblank"].get(p)
-        design = None if nothing else pdes[0 if p % 2 == 1 else 1]
-        ctx = kinds = None
-        if design is not None:
-            label = doc.page_label(p)
-            head = plain(doc.bf.get("cur") or book.title)        # {chapter}: what the running header prints
-            if len(head) > 70:
-                head = head[:67] + "..."
-            fields = dict(dctx["fields"], chapter=head, part=doc.bf.get("part", ""), page=label or "")
-            number = (label, doc.page_value(p)) if label and not doc.bf["nonum"].get(p) else None
-            ctx = dict(dctx, fields=fields, number=number, folio=folio)
-            kinds = page_kinds(doc, p)
+    def page_design_ctx(doc, p, cp):
+        """(2.6.0, GitHub issue #11) Page p's design and what it prints: (design, ctx, kinds). A chapter title page
+        (cp: its chapter's words) gets the chapter design, mirrored on even pages; any other page its side's odd /
+        even design, with the items that show on its kind of page (kinds; None = all of them)."""
+        label = doc.page_label(p)
+        head = plain(doc.bf.get("cur") or book.title)            # {chapter}: what the running header prints
+        if len(head) > 70:
+            head = head[:67] + "..."
+        fields = dict(dctx["fields"], chapter=head, part=doc.bf.get("part", ""), page=label or "")
+        number = (label, doc.page_value(p)) if label and not doc.bf["nonum"].get(p) else None
+        ctx = dict(dctx, fields=fields, number=number, folio=folio)
+        if cp is not None:
+            fields.update({k: cp.get(k, "") for k in bf_design.CHAPTER_FIELDS})
+
+            def shrink(item, title=cp.get("chapter_title") or cp.get("chapter_label") or ""):
+                if any("{" + f + "}" in (item.get("text") or "") for f in bf_design.CHAPTER_FIELDS) and \
+                        title not in shrunk_titles:
+                    shrunk_titles.append(title)
+            ctx["on_shrink"] = shrink
+            return (cdes if p % 2 == 1 else cdes_even), ctx, None
+        return pdes[0 if p % 2 == 1 else 1], ctx, page_kinds(doc, p)
+
+    def furniture(canv, doc):
+        """(2.6.0, GitHub issue #11) With page designs: each page's design instead of the automatic page number
+        and running header (the parts that are Automatic run the automatic furniture, unchanged). Full-page
+        pictures, designed pages and the blank pages added at the start or end get nothing, as before. The behind
+        layer (a background colour, behind items) goes in the form the page drew first (behind_start), so it
+        prints under the page's text; that form is defined on every page."""
+        p = canv.getPageNumber()
+        cp = (doc.bf.get("chapter_page") or {}).get(p) if cdes is not None else None
+        design = ctx = kinds = None
+        if cp is None and pdes is None:
+            auto_furniture(canv, doc)                  # (odd and even pages Automatic: as before)
+        elif not (doc.bf.get("fullpage", {}).get(p) or doc.bf["userblank"].get(p)):
+            design, ctx, kinds = page_design_ctx(doc, p, cp)
             bf_design.draw(canv, design, W, H, ctx, layer="front", kinds=kinds)
         if behind:
             canv.beginForm(f"bfbg{p}")     # (always defined: a form used and never defined can't be saved)
@@ -3387,11 +3466,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     def behind_start(canv, doc):
         canv.doForm(f"bfbg{canv.getPageNumber()}")     # (2.6.0) the page's behind layer, under everything on it
 
-    def furniture(canv, doc):
+    def auto_furniture(canv, doc):
         p = canv.getPageNumber()
-        if pdes is not None:
-            designed_furniture(canv, doc, p)
-            return
         if doc.bf.get("fullpage", {}).get(p) or doc.bf["userblank"].get(p):
             if pn_wrap and doc.bf.get("fullpage", {}).get(p):
                 doc._zone_hidden_now.add(p)     # (BF-004: no number there, so no zone next pass)
@@ -3459,9 +3535,12 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                                   autoNextPageTemplate="even"),
                      PageTemplate("even", [even_f], onPage=behind_start, onPageEnd=furniture,
                                   autoNextPageTemplate="odd")]
-    else:
+    elif designs_on:
         templates = [PageTemplate("odd", [odd_f], onPageEnd=furniture, autoNextPageTemplate="even"),
                      PageTemplate("even", [even_f], onPageEnd=furniture, autoNextPageTemplate="odd")]
+    else:
+        templates = [PageTemplate("odd", [odd_f], onPageEnd=auto_furniture, autoNextPageTemplate="even"),
+                     PageTemplate("even", [even_f], onPageEnd=auto_furniture, autoNextPageTemplate="odd")]
     doc.addPageTemplates(templates)
     if pn_wrap:                                  # BF-004: frames around the number on the pages that have one
         wrap_clear, wrap_min = bf_folio.wrap_settings(s)
@@ -3552,6 +3631,14 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         doc.multiBuild(story, maxPasses=12)
     else:
         doc.build(story)
+    if cdes is not None:                         # (2.6.0) chapter title pages, in plain words
+        if cont:
+            folio.note_once("ccont", "Chapter title pages: chapters run on in Continuous mode, so they have no title "
+                                     "page of their own - their headings are automatic.", info=True)
+        elif shrunk_titles:
+            folio.note_once("cshrink", f"Chapter title pages: {len(shrunk_titles)} chapter title(s) were printed "
+                                       f"smaller to fit their boxes ({', '.join(shrunk_titles[:5])}). Make the boxes "
+                                       f"bigger in the page designer to print them at their size.")
     if pn_wrap:                                  # BF-004: what the last pass did, in plain words
         zp = sorted(doc.bf.get("zone_pages", ()))
         folio.note_once("wrap", f"Page numbers: the text flows around the numbers inside the text area on "

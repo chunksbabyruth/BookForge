@@ -26,6 +26,13 @@ fractions of the finished page, from its top left corner, so a design follows a 
     book.designs["page_odd"]  = {"use": bool, "bg": ..., "items": [...]}   # "use": odd AND even pages are designed
     book.designs["page_even"] = {"bg": ..., "items": [...]}                 # ("use" comes from page_odd)
 
+    book.designs["chapter"]   = {"use": bool, "bg": ..., "items": [...], "text_top": 0.36, "mirror_even": True}
+                                # the page each chapter starts on (New page / Right-hand page, a chapter with a number
+                                # line or a title): its heading boxes ({chapter_label} {chapter_title}
+                                # {chapter_subtitle} {chapter_number}), its number and decorations; its text starts at
+                                # "text_top" (a fraction of the page height, from the top) instead of under an
+                                # automatic heading; mirrored on even pages when "mirror_even"
+
 Their items have two more keys (read with defaults, so older designs are unchanged): "layer" ("front": printed over
 the page's text, the standard; "behind": under it) and "on" (the kinds of page the item shows on besides ordinary
 text pages: the title page, pages before the first chapter, blank pages, pages with a placed picture, chapter opening
@@ -68,6 +75,8 @@ SHOWS = ("both", "text", "number")              # an entry box: its words and nu
 OVERFLOWS = ("continue", "shrink")              # a list longer than its box: more pages with the same design / smaller
 FIELDS = ("title", "subtitle", "author", "credit")
 PAGE_FIELDS = ("chapter", "part", "page")      # (2.6.0) odd / even page designs: the page's own words
+CHAPTER_FIELDS = ("chapter_label", "chapter_title", "chapter_subtitle", "chapter_number")   # (2.6.0) chapter pages
+TEXT_TOP_STANDARD = 0.36
 SAME_BODY = ""                                  # an item's font: "" = the book's body font
 HEADINGS = "(headings)"                         # ... or the book's heading font
 BUILTIN_FONTS = ("Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic")   # (when nothing else can be used)
@@ -177,6 +186,25 @@ def page_designs(book):
     return odd, even
 
 
+def chapter_design(book):
+    """(2.6.0) The chapter title page design when chapters start on designed pages, else None. Never changes the
+    book."""
+    d = getattr(book, "designs", None)
+    des = d.get("chapter") if isinstance(d, dict) else None
+    if not isinstance(des, dict) or not des.get("use"):
+        return None
+    if not isinstance(des.get("items"), list):
+        des["items"] = []
+    return des
+
+
+def text_top(design, ph, mt, mb, lead):
+    """(2.6.0) Where a chapter page's text starts, in points from the top of the page: the design's "Text starts
+    here" line, never above the top margin and leaving at least two lines above the bottom margin."""
+    top = num(design.get("text_top"), 0.0, 1.0, TEXT_TOP_STANDARD) * ph
+    return max(mt, min(top, ph - mb - 2 * lead))
+
+
 def layer_of(item):
     """(2.6.0) "behind" (printed under the page's text) or "front" (over it, the standard). A number whose text
     goes through it "behind" is always behind."""
@@ -253,7 +281,8 @@ def box(item, pw, ph):
 def fill_fields(text, fields):
     """{title}, {subtitle}, {author}, {credit} -> the book's words; (2.6.0) on odd / even pages also {chapter}, {part}
     and {page} (the fields the page has: anything else in braces stays as typed)."""
-    return re.sub(r"\{(title|subtitle|author|credit|chapter|part|page)\}",
+    return re.sub(r"\{(title|subtitle|author|credit|chapter|part|page|chapter_label|chapter_title|chapter_subtitle"
+                  r"|chapter_number)\}",
                   lambda m: (fields.get(m.group(1)) or "") if m.group(1) in fields else m.group(0), text or "")
 
 
@@ -342,6 +371,8 @@ def _draw_text(c, item, pw, ph, ctx):
     x, w = min(x, x + w), abs(w)
     y, h = min(y, y + h), abs(h)
     p, ph_, _k = fitted_text(item, w, h, ctx["fonts"], ctx["fields"], ctx.get("cov_for"))
+    if _k < 0.999 and ctx.get("on_shrink") is not None:     # (2.6.0: a chapter title made smaller to fit its box)
+        ctx["on_shrink"](item)
     va = item.get("valign", "top")
     yy = y + h - ph_ if va == "top" else (y + (h - ph_) / 2 if va == "middle" else y)
     p.drawOn(c, x, yy)
@@ -389,7 +420,22 @@ def _draw_line(c, item, pw, ph, ctx):
     c.saveState()
     c.setStrokeColor(col)
     c.setLineWidth(width)
-    c.line(x, y + h, x + w, y)                     # (top left -> bottom right, in PDF coordinates)
+    if item.get("diamond") and abs(h) < 0.01:     # (2.6.0) a flat line with a diamond in its middle (the ornament)
+        g = 4
+        x0, x1 = min(x, x + w), max(x, x + w)
+        cx = (x0 + x1) / 2
+        c.line(x0, y, cx - g * 2, y)
+        c.line(cx + g * 2, y, x1, y)
+        p = c.beginPath()
+        p.moveTo(cx, y + g)
+        p.lineTo(cx + g, y)
+        p.lineTo(cx, y - g)
+        p.lineTo(cx - g, y)
+        p.close()
+        c.setFillColor(col)
+        c.drawPath(p, fill=1, stroke=0)
+    else:
+        c.line(x, y + h, x + w, y)                 # (top left -> bottom right, in PDF coordinates)
     c.restoreState()
 
 
@@ -793,7 +839,12 @@ def draw_sample(c, sample):
     story = [Paragraph(html.escape(p, quote=False), st) for p in sample.get("paras") or [] if p.strip()]
     fr = Frame(x, y, w, h, 0, 0, 0, 0)
     try:
-        fr.addFromList(story, c)
+        for para in story:
+            if not fr.add(para, c, trySplit=0):
+                parts = fr.split(para, c)       # (the paragraph that reaches the bottom: as much as fits)
+                if parts:
+                    fr.add(parts[0], c)
+                break
     except Exception:                    # (a sample that can't be typeset never stops the designer)
         pass
 
@@ -948,6 +999,61 @@ def auto_sides(book, s, pw, ph):
     odd_d, even_d = out
     even_d.pop("use", None)
     return odd_d, even_d
+
+
+def auto_chapter(book, s, pw, ph, fonts, words):
+    """(2.6.0) "Start from my current settings" for chapter title pages: the heading boxes where the automatic
+    heading prints them (Chapter number line, title and sub-heading in their fonts, sizes and alignment, the
+    ornament, "Drop chapter start down"), sized for this chapter's words (words: {"chapter_label", "chapter_title",
+    "chapter_subtitle"}), "Text starts here" where its text starts today, and the number of the odd pages' automatic
+    design on chapter openings (none with "Hide number on chapter opening pages"). The spacing is ReportLab's: the
+    space between two paragraphs is the larger of the first one's space after and the next one's space before."""
+    mt, mb = float(s["margin_top"]) * inch, float(s["margin_bottom"]) * inch
+    mi, mo = float(s["margin_inner"]) * inch, float(s["margin_outer"]) * inch
+    fw = pw - mi - mo
+    size = float(s["body_size"])
+    lead = size * float(s["line_spacing"])
+    ts, ss = float(s["title_size"]), float(s["sub_size"])
+    al = {"Left": "left", "Right": "right"}.get((s.get("ch_align") or "Centered").split()[0], "center")
+    sink = num(s.get("chapter_sink"), 0.0, 12.0, 0.0) * inch
+    bold = bool(s.get("heading_bold", True))
+    y = mt + sink
+    prev_after = None
+    items = []
+
+    def add(text, font, sz, spacing, bold_, italic, before, after, x0, w, sample):
+        nonlocal y, prev_after
+        it = new_item("text", text=text, font=font, size=round(sz, 3), bold=bold_, italic=italic, align=al,
+                      valign="top", spacing=spacing, x=x0 / pw, w=w / pw)
+        para = text_para(dict(it, text=sample or " "), fonts, {})
+        h = para.wrap(max(1.0, w), 10 ** 6)[1]
+        if prev_after is not None:
+            y += max(prev_after, before)
+        it.update(y=y / ph, h=(h + 0.01) / ph)
+        items.append(it)
+        y += h
+        prev_after = after
+    if words.get("chapter_label"):
+        add("{chapter_label}", HEADINGS, ss, 1.3, False, False, 0.0, 4.0, mi, fw, words["chapter_label"])
+    if words.get("chapter_title"):
+        add("{chapter_title}", HEADINGS, ts, 1.25, bold, False, 6.0, 16.0, mi, fw, words["chapter_title"])
+    if words.get("chapter_subtitle"):
+        ind_l = 0.0 if al == "left" else 0.3 * inch
+        ind_r = 0.0 if al == "right" else 0.3 * inch
+        add("{chapter_subtitle}", SAME_BODY, size, lead / size, False, True, 0.0, 18.0, mi + ind_l,
+            fw - ind_l - ind_r, words["chapter_subtitle"])
+    if s.get("ornament"):
+        y += prev_after or 0.0
+        w = 1.4 * inch
+        x0 = mi if al == "left" else (mi + fw - w if al == "right" else mi + (fw - w) / 2)
+        items.append(new_item("line", x=x0 / pw, w=w / pw, y=(y + 6) / ph, h=0.0, width=0.8, diamond=True))
+        y += 12 + 10
+        prev_after = 0.0
+    top = y + (prev_after or 0.0)
+    if not s.get("pn_hide_openers"):
+        odd, _even = auto_sides(book, s, pw, ph)
+        items += [dict(i, on={k: True for k in SHOW_ON}) for i in odd["items"] if i.get("kind") == "number"]
+    return {"use": True, "bg": "", "items": items, "text_top": round(top / ph, 6), "mirror_even": True}
 
 
 def clone(design):

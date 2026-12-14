@@ -72,8 +72,8 @@ pump(app, 0.8)
 src = os.path.join(TMP, "book.txt")
 with open(src, "w", encoding="utf-8") as f:
     for n in range(1, 6):
-        f.write(f"Chapter {n}: The Lamp {n}\n\n" + ("The keeper climbed the stair while the sea rose. " * 40) +
-                "\n\n" + ("Below him the harbour lights went out one by one. " * 30) + "\n\n")
+        f.write(f"Chapter {n}: The Lamp {n}\n\n" + ("The keeper climbed the stair while the sea rose. " * 70) +
+                "\n\n" + ("Below him the harbour lights went out one by one. " * 60) + "\n\n")
 app.var("source_path").set(src)
 app.book = None
 app.scan(force=True)
@@ -93,7 +93,8 @@ check(app.pdes_var.get() == "auto" and "Automatic" in app.pdes_note.cget("text")
       "a new book: Automatic, and the line says what Automatic and Designed do")
 check(all(str(w.cget("state")) != "disabled" for w in app.pn_designed_widgets if isinstance(w, BF.ttk.Combobox))
       and not app.pn_designed_note.winfo_ismapped(), "Automatic: the number settings are usable, no note")
-check(set(app.pdes_thumbs) == {"odd", "even"}, "two small pictures: odd pages and even pages")
+check(set(app.pdes_thumbs) == {"chapter", "odd", "even"} and set(app.pdes_vars) == {"chapter", "pages"},
+      "two choices (chapter title pages, odd and even pages) and three small pictures")
 
 # ---------------------------------------------------------------- the designer
 print("== the page designer ==")
@@ -117,10 +118,12 @@ c = dw.ctx()
 check(c["number"][0] == "13" and c["fields"]["page"] == "13" and "Lamp" in c["fields"]["chapter"]
       and c["sample"]["paras"] and "keeper" in c["sample"]["paras"][0],
       "the page shown is page 13 of the book, its chapter's title and the book's own text")
-check(len(dw.sides) == 2 and dw.sides["even"]["items"][0]["kind"] == "number"
+check(len(dw.sides) == 3 and dw.sides["even"]["items"][0]["kind"] == "number"
       and dw.sides["even"]["items"][0]["id"] != num["id"], "the even pages have a design of their own")
-check(len(dw.tab_tags) == 2 and dw.tab_tags["odd"].teal and not dw.tab_tags["even"].teal,
-      "two tabs, Odd pages chosen")
+check(len(dw.tab_tags) == 3 and dw.tab_tags["odd"].teal and not dw.tab_tags["even"].teal,
+      "three tabs (Chapter title page, Odd pages, Even pages), Odd pages chosen")
+check(dw.sides["odd"]["use"] and not dw.sides["chapter"]["use"],
+      "opened for the odd and even pages: they are chosen, the chapter page isn't")
 
 # the number's panel
 dw.select(num["id"])
@@ -232,6 +235,9 @@ pump(app, 1.0)
 pd = bd.page_designs(app.book)
 check(app.design_win is None and pd is not None and pd[0]["items"][0]["before"] == "Page ",
       "Done: the book's odd and even pages are designed")
+check(bd.chapter_design(app.book) is None and "chapter" not in app.book.designs or
+      not app.book.designs["chapter"].get("items"),
+      "... and the chapter page, never opened or chosen, is left out (nothing designed there)")
 check(abs(app.var("margin_top").get() - round(new_top / 72, 3)) < 1e-6 and app.var("margin_top").get() > s["margin_top"],
       "... and the top margin is the text area's new edge (Margins & spacing)")
 pump(app, 0.5)
@@ -267,6 +273,59 @@ pump(app, 0.4)
 check(bd.page_designs(app.book) is not None and app.design_win is None,
       "Designed with designs kept: used at once (the designer isn't opened)")
 
+# ---------------------------------------------------------------- chapter title pages
+print("== chapter title pages ==")
+app.var("ornament").set(True)
+pump(app, 0.3)
+app.pdes_vars["chapter"].set("designed")
+app._page_design_chosen("chapter")
+pump(app, 1.5)
+dw = app.design_win
+kinds = [it["kind"] for it in dw.design["items"]]
+check(dw is not None and dw.tab == "chapter" and dw.sides["chapter"]["use"] and kinds == ["text", "line", "number"],
+      f"choosing Designed for chapter title pages opens the designer on its tab, from the current settings: the "
+      f"title, the ornament, the number ({kinds})")
+texts = [it["text"] for it in dw.design["items"] if it["kind"] == "text"]
+check(texts == ["{chapter_title}"] and dw.design["items"][1].get("diamond"),
+      "the heading box holds {chapter_title} (these titles have their number in them); the ornament has its diamond")
+c = dw.ctx()
+check(c["fields"]["chapter_title"] == "Chapter 1: The Lamp 1" and c["fields"]["chapter_label"] == "",
+      "the page shows the first chapter's words")
+check(list(dw.area_handles()) == ["top"] and dw.area_edge(*dw.area_handles()["top"]) == "top",
+      "on the chapter page only the text's top moves (Text starts here)")
+t0 = dw.design["text_top"]
+hx, hy = dw.area_handles()["top"]
+dw._press(Ev(hx, hy))
+dw._motion(Ev(hx, hy + 40))
+dw._release(Ev(hx, hy + 40))
+check(dw.design["text_top"] > t0 + 0.02 and dw.margins == dw.orig_margins, "dragging it moves where the chapter's text "
+                                                                           "starts (the margins don't change)")
+dw.add_text()
+pump(app, 0.3)
+shown = labels(dw.props.inner, [])
+check("{chapter_title}" in shown and BF.T("Shows on these pages too") not in shown,
+      "a text box on the chapter page: the chapter's fields; no Shows on (every item shows on chapter pages)")
+dw.delete_item()
+dw.select(None)
+pump(app, 0.3)
+shown = labels(dw.props.inner, [])
+check(BF.T("Mirror it on even pages") in shown and BF.T("Text starts here (in, from the top of the page)") in shown,
+      "the chapter page's panel: where its text starts, mirrored on even pages")
+dw.done()
+pump(app, 1.0)
+check(bd.chapter_design(app.book) is not None and bd.page_designs(app.book) is not None,
+      "Done: chapter title pages designed (the odd and even pages still are)")
+sink = [w for f_ in app.ch_designed_widgets for w in [f_] + list(f_.winfo_children()) if isinstance(w, BF.ttk.Spinbox)]
+check(app.pn_hide_openers_check.instate(["disabled"]) and app.ch_designed_note.winfo_manager() == "grid" and
+      len(sink) == 1 and sink[0].instate(["disabled"]),
+      "Hide number on chapter opening pages and Drop chapter start down are greyed; Chapter styling says why")
+app.var("chapter_start").set("Continuous")
+pump(app, 0.6)
+check("Continuous" in app.pdes_notes["chapter"].cget("text"), "Continuous mode: the line says chapters have no "
+                                                             "title page of their own there")
+app.var("chapter_start").set("New page")
+pump(app, 0.4)
+
 # the book prints the design
 print("== the printed book ==")
 import pdfplumber               # noqa: E402
@@ -280,9 +339,15 @@ _f, made, _n = run_build(apply_info(app.book, st), st, lambda m: None)
 pp = next(m for m in made if m.endswith("Print.pdf"))
 with pdfplumber.open(pp) as pdf:
     tx = [pg.extract_text() or "" for pg in pdf.pages]
-check(any(t_.rstrip().endswith("Page 3") for t_ in tx) and any(t_.rstrip().endswith("Page 5") for t_ in tx)
-      and any(t_.rstrip().endswith("\n4") for t_ in tx) and any(t_.startswith("Chapter 2: The Lamp 2 · 5") for t_ in tx),
-      "the print PDF: the odd pages' 'Page n', the even pages' own number, and the {chapter} · {page} line")
+import re                       # noqa: E402
+odd_plain = [(i + 1, t_) for i, t_ in enumerate(tx) if (i + 1) % 2 == 1 and re.match(r"Chapter \d: The Lamp \d · ", t_)]
+check(odd_plain and all(t_.rstrip().endswith(f"Page {p}") and t_.startswith(f"Chapter ") and f"· {p}\n" in t_
+                        for p, t_ in odd_plain) and any(t_.rstrip().endswith("\n4") for t_ in tx),
+      f"the print PDF: the odd pages' 'Page n' and their {{chapter}} · {{page}} line ({len(odd_plain)} pages), the even "
+      f"pages' own number")
+openers = [(i + 1, t_) for i, t_ in enumerate(tx) if re.match(r"Chapter \d: The Lamp \d\n", t_)]
+check(len(openers) == 5 and all(t_.rstrip().endswith(f"\n{p}") for p, t_ in openers),
+      f"the 5 chapter pages: the chapter design's title and number, not the odd page's ({[p for p, _t in openers]})")
 check(not errors, f"no errors in the window ({errors[:1]})")
 app.destroy()
 print(f"\n{len(FAILS)} failure(s)")

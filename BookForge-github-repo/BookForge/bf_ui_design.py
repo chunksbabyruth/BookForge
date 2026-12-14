@@ -44,12 +44,14 @@ TITLES = {"title": (N_("Design the title page"),
                           "single entries, text, pictures, lines and boxes anywhere on the page. The page numbers "
                           "come from the last preview; the book always prints the right ones."))}
 TITLES["pages"] = (N_("Design the book's pages"),
-                   N_("Lay out every odd (right-hand) page and every even (left-hand) page once: the page number "
-                      "anywhere, words such as the chapter's title, pictures, lines and boxes. Every page of the book "
-                      "uses its side's design. The dashed box is the text area: drag its edges to change the "
-                      "margins."))
-# (2.6.0) the page designs' tabs, and the choices of their items
-PAGE_TABS = (("odd", N_("Odd pages")), ("even", N_("Even pages")))
+                   N_("Lay out the page each chapter starts on, every odd (right-hand) page and every even (left-hand) "
+                      "page once: the page number anywhere, the chapter's title, words, pictures, lines and boxes. "
+                      "Every page of the book uses its design. The dashed box is the text area: drag its edges to "
+                      "change the margins."))
+# (2.6.0) the page designs' tabs (their designs: book.designs["chapter" | "page_odd" | "page_even"]), and the choices
+# of their items
+PAGE_TABS = (("chapter", N_("Chapter title page")), ("odd", N_("Odd pages")), ("even", N_("Even pages")))
+DESIGN_KEYS = {"chapter": "chapter", "odd": "page_odd", "even": "page_even"}
 NUMBER_ALIGN_NAMES = [("left", N_("Left")), ("center", N_("Centre")), ("right", N_("Right"))]
 TEXT_MODE_NAMES = [("around", N_("The text flows around it")),
                    ("through_top", N_("The text goes through it, the number on top")),
@@ -60,7 +62,7 @@ SHOW_ON_NAMES = [("title", N_("The title page")), ("front", N_("Pages before the
                  ("openers", N_("Chapter opening pages"))]
 MARGIN_NAMES = (("margin_top", N_("Top")), ("margin_bottom", N_("Bottom")), ("margin_inner", N_("Inside (spine)")),
                 ("margin_outer", N_("Outside")))
-SAMPLE_PAGE = {"odd": 13, "even": 12}         # the page whose number and chapter the designer shows
+SAMPLE_PAGE = {"odd": 13, "even": 12, "chapter": 7}    # the page whose number the designer shows
 UNDO_MAX = 80
 
 
@@ -80,15 +82,22 @@ class PageDesigner:
         self.orig_margins = self.margins
         self.tab = tab if key == "pages" else None
         fresh = False
-        if key == "pages":                    # (2.6.0) the odd and even page designs, each on its tab
-            self.orig = {k: bd.clone(bd.get(app.book, "page_" + k)) for k, _n in PAGE_TABS}
-            auto = dict(zip(("odd", "even"), bd.auto_sides(app.book, st, self.W, self.H)))
-            self.sides = {k: (bd.clone(self.orig[k]) if self.orig[k]["items"] or self.orig[k].get("bg") else auto[k])
-                          for k, _n in PAGE_TABS}
-            self.sides["even"].pop("use", None)
-            self.design = self.sides[self.tab]
+        if key == "pages":                    # (2.6.0) the chapter page, odd and even page designs, each on its tab
+            self.orig = {k: bd.clone(bd.get(app.book, DESIGN_KEYS[k])) for k, _n in PAGE_TABS}
             self._tab_sel = {}
             self.sample_paras = self._sample_paras()
+            self.fonts = self._fonts()
+            auto = self._auto_designs(st)
+            self.sides = {}
+            for k, _n in PAGE_TABS:
+                o = self.orig[k]
+                made = bool(o["items"] or o.get("bg"))
+                self.sides[k] = bd.clone(o) if made else auto[k]
+                # a design made before keeps its choice; a new one is chosen when the designer opens on its tab
+                self.sides[k]["use"] = bool(o.get("use")) if made else self._use_key(k) == self._use_key(self.tab)
+            self.sides["even"].pop("use", None)
+            self.design = self.sides[self.tab]
+            self.start = {k: bd.clone(v) for k, v in self.sides.items()}       # (what each tab started with)
         else:
             cur = bd.get(app.book, key)
             self.orig = bd.clone(cur)
@@ -96,7 +105,10 @@ class PageDesigner:
             fresh = not self.design["items"] and not self.design.get("bg")
             if fresh:
                 self.design = bd.from_automatic(key, app.book, st, self.W, self.H)
-        self.design["use"] = True
+        if key == "pages":
+            self.sides[self._use_key(self.tab)]["use"] = True      # (opened to design these pages)
+        else:
+            self.design["use"] = True
         self.undo_stack, self.redo_stack = [], []
         self.sel = None
         self.page_i = 0
@@ -143,6 +155,11 @@ class PageDesigner:
             v = (self.settings.get(k) or "").strip()
             if v:
                 f[k] = v
+        if self.key == "pages" and "folio" in self.__dict__:    # (2.6.0) the sample page's own words
+            ch, part = self._sample_heads()
+            f.update(chapter=ch, part=part, page=self.folio.text(SAMPLE_PAGE[self.tab]))
+            if self.tab == "chapter":
+                f.update(self._chapter_words())
         return f
 
     def ctx(self):
@@ -154,6 +171,8 @@ class PageDesigner:
             label = self.folio.text(n)
             ch, part = self._sample_heads()
             c["fields"] = dict(c["fields"], chapter=ch, part=part, page=label)
+            if self.tab == "chapter":
+                c["fields"].update(self._chapter_words())
             c["number"] = (label, (n, False))
             c["folio"] = self.folio
             c["sample"] = self._sample()
@@ -165,7 +184,12 @@ class PageDesigner:
         mi, mo, mt, mb = self.margins
         left = mo if self.tab == "even" else mi
         right = mi if self.tab == "even" else mo
-        return left, mt, self.W - right, self.H - mb
+        top = mt
+        if self.tab == "chapter":             # (the chapter's text starts at "Text starts here")
+            size = bd.num(self.settings.get("body_size"), 6, 40, 11.0)
+            lead = size * bd.num(self.settings.get("line_spacing"), 0.8, 4.0, 1.3)
+            top = bd.text_top(self.design, self.H, mt, mb, lead)
+        return left, top, self.W - right, self.H - mb
 
     def _sample_paras(self):
         """(2.6.0) The words of the book's first chapter with text (plain), enough for a page."""
@@ -179,6 +203,33 @@ class PageDesigner:
                     if n > 9000:
                         return out
         return out or [T("Your book's text goes here.")] * 3
+
+    def _auto_designs(self, st):
+        """(2.6.0) Start from my current settings, for each tab (the margins as they are in the window)."""
+        odd, even = bd.auto_sides(self.app.book, st, self.W, self.H)
+        chapter = bd.auto_chapter(self.app.book, st, self.W, self.H, self.fonts, self._chapter_words())
+        return {"chapter": chapter, "odd": odd, "even": even}
+
+    def _chapter_words(self):
+        """(2.6.0) The words of the book's first chapter as its title page prints them (number line, title in the
+        chosen case, sub-heading lines) - the designer's sample chapter."""
+        import bf_pdf
+        st = self.settings
+        n = 0
+        for ch in (self.app.book.active() if hasattr(self.app.book, "active") else []):
+            if ch.level == 0:
+                continue
+            n += 1
+            title = bf_pdf.apply_case(ch.title, st.get("title_case", "As written"))
+            lbl = ch.label
+            if not lbl and st.get("chapter_label") not in (None, "None", "") and \
+                    not bf_pdf.LABELISH.match(ch.title + " "):
+                lbl = bf_pdf.auto_label(st["chapter_label"], n, bf_core.label_language(st))
+            subs = [bf_core.plain(b.text) for b in ch.blocks[:3] if b.kind == "subtitle"]
+            return {"chapter_label": bf_core.plain(lbl or ""), "chapter_title": bf_core.plain(title or ""),
+                    "chapter_subtitle": "\n".join(subs), "chapter_number": str(n)}
+        return {"chapter_label": T("Chapter 1"), "chapter_title": T("Chapter title"), "chapter_subtitle": "",
+                "chapter_number": "1"}
 
     def _sample_heads(self):
         """(2.6.0) {chapter} and {part} on the designer's page: the first chapter's title and its part."""
@@ -262,9 +313,21 @@ class PageDesigner:
         self.show_props()
         self.render()
 
+    @staticmethod
+    def _use_key(tab):
+        """(2.6.0) Whose "use" a tab's Automatic / Designed choice is: the odd design's for the odd AND even pages."""
+        return "chapter" if tab == "chapter" else "odd"
+
     def _use_value(self):
-        """The Automatic / Designed choice (2.6.0: the odd page design's "use" is the odd AND even pages')."""
-        return bool((self.sides["odd"] if self.key == "pages" else self.design).get("use"))
+        """The Automatic / Designed choice (2.6.0: of the tab shown)."""
+        return bool((self.sides[self._use_key(self.tab)] if self.key == "pages" else self.design).get("use"))
+
+    def _use_text(self):
+        if self.key == "pages":
+            return (N_("Use this design for the page each chapter starts on") if self.tab == "chapter" else
+                    N_("Use these designs for the book's odd and even pages"))
+        return (N_("Print this design instead of the automatic title page") if self.key == "title" else
+                N_("Print this design instead of the automatic contents page"))
 
     # ------------------------------------------------------------ building the window
     def build(self):
@@ -308,11 +371,9 @@ class PageDesigner:
         foot = tk.Frame(self.win, background=C["bg.surface"])
         foot.pack(side="bottom", fill="x", padx=int(16 * s), pady=int(12 * s))
         self.use_var = tk.BooleanVar(value=self._use_value())
-        ttk.Checkbutton(foot, text=("Print this design instead of the automatic title page" if self.key == "title" else
-                                    "Use these designs for the book's odd and even pages" if self.key == "pages" else
-                                    "Print this design instead of the automatic contents page"),
-                        variable=self.use_var, style=app.S("Card.TCheckbutton"), command=self._use_changed).pack(
-            side="left")
+        self.use_check = ttk.Checkbutton(foot, text=self._use_text(), variable=self.use_var,
+                                         style=app.S("Card.TCheckbutton"), command=self._use_changed)
+        self.use_check.pack(side="left")
         ttk.Button(foot, text="Done", style=shell.button_style(app, "primary", C["bg.surface"]),
                    command=self.done).pack(side="right")
         ttk.Button(foot, text="Cancel", style=shell.button_style(app, "secondary", C["bg.surface"]),
@@ -619,6 +680,9 @@ class PageDesigner:
             hs = max(3, int(3 * self.s))
             for hx, hy in self.area_handles().values():
                 cv.create_rectangle(hx - hs, hy - hs, hx + hs, hy + hs, fill="#FFFFFF", outline="#4F7FA8", tags="ov")
+            if self.tab == "chapter":
+                cv.create_text(x0 + 4, y0 - 3, text=T("Text starts here"), anchor="sw", fill="#4F7FA8",
+                               font=shell.ui(9), tags="ov")
         else:
             mi, mo, mt, mb = self.margins
             x0, y0 = self.to_px(mi / self.W, mt / self.H)
@@ -745,10 +809,13 @@ class PageDesigner:
             pass
 
     def area_handles(self):
-        """(2.6.0) The text area's four edge handles on the canvas: {"left" | "right" | "top" | "bottom": (x, y)}."""
+        """(2.6.0) The text area's edge handles on the canvas: {"left" | "right" | "top" | "bottom": (x, y)} (the
+        chapter page: "top" only, its "Text starts here" line)."""
         left, top, right, bottom = self.text_area()
         x0, y0 = self.to_px(left / self.W, top / self.H)
         x1, y1 = self.to_px(right / self.W, bottom / self.H)
+        if self.tab == "chapter":
+            return {"top": ((x0 + x1) / 2, y0)}
         return {"left": (x0, (y0 + y1) / 2), "right": (x1, (y0 + y1) / 2), "top": ((x0 + x1) / 2, y0),
                 "bottom": ((x0 + x1) / 2, y1)}
 
@@ -760,6 +827,8 @@ class PageDesigner:
         left, top, right, bottom = self.text_area()
         x0, y0 = self.to_px(left / self.W, top / self.H)
         x1, y1 = self.to_px(right / self.W, bottom / self.H)
+        if self.tab == "chapter":             # (only "Text starts here": the sides and bottom are the margins)
+            return "top" if x0 - tol <= px <= x1 + tol and abs(py - y0) <= tol else None
         if y0 - tol <= py <= y1 + tol:
             if abs(px - x0) <= tol:
                 return "left"
@@ -822,6 +891,14 @@ class PageDesigner:
             dr["moved"] = True
             fx, fy = self.to_frac(e.x, e.y)
             edge = dr["area"]
+            if self.tab == "chapter":         # "Text starts here"
+                v = round(max(0.0, min(1.0, fy)), 5)
+                if v != self.design.get("text_top"):
+                    self.design["text_top"] = v
+                    self.draw_overlay()
+                    self._margin_fields()
+                    self.render_soon(150)
+                return
             pts = {"left": fx * self.W, "right": (1 - fx) * self.W, "top": fy * self.H,
                    "bottom": (1 - fy) * self.H}[edge]
             if self.set_margin(self.margin_of(edge), pts):
@@ -1016,12 +1093,23 @@ class PageDesigner:
         self.tab = tab
         self.design = self.sides[tab]
         self._draw_tabs()
+        self.use_var.set(self._use_value())
+        try:
+            self.use_check.configure(text=T(self._use_text()))
+        except (tk.TclError, AttributeError):
+            pass
         self.sel = self._tab_sel.get(tab) if self.item(self._tab_sel.get(tab)) is not None else None
         self._edit_key = None
         self.show_props()
         self.render()
 
     def _draw_tabs(self):
+        if "use_var" in self.__dict__:
+            self.use_var.set(self._use_value())
+            try:
+                self.use_check.configure(text=T(self._use_text()))
+            except (tk.TclError, AttributeError):
+                pass
         for k, tg in (self.__dict__.get("tab_tags") or {}).items():
             try:
                 tg.teal = k == self.tab
@@ -1142,10 +1230,10 @@ class PageDesigner:
             return
         self.snapshot()
         use = self.design.get("use", True)
-        if self.key == "pages":               # (2.6.0) what the page numbers & headers settings print now
+        if self.key == "pages":               # (2.6.0) what the settings print now
             st = dict(self.settings, **{k: self.margins[i] / inch for i, k in enumerate(
                 ("margin_inner", "margin_outer", "margin_top", "margin_bottom"))})
-            new = dict(zip(("odd", "even"), bd.auto_sides(self.app.book, st, self.W, self.H)))[self.tab]
+            new = self._auto_designs(st)[self.tab]
             if self.tab == "even":
                 new.pop("use", None)
             else:
@@ -1172,7 +1260,8 @@ class PageDesigner:
 
     def _use_changed(self):
         self.snapshot()
-        (self.sides["odd"] if self.key == "pages" else self.design)["use"] = bool(self.use_var.get())
+        (self.sides[self._use_key(self.tab)] if self.key == "pages" else self.design)["use"] = \
+            bool(self.use_var.get())
         self.update_msg()
 
     # ------------------------------------------------------------ the properties on the right
@@ -1236,6 +1325,8 @@ class PageDesigner:
         elif kind == "line":
             self._color(box, "Colour", it, "color")
             self._num(box, it, "Width (pt)", "width", 0.1, 72, 0.25)
+            if self.key == "pages":            # (2.6.0) the chapter ornament's diamond
+                self._bools(box, it, [("A diamond in its middle (a flat line)", "diamond")])
         elif kind == "box":
             self._color(box, "Outline colour", it, "color", allow_none=True)
             self._num(box, it, "Outline width (pt)", "width", 0, 72, 0.25)
@@ -1269,7 +1360,8 @@ class PageDesigner:
         if self.key == "pages":
             if kind != "number":
                 self._choice(box, it, "Layer", "layer", LAYER_NAMES)
-            self._shows_on(box, it)
+            if self.tab != "chapter":
+                self._shows_on(box, it)
         self._geom(box, it)
         if self.key == "contents":
             self._bools(box, it, [("Only on the first page", "first_only")])
@@ -1294,6 +1386,9 @@ class PageDesigner:
     def _page_props(self, box):
         C, s = th.C, self.s
         self._head(box, T(dict(PAGE_TABS)[self.tab]))
+        if self.tab == "chapter":
+            self._chapter_props(box)
+            return
         self._hint(box, T("Every odd (right-hand) page of the book is printed with this design." if self.tab == "odd"
                           else "Every even (left-hand) page of the book is printed with this design.") + " " +
                    T("Click something on the page to change it, or add a page number, text, a picture, a line or a "
@@ -1341,11 +1436,56 @@ class PageDesigner:
         self._hint(box, T("Start from my current settings: the page number and running headers as Page numbers & "
                           "headers prints them now, to change from there."))
 
+    def _chapter_props(self, box):
+        """(2.6.0) The Chapter title page tab's page: where its text starts, mirrored on even pages, start again."""
+        C, s = th.C, self.s
+        self._hint(box, T("Every chapter's first page is printed with this design: its number line, title and "
+                          "sub-heading go in the boxes with {chapter_label}, {chapter_title} and {chapter_subtitle}. "
+                          "Click something on the page to change it, or add a page number, text, a picture, a line or "
+                          "a box with the buttons above."))
+        if self.settings.get("chapter_start") == "Continuous":
+            self._hint(box, T("Chapters run on in Continuous mode, so they have no title page of their own: their "
+                              "headings are automatic (Chapter styling → Each chapter starts on)."))
+        self._color(box, "Background colour", None, "bg", allow_none=True)
+        r = self._row(box, "Text starts here (in, from the top of the page)")
+        v = tk.StringVar(value=f"{self.text_area()[1] / inch:.2f}")
+        ttk.Spinbox(r, textvariable=v, from_=0, to=self.H / inch, increment=0.05, width=6,
+                    style=self.app.S("TSpinbox")).pack(side="left")
+
+        def typed(*_a):
+            if getattr(self, "_geom_updating", False):
+                return
+            try:
+                x = float(v.get().replace(",", ".")) * inch / self.H
+            except ValueError:
+                return
+            if 0 <= x <= 1 and abs(x - bd.num(self.design.get("text_top"), 0, 1, bd.TEXT_TOP_STANDARD)) > 1e-6:
+                self._set(None, "text_top", round(x, 5))
+                self.draw_overlay()
+        v.trace_add("write", typed)
+        self.margin_vars["text_top"] = v
+        self._hint(box, T("Drag the dashed line on the page, or type it here. The text's sides and bottom are the "
+                          "book's margins."))
+        mv = tk.BooleanVar(value=bool(self.design.get("mirror_even", True)))
+        ttk.Checkbutton(self._row(box, ""), text=T("Mirror it on even pages"), variable=mv,
+                        style=self.app.S("Card.TCheckbutton"),
+                        command=lambda: self._set(None, "mirror_even", bool(mv.get()))).pack(side="left")
+        self._keep_vars.append(mv)
+        self._hint(box, T("With chapters starting on a new page, a chapter that starts on an even (left-hand) page "
+                          "gets this design flipped left to right, so a number in the outer corner stays there."))
+        small = shell.button_style(self.app, "secondary", C["bg.surface"], small=True)
+        r = self._row(box, "Start again")
+        flow(r, [ttk.Button(r, text="Start from my current settings", style=small, command=self.start_auto),
+                 ttk.Button(r, text="Clear the page", style=small, command=self.clear_page)],
+             gap=int(6 * s), row_gap=int(4 * s))
+        self._hint(box, T("Start from my current settings: the chapter heading as Chapter styling and Title alignment "
+                          "& position print it now, to change from there."))
+
     def _margin_fields(self):
         self._geom_updating = True
         try:
             for idx, v in (self.__dict__.get("margin_vars") or {}).items():
-                v.set(f"{self.margins[idx] / inch:.2f}")
+                v.set(f"{(self.text_area()[1] if idx == 'text_top' else self.margins[idx]) / inch:.2f}")
         except tk.TclError:
             pass
         finally:
@@ -1496,7 +1636,8 @@ class PageDesigner:
         put = tk.Label(r, text=T("Put in:"), background=th.C["bg.surface"], foreground=th.C["text.muted"],
                        font=shell.ui(10.5))
         small = shell.button_style(self.app, "ghost", th.C["bg.surface"], small=True)
-        names = bd.FIELDS + (bd.PAGE_FIELDS if self.key == "pages" else ())
+        names = bd.FIELDS + (bd.PAGE_FIELDS if self.key == "pages" else ()) + \
+            (bd.CHAPTER_FIELDS if self.tab == "chapter" else ())
         fields = [ttk.Button(r, text="{" + f + "}", style=small,
                              command=lambda f=f: (t.insert("insert", "{" + f + "}"), typed())) for f in names]
         flow(r, [put] + fields, before={fields[0]: 4})      # (2.3.1: {credit} was cut off)
@@ -1505,6 +1646,9 @@ class PageDesigner:
         if self.key == "pages":
             self._hint(box, T("{chapter} prints the chapter's title (as the running header does: \u201cNotes\u201d "
                               "on notes pages), {part} the part's title, {page} the page's number."))
+        if self.tab == "chapter":
+            self._hint(box, T("{chapter_label} prints the chapter's number line, {chapter_title} its title, "
+                              "{chapter_subtitle} its sub-heading lines, {chapter_number} its number (1, 2, 3...)."))
 
     def _num(self, box, it, label, key, lo, hi, step):
         r = self._row(box, label)
@@ -1782,7 +1926,15 @@ class PageDesigner:
             if self.margins != self.orig_margins:
                 margins = {k: round(self.margins[i] / inch, 3) for i, k in enumerate(
                     ("margin_inner", "margin_outer", "margin_top", "margin_bottom"))}
-            self.app.set_page_designs(bd.clone(self.sides["odd"]), bd.clone(self.sides["even"]), margins)
+            # a design left as it started, not chosen and not in the book before, isn't kept (nothing was designed)
+            def untouched(*tabs):
+                return not any(self.orig[k]["items"] or self.orig[k].get("bg") for k in tabs) and \
+                    not self.sides[tabs[0]].get("use") and all(
+                        {a: b for a, b in self.sides[k].items() if a != "use"} ==
+                        {a: b for a, b in self.start[k].items() if a != "use"} for k in tabs)
+            pages = None if untouched("odd", "even") else (bd.clone(self.sides["odd"]), bd.clone(self.sides["even"]))
+            chapter = None if untouched("chapter") else bd.clone(self.sides["chapter"])
+            self.app.set_page_designs(pages[0] if pages else None, pages[1] if pages else None, margins, chapter)
             self.close()
             return
         self.app.set_design(self.key, bd.clone(self.design))
