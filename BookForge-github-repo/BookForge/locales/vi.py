@@ -3,6 +3,26 @@
 META = {"language": 'Tiếng Việt', "tag": 'vi', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    's111fd6efce': 'THIẾT KẾ TRANG, TỪNG TRANG VÀ DÒNG CHẢY CỦA SÁCH',
+    's619633c292': '- Thiết kế trang (Thiết kế trang → Thiết kế trang): chọn Đã thiết kế cho "Trang lẻ và chẵn" hoặc "Trang tên chương" rồi mở trình thiết kế trang. Các thẻ của nó cho thấy một trang thật của sách: Trang lẻ (bên phải), Trang chẵn (bên trái) và Trang tên chương. Mọi trang thuộc loại đó được in theo thiết kế của nó, nên bạn chỉ làm một lần. "Bắt đầu từ thiết lập hiện tại của tôi" cho đúng những gì trang tự động đang in, để thay đổi từ đó.',
+    'sbc3a1c7a6f': '- Số trang là một mục ("Thêm số trang"): kéo nó đến bất kỳ đâu, chọn phông, cỡ, chữ trước và sau nó (như "Trang ") và một đường kẻ phía trên. Kiểu số và cách đánh số vẫn lấy từ Số trang và tiêu đề trang. Trong vùng văn bản, chọn chữ chạy quanh nó hay đi xuyên qua nó (số ở trước hoặc sau chữ). Khung chữ có thể in {chapter} (như tiêu đề trang), {part} và {page}; trên thẻ chương còn có {chapter_label}, {chapter_title}, {chapter_subtitle} và {chapter_number}. Mỗi mục có một Lớp (trước hoặc sau chữ) và các ô "Hiện trên": trang tên sách, các trang trước chương đầu, trang trống, trang có hình đặt vào và trang mở đầu chương.',
+    'secc11a5d49': '- Khung nét đứt là vùng văn bản: lề của sách, đối xứng ở trang chẵn để lề trong luôn ở gáy. Kéo các cạnh hoặc gõ giá trị. Trên thẻ chương, "Chữ bắt đầu ở đây" đặt chỗ chữ của chương bắt đầu bên dưới các khung tiêu đề; trang được lật đối xứng ở trang chẵn trừ khi bạn bỏ chọn. Thẻ Trang chẵn có thể bắt đầu bằng bản sao của trang lẻ, đối xứng hoặc như cũ.',
+    'sa182345595': '- Từng trang (thẻ thứ tư, "Đi qua các trang..." trong Thiết kế trang, hoặc "Sửa trang này..." trong cửa sổ xem trước) cho thấy các trang thật của sách từ lần xem trước gần nhất. Nhấp vào thứ gì đó để chỉ thay đổi nó trên trang đó, hoặc chọn thay đổi áp dụng cho: trang này, mọi trang cùng loại (chính thiết kế) hoặc các trang của chương này ở bên này. "Ẩn số trang trên trang này", "Không có gì trên trang này", "Đặt lại trang này" và "Sao chép thay đổi của trang này" (sang trang đối diện, đối xứng, hoặc sang trang bất kỳ) chỉ một cú nhấp. Một trang đã thay đổi được ghi nhớ theo chữ của nó, không bao giờ theo số trang, nên khi sách dàn lại thì thay đổi đi theo chữ của nó. Khi chữ của nó giờ bắt đầu một trang ở bên kia, hoặc không trang nào, thay đổi không được dùng (không bao giờ in sai trang): danh sách các trang đã thay đổi nói rõ, với Áp dụng đối xứng, Áp dụng như cũ, Gắn vào trang hoặc Xóa, và ghi chú in cũng vậy. "Hai trang đối diện" cho thấy trang bên cạnh trang đối diện; "Chỉ hiện" đi qua các trang có thay đổi riêng, các trang cần kiểm tra, các trang có mục kiểm tra dòng chảy và nhiều hơn.',
+    'sa635f309df': '- Sửa dòng chảy (Từng trang): làm một trang, hoặc hai trang đối diện (cả hai, để chúng bằng nhau), dài hoặc ngắn đi một hay hai dòng - cách của thợ sắp chữ để bỏ một trang cuối ngắn hoặc san bằng hai trang đối diện - hoặc bắt đầu trang mới trước một đoạn (cả nút "Trang mới phía trước" của Trình sửa sách; tệp Word và sách điện tử cũng ngắt trang ở đó).',
+    's77c0953783': '- Dòng chảy của sách (Thiết kế trang, và "Sách của bạn" ở Trang chủ): sách tính bằng số từ lần xem trước gần nhất (trang, tờ giấy, tay sách, các trang trống lấp đầy tờ cuối, gáy) và các mục kiểm tra dòng chảy: trang cuối ngắn, hai trang đối diện lệch nhau, trang gần trống hoặc trống, trang trống do đầu chương, số trang trên hình hoặc bảng, mục thiết kế trên chữ, bị bỏ số trang, tên bị thu nhỏ, tiêu đề trang bị cắt, trường trống và bậc thang gạch nối. "Dòng chảy của sách..." cho thấy mọi trang theo cặp đối diện cùng các tay sách, và mỗi mục kiểm tra với Đến trang (và Sửa trong Từng trang...). "Các mục kiểm tra và con số..." bật tắt các mục kiểm tra và đặt ngưỡng của chúng (lưu cho máy tính này, không trong sách). Không gì trong Dòng chảy của sách thay đổi sách.',
+    's0f673e37eb': '- Thiết kế trang, thay đổi từng trang và sửa dòng chảy dành cho PDF in, bản xem trước của nó và các tờ in. Tệp Word nhận thiết kế trang lẻ và chẵn làm đầu trang và chân trang (nó tự dàn trang); sách điện tử, trang web và tệp văn bản không có trang cố định.',
+    'sd65dae6a50': 'Từng trang: các thay đổi trên từng trang và các sửa dòng chảy chỉ có trong PDF in và các tờ in (các định dạng khác tự dàn trang).',
+    'sa28a9dce2e': 'đây không phải tệp thiết kế BookForge',
+    's31c2b3a988': 'nó không có thiết kế trang',
+    's0a259d4dd2': 'Thiết kế trang, Từng trang và Dòng chảy của sách',
+    's80e7e57a54': 'Lưu thiết kế...',
+    's0816eea681': 'Dùng một thiết kế đã lưu...',
+    's9721d4cc84': 'Lưu thiết kế',
+    'se66bd49e93': 'Thiết kế BookForge',
+    'sf19a5b5dea': 'Đã lưu: {0}. Dùng một thiết kế đã lưu... trong trình thiết kế trang của sách khác sẽ đặt nó vào đó.',
+    'sf4a75c7117': 'Dùng một thiết kế đã lưu',
+    's9133a06474': 'Dùng cả lề đã lưu cùng thiết kế? (Không: các thiết kế giữ lề của sách này.)',
+    's1f8eb2dcf1': 'Thiết kế đã lưu đang được dùng ở đây: nhấn Xong để đưa nó cho sách (Hoàn tác sẽ bỏ nó).',
     's324f45340c': 'Trang mới phía trước',
     'sc860cab1e8': 'Bắt đầu trang mới trước đoạn này (PDF in; cả Word và sách điện tử)',
     's56ba85656c': 'Trang mới trước một đoạn là dành cho chữ của các chương.',
@@ -2417,6 +2437,7 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    's2ed04da404': 'Không thể lưu thiết kế: {0}.',
     'sdfa2315937': 'Từng trang: {0} thay đổi trang không được dùng, vì chữ của chúng giờ bắt đầu một trang ở bên kia (làm trên các trang: {1}). Thiết kế trang → Từng trang: Áp dụng đối xứng, Áp dụng như cũ hoặc Xóa.',
     'sac8831ab1b': 'Từng trang: {0} thay đổi trang không được dùng, vì không trang nào còn bắt đầu bằng chữ của chúng (làm trên các trang: {1}). Thiết kế trang → Từng trang cho thấy trang chứa chúng.',
     's88615872da': '{0}: {1} tờ giấy',

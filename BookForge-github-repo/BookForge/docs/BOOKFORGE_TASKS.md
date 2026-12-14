@@ -1384,4 +1384,11 @@ answers them.
         paragraph... (the paragraphs that start on the page).
       - Tests: in tests/test_single_pages_260.py and tests/test_ui_single_pages_260.py. 94 new texts of Phases 6-7
         in the 10 languages (machine-drafted).
-- [ ] Phase 8 - finish (docs, translations, GitHub Actions on all systems, packaged apps, release notes draft).
+- [x] Phase 8 - finish (2.6.0's page-design part).
+      - Help: a topic "Page designs, Single pages and Book flow" (6 paragraphs). README: "New in 2.6", Page Design,
+        What it does. docs/KNOWN_ISSUES.md (5 lines), docs/COMMUNITY_FEATURE_BACKLOG.md (the #11 row).
+      - Decision 9: Save design... / Use a saved design... in the page designer (a .bfdesign file: the three
+        designs with their pictures and the margins; the margins are used only if you say so; Undo takes it back).
+      - The printing notes: single-page changes and flow fixes are in the print PDF and the sheets only.
+      - 21 new texts in the 10 languages. The full suite, GitHub Actions, the packaged apps and the release notes
+        come once Forgemaster is done (one release: 2.6.0).

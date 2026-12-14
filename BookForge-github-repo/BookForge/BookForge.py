@@ -350,6 +350,64 @@ PERFECT BINDING
   around the glued spine, clamp, and leave overnight.
 - Trim the three open edges with a guillotine or a sharp blade + straightedge.
 
+PAGE DESIGNS, SINGLE PAGES AND BOOK FLOW
+- Page designs (Page Design → Page designs): choose Designed for "Odd and
+  even pages" or "Chapter title pages" and open the page designer. Its tabs
+  show a real page of your book: Odd pages (right-hand), Even pages
+  (left-hand) and Chapter title page. Every page of that kind prints with
+  its design, so you make it once. "Start from my current settings" gives
+  exactly what the automatic page prints now, to change from there.
+- The page number is an item ("Add page number"): drag it anywhere, choose
+  its font, size, words before and after it (such as "Page ") and a line
+  above it. The numerals and numbering still come from Page numbers &
+  headers. Inside the text area, choose whether the text flows around it or
+  goes through it (the number on top or behind the text). Text boxes can
+  print {chapter} (as the running header does), {part} and {page}; on the
+  chapter tab also {chapter_label}, {chapter_title}, {chapter_subtitle} and
+  {chapter_number}. Each item has a Layer (in front of the text or behind
+  it) and "Shows on" ticks: the title page, the pages before the first
+  chapter, blank pages, pages with a placed picture and chapter openings.
+- The dashed box is the text area: the book's margins, mirrored on even
+  pages so the inside margin is always at the spine. Drag its edges or type
+  them. On the chapter tab, "Text starts here" sets where the chapter's text
+  begins under its heading boxes; the page is mirrored on even pages unless
+  you untick it. The Even pages tab can start as a copy of the odd page,
+  mirrored or as it is.
+- Single pages (the fourth tab, "Go through the pages..." in Page designs,
+  or "Edit this page..." in the Preview window) shows the book's real pages
+  from the last preview. Click something to change it on that page only, or
+  choose what the change applies to: this page, every page of its kind (the
+  design itself) or this chapter's pages on this side. "Hide the number on
+  this page", "Nothing on this page", "Reset this page" and "Copy this
+  page's changes" (to the facing page, mirrored, or to any page) are one
+  click. A changed page is remembered by its words, never by its number, so
+  when the book reflows the change follows its words. When its words now
+  start a page on the other side, or no page, the change isn't used (it is
+  never printed on the wrong page): the list of changed pages says so, with
+  Apply mirrored, Apply as it is, Attach to page or Remove, and so do the
+  printing notes. "Two facing pages" shows the page beside its facing page;
+  "Show only" steps through the pages with their own changes, those that
+  need checking, the pages with a flow check and more.
+- Flow fixes (Single pages): make a page, or a spread (both pages, so they
+  stay level), one or two lines long or short - the typesetter's way to take
+  a short last page away or to level two facing pages - or start a new page
+  before a paragraph (also the Book Editor's "New page before" button; the
+  Word file and e-books break the page there too).
+- Book flow (Page designs, and Home's "Your book"): the book in numbers from
+  the last preview (pages, sheets of paper, signatures, the blank pages that
+  finish the last sheet, the spine) and the flow checks: short last pages,
+  uneven spreads, nearly empty or empty pages, blank pages from chapter
+  starts, a number on a picture or table, a design item on the text, a
+  number left out, titles made smaller, headers cut, empty fields and hyphen
+  ladders. "Book flow..." shows every page in spreads with the signatures,
+  and each check with Go to page (and Fix it in Single pages...). "Checks and
+  their numbers..." turns checks on or off and sets their limits (kept for
+  this computer, not in the book). Nothing in Book flow changes the book.
+- Page designs, single-page changes and flow fixes are for the print PDF,
+  its preview and the printing sheets. The Word file gets the odd and even
+  designs as its headers and footers (it lays out its own pages); the
+  e-book, web page and text file have no fixed pages.
+
 TIPS
 - A Half Letter (5.5 x 8.5) book page size fits two pages to a side of
   Letter printer paper exactly. Letter-size book pages are shrunk to fit,

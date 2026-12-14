@@ -427,6 +427,12 @@ class PageDesigner:
         self.use_check = ttk.Checkbutton(foot, text=self._use_text(), variable=self.use_var,
                                          style=app.S("Card.TCheckbutton"), command=self._use_changed)
         self.use_check.pack(side="left")
+        if self.key == "pages":               # (2.6.0) the same look in another book
+            small_f = shell.button_style(app, "secondary", C["bg.surface"], small=True)
+            ttk.Button(foot, text="Save design...", style=small_f, command=self.save_design_file).pack(
+                side="left", padx=(int(14 * s), 0))
+            ttk.Button(foot, text="Use a saved design...", style=small_f, command=self.use_design_file).pack(
+                side="left", padx=(int(6 * s), 0))
         ttk.Button(foot, text="Done", style=shell.button_style(app, "primary", C["bg.surface"]),
                    command=self.done).pack(side="right")
         ttk.Button(foot, text="Cancel", style=shell.button_style(app, "secondary", C["bg.surface"]),
@@ -2804,6 +2810,75 @@ class PageDesigner:
                                        command=lambda c=c, q=st["suggest"]: self._sp_carry(c, q, True)))
             btns.append(ttk.Button(r, text="Remove", style=small, command=lambda c=c: self.sp_remove(c)))
             flow(r, btns, gap=int(6 * s), row_gap=int(4 * s))
+
+    # ------------------------------------------------------------ (2.6.0) design files
+    def save_design_file(self, path=None):
+        """Save design...: the chapter title page, odd and even page designs (their pictures inside) and the
+        margins, as a .bfdesign file to use the same look in another book."""
+        if self.tab == SINGLE:
+            self._sp_commit()
+        if path is None:
+            path = filedialog.asksaveasfilename(title=T("Save design"), parent=self.win, defaultextension=".bfdesign",
+                                                filetypes=[(T("BookForge design"), "*.bfdesign")])
+        if not path:
+            return False
+        margins = {k: round(self.margins[i] / inch, 3) for i, k in enumerate(
+            ("margin_inner", "margin_outer", "margin_top", "margin_bottom"))}
+        designs = {"page_odd": self.sides["odd"], "page_even": self.sides["even"], "chapter": self.sides["chapter"]}
+        try:
+            with open(path, "wb") as f:
+                f.write(bd.design_file(designs, margins, bf_core.APP_VERSION))
+        except OSError as e:
+            messagebox.showerror("Save design", f"The design couldn't be saved: {e}.", parent=self.win)
+            return False
+        self.msg.configure(text=T("Saved: {0}. Use a saved design... in another book's page designer puts it "
+                                  "there.").format(os.path.basename(path)))
+        return True
+
+    def use_design_file(self, path=None, margins=None):
+        """Use a saved design...: a .bfdesign file's designs replace this window's (Undo brings them back); its
+        margins too, when you say so. The book's single-page changes stay (they are this book's own)."""
+        if path is None:
+            path = filedialog.askopenfilename(title=T("Use a saved design"), parent=self.win,
+                                              filetypes=[(T("BookForge design"), "*.bfdesign"), (T("All files"), "*.*")])
+        if not path:
+            return False
+        try:
+            with open(path, "rb") as f:
+                designs, saved = bd.read_design_file(f.read())
+        except (OSError, ValueError) as e:
+            messagebox.showerror("Use a saved design", f"That file can't be used: {e}.", parent=self.win)
+            return False
+        if self.tab == SINGLE:
+            self._sp_commit()
+        self.snapshot()
+        names = {"page_odd": "odd", "page_even": "even", "chapter": "chapter"}
+        for key, des in designs.items():
+            new = bd.clone(des)
+            tab = names[key]
+            if tab == "even":
+                new.pop("use", None)
+            else:
+                new["use"] = bool(new.get("use", True))
+            self.sides[tab] = new
+        if saved and (margins if margins is not None else messagebox.askyesno(
+                "Use a saved design", "Use the margins saved with the design too? (No: the designs keep this "
+                "book's margins.)", parent=self.win)):
+            m = list(self.margins)
+            for i, k in enumerate(("margin_inner", "margin_outer", "margin_top", "margin_bottom")):
+                if k in saved:
+                    m[i] = max(0.2, min(6.0, saved[k])) * inch
+            self.margins = tuple(m)
+        if self.tab == SINGLE:
+            self._sp_enter(self.sp_page or 1, commit=False)
+        else:
+            self.design = self.sides[self.tab]
+        self._draw_tabs()
+        self.select(None)
+        self.render()
+        self.msg.configure(text=T("The saved design is in use here: press Done to give it to the book (Undo takes it "
+                                  "back)."))
+        return True
 
     # ------------------------------------------------------------ closing
     def done(self):

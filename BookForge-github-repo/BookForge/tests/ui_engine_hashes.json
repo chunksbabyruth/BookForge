@@ -34,9 +34,9 @@
   ]
  },
  "files": {
-  "bf_build.py": "e0854025ed3af27a0c645beed6e29d8092e2f4b08722b5bf696011622f168008",
+  "bf_build.py": "0c3d1e01b0142b3a39435495b30b339836a3136bb27a1cf2293bb259d02a2504",
   "bf_core.py": "bda1a1f5e4a50dc16175e81159636d3f45c9c984d397a8bcc006ee6f4038f00d",
-  "bf_design.py": "f57619a1aad62243ba5416f752295abd95fe2916e79c4ed3d1524ebd33f53f09",
+  "bf_design.py": "3d5b25fa9e8d7d7f41d2ed94c1db43a0023c77c786e05c5ea9af2f5343dd4fe5",
   "bf_edit.py": "a762b5f1cd50bfeb1c53cd53a3703df1bd0580e558e2bf77ecf7e6a35de2a0f7",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
   "bf_export.py": "cf5ae9fb6534f910fc7da6f4f9511c10329499baec4e62d02a026b87b3a6e748",
@@ -53,9 +53,9 @@
   "bf_update.py": "6d94c8766e29946715e159fa935c3e1c895cc8226a9403f589ba520763dc3d64"
  },
  "logic": {
-  "bf_build.py": "2a9032d3e6eddf9ada0172266cffb64fe84fe7bf31a192e416b0bc0f180d8aa5",
+  "bf_build.py": "9957460a8c87560c4c9e73c6fb1609e9068edc85dfc3b29ffdc6387c9b9c4a9a",
   "bf_core.py": "1a6124edd42ee55f9096a07f094690a807c94d0eac4bff342b579cd034f34ec9",
-  "bf_design.py": "77148dd1a4a742a459d3cce72563c273b08dfe7bb4081420c084c0b17f9b9850",
+  "bf_design.py": "2bd262f304304cb6dbb59b4fc845ad1803f988292c885d07757c020c6024bf4f",
   "bf_edit.py": "51035a306a4f959442bb17175cb4b7ccd63234700c4831b907200442ae9243eb",
   "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
   "bf_export.py": "92d4f76a4d80c8f5ebcecf7335ef2a59ad1e037361b242e98014e897ef186b06",
@@ -146,6 +146,10 @@
    "bf_edit.py",
    "bf_export.py",
    "bf_pdf.py"
+  ],
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 8): finish - bf_design.py (Save design / Use a saved design: the .bfdesign file), bf_build.py (the printing notes: single pages are in the print PDF only); nothing the PDF draws changes": [
+   "bf_build.py",
+   "bf_design.py"
   ]
  }
 }

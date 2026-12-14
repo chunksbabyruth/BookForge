@@ -1386,3 +1386,66 @@ def auto_chapter(book, s, pw, ph, fonts, words):
 
 def clone(design):
     return copy.deepcopy(design)
+
+
+# ---------------------------------------------------------------- (2.6.0) a design file (.bfdesign)
+DESIGN_FILE = "BookForge page designs"
+DESIGN_KEYS = ("page_odd", "page_even", "chapter")
+
+
+def _enc(o):
+    import base64
+    if isinstance(o, (bytes, bytearray)):
+        return {"__b64__": base64.b64encode(bytes(o)).decode("ascii")}
+    if isinstance(o, (list, tuple)):
+        return [_enc(x) for x in o]
+    if isinstance(o, dict):
+        return {str(k): _enc(v) for k, v in o.items()}
+    return o
+
+
+def _dec(o):
+    import base64
+    if isinstance(o, list):
+        return [_dec(x) for x in o]
+    if isinstance(o, dict):
+        if set(o) == {"__b64__"}:
+            return base64.b64decode(o["__b64__"])
+        return {k: _dec(v) for k, v in o.items()}
+    return o
+
+
+def design_file(designs, margins=None, version=""):
+    """Save design...: the odd, even and chapter title page designs (their pictures inside) and the margins they
+    were made with, as a .bfdesign file's bytes (JSON) - to use the same look in another book."""
+    import json
+    out = {"kind": DESIGN_FILE, "version": version, "designs": {k: _enc(clone(designs[k])) for k in DESIGN_KEYS
+                                                               if isinstance(designs.get(k), dict)}}
+    if margins:
+        out["margins"] = {k: float(v) for k, v in margins.items()}
+    return json.dumps(out, ensure_ascii=False, indent=1).encode("utf-8")
+
+
+def read_design_file(data):
+    """Use a saved design...: (designs {"page_odd", "page_even", "chapter"}, margins or None) from a .bfdesign file's
+    bytes. ValueError when it isn't one."""
+    import json
+    try:
+        d = json.loads(data.decode("utf-8") if isinstance(data, (bytes, bytearray)) else data)
+    except (ValueError, UnicodeDecodeError) as e:
+        raise ValueError("it isn't a BookForge design file") from e
+    if not isinstance(d, dict) or d.get("kind") != DESIGN_FILE or not isinstance(d.get("designs"), dict):
+        raise ValueError("it isn't a BookForge design file")
+    designs = {}
+    for k in DESIGN_KEYS:
+        v = d["designs"].get(k)
+        if isinstance(v, dict):
+            v = _dec(v)
+            v["items"] = [it for it in v.get("items") or [] if isinstance(it, dict) and it.get("kind") in KINDS]
+            designs[k] = v
+    if not designs:
+        raise ValueError("it has no page designs")
+    m = d.get("margins")
+    margins = {k: float(v) for k, v in m.items() if k in ("margin_inner", "margin_outer", "margin_top",
+                                                          "margin_bottom")} if isinstance(m, dict) else None
+    return designs, margins or None

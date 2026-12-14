@@ -360,6 +360,35 @@ if ed is not None:
     check(ch.blocks[i].page_before, "... and on again")
 else:
     check(False, "the Book Editor")
+
+# ---------------------------------------------------------------- Save design... / Use a saved design... (Phase 8)
+app.design_page("pages", "odd")
+pump(app, 1.0)
+dw = app.design_win
+from PIL import Image                                                  # noqa: E402
+pic = os.path.join(TMP, "orn.png")
+Image.new("RGB", (40, 20), (200, 40, 40)).save(pic)
+import bf_pictures                                                     # noqa: E402
+data, name = bf_pictures.read_picture(pic)
+dw.add(bd.new_item("picture", data=data, name=name, x=0.4, y=0.02, w=0.2, h=0.05))
+saved = os.path.join(TMP, "my look.bfdesign")
+check(dw.save_design_file(saved) and os.path.getsize(saved) > 200, "Save design...: a .bfdesign file")
+designs, margins = bd.read_design_file(open(saved, "rb").read())
+check(set(designs) == {"page_odd", "page_even", "chapter"} and margins and
+      any(it.get("kind") == "picture" and it.get("data") == data for it in designs["page_odd"]["items"]),
+      "the file holds the three designs (the picture inside) and the margins")
+odd_before = bd.clone(dw.sides["odd"])
+dw.sides["odd"]["items"] = []
+check(dw.use_design_file(saved, margins=False) and dw.sides["odd"]["items"] == odd_before["items"],
+      "Use a saved design...: the designs are back in the window")
+dw.undo()
+check(dw.sides["odd"]["items"] == [], "Undo takes it back")
+dw.close()
+try:
+    bd.read_design_file(b"not a design")
+    check(False, "a file that isn't a design is refused")
+except ValueError:
+    check(True, "a file that isn't a design is refused")
 check(not errors, f"no errors in the windows ({errors[:1]})")
 app.destroy()
 print(f"\n{len(FAILS)} failure(s)")

@@ -3,6 +3,26 @@
 META = {"language": 'Türkçe', "tag": 'tr', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    's111fd6efce': 'SAYFA TASARIMLARI, TEK SAYFALAR VE KİTAP AKIŞI',
+    's619633c292': '- Sayfa tasarımları (Sayfa tasarımı → Sayfa tasarımları): "Tek ve çift sayfalar" ya da "Bölüm başlık sayfaları" için Tasarlanmış\'ı seçin ve sayfa tasarımcısını açın. Sekmeleri kitabınızın gerçek bir sayfasını gösterir: Tek sayfalar (sağ), Çift sayfalar (sol) ve Bölüm başlık sayfası. O türdeki her sayfa kendi tasarımıyla basılır, yani bir kez yaparsınız. "Şimdiki ayarlarımdan başla", otomatik sayfanın şimdi bastığını tam olarak verir; oradan değiştirirsiniz.',
+    'sbc3a1c7a6f': '- Sayfa numarası bir öğedir ("Sayfa numarası ekle"): istediğiniz yere sürükleyin; yazı tipini, boyutunu, öncesindeki ve sonrasındaki sözcükleri ("Sayfa " gibi) ve üstündeki çizgiyi seçin. Rakamlar ve numaralandırma yine Sayfa numaraları ve üst başlıklardan gelir. Metin alanının içinde, metnin çevresinden mi akacağını yoksa üstünden mi geçeceğini seçin (numara metnin önünde ya da arkasında). Metin kutuları {chapter} (üst başlığın bastığı gibi), {part} ve {page} basabilir; bölüm sekmesinde ayrıca {chapter_label}, {chapter_title}, {chapter_subtitle} ve {chapter_number}. Her öğenin bir Katmanı (metnin önünde ya da arkasında) ve "Gösterildiği yer" kutuları vardır: başlık sayfası, ilk bölümden önceki sayfalar, boş sayfalar, yerleştirilmiş resimli sayfalar ve bölüm başlangıçları.',
+    'secc11a5d49': '- Kesikli kutu metin alanıdır: kitabın kenar boşlukları; iç boşluk hep sırtta kalsın diye çift sayfalarda aynalanır. Kenarlarını sürükleyin ya da yazın. Bölüm sekmesinde "Metin burada başlar" bölüm metninin başlık kutularının altında nerede başlayacağını belirler; işareti kaldırmazsanız sayfa çift sayfalarda aynalanır. Çift sayfalar sekmesi tek sayfanın bir kopyasıyla, aynalanmış ya da olduğu gibi, başlayabilir.',
+    'sa182345595': '- Tek sayfalar (dördüncü sekme, Sayfa tasarımlarındaki "Sayfalarda gezin..." ya da ön izleme penceresindeki "Bu sayfayı düzenle...") son ön izlemeden kitabın gerçek sayfalarını gösterir. Bir şeyi yalnızca o sayfada değiştirmek için tıklayın ya da değişikliğin neye uygulanacağını seçin: bu sayfa, türündeki tüm sayfalar (tasarımın kendisi) ya da bu bölümün bu taraftaki sayfaları. "Bu sayfada numarayı gizle", "Bu sayfada hiçbir şey", "Bu sayfayı sıfırla" ve "Bu sayfanın değişikliklerini kopyala" (karşı sayfaya aynalanmış ya da herhangi bir sayfaya) tek tıktır. Değiştirilen bir sayfa numarasıyla değil sözcükleriyle hatırlanır; kitap yeniden dizildiğinde değişiklik sözcüklerini izler. Sözcükleri artık öteki taraftaki bir sayfayı başlatıyorsa ya da hiçbir sayfayı başlatmıyorsa değişiklik kullanılmaz (asla yanlış sayfaya basılmaz): değiştirilen sayfalar listesi bunu Aynalanmış uygula, Olduğu gibi uygula, Sayfaya bağla ya da Kaldır ile söyler; baskı notları da söyler. "Karşılıklı iki sayfa" sayfayı karşısındaki sayfanın yanında gösterir; "Yalnızca göster" kendi değişikliği olan sayfalarda, denetlenmesi gerekenlerde, akış denetimi olan sayfalarda ve dahasında gezinir.',
+    'sa635f309df': '- Akış düzeltmeleri (Tek sayfalar): bir sayfayı ya da karşılıklı iki sayfayı (ikisi birden, eşit kalsınlar diye) bir ya da iki satır uzun ya da kısa yapın - dizgicinin kısa bir son sayfayı kaldırma ya da karşılıklı iki sayfayı eşitleme yolu - ya da bir paragraftan önce yeni bir sayfa başlatın (Kitap düzenleyicinin "Önce yeni sayfa" düğmesi de; Word dosyası ve e-kitaplar da sayfayı orada böler).',
+    's77c0953783': '- Kitap akışı (Sayfa tasarımları ve Giriş\'teki "Kitabınız"): son ön izlemeden kitabın sayıları (sayfalar, kâğıt yaprakları, formalar, son yaprağı tamamlayan boş sayfalar, sırt) ve akış denetimleri: kısa son sayfalar, dengesiz karşılıklı sayfalar, neredeyse boş ya da boş sayfalar, bölüm başlangıçlarından gelen boş sayfalar, resim ya da tablo üstünde numara, metin üstünde tasarım öğesi, konmayan numara, küçültülen başlıklar, kesilen üst başlıklar, boş alanlar ve tire merdivenleri. "Kitap akışı..." tüm sayfaları formalarla karşılıklı sayfalar halinde ve her denetimi Sayfaya git (ve Tek sayfalarda düzelt...) ile gösterir. "Denetimler ve sayıları..." denetimleri açar ya da kapatır ve sınırlarını belirler (kitapta değil, bu bilgisayarda saklanır). Kitap akışındaki hiçbir şey kitabı değiştirmez.',
+    's0f673e37eb': "- Sayfa tasarımları, tek sayfa değişiklikleri ve akış düzeltmeleri baskı PDF'i, onun ön izlemesi ve baskı yaprakları içindir. Word dosyası tek ve çift sayfa tasarımlarını üst ve alt bilgileri olarak alır (kendi sayfalarını dizer); e-kitap, web sayfası ve metin dosyasının sabit sayfaları yoktur.",
+    'sd65dae6a50': "Tek sayfalar: tek sayfalarda yapılan değişiklikler ve akış düzeltmeleri yalnızca baskı PDF'inde ve baskı yapraklarındadır (öteki biçimler kendi sayfalarını dizer).",
+    'sa28a9dce2e': 'bir BookForge tasarım dosyası değil',
+    's31c2b3a988': 'sayfa tasarımı yok',
+    's0a259d4dd2': 'Sayfa tasarımları, Tek sayfalar ve Kitap akışı',
+    's80e7e57a54': 'Tasarımı kaydet...',
+    's0816eea681': 'Kaydedilmiş bir tasarımı kullan...',
+    's9721d4cc84': 'Tasarımı kaydet',
+    'se66bd49e93': 'BookForge tasarımı',
+    'sf19a5b5dea': 'Kaydedildi: {0}. Başka bir kitabın sayfa tasarımcısında Kaydedilmiş bir tasarımı kullan... onu oraya koyar.',
+    'sf4a75c7117': 'Kaydedilmiş bir tasarımı kullan',
+    's9133a06474': 'Tasarımla kaydedilen kenar boşlukları da kullanılsın mı? (Hayır: tasarımlar bu kitabın kenar boşluklarını korur.)',
+    's1f8eb2dcf1': "Kaydedilmiş tasarım burada kullanılıyor: kitaba vermek için Tamam'a basın (Geri al onu kaldırır).",
     's324f45340c': 'Önce yeni sayfa',
     'sc860cab1e8': "Bu paragraftan önce yeni bir sayfa başlat (baskı PDF'i; Word ve e-kitaplar da)",
     's56ba85656c': 'Bir paragraftan önce yeni sayfa, bölümlerin metni içindir.',
@@ -2417,6 +2437,7 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    's2ed04da404': 'Tasarım kaydedilemedi: {0}.',
     'sdfa2315937': 'Tek sayfalar: {0} sayfa değişikliği kullanılmıyor, çünkü sözcükleri artık öteki taraftaki bir sayfayı başlatıyor (yapıldığı sayfalar: {1}). Sayfa tasarımları → Tek sayfalar: Aynalanmış uygula, Olduğu gibi uygula ya da Kaldır.',
     'sac8831ab1b': 'Tek sayfalar: {0} sayfa değişikliği kullanılmıyor, çünkü artık hiçbir sayfa onların sözcükleriyle başlamıyor (yapıldığı sayfalar: {1}). Sayfa tasarımları → Tek sayfalar onları içeren sayfayı gösterir.',
     's88615872da': '{0}: {1} yaprak kâğıt',

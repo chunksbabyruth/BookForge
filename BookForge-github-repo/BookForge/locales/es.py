@@ -3,6 +3,26 @@
 META = {"language": 'Español', "tag": 'es', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    's111fd6efce': 'DISEÑOS DE PÁGINA, PÁGINAS SUELTAS Y FLUJO DEL LIBRO',
+    's619633c292': '- Diseños de página (Diseño de página → Diseños de página): elige Diseñado para "Páginas pares e impares" o "Páginas de título de capítulo" y abre el diseñador de páginas. Sus pestañas muestran una página real de tu libro: Páginas impares (derecha), Páginas pares (izquierda) y Página de título de capítulo. Todas las páginas de ese tipo se imprimen con su diseño, así que lo haces una sola vez. "Empezar con mis ajustes actuales" da exactamente lo que imprime ahora la página automática, para cambiarlo desde ahí.',
+    'sbc3a1c7a6f': '- El número de página es un elemento ("Añadir número de página"): arrástralo a cualquier sitio, elige su fuente, tamaño, palabras antes y después (como "Página ") y una línea encima. Los numerales y la numeración siguen viniendo de Números de página y encabezados. Dentro del área de texto, elige si el texto lo rodea o pasa por encima (el número delante o detrás del texto). Los cuadros de texto pueden imprimir {chapter} (como el encabezado corrido), {part} y {page}; en la pestaña del capítulo también {chapter_label}, {chapter_title}, {chapter_subtitle} y {chapter_number}. Cada elemento tiene una Capa (delante del texto o detrás) y casillas "Aparece en": la portada, las páginas antes del primer capítulo, las páginas en blanco, las páginas con una imagen colocada y los inicios de capítulo.',
+    'secc11a5d49': '- El recuadro discontinuo es el área de texto: los márgenes del libro, en espejo en las páginas pares para que el margen interior quede siempre en el lomo. Arrastra sus bordes o escríbelos. En la pestaña del capítulo, "El texto empieza aquí" fija dónde empieza el texto del capítulo bajo sus cuadros de encabezado; la página se refleja en las páginas pares salvo que lo desmarques. La pestaña Páginas pares puede empezar como copia de la página impar, en espejo o tal cual.',
+    'sa182345595': '- Páginas sueltas (la cuarta pestaña, "Recorrer las páginas..." en Diseños de página, o "Editar esta página..." en la ventana de vista previa) muestra las páginas reales del libro de la última vista previa. Haz clic en algo para cambiarlo solo en esa página, o elige a qué se aplica el cambio: esta página, todas las páginas de su tipo (el diseño mismo) o las páginas de este capítulo de este lado. "Ocultar el número en esta página", "Nada en esta página", "Restablecer esta página" y "Copiar los cambios de esta página" (a la página enfrentada, en espejo, o a cualquier página) son un clic. Una página cambiada se recuerda por sus palabras, nunca por su número, así que cuando el libro se recompone el cambio sigue a sus palabras. Cuando sus palabras empiezan ahora una página del otro lado, o ninguna, el cambio no se usa (nunca se imprime en la página equivocada): la lista de páginas cambiadas lo dice, con Aplicar en espejo, Aplicar tal cual, Unir a la página o Quitar, y también las notas de impresión. "Dos páginas enfrentadas" muestra la página junto a la de enfrente; "Mostrar solo" recorre las páginas con cambios propios, las que hay que revisar, las páginas con una comprobación de flujo y más.',
+    'sa635f309df': '- Ajustes de flujo (Páginas sueltas): haz una página, o una doble página (las dos, para que queden niveladas), una o dos líneas más larga o más corta - la forma del tipógrafo de quitar una última página corta o nivelar dos páginas enfrentadas - o empieza una página nueva antes de un párrafo (también el botón "Página nueva antes" del Editor del libro; el archivo de Word y los libros electrónicos también cortan la página ahí).',
+    's77c0953783': '- Flujo del libro (Diseños de página, y "Tu libro" en Inicio): el libro en cifras de la última vista previa (páginas, hojas de papel, cuadernillos, las páginas en blanco que completan el último pliego, el lomo) y las comprobaciones de flujo: últimas páginas cortas, dobles páginas desiguales, páginas casi vacías o vacías, páginas en blanco por inicios de capítulo, un número sobre una imagen o tabla, un elemento del diseño sobre el texto, un número omitido, títulos reducidos, encabezados cortados, campos vacíos y escaleras de guiones. "Flujo del libro..." muestra todas las páginas en dobles páginas con los cuadernillos, y cada comprobación con Ir a la página (y Arreglarlo en Páginas sueltas...). "Comprobaciones y sus números..." activa o desactiva comprobaciones y fija sus límites (guardados para este ordenador, no en el libro). Nada en Flujo del libro cambia el libro.',
+    's0f673e37eb': '- Los diseños de página, los cambios de páginas sueltas y los ajustes de flujo son para el PDF de impresión, su vista previa y los pliegos de impresión. El archivo de Word recibe los diseños de páginas pares e impares como sus encabezados y pies (compone sus propias páginas); el libro electrónico, la página web y el archivo de texto no tienen páginas fijas.',
+    'sd65dae6a50': 'Páginas sueltas: los cambios hechos a páginas sueltas y los ajustes de flujo están solo en el PDF de impresión y los pliegos de impresión (los otros formatos componen sus propias páginas).',
+    'sa28a9dce2e': 'no es un archivo de diseño de BookForge',
+    's31c2b3a988': 'no tiene diseños de página',
+    's0a259d4dd2': 'Diseños de página, Páginas sueltas y Flujo del libro',
+    's80e7e57a54': 'Guardar diseño...',
+    's0816eea681': 'Usar un diseño guardado...',
+    's9721d4cc84': 'Guardar diseño',
+    'se66bd49e93': 'Diseño de BookForge',
+    'sf19a5b5dea': 'Guardado: {0}. Usar un diseño guardado... en el diseñador de páginas de otro libro lo pone allí.',
+    'sf4a75c7117': 'Usar un diseño guardado',
+    's9133a06474': '¿Usar también los márgenes guardados con el diseño? (No: los diseños conservan los márgenes de este libro.)',
+    's1f8eb2dcf1': 'El diseño guardado está en uso aquí: pulsa Hecho para dárselo al libro (Deshacer lo quita).',
     's324f45340c': 'Página nueva antes',
     'sc860cab1e8': 'Empezar una página nueva antes de este párrafo (el PDF de impresión; también Word y los libros electrónicos)',
     's56ba85656c': 'Una página nueva antes de un párrafo es para el texto de los capítulos.',
@@ -2417,6 +2437,7 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    's2ed04da404': 'No se pudo guardar el diseño: {0}.',
     'sdfa2315937': 'Páginas sueltas: {0} cambio(s) de página no se usan, porque sus palabras empiezan ahora una página del otro lado (hechos en las páginas: {1}). Diseños de página → Páginas sueltas: Aplicar en espejo, Aplicar tal cual o Quitar.',
     'sac8831ab1b': 'Páginas sueltas: {0} cambio(s) de página no se usan, porque ninguna página empieza ya con sus palabras (hechos en las páginas: {1}). Diseños de página → Páginas sueltas muestra la página que las contiene.',
     's88615872da': '{0}: {1} hoja(s) de papel',

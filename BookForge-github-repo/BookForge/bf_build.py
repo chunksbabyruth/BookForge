@@ -233,6 +233,9 @@ def format_limits(book, s):
         if s.get("fmt_epub") or s.get("fmt_html") or s.get("fmt_txt"):
             lines.append("The e-book, web page and text file have no fixed pages, so the odd and even page designs are "
                          "in the print PDF and the printing sheets only.")
+        if bf_design.changes_of(book) and (s.get("fmt_docx") or s.get("fmt_epub") or s.get("fmt_html")):
+            lines.append("Single pages: the changes made to single pages and the flow fixes are in the print PDF and "
+                         "the printing sheets only (the other formats lay out their own pages).")
     elif s.get("fmt_docx") and not getattr(book, "fixed_pdf", "") and bf_folio.word_note(s):
         lines.append(bf_folio.word_note(s))
     if bf_matter.is_edited(book, "blurb") and not s.get("fmt_cover") and (s.get("fmt_pdf") or s.get("fmt_impose")

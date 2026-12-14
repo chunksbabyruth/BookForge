@@ -3,6 +3,26 @@
 META = {"language": 'Português (Brasil)', "tag": 'pt', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    's111fd6efce': 'DESIGNS DE PÁGINA, PÁGINAS AVULSAS E FLUXO DO LIVRO',
+    's619633c292': '- Designs de página (Design de página → Designs de página): escolha Desenhado para "Páginas ímpares e pares" ou "Páginas de título de capítulo" e abra o designer de páginas. Os separadores mostram uma página real do seu livro: Páginas ímpares (direita), Páginas pares (esquerda) e Página de título de capítulo. Todas as páginas desse tipo são impressas com o seu design, por isso faz-se uma só vez. "Começar das minhas configurações atuais" dá exatamente o que a página automática imprime agora, para mudar a partir daí.',
+    'sbc3a1c7a6f': '- O número da página é um item ("Adicionar número de página"): arraste-o para qualquer lugar, escolha a fonte, o tamanho, as palavras antes e depois (como "Página ") e uma linha acima. Os numerais e a numeração continuam a vir de Números de página e cabeçalhos. Dentro da área de texto, escolha se o texto o contorna ou passa por ele (o número à frente ou atrás do texto). As caixas de texto podem imprimir {chapter} (como o cabeçalho corrido), {part} e {page}; no separador do capítulo também {chapter_label}, {chapter_title}, {chapter_subtitle} e {chapter_number}. Cada item tem uma Camada (à frente do texto ou atrás) e caixas "Aparece em": a folha de rosto, as páginas antes do primeiro capítulo, páginas em branco, páginas com uma imagem colocada e inícios de capítulo.',
+    'secc11a5d49': '- A caixa tracejada é a área de texto: as margens do livro, espelhadas nas páginas pares para que a margem interna fique sempre na lombada. Arraste as bordas ou escreva-as. No separador do capítulo, "O texto começa aqui" define onde começa o texto do capítulo sob as caixas do título; a página é espelhada nas páginas pares, a não ser que desmarque. O separador Páginas pares pode começar como cópia da página ímpar, espelhada ou como está.',
+    'sa182345595': '- Páginas avulsas (o quarto separador, "Percorrer as páginas..." em Designs de página, ou "Editar esta página..." na janela de pré-visualização) mostra as páginas reais do livro da última pré-visualização. Clique em algo para mudá-lo só nessa página, ou escolha a que se aplica a alteração: esta página, todas as páginas do seu tipo (o próprio design) ou as páginas deste capítulo deste lado. "Ocultar o número nesta página", "Nada nesta página", "Repor esta página" e "Copiar as alterações desta página" (para a página em frente, espelhada, ou para qualquer página) são um clique. Uma página alterada é lembrada pelas suas palavras, nunca pelo número, por isso quando o livro se recompõe a alteração segue as suas palavras. Quando as palavras começam agora uma página do outro lado, ou nenhuma, a alteração não é usada (nunca é impressa na página errada): a lista de páginas alteradas di-lo, com Aplicar espelhada, Aplicar como está, Juntar à página ou Remover, e também as notas de impressão. "Duas páginas frente a frente" mostra a página ao lado da página em frente; "Mostrar só" percorre as páginas com alterações próprias, as que precisam de verificação, as páginas com uma verificação de fluxo e mais.',
+    'sa635f309df': '- Ajustes de fluxo (Páginas avulsas): torne uma página, ou uma página dupla (as duas, para ficarem niveladas), uma ou duas linhas mais longa ou mais curta - a forma do tipógrafo de tirar uma última página curta ou nivelar duas páginas frente a frente - ou comece uma página nova antes de um parágrafo (também o botão "Página nova antes" do Editor do livro; o ficheiro Word e os e-books também quebram a página ali).',
+    's77c0953783': '- Fluxo do livro (Designs de página, e "O seu livro" no Início): o livro em números da última pré-visualização (páginas, folhas de papel, cadernos, as páginas em branco que completam a última folha, a lombada) e as verificações de fluxo: últimas páginas curtas, páginas duplas desiguais, páginas quase vazias ou vazias, páginas em branco dos inícios de capítulo, um número sobre uma imagem ou tabela, um item do design sobre o texto, um número omitido, títulos reduzidos, cabeçalhos cortados, campos vazios e escadas de hífens. "Fluxo do livro..." mostra todas as páginas em páginas duplas com os cadernos, e cada verificação com Ir para a página (e Corrigir em Páginas avulsas...). "Verificações e os seus números..." liga ou desliga verificações e define os seus limites (guardados neste computador, não no livro). Nada no Fluxo do livro muda o livro.',
+    's0f673e37eb': '- Os designs de página, as alterações de páginas avulsas e os ajustes de fluxo são para o PDF de impressão, a sua pré-visualização e as folhas de impressão. O ficheiro Word recebe os designs das páginas ímpares e pares como cabeçalhos e rodapés (compõe as suas próprias páginas); o e-book, a página web e o ficheiro de texto não têm páginas fixas.',
+    'sd65dae6a50': 'Páginas avulsas: as alterações feitas a páginas avulsas e os ajustes de fluxo estão só no PDF de impressão e nas folhas de impressão (os outros formatos compõem as suas próprias páginas).',
+    'sa28a9dce2e': 'não é um ficheiro de design do BookForge',
+    's31c2b3a988': 'não tem designs de página',
+    's0a259d4dd2': 'Designs de página, Páginas avulsas e Fluxo do livro',
+    's80e7e57a54': 'Guardar design...',
+    's0816eea681': 'Usar um design guardado...',
+    's9721d4cc84': 'Guardar design',
+    'se66bd49e93': 'Design do BookForge',
+    'sf19a5b5dea': 'Guardado: {0}. Usar um design guardado... no designer de páginas de outro livro coloca-o lá.',
+    'sf4a75c7117': 'Usar um design guardado',
+    's9133a06474': 'Usar também as margens guardadas com o design? (Não: os designs mantêm as margens deste livro.)',
+    's1f8eb2dcf1': 'O design guardado está em uso aqui: carregue em Concluído para o dar ao livro (Desfazer retira-o).',
     's324f45340c': 'Página nova antes',
     'sc860cab1e8': 'Começar uma página nova antes deste parágrafo (o PDF de impressão; também o Word e os e-books)',
     's56ba85656c': 'Uma página nova antes de um parágrafo é para o texto dos capítulos.',
@@ -2417,6 +2437,7 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    's2ed04da404': 'Não foi possível guardar o design: {0}.',
     'sdfa2315937': 'Páginas avulsas: {0} alteração(ões) de página não são usadas, porque as suas palavras começam agora uma página do outro lado (feitas nas páginas: {1}). Designs de página → Páginas avulsas: Aplicar espelhada, Aplicar como está ou Remover.',
     'sac8831ab1b': 'Páginas avulsas: {0} alteração(ões) de página não são usadas, porque nenhuma página começa agora com as suas palavras (feitas nas páginas: {1}). Designs de página → Páginas avulsas mostra a página que as contém.',
     's88615872da': '{0}: {1} folha(s) de papel',
