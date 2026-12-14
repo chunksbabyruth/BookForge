@@ -4613,9 +4613,10 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
     # header when it is on, the page number wherever it prints
     body_page = kind == "body"
     ch = chs[0] if chs else None
+    pdes = bf_design.page_designs(book) if book is not None else None       # (2.6.0) designed odd / even pages
     if body_page:
         y = top
-        if s.get("running_heads"):
+        if s.get("running_heads") and pdes is None:
             rh = ch.display() if ch is not None else T("Chapter title")      # (a right-hand page: the chapter)
             _bt((left + right) / 2, y0 + m["margin_top"] * 0.45, text=rh[:70], anchor="center", fill=ink,
                 font=font(fsize * 0.85, "i"), width=tw, justify="center")
@@ -4703,6 +4704,10 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
         if y + lead > num_lines_bottom:
             break
     pos = s.get("pn_position") or "Bottom center"
+    if pdes is not None:                     # (2.6.0) the odd page design's items, sketched where they print
+        _sketch_design(c, _bt, font, pdes[0], set() if body_page else {"openers"}, x0, y0, w, h, k, ink,
+                       "3" if body_page else "1", (ch.display() if ch is not None else T("Chapter title"))[:70], book)
+        return
     if pos != "None" and (body_page or not s.get("pn_hide_openers")):
         num = "3" if body_page else "1"
         nf = font(fsize * 0.9)
@@ -4719,6 +4724,43 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
         else:
             px_, anc2 = (left + right) / 2, "center"
         _bt(px_, py, text=num, anchor=anc2, font=nf, fill=ink)
+
+
+def _sketch_design(c, _bt, font, design, kinds, x0, y0, w, h, k, ink, number, chapter, book):
+    """(2.6.0) A page design's items on the sample page sketch: the number and text boxes as words where they print
+    (in proportion: k = pixels per point), lines and boxes as lines, pictures as grey boxes. Preview book shows the
+    exact page."""
+    fields = dict(bf_design.fields_of(book), chapter=chapter, part="", page=number)
+    for it in design.get("items") or []:
+        if not bf_design.shows_here(it, kinds):
+            continue
+        bx, by = x0 + bf_design.num(it.get("x"), -1, 2, 0) * w, y0 + bf_design.num(it.get("y"), -1, 2, 0) * h
+        bw, bh = bf_design.num(it.get("w"), -2, 3, 0) * w, bf_design.num(it.get("h"), -2, 3, 0) * h
+        kind = it.get("kind")
+        if kind in ("number", "text"):
+            size = bf_design.num(it.get("size"), bf_design.MIN_SIZE, bf_design.MAX_SIZE, 10.0)
+            style = ("b" if it.get("bold") else "") + ("i" if it.get("italic") else "")
+            if kind == "number":
+                text = str(it.get("before") or "") + number + str(it.get("after") or "")
+                yy = by + bh / 2
+            else:
+                text = bf_design.fill_fields(it.get("text", ""), fields)
+                yy = by + (bh / 2 if it.get("valign") == "middle" else (bh if it.get("valign") == "bottom" else 0))
+            al = it.get("align")
+            anc = {"left": "w", "right": "e"}.get(al, "center")
+            xx = bx if al == "left" else (bx + bw if al == "right" else bx + bw / 2)
+            if kind == "text":
+                anc = {"w": "nw", "e": "ne", "center": "n"}[anc] if it.get("valign", "top") == "top" else \
+                    ({"w": "sw", "e": "se", "center": "s"}[anc] if it.get("valign") == "bottom" else anc)
+            col = bf_design.color(it.get("color"))
+            _bt(xx, yy, text=text, anchor=anc, font=font(max(4.0, size * k), style),
+                fill=col.hexval().replace("0x", "#") if col is not None else ink, width=max(10, abs(bw)))
+        elif kind == "line":
+            c.create_line(bx, by, bx + bw, by + bh, fill=ink)
+        elif kind == "box":
+            c.create_rectangle(bx, by, bx + bw, by + bh, outline=ink)
+        elif kind == "picture":
+            c.create_rectangle(bx, by, bx + bw, by + bh, outline=ink, fill="#C8C8C8", stipple="gray25")
 
 
 # the names run_build and bf_impose.impose give the files (kept here only to say which are there already)
@@ -5424,7 +5466,8 @@ class App(tk.Tk):
                 paper_thickness_in(s, self._raw("paper_thickness"))
             except ValueError as e:
                 return f"{e}\n\n(Print & Export → Book cover)"
-        if s.get("pn_position") == bf_folio.CUSTOM:                 # (BF-003)
+        designed = self.book is not None and bf_design.page_designs(self.book) is not None
+        if s.get("pn_position") == bf_folio.CUSTOM and not designed:   # (BF-003; 2.6.0: not with page designs)
             vals, problem, _W, _H, _m, inside = self.custom_position_state(s)
             if problem:
                 return f"{problem}\n\n(Page Design → Page numbers & headers)"
@@ -9596,7 +9639,8 @@ class App(tk.Tk):
 
     # ------------------------------------------------------------ 5. Page Design
     # the Page Design step's sections, in order: key, title, icon
-    LAY_SECTIONS = (("size", N_("Book size & pages"), "book"), ("margins", N_("Margins & spacing"), "ruler"),
+    LAY_SECTIONS = (("designs", N_("Page designs"), "columns"),       # (2.6.0, GitHub issue #11)
+                    ("size", N_("Book size & pages"), "book"), ("margins", N_("Margins & spacing"), "ruler"),
                     ("fonts", N_("Fonts & typography"), "type"), ("chapters", N_("Chapter styling"), "layers"),
                     ("numbers", N_("Page numbers & headers"), "hash"),
                     ("hyph", N_("Hyphenation & line breaks"), "edit"),
@@ -9629,6 +9673,14 @@ class App(tk.Tk):
                                           bg=C["bg.app"])
         nav.bind("<Configure>", lambda e: self._flow_chips(nav, list(self.lay_nav.values()), e.width), add="+")
         self._flow_chips(nav, list(self.lay_nav.values()), int(900 * s))
+
+        # ---- (2.6.0, GitHub issue #11) page designs: the book's odd and even pages laid out in the page designer
+        pdg = self.group(t, "Page designs", icon="columns", row=0, column=0, columnspan=2,
+                         desc="Lay out the book's odd and even pages once each - the page number anywhere, words "
+                              "such as the chapter's title, pictures and lines - and every page uses its side's "
+                              "design.")
+        self.lay_cards["designs"] = pdg.card
+        self._page_designs_card(pdg)
 
         # ---- 1. book size & pages
         g = self.group(t, "Book size & pages", icon="book", row=1, column=0, columnspan=2, tag=" ", teal=True)
@@ -9725,9 +9777,9 @@ class App(tk.Tk):
         n = self.group(t, "Page numbers & headers", icon="hash", row=5, column=0, columnspan=2, advanced=True,
                        tag=None, term="page_numbering")
         self.lay_cards["numbers"] = n.card
-        self.combo(n, 0, "Position", "pn_position", bf_folio.POSITIONS, term="recto_verso")
+        pos_cb = self.combo(n, 0, "Position", "pn_position", bf_folio.POSITIONS, term="recto_verso")
         self._custom_position_box(n, 1)             # only shown for "Custom position" (BF-003)
-        self.combo(n, 2, "Style", "pn_style", ["Rule above", "Plain", "Dashes"])
+        style_cb = self.combo(n, 2, "Style", "pn_style", ["Rule above", "Plain", "Dashes"])
         self.combo(n, 3, "Numerals", "pn_numerals", bf_folio.NUMERALS)
         self._number_pictures_box(n, 4)
         self.combo(n, 6, "Numbering", "pn_mode",
@@ -9740,6 +9792,16 @@ class App(tk.Tk):
         self.hint(n, 11, "Running headers: a small line at the top of the pages - the book's title on left-hand "
                          "pages, the chapter's title on right-hand pages (not on chapter openings or blank pages).",
                   pady=(4, 0))
+        # (2.6.0) with designed odd and even pages, the page designer sets these (greyed, and said so)
+        self.pn_designed_widgets = [pos_cb, style_cb] + [w for r in (7, 8, 9, 10) for w in n.grid_slaves(row=r)] + \
+            [self.pn_custom_box]
+        self.pn_designed_note = ttk.Label(n, text=T(
+            "The odd and even pages are designed (Page designs): the number's place, style and hide ticks and the "
+            "running headers are set in the page designer. Numerals and Numbering still apply."),
+            style=self.S("CardHint.TLabel"), justify="left")
+        self.pn_designed_note.grid(row=12, column=0, columnspan=2, sticky="we", padx=6, pady=(6, 0))
+        self.wrap_to_width(self.pn_designed_note)
+        self.pn_designed_note.grid_remove()
 
         # ---- 6. hyphenation & line breaks
         h = self.group(t, "Hyphenation & line breaks", icon="edit", row=6, column=0, columnspan=2, advanced=True)
@@ -11968,25 +12030,30 @@ class App(tk.Tk):
     # ------------------------------------------------------------ designed title / contents pages (2.2.0)
     DESIGN_NAMES = {"title": N_("Design the title page..."), "contents": N_("Design the contents page...")}
 
-    def design_page(self, key):
-        """The page designer for the title page or the contents page (one at a time)."""
+    def design_page(self, key, tab="odd"):
+        """The page designer for the title page, the contents page or (2.6.0) the book's odd / even pages (one at a
+        time; tab: the page designs' tab to show)."""
         if self.book is None:
             messagebox.showinfo("Page designer", "Pick a source first (Import Book): the designer shows your book's "
                                                  "own page.")
             return
         if getattr(self.book, "fixed_pdf", ""):
             messagebox.showinfo("Page designer", "This PDF's pages are printed as they are, so BookForge adds no "
-                                                 "title or contents page to it.")
+                                                 "title or contents page to it." if key != "pages" else
+                                "This PDF's pages are printed as they are, so BookForge adds nothing to them.")
             return
         dw = self.__dict__.get("design_win")
         if dw is not None and dw.alive():
             if dw.key != key:
                 messagebox.showinfo("Page designer", "Finish the other page's design first (Done or Cancel).",
                                     parent=dw.win)
+            elif key == "pages":
+                dw.set_tab(tab)
             dw.win.deiconify()
             dw.win.lift()
             return
-        self.design_win = bf_ui_design.PageDesigner(self, key)
+        self.design_win = bf_ui_design.PageDesigner(self, key, tab) if key == "pages" else \
+            bf_ui_design.PageDesigner(self, key)
 
     def set_design(self, key, design):
         """A page's design from the designer (or the Automatic / Designed choice): kept with the book."""
@@ -11997,6 +12064,165 @@ class App(tk.Tk):
         self.book.designs = designs                # (a new dict: a preview being made keeps the one it has)
         self.unsaved = True
         self._refresh_front_page()
+
+    # ------------------------------------------------------------ (2.6.0, GitHub issue #11) odd and even page designs
+    def set_page_designs(self, odd, even, margins=None):
+        """The odd and even page designs from the designer (odd["use"]: the pages are designed), and the margins
+        when their text area was changed there: kept with the book (the margins as settings)."""
+        if self.book is None:
+            return
+        designs = dict(getattr(self.book, "designs", None) or {})
+        designs["page_odd"], designs["page_even"] = odd, even
+        self.book.designs = designs                # (a new dict: a preview being made keeps the one it has)
+        for k, v in (margins or {}).items():
+            try:
+                self.var(k).set(v)
+            except (KeyError, tk.TclError):
+                pass
+        self.unsaved = True
+        self._page_design_rows()
+
+    def _page_designs_card(self, g):
+        """Page Design → Page designs: Automatic / Designed for the odd and even pages, the designer's button, a
+        line about the choice, and small pictures of the two designs (click one to open it)."""
+        s = shell.scaling(self)
+        g.columnconfigure(1, weight=1)
+        ttk.Label(g, text=T("Odd and even pages:"), style=self.S("Card.TLabel")).grid(row=0, column=0, sticky="w",
+                                                                                     padx=(6, 10))
+        top = ttk.Frame(g, style=self.S("Card.TFrame"))
+        top.grid(row=0, column=1, sticky="we")
+        self.pdes_var = tk.StringVar(value="auto")
+        radios = tuple(ttk.Radiobutton(top, text=label, value=val, variable=self.pdes_var,
+                                       style=self.S("Card.TRadiobutton"), command=self._page_design_chosen)
+                       for val, label in (("auto", "Automatic"), ("designed", "Designed")))
+        self.pdes_radios = radios
+        btn = ttk.Button(top, text="Open the page designer...", style=self.S("TButton"),
+                         image=shell.icon("edit", int(14 * s), th.C["text.muted"]), compound="left",
+                         command=lambda: self.design_page("pages"))
+        shell.flow(top, [radios, btn], gap=14, row_gap=int(6 * s))
+        self.pdes_note = ttk.Label(g, style=self.S("CardHint.TLabel"), justify="left",
+                                   wraplength=int(300 * s))
+        self.pdes_note.grid(row=1, column=0, columnspan=2, sticky="we", padx=6, pady=(6, 0))
+        self.wrap_to_width(self.pdes_note)
+        thumbs = ttk.Frame(g, style=self.S("Card.TFrame"))
+        thumbs.grid(row=2, column=0, columnspan=2, sticky="w", padx=6, pady=(10, 0))
+        self.pdes_thumbs = {}
+        for i, (tab, name) in enumerate((("odd", N_("Odd pages")), ("even", N_("Even pages")))):
+            cv = tk.Canvas(thumbs, width=int(96 * s), height=int(124 * s), highlightthickness=0,
+                           background=th.C["bg.surface"], cursor="hand2")
+            cv.grid(row=0, column=i, padx=(0, int(12 * s)))
+            cv.bind("<Button-1>", lambda e, k=tab: self.design_page("pages", k))
+            ttk.Label(thumbs, text=T(name), style=self.S("CardHint.TLabel")).grid(row=1, column=i, sticky="w")
+            self.pdes_thumbs[tab] = cv
+        self.after_idle(self._page_design_rows)
+
+    def _page_design_chosen(self):
+        """Page Design → Page designs: Automatic or Designed for the odd and even pages."""
+        want = self.pdes_var.get() == "designed"
+        if self.book is None:
+            self.pdes_var.set("auto")
+            messagebox.showinfo("Page designer", "Pick a source first (Import Book): the designer shows your book's "
+                                                 "own page.")
+            return
+        odd = bf_design.get(self.book, "page_odd")
+        if want and not odd["items"] and not odd.get("bg"):
+            self.pdes_var.set("auto")
+            self.design_page("pages")               # (Done in the designer chooses Designed)
+            return
+        if bool(odd.get("use")) != want:
+            d = bf_design.clone(odd)
+            d["use"] = want
+            self.set_page_designs(d, bf_design.clone(bf_design.get(self.book, "page_even")))
+
+    def _page_design_rows(self):
+        """The Page designs section, the greyed number settings and the side preview, from the book's designs."""
+        book = self.book
+        pdes = bf_design.page_designs(book) if book is not None else None
+        v = self.__dict__.get("pdes_var")
+        if v is not None:
+            v.set("designed" if pdes is not None else "auto")
+            kept = book is not None and bool((getattr(book, "designs", None) or {}).get("page_odd", {}).get("items"))
+            if pdes is not None:
+                text = T("Designed: every odd and every even page is printed with its design from the page "
+                         "designer.")
+            elif kept:
+                text = T("Automatic. Your designs are kept: choose Designed to print them.")
+            else:
+                text = T("Automatic: the page numbers and running headers come from Page numbers & headers. "
+                         "Designed: lay out the odd and even pages yourself in the page designer.")
+            try:
+                self.pdes_note.configure(text=text)
+            except (AttributeError, tk.TclError):
+                pass
+        self._page_design_thumbs()
+        on = pdes is None
+        for w in self.__dict__.get("pn_designed_widgets") or []:
+            self._set_tree_state(w, on)
+        note = self.__dict__.get("pn_designed_note")
+        if note is not None:
+            try:
+                note.grid_remove() if on else note.grid()
+            except tk.TclError:
+                pass
+        if "panels" in self.__dict__:
+            self._panels_soon()
+
+    def _set_tree_state(self, w, on):
+        """A control and everything in it usable (on) or greyed."""
+        try:
+            if isinstance(w, ttk.Combobox):
+                w.configure(state="readonly" if on else "disabled")
+            elif isinstance(w, (ttk.Checkbutton, ttk.Radiobutton, ttk.Button, ttk.Spinbox, ttk.Entry)):
+                w.state(["!disabled"] if on else ["disabled"])
+        except tk.TclError:
+            pass
+        try:
+            kids = w.winfo_children()
+        except tk.TclError:
+            kids = []
+        for k in kids:
+            self._set_tree_state(k, on)
+
+    def _page_design_thumbs(self):
+        """The two small pictures of the odd and even page designs (drawn as they print, without the text)."""
+        thumbs = self.__dict__.get("pdes_thumbs") or {}
+        if not thumbs:
+            return
+        book = self.book
+        self._pdes_photos = []
+        for tab, cv in thumbs.items():
+            try:
+                cv.delete("all")
+                W, H = int(cv.cget("width")), int(cv.cget("height"))
+            except tk.TclError:
+                continue
+            des = (getattr(book, "designs", None) or {}).get("page_" + tab) if book is not None else None
+            if not isinstance(des, dict) or not (des.get("items") or des.get("bg")):
+                cv.create_rectangle(2, 2, W - 3, H - 3, outline=th.C["border.card"], dash=(3, 3))
+                cv.create_text(W / 2, H / 2, text=T("Automatic"), fill=th.C["text.muted"], font=shell.ui(9),
+                               width=W - 10)
+                continue
+            try:
+                from PIL import ImageTk
+                st = self.collect()
+                pw, ph = page_size_inches(st)
+                import bf_pdf
+                body, head, _d = bf_pdf.font_roles(st, lambda m: None)
+                folio = bf_folio.Folio(st, book)
+                n = 13 if tab == "odd" else 12
+                ctx = {"fonts": bf_design.Fonts(st, body, head), "fields": dict(
+                    bf_design.fields_of(book), chapter=T("Chapter title"), part="", page=folio.text(n)),
+                    "log": lambda m: None, "number": (folio.text(n), (n, False)), "folio": folio}
+                img = bf_design.page_image(des, pw * 72, ph * 72, ctx, H - 4)
+                k = min((W - 4) / img.width, (H - 4) / img.height)
+                img = img.resize((max(1, int(img.width * k)), max(1, int(img.height * k))))
+                ph_ = ImageTk.PhotoImage(img)
+                self._pdes_photos.append(ph_)
+                cv.create_image(2, 2, anchor="nw", image=ph_)
+                cv.create_rectangle(2, 2, 2 + img.width, 2 + img.height, outline=th.C["bg.page_edge"])
+            except Exception:
+                cv.create_text(W / 2, H / 2, text=T(dict((("odd", "Odd pages"), ("even", "Even pages")))[tab]),
+                               fill=th.C["text.muted"], font=shell.ui(9), width=W - 10)
 
     def _design_chosen(self, key):
         """Book Structure: Automatic or Designed for the title page / contents page."""
@@ -12048,6 +12274,7 @@ class App(tk.Tk):
 
     def _design_rows(self):
         book = self.book
+        self._page_design_rows()                   # (2.6.0)
         for key, v in self.__dict__.get("design_vars", {}).items():
             des = bf_design.in_use(book, key) if book is not None else None
             v.set("designed" if des is not None else "auto")

@@ -855,18 +855,19 @@ check(all(app.collect().get(k) == DEFAULT[k] for k in KEYS) and DEFAULT == want[
 
 # the sections, in order; the row of section buttons
 titles = [str(c.title_lab.cget("text")) for c in (app.lay_cards[k] for k, _t, _i in BF.App.LAY_SECTIONS)]
-check(titles == [BF.T(t) for t in ("Book size & pages", "Margins & spacing", "Fonts & typography",
+# (2.6.0, GitHub issue #11: "Page designs" first - the book's odd and even pages laid out in the page designer)
+check(titles == [BF.T(t) for t in ("Page designs", "Book size & pages", "Margins & spacing", "Fonts & typography",
                                    "Chapter styling", "Page numbers & headers", "Hyphenation & line breaks",
                                    "Title alignment & position", "Additional settings")],
-      f"eight sections in order: {titles}")
+      f"nine sections in order (2.0.0's eight after Page designs): {titles}")
 rows = [int(app.lay_cards[k].grid_info()["row"]) for k, _t, _i in BF.App.LAY_SECTIONS]
-check(rows == sorted(rows) and len(app.lay_nav) == 8, "a section button for each section, in the same order")
+check(rows == sorted(rows) and len(app.lay_nav) == 9, "a section button for each section, in the same order")
 app.experience.set("guided")
 app._experience_changed()
 pump(0.4)
 guided = [app.lay_cards[k].opened for k, _t, _i in BF.App.LAY_SECTIONS]
-check(guided == [True, True, True, False, False, False, False, False],
-      f"Guided: Book size, Margins and Fonts open; the other five closed and openable ({guided})")
+check(guided == [True, True, True, True, False, False, False, False, False],
+      f"Guided: Page designs, Book size, Margins and Fonts open; the other five closed and openable ({guided})")
 app.lay_nav["titles"].command()
 pump(0.6)
 card = app.lay_cards["titles"]
@@ -1006,7 +1007,7 @@ app._rebuild(not app.dark)
 pump(1.0)
 to_lay()
 pump(0.4)
-other = (len(app.size_tiles) == 6 and len(app.lay_nav) == 8 and
+other = (len(app.size_tiles) == 6 and len(app.lay_nav) == 9 and
          all(inside(control(k), app.pages[LAY]) for k in KEYS))
 app._rebuild(was_dark)
 pump(1.0)

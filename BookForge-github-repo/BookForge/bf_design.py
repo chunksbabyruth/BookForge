@@ -778,14 +778,41 @@ class DesignedPage(Flowable):
 
 
 # ---------------------------------------------------------------- the designer's picture of the page
+def draw_sample(c, sample):
+    """(2.6.0) The designer's page of real text: sample = {"area": (x, y, w, h) in points (the text area),
+    "paras": [plain words, ...], "font", "size", "leading", "align" ("justify" / "left"), "indent", "space"} -
+    the book's own paragraphs typeset in its body font, size, line spacing, alignment, first-line indent and space
+    between paragraphs, as many as fill the text area. (Hyphenation and drop caps: Preview book.)"""
+    from reportlab.platypus import Frame
+    x, y, w, h = sample["area"]
+    if w < 2 or h < 2:
+        return
+    st = ParagraphStyle("sample", fontName=sample["font"], fontSize=sample["size"], leading=sample["leading"],
+                        alignment=TA_JUSTIFY if sample.get("align") == "justify" else TA_LEFT,
+                        firstLineIndent=sample.get("indent", 0.0), spaceAfter=sample.get("space", 0.0))
+    story = [Paragraph(html.escape(p, quote=False), st) for p in sample.get("paras") or [] if p.strip()]
+    fr = Frame(x, y, w, h, 0, 0, 0, 0)
+    try:
+        fr.addFromList(story, c)
+    except Exception:                    # (a sample that can't be typeset never stops the designer)
+        pass
+
+
 def page_pdf(design, pw, ph, ctx, page_i=0):
-    """The design as a one-page PDF (bytes): what the designer window shows (the same drawing as the book)."""
+    """The design as a one-page PDF (bytes): what the designer window shows (the same drawing as the book).
+    (2.6.0) With ctx["sample"] (odd / even page designs): what is behind the text, a page of the book's text, then
+    what is in front of it - as the page prints."""
     from reportlab.pdfgen import canvas as rl_canvas
     buf = io.BytesIO()
     c = rl_canvas.Canvas(buf, pagesize=(pw, ph))
     c.setFillColor(colors.white)
     c.rect(0, 0, pw, ph, stroke=0, fill=1)
-    draw(c, design, pw, ph, ctx, page_i)
+    if ctx.get("sample") is not None:
+        draw(c, design, pw, ph, ctx, page_i, layer="behind")
+        draw_sample(c, ctx["sample"])
+        draw(c, design, pw, ph, ctx, page_i, layer="front")
+    else:
+        draw(c, design, pw, ph, ctx, page_i)
     c.showPage()
     c.save()
     return buf.getvalue()

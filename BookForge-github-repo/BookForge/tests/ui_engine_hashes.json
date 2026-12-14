@@ -34,38 +34,38 @@
   ]
  },
  "files": {
-  "bf_build.py": "000de42dd65c66095be4aae3413c35d02c69ee1cdedb44a72f926fbd543d0cec",
+  "bf_build.py": "4c34fe27cefe6696ef1ff450a630ed547a26ab7f94e4993a8aef83401ba5e25d",
   "bf_core.py": "8ed1ab72918b6b1987da5f7a0fdc9c932cef7fb81c3697d572f2d4db5e113819",
-  "bf_design.py": "afe09cb466e8e6197052af87db61c28a1864631ec33eb1322b8f061ed14bb362",
-  "bf_edit.py": "4ca4087f721c89b2cd46a25b2a3375be0b5273598475fb79568d04506d30a7aa",
+  "bf_design.py": "bea993c85de403e2214ce02c64f9fa6428ae7edab470f24e5574cf241c8927cb",
+  "bf_edit.py": "0d76c71c88f3a8b64b704ad71fd63f813fe01588dc2988facc80b6ba0ba0a008",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
-  "bf_export.py": "e76d26bc2fad78c36b4b20e31806215d0942929a7fbfb908a98cef98cc36c71e",
+  "bf_export.py": "8ac16d6fcbdb6e5297c2829b1b4119ab79a67f08eb0080d22cbeecbe7a6d1ced",
   "bf_folio.py": "2540de3a3dfb5cddb05fd43677e99de3c658deb8755b3a3f76eac594855c97f3",
   "bf_fonts.py": "0c08090298ec4c0161bcb2901ffd170a5b3341161dc3444fb26b8283b0975230",
   "bf_impose.py": "f30893c4a429393de965f7f4756b84f67527b3d46e38c547284f4d75e12ce1b7",
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
   "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_pdf.py": "cc919d22dbc1e48852998fd33b68c5794ef376b7713f511712b416696b3fc41b",
+  "bf_pdf.py": "0ce491168b6f92f81e72f7b1c57f74c6c81e7a72c514dfb8ee96bf27d8794512",
   "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
   "bf_pictures.py": "6a0aed72383f4f1424bcd04f1e9a377aec182a3267e05d139e9c346d14cd9f10",
   "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
   "bf_update.py": "6d94c8766e29946715e159fa935c3e1c895cc8226a9403f589ba520763dc3d64"
  },
  "logic": {
-  "bf_build.py": "bd7106879bfe0a4aff32934f8b89efe669b5af0aa46c97820b665a142abd9429",
+  "bf_build.py": "9c894ab935d34bc9ffbde8ea00e0330028190c5ff6fc6a5df7296d9048d0abd2",
   "bf_core.py": "8b01e1b973176424f52732f3c0c1f274455340ae5b5ce58deba50429b7dc8365",
-  "bf_design.py": "05d0588c741f54500901f729902005f6ebc61d9d7c74a1f5943259325d61c0b6",
-  "bf_edit.py": "e86523ba258627ef58f1d71bfa7b59ccbadd831ccaa726c08c3b2e4c68d6ddf3",
+  "bf_design.py": "42e9b78b82b4a14b3155b937bb637b0dedc66e8ba6b4ca47506e3aa79698dba4",
+  "bf_edit.py": "717ea1d007cd396d47c0566bdcadb32945d541ce0d7489a244ec80d28ecf25b1",
   "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
-  "bf_export.py": "7120a032a6e05f25feb493cda5a7a7161d11e64f550eb6e17ae89b5b1af0b0e6",
+  "bf_export.py": "fe278d498754bbec5ad8cd73eb2ae05436716ca29fe7ea941a744d64a3ffdf5d",
   "bf_folio.py": "1908df6fe3ff4e96be193164072c909db440dd19277d679f869d7ede2310a9ec",
   "bf_fonts.py": "396130a0b14c4834796507dbe472eec2521bcf3aa4dcf8d9d513700b0fafdbf3",
   "bf_impose.py": "8c0ee607e777ef09ba4d9f7c75c208387b4ccc4469e026f2d89366af12e6a300",
   "bf_keepfmt.py": "7fbb6bb46243d708818bad41c0923bc693cf334227993bb419c7aefd2fe94e29",
   "bf_matter.py": "a8095fc375084def22a8e6c44353d31fcd2f08033bc7e11a8b76c9c428c51d62",
   "bf_ocr.py": "db095a263fa5e863e304fa0071262c5e9ccb596b8a75bda37db2a50d212d182a",
-  "bf_pdf.py": "7f5442810ba50cadc7424225bbdc507e5901bc5c9650fd0d26476c51f1151bc6",
+  "bf_pdf.py": "ad6804666f7f6dc7f3891ee5e746732142369e464954748764bfa152056186c4",
   "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
   "bf_pictures.py": "b3de2b1f306fd0c8e32ac5ad82c40fa90396ba12003c2c984373a89b6751ee50",
   "bf_script.py": "8065e05dbd0ee383aca48f25d041ffabbb4e415c527fc873e0635776ffdcfdc6",
@@ -114,6 +114,13 @@
   ],
   "2026-12-07 evening, Robert's request: Title Case after a number word no longer reads a word worth 500 or more as a Roman numeral (\"Chapter Mix\", not \"Chapter MIX\") - bf_pdf.py roman_value / _roman_word; a designed page's text box prints its words smaller to fit the box instead of running past its edge (the designer grows boxes to fit) - bf_design.py fitted_text": [
    "bf_design.py",
+   "bf_pdf.py"
+  ],
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 2): odd and even page designs - bf_design.py (the page_odd / page_even designs, the page number item, {chapter} {part} {page}, front / behind layers, Shows on, Start from my current settings, the designer's page of text), bf_pdf.py (the designs drawn instead of the automatic page number and running header when chosen; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_export.py (Word's odd and even headers and footers), bf_edit.py (project format 3 only with page designs), bf_build.py (the printing notes)": [
+   "bf_build.py",
+   "bf_design.py",
+   "bf_edit.py",
+   "bf_export.py",
    "bf_pdf.py"
   ]
  }
