@@ -54,7 +54,9 @@ def record(doc, s, page_size, lead, chapter_pages, dropped):
         "chapters": sorted(p for _i, p in chapter_pages if p),
         "dropped": list(dropped),
         "area_bottom": float(s.get("margin_bottom") or 0.75) * 72,
-        "changed": sorted(bf.get("page_chg", {})),          # (Single pages: the pages with changes of their own)
+        # (Single pages: the pages with changes of their own, flow fixes on them included)
+        "changed": sorted(set(bf.get("page_chg", {})) | set(bf.get("lines_pages", {}))),
+        "lines": dict(bf.get("lines_pages", {})),          # (flow fixes: page -> lines longer (+) / shorter (-))
     }
 
 

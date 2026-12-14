@@ -309,6 +309,8 @@ class Block:
     img_place: str = ""  # pictures: "" in the text | "page" on a page of its own | "full" whole page, edge to edge
     note: str = ""       # a footnote's text (Word and PDF sources; its mark, e.g. "1"): the print PDF puts it at the
     #                      foot of the page (Phase 9); everywhere else it follows its paragraph, as before
+    page_before: bool = False   # (2.6.0) "Start a new page before this paragraph" (Book Editor, Single pages): the
+    #                             print PDF starts a new page here unless the page is still empty
 
 
 def new_uid():

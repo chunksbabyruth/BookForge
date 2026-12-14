@@ -137,13 +137,15 @@ class Para:
     group: int = None        # poetry lines from the same poem
     block: object = None     # the original Block (pictures and section breaks keep it)
     note: str = ""           # a footnote's text (Block.note, Phase 9)
+    page_before: bool = False   # (2.6.0) a new page before it (Block.page_before)
 
 
 def blocks_to_paras(blocks):
     paras = []
     for gi, b in enumerate(blocks):
         common = dict(align=b.align, indent=b.indent, space=b.space, label=b.label, bullet=b.bullet,
-                      depth=b.depth, block=b, note=getattr(b, "note", "") if b.kind == "para" else "")
+                      depth=b.depth, block=b, note=getattr(b, "note", "") if b.kind == "para" else "",
+                      page_before=bool(getattr(b, "page_before", False)))
         if b.kind == "verse":
             for line in (b.lines or [""]):
                 paras.append(Para("verse", parse_markup(line), group=gi, **common))
@@ -174,7 +176,7 @@ def paras_to_blocks(paras):
     blocks, i = [], 0
     while i < len(paras):
         p = paras[i]
-        fmt = dict(align=p.align, indent=p.indent, space=p.space)
+        fmt = dict(align=p.align, indent=p.indent, space=p.space, page_before=bool(getattr(p, "page_before", False)))
         if p.style == "verse":
             lines = []
             while i < len(paras) and paras[i].style == "verse" and paras[i].group == p.group:

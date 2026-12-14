@@ -156,6 +156,7 @@ PATHS = {
     "scene": '<path d="M3 5h18M3 19h18"/><path d="M7 12h.5M12 12h.5M17 12h.5"/>',
     "linebreak": '<path d="M20 4v7a4 4 0 0 1-4 4H5"/><path d="m9 11-4 4 4 4"/>',
     "trash": '<path d="M3 6h18M9 6V3h6v3M5.5 6l1 15h11l1-15"/><path d="M10 10.5v6M14 10.5v6"/>',
+    "newpage": '<path d="M7 3h10v6H7z"/><path d="M3 12h3M10.5 12h3M18 12h3"/><path d="M7 15h10v6H7z"/>',
 }
 
 _NUM = r"[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?"

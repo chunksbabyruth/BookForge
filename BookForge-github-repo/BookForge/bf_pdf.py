@@ -1062,6 +1062,19 @@ class PagePicture(Flowable):
         canvas.restoreState()
 
 
+class NewPageBefore(ActionFlowable):
+    """(2.6.0) "Start a new page before this paragraph" (Block.page_before): a new page, unless nothing has been
+    printed on this page yet (as PageForPicture)."""
+
+    def __init__(self):
+        ActionFlowable.__init__(self, ("pageBreak",))
+
+    def apply(self, doc):
+        if doc.bf["content"].get(doc.page):
+            doc.bf.setdefault("page_before", []).append(doc.page + 1)
+            doc.handle_pageBreak()
+
+
 class PageForPicture(ActionFlowable):
     """Before a picture on a page of its own: a new page - unless nothing has been printed on this page yet
     (a chapter that starts with the picture), then the picture takes this page, from its top. ReportLab's
@@ -1571,6 +1584,13 @@ class BookDoc(BaseDocTemplate):
         for t_, frames in getattr(self, "_bf_frames_back", None) or ():
             t_.frames = frames                      # (2.6.0) after a chapter title page: the template's own frames
         self._bf_frames_back = []
+        for f, geom in getattr(self, "_bf_lines_back", None) or ():
+            f._y1, f._height = geom                 # (2.6.0) a flow fix's longer / shorter page: as it was
+            f.__dict__.pop("_bf_fn_geom", None)
+            if hasattr(f, "zarea_bottom") and hasattr(f, "_bf_lines_zab"):
+                f.zarea_bottom = f.__dict__.pop("_bf_lines_zab")
+            f._geom()
+        self._bf_lines_back = []
         if self._anchors_on:                        # (2.6.0) Single pages: the page's anchor and changes
             self._page_anchor(self.page + 1)
         if len(self.pageTemplates) == 2:
@@ -1582,7 +1602,37 @@ class BookDoc(BaseDocTemplate):
                 if hasattr(f, "_bf_fn_geom"):
                     f._y1, f._height = f.__dict__.pop("_bf_fn_geom")
                     f._geom()
+        if self._anchors_on:                         # (2.6.0) flow fixes: this page a line or two longer / shorter
+            self._page_lines(self.page + 1, self.pageTemplate.frames)
         BaseDocTemplate.handle_pageBegin(self)
+
+    def _page_lines(self, p, frames):
+        """(2.6.0) A flow fix: page p's text area ends lines x one body line lower (more lines) or higher (fewer),
+        at most two either way: its last frame's bottom moves (and back when the next page begins)."""
+        chg = self.bf.get("page_chg", {}).get(p, ())
+        n = sum(int(c.get("lines") or 0) + int(c.get("spread_lines") or 0) for c in chg)
+        n += self.bf.get("spread_next", {}).get(p, 0)              # (the left page's spread fix: this page too)
+        for c in chg:
+            if c.get("spread_lines"):
+                self.bf.setdefault("spread_next", {})[p + 1] = int(c["spread_lines"])
+        n = max(-2, min(2, n))
+        if not n or not frames or not self._lines_lead:
+            return
+        f = frames[-1]
+        if any(f is g for g, _geom in self._bf_lines_back):
+            return
+        d = n * self._lines_lead
+        if f._height - (-d if d < 0 else 0) < 2 * self._lines_lead or f._y1 - d < 0:
+            return                                   # (no room: the page stays as it is)
+        self._bf_lines_back.append((f, (f._y1, f._height)))
+        if hasattr(f, "zarea_bottom"):
+            f._bf_lines_zab = f.zarea_bottom
+            f.zarea_bottom -= d
+        f._y1, f._height = f._y1 - d, f._height + d
+        f._geom()
+        self.bf.setdefault("lines_pages", {})[p] = n
+
+    _lines_lead = 0.0                  # (2.6.0) the body's line height (build_pdf sets it with page designs)
 
     def _zone_drop(self, why="item"):
         """BF-004: this page gets one full text frame and no number (something that can't be split or moved
@@ -1623,6 +1673,8 @@ class BookDoc(BaseDocTemplate):
             self._bf_frames_back = []
         self._bf_frames_back.append((tmpl, tmpl.frames))
         tmpl.frames = frames
+        if self._anchors_on and frames[0] is not newf:      # (a flow fix on the chapter's page: its frame made
+            self._page_lines(p, frames)                     #  from the text area has it already)
         frames[0]._frameBGs = list(getattr(fr, "_frameBGs", None) or [])
         frames[0]._debug = getattr(fr, "_debug", 0)
         self.frame = frames[0]
@@ -3445,6 +3497,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         prev_label, in_note = None, False
         for b in blocks:
             fmt_now[0] = b
+            if getattr(b, "page_before", False):         # (2.6.0) a new page before this paragraph
+                story.append(NewPageBefore())
             if b.kind != "anote" and in_note:
                 in_note, prev_label = False, None
                 if not an_mode.startswith("Keep"):
@@ -3851,6 +3905,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     doc.folio = folio
     if designs_on:                               # (2.6.0) Single pages: every page's anchor, the changes found
         doc._anchors_on = True
+        doc._lines_lead = st["body"].leading
         doc._windows_on = bool(page_changes)
         doc._chg_index, doc._chg_chapter, doc._chg_uid = {}, {}, {}
         doc._sec_titles = {ch.uid: plain(ch.title or ch.label or "") for ch in chapters}

@@ -309,7 +309,66 @@ if len(rep) >= 2:
     check(mark_pages(pages_text(pp), "SECONDREFRAIN") == [p2], f"a change on the second such page is used there only "
                                                                 f"(page {p2})")
 
-# ---------------------------------------------------------------- 8. 200 reflows: never on another page
+# ---------------------------------------------------------------- 8. flow fixes
+print("== flow fixes ==")
+
+
+def text_lines(pp):
+    """[(the number of text lines, the words in order)] of each page: everything but the page number."""
+    out = []
+    with pdfplumber.open(pp) as pdf:
+        for pg in pdf.pages:
+            ws = [w for w in pg.extract_words() if w["top"] > 30 and not (w["top"] > pg.height - 40 and
+                                                                         w["text"].isdigit())]
+            out.append((len({round(w["top"]) for w in ws}), [w["text"] for w in ws]))
+    return out
+
+
+L0 = text_lines(PP0)
+def words_of(L):
+    return [w for _n, ws in L for w in ws if not w.isdigit()]     # (the contents' page numbers follow the book)
+
+
+ALL0 = words_of(L0)
+pf = next(p for p in wp if p % 2 == 1 and p > 6)
+for n in (1, -1, 2, -2, 3):
+    b = designed(BOOK, [change(ANC[pf], "odd", "L", lines=n, was={"page": pf})])
+    pp, _n, _l = build(s0, b)
+    L1 = text_lines(pp)
+    want = max(-2, min(2, n))
+    check(L1[pf - 1][0] == L0[pf - 1][0] + want and L1[2:pf - 1] == L0[2:pf - 1] and words_of(L1) == ALL0,
+          f"page {pf} {n:+d} line(s): {L0[pf - 1][0]} -> {L1[pf - 1][0]} lines (at most 2 either way); the pages "
+          f"before unchanged; every word once, in order")
+sp = [change(ANC[pf - 1], "even", "S1", spread_lines=1, was={"page": pf - 1})]     # (kept on the left page)
+b = designed(BOOK, sp)
+pp, _n, _l = build(s0, b)
+L1 = text_lines(pp)
+check(L1[pf - 2][0] == L0[pf - 2][0] + 1 and L1[pf - 1][0] == L0[pf - 1][0] + 1 and words_of(L1) == ALL0,
+      f"the spread {pf - 1}-{pf} one line long (kept on its left page): both pages, level")
+check(b._flow_rec.get("changed") == [pf - 1, pf], "Book flow knows the changed pages (the strip marks them)")
+# a new page before a paragraph
+bp = copy.deepcopy(BOOK)
+chap = [c for c in bp.chapters if c.level != 0][1]
+k = 5
+chap.blocks[k].page_before = True
+check(bd.project_format(bp) == 3, "a paragraph that starts a new page: project format 3 (an older BookForge says the "
+                                  "project is newer)")
+pp, _n, _l = build(s0, bp)
+Lb = text_lines(pp)
+first = bd.norm_text(bf_pdf.plain(chap.blocks[k].text))[:30]
+starts = [i + 1 for i, (_n, ws) in enumerate(Lb) if bd.norm_text(" ".join(ws)).startswith(first)]
+check(len(starts) == 1 and words_of(Lb) == ALL0, f"Start a new page before this paragraph: it "
+                                                                     f"starts page {starts}; every word once, in order")
+s_doc = settings(hyphenate=True, fmt_pdf=False, fmt_docx=True, fmt_html=True)
+_f, made, _n = run_build(bp, s_doc, lambda m: None)
+docx = next(m for m in made if m.endswith(".docx"))
+import zipfile                                                        # noqa: E402
+xml = zipfile.ZipFile(docx).read("word/document.xml").decode("utf-8")
+htm = next((m for m in made if m.endswith((".html", ".htm"))), None)
+check(xml.count("pageBreakBefore") >= 1 and (htm is None or "break-before:page" in open(htm, encoding="utf-8").read()),
+      "the Word file breaks the page before it too (and the web page's CSS)")
+
+# ---------------------------------------------------------------- 9. 200 reflows: never on another page
 print("== 200 reflows ==")
 rnd = random.Random(2600)
 t0 = time.time()
@@ -349,7 +408,7 @@ check(n == REFLOWS and not wrong and used >= REFLOWS and (side_n and lost_n or R
       f"{side_n} on the other side and {lost_n} lost were left out; never on another page "
       f"({time.time() - t0:.0f} s) {wrong[:3]}")
 
-# ---------------------------------------------------------------- 9. books without page designs
+# ---------------------------------------------------------------- 10. books without page designs
 print("== without page designs ==")
 b9 = copy.deepcopy(BOOK)
 b9.designs = {"changes": copy.deepcopy(chs)}

@@ -1347,6 +1347,41 @@ answers them.
       - Automatic = 2.4.0: 183 comparison books identical (the record only adds data after the build).
       - Tests: tests/test_book_flow_260.py, tests/test_ui_book_flow_260.py; test_colors_210 knows bf_ui_flow.py is a
         window. 67 new texts of Phases 4-5 in the 10 languages (machine-drafted).
-- [ ] Phase 6 - Single pages.
-- [ ] Phase 7 - flow fixes (only if Robert says yes, Decision 13).
+- [x] Phase 6 - Single pages.
+      - bf_pdf: with page designs, every page's anchor is worked out as the page begins, from the story waiting to
+        be typeset (story_start; BookDoc keeps the story each pass): the 8 words after its first word (the nth page
+        of the book starting with them), a chapter's or section's own first page by its id, a page without words as
+        the nth page after one with words; a DocIf (the blank page before a right-hand start) is decided for the
+        page. A change (book.designs["changes"]) is found by its anchor in the same pass, never by page number, used
+        only on the side it was made on, never on two pages; a chapter-wide change on its chapter's odd or even
+        pages; chapter ids that changed (the source read again) are matched by the chapter's title. The page's own
+        changes go into its zones and its furniture; the page's design is drawn in a form of its own (bfdf<page>).
+        After the build: each page's anchor, what became of each change (on its page / moved / other side / lost,
+        with the page that holds its words), what each page's design printed; the notes say which changes aren't
+        used. bf_design: with_changes, change_of, carry_change (Apply mirrored / as it is, by id, twin or the only
+        item of its kind), the anchors' words; bare_page / page_over_pdf (the page as printed without its design,
+        the design over it); auto_sides's even items are their odd items' twins.
+      - The page designer's Single pages tab: the last preview's real pages with the design (and the page's
+        changes) over them as items; ‹ › and a page box, Two facing pages, Show only (changed, needs checking, flow
+        checks, no number, design item on the text), Update the pages, the strip of pages; This change applies to
+        (this page / every page of its kind / this chapter's pages on this side); Hide the number, Nothing on this
+        page, Reset this page, Copy this page's changes (to the facing page, mirrored, or any page); the changed
+        pages list with each change's state and Go / Apply mirrored / Apply as it is / Attach to page / Remove;
+        Undo. The Preview window's Edit this page...; Page designs' line (changes, how many need a look) and Go
+        through the pages...; Book flow's Fix it in Single pages...
+      - Automatic = 2.4.0: 183 comparison books, 3,184 pages identical.
+      - Tests: tests/test_single_pages_260.py (anchors = the pages' real first words in 4 layouts; changes on
+        their pages only; moved / other side / lost; chapter pages by their chapter; nth; chapter-wide; nothing;
+        the form; 200 reflows, never on another page; Automatic untouched), tests/test_ui_single_pages_260.py.
+- [x] Phase 7 - flow fixes (Decision 13, recommended (a): Robert asked for everything).
+      - One line long / short (at most 2 either way) for a page, or for a spread (kept on its left page, both pages
+        stay level): the page's text area ends lower or higher (its last frame, zone frames and designed chapter
+        pages too; back as it was when the next page begins); measured: exactly one or two lines more or fewer,
+        the pages before unchanged, every word once and in order.
+      - Start a new page before this paragraph: Block.page_before (projects: format 3), a new page unless the page
+        is still empty (NewPageBefore); Word's page break before, the web page's / e-book's CSS. The Book Editor's
+        New page before button (a framed paragraph with space above it); the designer's Start a new page before a
+        paragraph... (the paragraphs that start on the page).
+      - Tests: in tests/test_single_pages_260.py and tests/test_ui_single_pages_260.py. 94 new texts of Phases 6-7
+        in the 10 languages (machine-drafted).
 - [ ] Phase 8 - finish (docs, translations, GitHub Actions on all systems, packaged apps, release notes draft).

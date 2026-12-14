@@ -297,6 +297,69 @@ check(cwst["state"] == "chapter" and cwst["pages"] and all(p % 2 == 0 for p in c
               if p not in cwst["pages"]),
       f"printed on the even pages of that chapter ({cwst['pages']}; on pages "
       f"{[p for p in range(1, app.exact['pages'] + 1) if 'CHAPTER' in ' '.join(all_words(app.exact['pdf'], p))]})")
+
+# ---------------------------------------------------------------- flow fixes (Phase 7)
+def body_lines(pdf_path, page):
+    with pdfplumber.open(pdf_path) as pdf:
+        pg = pdf.pages[page - 1]
+        ws = [w for w in pg.extract_words() if w["top"] > 30 and not (w["top"] > pg.height - 40 and
+                                                                     w["text"].isdigit())]
+        return len({round(w["top"]) for w in ws})
+
+
+ex = app.exact
+before = {p: body_lines(ex["pdf"], p) for p in (4, 5)}
+app.design_page("pages", SINGLE, page=4)
+pump(app, 1.2)
+dw = app.design_win
+shown = texts(dw.props.inner, [])
+check("One line long" in shown and "Start a new page before a paragraph..." in shown, "Single pages: the flow fixes")
+dw.sp_lines(1)
+dw.sp_go(5)
+dw.sp_lines(1, spread=True)
+c4 = next((c for c in dw.changes if c["was"]["page"] == 4), None)
+check(c4 is not None and c4.get("lines") == 1 and c4.get("spread_lines") == 1 and dw._sp_lines(5) == 1 and
+      dw._sp_lines(4) == 2, "One line long on page 4, then its spread (4-5) one line long: kept on page 4")
+pp6 = next(p for p in range(7, ex["pages"]) if (ex["anchors"].get(p) or {}).get("kind") == "words")
+paras = dw._sp_paragraphs(pp6)
+check(paras and all(ch.uid for ch, _i, _w, _on in paras), f"the paragraphs that start on page {pp6} ({len(paras)})")
+ch, i, words, on = paras[-1]
+check(app.set_page_before(ch, i, True) and ch.blocks[i].page_before, f"a new page before \u201c{words[:30]}\u2026\u201d")
+dw.done()
+pump(app, 0.4)
+old = app.exact["pdf"]
+app.preview_book()
+wait_preview(app, old)
+ex = app.exact
+after = {p: body_lines(ex["pdf"], p) for p in (4, 5)}
+check(ex["flow"].get("lines") == {4: 2, 5: 1} and ex["changes"][c4["id"]]["state"] == "on",
+      f"printed: page 4's text area two lines longer, page 5's one ({ex['flow'].get('lines')}; lines of text "
+      f"{before} -> {after}: the paragraphs' widow and orphan rules decide how many are used)")
+starts = [p for p in range(pp6, pp6 + 3) if bd.norm_text(" ".join(all_words(ex["pdf"], p)))[:300].find(
+    bd.norm_text(words)[:20]) in range(0, 40)]
+check(starts, f"the paragraph starts a page ({starts})")
+# the Book Editor: its paragraph shows it, and the button turns it off
+ed = app.__dict__.get("editor")
+if ed is None:
+    app.show_tab(2)
+    pump(app, 1.0)
+    ed = app.__dict__.get("editor")
+if ed is not None:
+    idx = next(n for n, c in enumerate(ed.chapters()) if c is ch)
+    ed.select(idx)
+    pump(app, 0.4)
+    lines = [ln for ln in range(1, int(ed.txt.index("end").split(".")[0])) if "pb|1" in ed.txt.tag_names(f"{ln}.0")]
+    check(len(lines) == 1, "the Book Editor shows the paragraph that starts a new page")
+    ed.txt.mark_set("insert", f"{lines[0]}.2")
+    ed.toggle_page_before()
+    ed.commit()
+    check(not ch.blocks[i].page_before, "... and New page before turns it off")
+    ed.txt.mark_set("insert", f"{lines[0]}.2")
+    ed.toggle_page_before()
+    ed.commit()
+    check(ch.blocks[i].page_before, "... and on again")
+else:
+    check(False, "the Book Editor")
 check(not errors, f"no errors in the windows ({errors[:1]})")
 app.destroy()
 print(f"\n{len(FAILS)} failure(s)")

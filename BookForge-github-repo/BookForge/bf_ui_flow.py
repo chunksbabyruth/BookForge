@@ -179,6 +179,8 @@ class BookFlowWindow:
         self.since.configure(text=(T("Since the last preview: {0}.").format(since) if since else
                                    T("Preview again after changing a setting: this line says what it did to the "
                                      "pages.")))
+        import bf_design
+        designed = self.app.book is not None and bf_design.page_designs(self.app.book) is not None
         if not checks:
             tk.Label(inner, text=T("No flow checks: nothing on the pages needs a look."), background=C["bg.surface"],
                      foreground=C["text.muted"], font=shell.ui(11), anchor="w").pack(fill="x")
@@ -200,6 +202,11 @@ class BookFlowWindow:
                     self.app, "secondary", C["bg.surface"], small=True),
                     command=lambda p=c["pages"][0]: self.app.go_to_preview_page(p)).grid(
                     row=0, column=2, rowspan=2, sticky="e", padx=(int(8 * s), 0))
+                if designed and not c["info"]:   # (2.6.0) fixed on the page: the page designer's Single pages
+                    ttk.Button(row, text=T("Fix it in Single pages..."), style=shell.button_style(
+                        self.app, "secondary", C["bg.surface"], small=True),
+                        command=lambda p=c["pages"][0]: self.app.design_page("pages", "single", page=p)).grid(
+                        row=0, column=3, rowspan=2, sticky="e", padx=(int(6 * s), 0))
         self.list._fit()
         self.draw_strip()
 

@@ -42,7 +42,10 @@ pages - SHOW_ON). Text boxes there can also hold {chapter} (what the running hea
 
     book.designs["changes"] = [{"id", "scope": "page" | "chapter", "anchor": {...}, "items": {item id: {...}},
                                 "added": [item, ...], "order": [ids] (only when restacked), "bg": None | colour,
-                                "nothing": bool, "lines": 0, "was": {"page": n, "label": "n"}}, ...]
+                                "nothing": bool, "lines": 0, "spread_lines": 0, "was": {"page": n, "label": "n"}}, ...]
+
+"lines" and "spread_lines" are flow fixes: the page's text area one or two body lines longer (+) or shorter (-); a
+spread fix is kept on the spread's left (even) page and is for its right page too, so the two stay level.
 
 A change keeps only what was changed (so a later change to the design still reaches the page). Its page is found
 again while the book is typeset, by what the page holds, never by its number (anchor_words, anchor_sig): the 8
@@ -173,13 +176,15 @@ def project_format(book):
     says the project is from a newer BookForge instead of opening it and printing automatic pages."""
     d = getattr(book, "designs", None)
     if not isinstance(d, dict):
-        return 1
+        d = {}
     for key in SIDES + ("chapter",):
         v = d.get(key)
         if isinstance(v, dict) and (v.get("use") or v.get("items")):
             return 3
     if isinstance(d.get("changes"), list) and d["changes"]:
         return 3
+    if any(getattr(b, "page_before", False) for ch in getattr(book, "chapters", None) or [] for b in ch.blocks):
+        return 3                                     # (a paragraph that starts a new page: 2.6.0's flow fixes)
     return 2 if used_any(book) else 1
 
 
@@ -354,7 +359,7 @@ def change_of(base, work):
 def change_empty(ch):
     """A change that changes nothing (kept out of the book)."""
     return not (ch.get("items") or ch.get("added") or ch.get("order") or ch.get("bg") is not None
-                or ch.get("nothing") or ch.get("lines"))
+                or ch.get("nothing") or ch.get("lines") or ch.get("spread_lines"))
 
 
 def carry_change(change, from_base, to_base, mirror):

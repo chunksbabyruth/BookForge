@@ -657,6 +657,9 @@ class BookEditor:
         group(bar2, "Insert")
         tool(bar2, "Section break", self.insert_break, "scene", text=True)
         tool(bar2, "Line break", self.insert_linebreak, "linebreak", text=True)
+        # (2.6.0) a flow fix: the print PDF starts a new page before the paragraph
+        tool(bar2, "New page before", self.toggle_page_before, "newpage", text=True,
+             tip="Start a new page before this paragraph (the print PDF; Word and e-books too)")
         proj = ttk.Frame(bar2, style=S("Card.TFrame"))       # (one item on the right, so it stays there)
         proj.pack(side="right")
         tool(proj, "Save project...", app.save_project_dialog, "save", tip="Save project... (Ctrl+S)")
@@ -759,6 +762,7 @@ class BookEditor:
             t.tag_configure(f"in|{n}", lmargin1=24 * n, lmargin2=24 * n)
         for v in self.SPACES[1:]:
             t.tag_configure(f"sp|{v}", spacing1=int(v))
+        t.tag_configure("pb|1", spacing1=14, relief="groove", borderwidth=1)    # (2.6.0) a new page before it
         for tg in ("al|left", "al|center", "al|right", "al|justify"):
             t.tag_raise(tg)
         import tkinter.font as tkfont
@@ -1342,6 +1346,8 @@ class BookEditor:
             tags.append(f"in|{max(1, min(int(p.indent), 8))}")
         if p.space:
             tags.append(f"sp|{p.space}")
+        if getattr(p, "page_before", False):
+            tags.append("pb|1")
         if p.label and p.style != "tocentry":
             tags.append(f"lb|{p.label}")
         if p.style == "item":
@@ -1435,7 +1441,8 @@ class BookEditor:
             depth = int(d) if d.isdigit() else 0
         return bf_edit.Para(style, runs, align=val.get("al", ""), indent=int(val.get("in", 0) or 0),
                             space=int(val.get("sp", 0) or 0), label=val.get("lb", ""), bullet=bullet, depth=depth,
-                            group=val.get("vg"), block=block, note=val.get("fn", ""))
+                            group=val.get("vg"), block=block, note=val.get("fn", ""),
+                            page_before=val.get("pb") == "1")
 
     def _text_part(self, a, b, paras):
         """Text that shares a line with a picture (typed next to it, or joined onto its line): its own
@@ -2040,6 +2047,18 @@ class BookEditor:
             if value:
                 self.txt.tag_add(prefix + value, a, b)
         self._after_format(f"{lines[0]}.0", f"{lines[-1]}.end+1c")
+
+    def toggle_page_before(self):
+        """(2.6.0) Start a new page before this paragraph (or not any more): the print PDF breaks the page there,
+        unless the paragraph is at the top of a page already."""
+        if self.sec is not None or self.cur_obj is None:
+            self._status("A new page before a paragraph is for the chapters' text.")
+            return
+        on = "pb|1" in self.txt.tag_names("insert linestart")
+        self.set_line("pb|", "" if on else "1")
+        self._status(T("This paragraph no longer starts a new page.") if on else
+                     T("This paragraph starts a new page in the print PDF (unless it is at the top of a page "
+                       "already)."))
 
     def set_style(self, style):
         if style == "image":
@@ -12140,6 +12159,21 @@ class App(tk.Tk):
         self.unsaved = True
         self._page_design_rows()
         self._flow_refresh()
+
+    def set_page_before(self, chapter, index, on):
+        """(2.6.0) Start a new page before paragraph `index` of `chapter` (a flow fix from the page designer's
+        Single pages tab), or not any more. The Book Editor's text is kept, and shows the change."""
+        if self.book is None or chapter is None or not (0 <= index < len(chapter.blocks)):
+            return False
+        ed = self.__dict__.get("editor")
+        if ed is not None:
+            ed.commit()                            # (its edits first: they hold the paragraph's own flag too)
+        chapter.blocks[index].page_before = bool(on)
+        self.edited = True
+        self.unsaved = True
+        if ed is not None and ed.sec is None and ed.cur_obj is chapter:
+            ed.select(ed.cur)                      # (shown again with the change)
+        return True
 
     # ------------------------------------------------------------ (2.6.0) Book flow
     def book_flow(self):

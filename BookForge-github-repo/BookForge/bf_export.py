@@ -356,6 +356,8 @@ def para_style(b):
         css.append(f"margin-left:{0.25 * int(b.indent):g}in")
     if getattr(b, "space", 0):
         css.append(f"margin-top:{int(b.space)}pt")
+    if getattr(b, "page_before", False):           # (2.6.0) a new page before it (e-book readers that page)
+        css.append("break-before:page;page-break-before:always")
     return f' style="{";".join(css)}"' if css else ""
 
 
@@ -904,6 +906,8 @@ def build_docx(book, s, out_path):
             p.paragraph_format.left_indent = Inches(0.25 * int(b.indent))
         if getattr(b, "space", 0):
             p.paragraph_format.space_before = Pt(int(b.space))
+        if getattr(b, "page_before", False):       # (2.6.0) "Start a new page before this paragraph"
+            p.paragraph_format.page_break_before = True
 
     def add_markup(p, markup, base_italic=False):
         fl = {"i": 0, "b": 0, "super": 0, "sub": 0, "strike": 0, "u": 0}

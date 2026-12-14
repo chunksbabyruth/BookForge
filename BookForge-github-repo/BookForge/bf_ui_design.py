@@ -2507,6 +2507,122 @@ class PageDesigner:
         self._sp_draw_strip()
         self.msg.configure(text=T("This page's changes are on page {0} too.").format(q))
 
+    # -- flow fixes
+    def _sp_lines(self, p):
+        """How many lines longer (+) or shorter (-) page p's text is made, its spread's fix included."""
+        _cw, own = self._sp_changes(p)
+        n = int((own or {}).get("lines") or 0) + int((own or {}).get("spread_lines") or 0)
+        if p % 2 == 1 and p > 1:
+            _cw, left = self._sp_changes(p - 1)
+            n += int((left or {}).get("spread_lines") or 0)
+        return max(-2, min(2, n))
+
+    def sp_lines(self, d, spread=False):
+        """This page (or this spread: both pages, so they stay level) one line longer (d = 1) or shorter (d = -1), at
+        most two either way."""
+        p = self.sp_page
+        if self.sp_base is None or not p:
+            return
+        key, x = "lines", p
+        if spread:                              # (kept on the spread's left page, for both: they stay level)
+            key, x = "spread_lines", p if p % 2 == 0 else p - 1
+            if x < 2 or x + 1 > self._sp_pages():
+                return
+        if self._sp_anchor(x) is None or self._sp_base_of(x)[0] is None:
+            self.msg.configure(text=T("Page {0} has nothing of the page designs, so the changes can't go there.")
+                               .format(x))
+            return
+        self._sp_commit()
+        self.snapshot()
+        _cw, own = self._sp_changes(x)
+        own = own or self._sp_new_change(x)
+        own[key] = max(-2, min(2, int(own.get(key) or 0) + d))
+        own["was"] = {"page": x, "label": self._sp_label(x)}
+        if bd.change_empty(own):
+            self._sp_drop(own)
+        self.show_props()
+        self._sp_draw_strip()
+        self.update_msg()
+
+    def _sp_paragraphs(self, p):
+        """[(chapter, block index, first words, starts a new page already?)] of the paragraphs that start on page p
+        of the last preview (their first words are on the page)."""
+        ex, a = self._sp_ex(), self._sp_anchor(p)
+        if ex is None or a is None:
+            return []
+        chapter = next((ch for ch in (self.app.book.active() if hasattr(self.app.book, "active") else [])
+                        if ch.uid == a.get("uid")), None)
+        if chapter is None:
+            return []
+        try:
+            import pypdfium2 as pdfium
+            from bf_pdfin import PDFIUM_LOCK
+            with PDFIUM_LOCK:
+                doc = pdfium.PdfDocument(ex["pdf"])
+                try:
+                    page = doc[p - 1]
+                    tp = page.get_textpage()
+                    text = tp.get_text_range()
+                    tp.close()
+                    page.close()
+                finally:
+                    doc.close()
+        except Exception:
+            return []
+        here = bd.norm_text(text)
+        out = []
+        for i, b in enumerate(chapter.blocks):
+            if b.kind not in ("para", "quote", "item", "verse", "head", "anote"):
+                continue
+            words = bf_core.plain(b.text if b.kind != "verse" else " ".join(b.lines or []))
+            key = bd.norm_text(words)[:30]
+            if len(key) >= 8 and key in here:
+                out.append((chapter, i, " ".join(words.split()[:9]), bool(getattr(b, "page_before", False))))
+        return out
+
+    def sp_page_before(self):
+        """Start a new page before one of the paragraphs that start on this page (or not any more): a small list
+        of them, by their first words."""
+        p = self.sp_page
+        paras = self._sp_paragraphs(p) if p else []
+        if not paras:
+            self.msg.configure(text=T("No paragraph starts on this page (in the last preview)."))
+            return
+        C, s = th.C, self.s
+        w = tk.Toplevel(self.win)
+        w.title(T("Start a new page before a paragraph"))
+        w.transient(self.win)
+        w.configure(background=C["bg.surface"])
+        tk.Label(w, text=T("The paragraphs that start on page {0}. Choose one: the print PDF starts a new page before "
+                           "it (the Book Editor shows it too). Choose it again to undo.").format(self._sp_label(p)),
+                 background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11), justify="left",
+                 wraplength=int(460 * s), anchor="w").pack(fill="x", padx=int(14 * s), pady=(int(12 * s), int(6 * s)))
+        lb = tk.Listbox(w, height=min(10, len(paras)), width=60, font=shell.ui(11), activestyle="none",
+                        background=C["bg.app"], foreground=C["text.primary"], selectbackground=C["accent.primary"],
+                        highlightthickness=0, borderwidth=0)
+        for _ch, _i, words, on in paras:
+            lb.insert("end", ("✓ " if on else "¶ ") + words + "…")
+        lb.pack(fill="both", expand=True, padx=int(14 * s))
+        lb.selection_set(0)
+
+        def choose(_e=None):
+            sel = lb.curselection()
+            if not sel:
+                return
+            ch, i, _words, on = paras[sel[0]]
+            w.destroy()
+            if self.app.set_page_before(ch, i, not on):
+                self.msg.configure(text=T("Done: update the pages to see where they break now.") if not on else
+                                   T("That paragraph no longer starts a new page: update the pages to see it."))
+        lb.bind("<Double-Button-1>", choose)
+        foot = tk.Frame(w, background=C["bg.surface"])
+        foot.pack(fill="x", padx=int(14 * s), pady=int(12 * s))
+        ttk.Button(foot, text="Start a new page here", style=shell.button_style(self.app, "primary", C["bg.surface"]),
+                   command=choose).pack(side="right")
+        ttk.Button(foot, text="Cancel", style=shell.button_style(self.app, "secondary", C["bg.surface"]),
+                   command=w.destroy).pack(side="right", padx=(0, int(8 * s)))
+        self._pb_win = w
+
     # -- the changed pages
     def _sp_status(self, c):
         """(state, words) of a change from the last preview: "new" when it was made or changed since."""
@@ -2525,7 +2641,7 @@ class PageDesigner:
         if st is None:
             return "new", T("Page {0}").format(was) + ": " + T("new (preview the book to check it)")
         if st["state"] == "on":
-            return "on", T("Page {0}").format(st["page"]) + ": " + T("✓ on its page")
+            return "on", T("Page {0}").format(st["page"]) + ": " + T("✓ on its page") + self._sp_fix_words(c)
         if st["state"] == "moved":
             return "moved", T("Made on page {0}").format(was) + ": " + T("→ moved to page {0}").format(st["page"])
         if st["state"] == "side":
@@ -2534,6 +2650,18 @@ class PageDesigner:
         return "lost", T("Made on page {0}").format(was) + ": " + (
             T("⚠ no page starts with its words now (they are on page {0}): not used").format(st["suggest"])
             if st.get("suggest") else T("⚠ its words aren't in the book now: not used"))
+
+    @staticmethod
+    def _sp_fix_words(c):
+        out = ""
+        n = int(c.get("lines") or 0)
+        if n:
+            out += " · " + (T("✎ {0} line(s) long").format(n) if n > 0 else T("✎ {0} line(s) short").format(-n))
+        n = int(c.get("spread_lines") or 0)
+        if n:
+            out += " · " + (T("✎ its spread {0} line(s) long").format(n) if n > 0 else
+                            T("✎ its spread {0} line(s) short").format(-n))
+        return out
 
     @staticmethod
     def _sp_was(c):
@@ -2632,6 +2760,28 @@ class PageDesigner:
             flow(r, [ttk.Button(r, text="The facing page (mirrored)", style=small, command=self.sp_copy_facing),
                      ttk.Button(r, text="A page...", style=small, command=self.sp_copy_ask)],
                  gap=int(6 * s), row_gap=int(4 * s))
+            # flow fixes: the page (or spread) a line longer or shorter, a new page before a paragraph
+            self._head_small(box, T("Flow fixes"))
+            n = self._sp_lines(p)
+            self._hint(box, T("This page's text: {0} line(s) longer than the others.").format(n) if n > 0 else
+                       T("This page's text: {0} line(s) shorter than the others.").format(-n) if n < 0 else
+                       T("This page's text is as long as the others."))
+            r = self._row(box, "This page")
+            flow(r, [ttk.Button(r, text="One line long", style=small, command=lambda: self.sp_lines(1)),
+                     ttk.Button(r, text="One line short", style=small, command=lambda: self.sp_lines(-1))],
+                 gap=int(6 * s), row_gap=int(4 * s))
+            q = p - 1 if p % 2 else p + 1
+            if 1 <= q <= self._sp_pages():
+                r = self._row(box, T("This spread (pages {0} and {1})").format(min(p, q), max(p, q)))
+                flow(r, [ttk.Button(r, text="One line long", style=small, command=lambda: self.sp_lines(1, True)),
+                         ttk.Button(r, text="One line short", style=small, command=lambda: self.sp_lines(-1, True))],
+                     gap=int(6 * s), row_gap=int(4 * s))
+            r = self._row(box, "")
+            ttk.Button(r, text="Start a new page before a paragraph...", style=small,
+                       command=self.sp_page_before).pack(side="left")
+            self._hint(box, T("A flow fix moves where the next pages break, by a line at most: the typesetter's way "
+                              "to take a short last page away or to level two facing pages. The next preview "
+                              "finds every changed page again by its words."))
         self._head_small(box, T("Changed pages"))
         if not self.changes:
             self._hint(box, T("No page has changes of its own yet."))
