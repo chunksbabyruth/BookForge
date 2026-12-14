@@ -66,6 +66,7 @@ try:                                    # drag and drop of files (tkinterdnd2 + 
 except Exception:
     _dnd = None
 import bf_folio
+import bf_flow
 import bf_matter
 import bf_pictures
 import bf_update
@@ -74,6 +75,7 @@ import bf_colors
 import bf_design
 import bf_ui_colors
 import bf_ui_design
+import bf_ui_flow
 import bf_ui_shell as shell
 import bf_ui_tokens as tokens
 import bf_help
@@ -11505,6 +11507,12 @@ class App(tk.Tk):
                 rows.append(("Book page size", f"{w_:g} × {h_:g} in"))
             except Exception:
                 pass
+            ex = self.__dict__.get("exact") or {}
+            if ex.get("flow") and not getattr(self.book, "fixed_pdf", ""):     # (2.6.0) Book flow, last preview
+                checks = [c for c in bf_flow.report(ex["flow"], ex.get("snap") or st, bf_ui_flow.flow_prefs(self))
+                          if not c["info"]]
+                rows.append(("Book flow", T("{0} flow check(s)").format(len(checks)) if checks else
+                             T("no flow checks")))
             path = getattr(self, "project_path", None)
             if path and not self.unsaved:
                 rows.append(("Project", T("Saved as {0}").format(os.path.basename(path))))
@@ -11683,9 +11691,13 @@ class App(tk.Tk):
                 except OSError:
                     pass
             snap = getattr(self, "_preview_snapshot", None) or self.collect()
+            was = self.__dict__.get("exact") or {}
+            if was.get("flow"):                    # (2.6.0) Book flow: the preview before, for "since"
+                self.flow_prev = {"rec": was["flow"], "snap": was.get("snap")}
             self.exact = {"pdf": pdf, "pages": res.get("pages", 0), "key": self._preview_key(snap),
                           "rev": getattr(self, "_preview_rev", None), "img": {}, "idx": {},
-                          "chapter_pages": list(res.get("chapter_pages", [])), "snap": dict(snap)}
+                          "chapter_pages": list(res.get("chapter_pages", [])), "snap": dict(snap),
+                          "flow": res.get("flow")}
             self._last_pages = res.get("pages", 0)
         except Exception:
             self.exact = None
@@ -12107,6 +12119,53 @@ class App(tk.Tk):
         self.unsaved = True
         self._page_design_rows()
 
+    # ------------------------------------------------------------ (2.6.0) Book flow
+    def book_flow(self):
+        """The Book flow window (one at a time)."""
+        fw = self.__dict__.get("flow_win")
+        if fw is not None and fw.alive():
+            fw.win.deiconify()
+            fw.win.lift()
+            fw.refresh()
+            return fw
+        self.flow_win = bf_ui_flow.BookFlowWindow(self)
+        return self.flow_win
+
+    def go_to_preview_page(self, page):
+        """The Preview window at a page of the book (made first when there isn't one open)."""
+        pw = getattr(self, "preview_win", None)
+        if pw is not None and pw.alive():
+            pw.mode = "pages"
+            pw._mode_buttons()
+            pw.go(int(page) - 1)
+            try:
+                pw.win.deiconify()
+                pw.win.lift()
+            except (tk.TclError, AttributeError):
+                pass
+            return
+        self._preview_goto = int(page)
+        self.preview_book()
+
+    def _flow_refresh(self):
+        """A preview was made: the Book flow line in Page designs and the Book flow window show what it found."""
+        lab = self.__dict__.get("flow_line")
+        ex = self.__dict__.get("exact") or {}
+        if lab is not None:
+            text = T("Book flow: preview the book to see its pages, signatures and flow checks.")
+            if ex.get("flow"):
+                s = ex.get("snap") or self.collect()
+                checks = [c for c in bf_flow.report(ex["flow"], s, bf_ui_flow.flow_prefs(self)) if not c["info"]]
+                text = " · ".join(T(x) for x in bf_flow.numbers_parts(bf_flow.numbers(ex["flow"], s)))
+                text += " · " + (T("{0} flow check(s)").format(len(checks)) if checks else T("no flow checks"))
+            try:
+                lab.configure(text=text)
+            except tk.TclError:
+                pass
+        fw = self.__dict__.get("flow_win")
+        if fw is not None and fw.alive():
+            fw.refresh()
+
     def _page_designs_card(self, g):
         """Page Design → Page designs: Automatic / Designed for the odd and even pages, the designer's button, a
         line about the choice, and small pictures of the two designs (click one to open it)."""
@@ -12135,6 +12194,16 @@ class App(tk.Tk):
         self.pdes_var, self.pdes_note = self.pdes_vars["pages"], self.pdes_notes["pages"]
         thumbs = ttk.Frame(g, style=self.S("Card.TFrame"))
         thumbs.grid(row=4, column=0, columnspan=2, sticky="w", padx=6, pady=(10, 0))
+        # (2.6.0) Book flow: the book in numbers and its checks, from the last preview
+        fl = ttk.Frame(g, style=self.S("Card.TFrame"))
+        fl.grid(row=5, column=0, columnspan=2, sticky="we", padx=6, pady=(12, 0))
+        fl.columnconfigure(0, weight=1)
+        self.flow_line = ttk.Label(fl, style=self.S("CardHint.TLabel"), justify="left", wraplength=int(300 * s))
+        self.flow_line.grid(row=0, column=0, sticky="we")
+        self.wrap_to_width(self.flow_line)
+        ttk.Button(fl, text="Book flow...", style=self.S("TButton"), command=self.book_flow).grid(
+            row=0, column=1, sticky="e", padx=(10, 0))
+        self.after_idle(self._flow_refresh)
         self.pdes_thumbs = {}
         for i, (tab, name) in enumerate((("chapter", N_("Chapter title page")), ("odd", N_("Odd pages")),
                                          ("even", N_("Even pages")))):
@@ -14517,6 +14586,7 @@ class App(tk.Tk):
                     self.toc_labels = res.get("toc_labels", {})
                     self._refresh_contents_win()
                     self._capture_exact(res)                 # (the side panels show these pages)
+                    self._flow_refresh()                     # (2.6.0) Book flow: what this preview found
                     self._stop(f"Preview ready: {res['pages']} pages. Nothing has been saved yet.", kind="ok")
                     self._panels_soon()
                     panel_only, self._panel_only = getattr(self, "_panel_only", False), False
@@ -14536,6 +14606,7 @@ class App(tk.Tk):
                     self._preview_view = None
                     target, self._preview_target = self._preview_target, None
                     page = dict(res.get("chapter_pages", [])).get(target) if target else None
+                    page = self.__dict__.pop("_preview_goto", None) or page      # (2.6.0: Book flow's Go to page)
                     if page:
                         self.preview_win.mode = "pages"
                         self.preview_win._mode_buttons()

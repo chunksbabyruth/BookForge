@@ -1332,7 +1332,21 @@ answers them.
         2.4.0; tests/test_number_wrap_200.py passes unchanged).
       - Tests: tests/test_designed_number_wrap_260.py (odd / even places, clearance, words, Roman, digit pictures,
         Shows on, chapter pages, all three together, goes through, the designer's sample).
-- [ ] Phase 5 - Book flow checks.
+- [x] Phase 5 - Book flow checks.
+      - bf_flow (new): after each build, a record of the book's flow (bf_pdf keeps where each page's text ends, its
+        pictures, tables and drop caps, hyphen ladders, chapter pages, blanks and dropped numbers; nothing drawn
+        changes). The numbers: pages, sheets of paper, signatures, blank padding for the last sheet ("N fewer or M
+        more pages and none would be needed"), the spine. The checks: Sheet fill, Short last page, Uneven spread,
+        Nearly empty page, Empty page, Blank pages from chapter starts, Number on a picture or table, Design item on
+        the text, Number left out, Title made smaller, Header cut, Field empty, Hyphen ladder - each with its pages
+        and what to do; thresholds and on / off are the window's preferences (ui.json "flow"), never the book's.
+      - Window: Book flow... (Page Design > Page designs, and a Book flow row in Home's Your book): the numbers, what
+        changed since the last preview, a strip of the book's spreads (signature bounds, chapter starts, blanks,
+        padding, checks; a click opens that page in the Preview window), the checks with Go to page. The Print step's
+        notes and the preview carry a "Book flow:" line. Nothing in it changes the book.
+      - Automatic = 2.4.0: 183 comparison books identical (the record only adds data after the build).
+      - Tests: tests/test_book_flow_260.py, tests/test_ui_book_flow_260.py; test_colors_210 knows bf_ui_flow.py is a
+        window. 67 new texts of Phases 4-5 in the 10 languages (machine-drafted).
 - [ ] Phase 6 - Single pages.
 - [ ] Phase 7 - flow fixes (only if Robert says yes, Decision 13).
 - [ ] Phase 8 - finish (docs, translations, GitHub Actions on all systems, packaged apps, release notes draft).

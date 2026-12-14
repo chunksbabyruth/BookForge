@@ -352,7 +352,8 @@ def _preview_in(tmp, book, s, log, progress):
             "planned_blanks": dict(getattr(book, "_planned_blanks", None) or {}),
             "contents_fit": getattr(book, "_contents_fit", None),
             "folio_notes": list(getattr(book, "_folio_notes", None) or []),
-            "folio_infos": list(getattr(book, "_folio_infos", None) or [])}
+            "folio_infos": list(getattr(book, "_folio_infos", None) or []),
+            "flow": getattr(book, "_flow_rec", None)}             # (2.6.0) Book flow: what this preview found
 
 
 def run_build(book, s, log=print, progress=None):
@@ -657,6 +658,11 @@ def _stage_in(book, s, log, progress, folder, work):
         for note in getattr(book, "_folio_notes", None) or []:     # page numbers (bf_folio)
             notes.append("WARNING: " + note)
         notes += getattr(book, "_folio_infos", None) or []        # (what was done as asked: plain notes)
+        if getattr(book, "_flow_rec", None) and not fixed:         # (2.6.0) Book flow: the numbers and the checks
+            import bf_flow
+            prefs = s.get("_flow_prefs") or bf_flow.standard_prefs()
+            prefs = dict(prefs, on=dict(prefs.get("on") or {}, empty=False))   # (said above already)
+            notes += bf_flow.notes_lines(book._flow_rec, s, prefs)
         fit = getattr(book, "_contents_fit", None)        # "Fit contents on one page"
         if fit is not None and not fit["fits"]:
             notes.append("WARNING: " + contents_fit_note(fit))

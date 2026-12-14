@@ -34,7 +34,7 @@
   ]
  },
  "files": {
-  "bf_build.py": "4c34fe27cefe6696ef1ff450a630ed547a26ab7f94e4993a8aef83401ba5e25d",
+  "bf_build.py": "30621c4ecc965d8994311f59fa1f2e753c21f9182856b5fa4aa850fbf97c6f4e",
   "bf_core.py": "8ed1ab72918b6b1987da5f7a0fdc9c932cef7fb81c3697d572f2d4db5e113819",
   "bf_design.py": "517e171f271607917f4558ab30e8ba7d25eff06dbca180d05585c532926ee926",
   "bf_edit.py": "0d76c71c88f3a8b64b704ad71fd63f813fe01588dc2988facc80b6ba0ba0a008",
@@ -46,14 +46,14 @@
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
   "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_pdf.py": "184c2111caf134ca696ebe53a3abda1e8776e7a53431944fa21e83667e7d0bbe",
+  "bf_pdf.py": "0e0a09efc369c648c5e26f78cbea57b9ee0e42c98ca5a47e5a3bd589701442bc",
   "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
   "bf_pictures.py": "6a0aed72383f4f1424bcd04f1e9a377aec182a3267e05d139e9c346d14cd9f10",
   "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
   "bf_update.py": "6d94c8766e29946715e159fa935c3e1c895cc8226a9403f589ba520763dc3d64"
  },
  "logic": {
-  "bf_build.py": "9c894ab935d34bc9ffbde8ea00e0330028190c5ff6fc6a5df7296d9048d0abd2",
+  "bf_build.py": "8bc15a92db8cedff5c1975f034843c35bee77820f0b588d13ca9211414bda13e",
   "bf_core.py": "8b01e1b973176424f52732f3c0c1f274455340ae5b5ce58deba50429b7dc8365",
   "bf_design.py": "6d56e2888c69498781fe36e7b344d0cf5d1057b89dce810ce530b22e0e409170",
   "bf_edit.py": "717ea1d007cd396d47c0566bdcadb32945d541ce0d7489a244ec80d28ecf25b1",
@@ -65,7 +65,7 @@
   "bf_keepfmt.py": "7fbb6bb46243d708818bad41c0923bc693cf334227993bb419c7aefd2fe94e29",
   "bf_matter.py": "a8095fc375084def22a8e6c44353d31fcd2f08033bc7e11a8b76c9c428c51d62",
   "bf_ocr.py": "db095a263fa5e863e304fa0071262c5e9ccb596b8a75bda37db2a50d212d182a",
-  "bf_pdf.py": "70c18817e645a228d6aedf55da26a3db3d9319d182e6bba624c3f0359f4b5478",
+  "bf_pdf.py": "20c7895823dc3070780b83173c99a605868a606fcc85ed1330936a465b01dad0",
   "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
   "bf_pictures.py": "b3de2b1f306fd0c8e32ac5ad82c40fa90396ba12003c2c984373a89b6751ee50",
   "bf_script.py": "8065e05dbd0ee383aca48f25d041ffabbb4e415c527fc873e0635776ffdcfdc6",
@@ -129,6 +129,10 @@
   ],
   "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 4): the text flows around a designed page number - bf_design.py (number_item, number_rect: the number as drawn; the designer's text around it, sample_frames), bf_pdf.py (BF-004's zones around the odd / even design's number and, in the same pass, the chapter design's; the item's own clearance and narrowest text; Fit contents on one page counts it; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0)": [
    "bf_design.py",
+   "bf_pdf.py"
+  ],
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 5): Book flow - bf_flow.py (new: the checks), bf_pdf.py (a record of where each page's text ends, its pictures, hyphen ladders and chapter pages; nothing drawn changes; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_build.py (the Book flow lines in the printing notes and the preview)": [
+   "bf_build.py",
    "bf_pdf.py"
   ]
  }

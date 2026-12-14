@@ -1582,6 +1582,12 @@ class BookDoc(BaseDocTemplate):
                     break
 
     def handle_pageEnd(self):
+        if hasattr(self, "bf"):                     # (2.6.0) Book flow: where the page's text starts and ends
+            fr, frames = getattr(self, "frame", None), getattr(self.pageTemplate, "frames", None)
+            if fr is not None and frames:
+                f0 = frames[0]
+                self.bf.setdefault("flow_pg", {})[self.page] = (f0._y1 + f0._height, fr._y, f0._x1, f0._width,
+                                                                getattr(f0, "_atTop", 0) and fr is f0)
         page = (self.bf.get("fn") or {}).get(self.page) if hasattr(self, "bf") else None
         if page and page["notes"] and page["frame"] is not None:
             x, bottom, w = page["frame"]
@@ -1665,6 +1671,39 @@ class BookDoc(BaseDocTemplate):
         if isinstance(f, (Paragraph, Image, TableOfContents, Table, Rule, WriteLines, ImageAndFlowables,
                           PagePicture, bf_design.DesignedPage)):
             self.bf["content"][self.page] = True
+        self._flow_note(f)
+
+    def _flow_note(self, f):
+        """(2.6.0) Book flow: the band of a picture, table or drop cap placed on this page (for "Number on a
+        picture or table"), and the longest run of lines ending with a hyphen in a paragraph (a hyphen ladder)."""
+        fr = getattr(self, "frame", None)
+        if fr is None:
+            return
+        if isinstance(f, (Image, Table, ImageAndFlowables, PagePicture)):
+            h = getattr(f, "drawHeight", None) or getattr(f, "_height", None) or getattr(f, "height", 0) or 0
+            if isinstance(f, PagePicture):
+                band = (fr._x1, fr._y1, fr._x1 + fr._width, fr._y1 + fr._height)
+            else:
+                y0 = fr._y + (f.getSpaceAfter() or 0)
+                band = (fr._x1, y0, fr._x1 + fr._width, y0 + h)
+            kind = "dropcap" if isinstance(f, ImageAndFlowables) else ("table" if isinstance(f, Table) else "picture")
+            self.bf.setdefault("flow_pics", {}).setdefault(self.page, []).append(band + (kind,))
+        elif isinstance(f, Paragraph):
+            bl = getattr(f, "blPara", None)
+            lines = getattr(bl, "lines", None) or []
+            run = best = 0
+            for ln in lines[:-1]:
+                words = ln[1] if isinstance(ln, tuple) else getattr(ln, "words", [])
+                last = words[-1] if words else ""
+                last = last if isinstance(last, str) else getattr(last, "text", "")
+                if last.rstrip().endswith(("-", "\u2010", "\u00ad")) and not last.rstrip().endswith("--"):
+                    run += 1
+                    best = max(best, run)
+                else:
+                    run = 0
+            if best:
+                lad = self.bf.setdefault("flow_ladders", {})
+                lad[self.page] = max(lad.get(self.page, 0), best)
 
 
 def empty_pages(doc):
@@ -3478,12 +3517,51 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             fields.update({k: cp.get(k, "") for k in bf_design.CHAPTER_FIELDS})
 
             def shrink(item, title=cp.get("chapter_title") or cp.get("chapter_label") or ""):
-                if any("{" + f + "}" in (item.get("text") or "") for f in bf_design.CHAPTER_FIELDS) and \
-                        title not in shrunk_titles:
-                    shrunk_titles.append(title)
+                if any("{" + f + "}" in (item.get("text") or "") for f in bf_design.CHAPTER_FIELDS):
+                    if title not in shrunk_titles:
+                        shrunk_titles.append(title)
+                    flow_item(doc, p, "title_shrunk", title)
             ctx["on_shrink"] = shrink
             return (cdes if p % 2 == 1 else cdes_even), ctx, None
         return pdes[0 if p % 2 == 1 else 1], ctx, page_kinds(doc, p)
+
+    def flow_item(doc, p, kind, what):
+        """(2.6.0) Book flow: something worth checking on page p (see bf_flow)."""
+        items = doc.bf.setdefault("flow_items", {}).setdefault(p, [])
+        if (kind, what) not in items:
+            items.append((kind, what))
+
+    def design_findings(doc, p, design, ctx, kinds):
+        """(2.6.0) Book flow: a design item in front of the page's text, the number over a picture, a table or a
+        drop cap, a header cut, a field with nothing to print."""
+        pg = doc.bf.get("flow_pg", {}).get(p)
+        pics = doc.bf.get("flow_pics", {}).get(p, [])
+        for it in design.get("items") or []:
+            if kinds is not None and not bf_design.shows_here(it, kinds):
+                continue
+            if it.get("kind") == "number":
+                r = bf_design.number_rect(it, ctx, W, H)
+                if r is not None:
+                    x0_, y0_, x1_, y1_ = r[0] - r[2] / 2, r[1] - r[3] / 2, r[0] + r[2] / 2, r[1] + r[3] / 2
+                    for bx0, by0, bx1, by1, what in pics:
+                        if x0_ < bx1 and x1_ > bx0 and y0_ < by1 and y1_ > by0:
+                            flow_item(doc, p, "over_pic", what)
+                continue
+            if it.get("kind") == "text":
+                txt = it.get("text") or ""
+                for f_ in ("chapter", "part", "chapter_subtitle", "chapter_label"):
+                    if "{" + f_ + "}" in txt and not (ctx["fields"].get(f_) or "").strip():
+                        flow_item(doc, p, "field_empty", f_)
+                if "{chapter}" in txt and (ctx["fields"].get("chapter") or "").endswith("...") and \
+                        len(plain(doc.bf.get("cur") or book.title)) > 70:
+                    flow_item(doc, p, "head_cut", ctx["fields"]["chapter"])
+            if pg is None or bf_design.layer_of(it) != "front" or not doc.bf["content"].get(p):
+                continue
+            bx, by, bw_, bh_ = bf_design.box(it, W, H)
+            top_, end_, tx, tw = pg[0], pg[1], pg[2], pg[3]
+            if min(bx, bx + bw_) < tx + tw and max(bx, bx + bw_) > tx and min(by, by + bh_) < top_ and \
+                    max(by, by + bh_) > end_ + 1:
+                flow_item(doc, p, "over_text", it.get("kind"))
 
     def furniture(canv, doc):
         """(2.6.0, GitHub issue #11) With page designs: each page's design instead of the automatic page number
@@ -3499,6 +3577,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         elif not (doc.bf.get("fullpage", {}).get(p) or doc.bf["userblank"].get(p)):
             design, ctx, kinds = page_design_ctx(doc, p, cp)
             bf_design.draw(canv, design, W, H, ctx, layer="front", kinds=kinds)
+            design_findings(doc, p, design, ctx, kinds)
             if pn_wrap:                                # (BF-004: no number printed here, so no zone next pass)
                 it = bf_design.number_item(design)
                 if it is None or ctx["number"] is None or (kinds is not None and not bf_design.shows_here(it, kinds)):
@@ -3567,6 +3646,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             head = plain(head)
             if len(head) > 70:
                 head = head[:67] + "..."
+                doc.bf.setdefault("flow_items", {}).setdefault(p, []).append(("head_cut", head))   # (2.6.0)
             hp = Paragraph(cov.apply(esc(head), st["head"].fontSize), st["head"])
             hp.wrapOn(canv, fw, H)
             hp.drawOn(canv, mi if odd else mo, H - mt * 0.55 - st["head"].fontSize * 0.25)
@@ -3803,6 +3883,10 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     book._toc_labels = dict(doc.bf.get("toc_labels", {}))      # chapter uid -> page number (for Edit contents)
     book._empty_pages = empty_pages(doc)
     book._number_zones = dict(doc.bf.get("zone_rects", {})) if pn_wrap else {}    # BF-004 (for the checks)
+    # (2.6.0) Book flow: what the last pass found on each page (bf_flow turns it into the checks)
+    import bf_flow
+    book._flow_rec = bf_flow.record(doc, s, (W, H), st["body"].leading, book._chapter_pages,
+                                    sorted(getattr(doc, "_zone_dropped_now", ()) or ()))
     book._folio_notes = folio.report()             # page-number pictures missing, Roman range, too big...
     for note in book._folio_notes:
         log("WARNING: " + note)

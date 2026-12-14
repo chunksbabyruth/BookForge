@@ -1,0 +1,278 @@
+"""The Book flow window (BookForge 2.6.0, GitHub issue #11): plan how the book flows and find the pages worth fixing.
+
+What the last preview found (bf_flow): the book in numbers (pages, the printing sheets, signatures, the blank pages
+that finish the last sheet, the spine) and what changed since the preview before; a strip of every page in spreads,
+with the signature boundaries, chapter starts, blank pages, full-page pictures, the imposition's padding and the
+pages with a flow check; the checks, each with its pages and a suggested fix, and Go to page (the Preview window).
+Which checks are on and their thresholds are window preferences (ui.json "flow"), never the book's settings.
+
+    App.book_flow()   opens it (one at a time)
+"""
+import tkinter as tk
+from tkinter import ttk
+
+import bf_flow
+import bf_theme as th
+import bf_ui_shell as shell
+from bf_i18n import N_, T
+
+TITLE = (N_("Book flow"),
+         N_("How the book's pages flow, from the last preview: the pages in spreads with the signatures, chapter "
+            "starts and blank pages, and the checks that point at pages worth a look. Nothing here changes the book."))
+KEY_TEXT = N_("▮ chapter starts   ░ blank page   ▒ padding the printing sheets add   ▲ a flow check   "
+              "│ a signature ends")
+
+
+def flow_prefs(app):
+    """The window's flow-check preferences (ui.json), each key with its standard."""
+    p = app._ui_prefs().get("flow") or {}
+    std = bf_flow.standard_prefs()
+    return {"on": dict(std["on"], **{k: bool(v) for k, v in (p.get("on") or {}).items() if k in std["on"]}),
+            "th": dict(std["th"], **{k: v for k, v in (p.get("th") or {}).items() if k in std["th"]})}
+
+
+class BookFlowWindow:
+    def __init__(self, app):
+        self.app = app
+        self.s = shell.scaling(app)
+        self.win = tk.Toplevel(app)
+        self.win.title(T(TITLE[0]))
+        self.win.transient(app)
+        self.win.protocol("WM_DELETE_WINDOW", self.close)
+        self.photo = None
+        self.build()
+        self.win.geometry(f"{int(980 * self.s)}x{int(700 * self.s)}")
+        self.refresh()
+
+    def alive(self):
+        try:
+            return bool(self.win.winfo_exists())
+        except tk.TclError:
+            return False
+
+    # ------------------------------------------------------------ what the last preview found
+    def data(self):
+        """(record, settings of that preview, checks, numbers) or None when there is no preview."""
+        ex = self.app.__dict__.get("exact") or {}
+        rec = ex.get("flow")
+        if not rec:
+            return None
+        s = dict(ex.get("snap") or self.app.collect())
+        return rec, s, bf_flow.report(rec, s, flow_prefs(self.app)), bf_flow.numbers(rec, s)
+
+    def build(self):
+        C, s, app = th.C, self.s, self.app
+        for w in list(self.win.winfo_children()):
+            w.destroy()
+        self.win.configure(background=C["bg.surface"])
+        app._dialog_head(self.win, TITLE[0], TITLE[1])
+        top = tk.Frame(self.win, background=C["bg.surface"])
+        top.pack(fill="x", padx=int(16 * s))
+        self.numbers = tk.Label(top, background=C["bg.surface"], foreground=C["text.primary"], font=shell.ui(12, True),
+                                anchor="w", justify="left", wraplength=int(900 * s))
+        self.numbers.pack(fill="x")
+        self.since = tk.Label(top, background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11),
+                              anchor="w", justify="left", wraplength=int(900 * s))
+        self.since.pack(fill="x", pady=(int(2 * s), int(8 * s)))
+        self.strip = tk.Canvas(self.win, height=int(96 * s), background=C["bg.app"], highlightthickness=1,
+                               highlightbackground=C["border.card"])
+        self.strip.pack(fill="x", padx=int(16 * s))
+        self.strip.bind("<Configure>", lambda e: self.draw_strip(), add="+")
+        self.strip.bind("<Button-1>", self._strip_click)
+        self.strip.bind("<Motion>", self._strip_hover)
+        tk.Label(self.win, text=T(KEY_TEXT), background=C["bg.surface"], foreground=C["text.muted"],
+                 font=shell.ui(10), anchor="w").pack(fill="x", padx=int(16 * s), pady=(int(4 * s), 0))
+        self.hover = tk.Label(self.win, background=C["bg.surface"], foreground=C["text.warm"], font=shell.ui(10.5),
+                              anchor="w")
+        self.hover.pack(fill="x", padx=int(16 * s))
+        foot = tk.Frame(self.win, background=C["bg.surface"])
+        foot.pack(side="bottom", fill="x", padx=int(16 * s), pady=int(12 * s))
+        ttk.Button(foot, text="Close", style=shell.button_style(app, "primary", C["bg.surface"]),
+                   command=self.close).pack(side="right")
+        ttk.Button(foot, text="Preview book", style=shell.button_style(app, "secondary", C["bg.surface"]),
+                   command=self.app.preview_book).pack(side="right", padx=(0, int(8 * s)))
+        ttk.Button(foot, text="Checks and their numbers...", style=shell.button_style(app, "secondary",
+                                                                                     C["bg.surface"]),
+                   command=self.edit_prefs).pack(side="left")
+        self.list = shell.ScrollColumn(self.win, bg=C["bg.surface"])
+        self.list.pack(fill="both", expand=True, padx=int(16 * s), pady=(int(10 * s), 0))
+
+    def refresh(self):
+        if not self.alive():
+            return
+        got = self.data()
+        inner = self.list.inner
+        for w in list(inner.winfo_children()):
+            w.destroy()
+        C, s = th.C, self.s
+        if got is None:
+            self.numbers.configure(text=T("Preview the book first: Book flow shows what the last preview found."))
+            self.since.configure(text="")
+            self.draw_strip()
+            self.list._fit()
+            return
+        rec, st, checks, nums = got
+        self.numbers.configure(text=" · ".join(T(x) for x in bf_flow.numbers_parts(nums)))
+        prev = self.app.__dict__.get("flow_prev") or {}
+        since = T(bf_flow.changes_text(prev.get("rec"), rec, prev.get("snap"), st, self._names()) or "")
+        self.since.configure(text=(T("Since the last preview: {0}.").format(since) if since else
+                                   T("Preview again after changing a setting: this line says what it did to the "
+                                     "pages.")))
+        if not checks:
+            tk.Label(inner, text=T("No flow checks: nothing on the pages needs a look."), background=C["bg.surface"],
+                     foreground=C["text.muted"], font=shell.ui(11), anchor="w").pack(fill="x")
+        for c in checks:
+            row = tk.Frame(inner, background=C["bg.surface"])
+            row.pack(fill="x", pady=(0, int(8 * s)))
+            row.columnconfigure(1, weight=1)
+            tk.Label(row, text="\u24d8" if c["info"] else "\u25b2", width=2, background=C["bg.surface"],
+                     foreground=C["text.muted"] if c["info"] else C["text.warm"], font=shell.ui(12, True)).grid(
+                row=0, column=0, rowspan=2, sticky="n")
+            tk.Label(row, text=T(bf_flow.CHECKS[c["key"]][0]), background=C["bg.surface"],
+                     foreground=C["text.primary"], font=shell.ui(11, True), anchor="w").grid(row=0, column=1,
+                                                                                            sticky="w")
+            tk.Label(row, text=T(c["text"]) + ((" " + T(c["fix"])) if c["fix"] else ""), background=C["bg.surface"],
+                     foreground=C["text.muted"], font=shell.ui(10.5), anchor="w", justify="left",
+                     wraplength=int(760 * s)).grid(row=1, column=1, sticky="we")
+            if c["pages"]:
+                ttk.Button(row, text=T("Go to page {0}").format(c["pages"][0]), style=shell.button_style(
+                    self.app, "secondary", C["bg.surface"], small=True),
+                    command=lambda p=c["pages"][0]: self.app.go_to_preview_page(p)).grid(
+                    row=0, column=2, rowspan=2, sticky="e", padx=(int(8 * s), 0))
+        self.list._fit()
+        self.draw_strip()
+
+    def _names(self):
+        """The settings' names in the window's words (for "since the last preview")."""
+        out = {}
+        for key, label in (("body_size", N_("Body size")), ("line_spacing", N_("Line spacing")),
+                           ("margin_top", N_("Top margin")), ("margin_bottom", N_("Bottom margin")),
+                           ("margin_inner", N_("Inside margin")), ("margin_outer", N_("Outside margin")),
+                           ("page_size", N_("Book page size")), ("font_family", N_("Body text font")),
+                           ("chapter_start", N_("Each chapter starts on")), ("imp_layout", N_("Layout"))):
+            out[key] = T(label)
+        return out
+
+    # ------------------------------------------------------------ the strip of pages
+    def layout(self):
+        """[(page, x0, y0, x1, y1)] of the strip's page blocks (spreads: page 1 alone, then 2-3, 4-5...)."""
+        got = self.data()
+        if got is None:
+            return []
+        rec = got[0]
+        W = max(200, self.strip.winfo_width())
+        n = rec["pages"]
+        spreads = 1 + n // 2
+        bw = max(6.0, min(18.0 * self.s, (W - 16) / max(1, spreads) / 2.3))     # (bigger for shorter books)
+        bh, gap, row_h = bw * 1.45, bw * 0.3, bw * 1.45 + 22
+        per_row = max(4, int((W - 16) // (2 * bw + gap)))
+        out = []
+        for p in range(1, n + 1):
+            sp = p // 2                             # (spread 0: page 1; spread k: pages 2k and 2k + 1)
+            row, col = divmod(sp, per_row)
+            x = 8 + col * (2 * bw + gap) + (bw if p % 2 == 1 else 0)
+            y = 12 + row * row_h
+            out.append((p, x, y, x + bw - 1, y + bh))
+        self.strip.configure(height=max(int(96 * self.s), int(12 + (spreads // per_row + 1) * row_h + 4)))
+        return out
+
+    def draw_strip(self):
+        if not self.alive():
+            return
+        cv, C = self.strip, th.C
+        cv.delete("all")
+        got = self.data()
+        if got is None:
+            return
+        rec, st, checks, nums = got
+        flagged = {p for c in checks if not c["info"] for p in c["pages"]}
+        chapters = {p: i + 1 for i, p in enumerate(rec["chapters"])}
+        blanks = set(rec["planned"]) | set(rec["userblank"])
+        bounds, at = set(), 0
+        unit = nums.get("unit") or 0
+        for sheets in nums.get("plan") or []:
+            at += sheets * unit
+            bounds.add(at)
+        ink, paper = C["text.primary"], C["bg.page"] if "bg.page" in C else "#FFFFFF"
+        for p, x0, y0, x1, y1 in self.layout():
+            fill = "#D9D9D9" if p in blanks else ("#6F8FAF" if p in rec["fullpage"] else paper)
+            cv.create_rectangle(x0, y0, x1, y1, fill=fill, outline=ink if p in chapters else "#9AA3AD")
+            if p in chapters:
+                cv.create_rectangle(x0, y0, x1, y0 + 3, fill=ink, outline="")
+                cv.create_text((x0 + x1) / 2, y1 + 8, text=str(chapters[p]), fill=ink, font=shell.ui(8))
+            if p in flagged:
+                cv.create_text((x0 + x1) / 2, y0 - 6, text="▲", fill=C["text.warm"], font=shell.ui(8))
+            if p in bounds:
+                cv.create_line(x1 + 2, y0 - 4, x1 + 2, y1 + 4, fill=C["accent.primary"], width=2)
+        pads = nums.get("blanks") or 0
+        lay = self.layout()
+        if pads and lay:
+            p, x0, y0, x1, y1 = lay[-1]
+            w_ = x1 - x0
+            for i in range(pads):
+                x = x1 + 6 + i * (w_ + 2)
+                cv.create_rectangle(x, y0, x + w_, y1, fill="#EFEFEF", outline="#9AA3AD", stipple="gray50")
+
+    def _at(self, e):
+        return next((p for p, x0, y0, x1, y1 in self.layout() if x0 - 1 <= e.x <= x1 + 1 and y0 - 1 <= e.y <= y1 + 1),
+                    None)
+
+    def _strip_hover(self, e):
+        p = self._at(e)
+        got = self.data()
+        if p is None or got is None:
+            self.hover.configure(text="")
+            return
+        found = [T(bf_flow.CHECKS[c["key"]][0]) for c in got[2] if p in c["pages"]]
+        self.hover.configure(text=T("Page {0}").format(p) + (" · " + ", ".join(found) if found else ""))
+
+    def _strip_click(self, e):
+        p = self._at(e)
+        if p is not None:
+            self.app.go_to_preview_page(p)
+
+    # ------------------------------------------------------------ the checks' preferences
+    def edit_prefs(self):
+        C, s, app = th.C, self.s, self.app
+        d = tk.Toplevel(self.win)
+        d.title(T("Checks and their numbers"))
+        d.transient(self.win)
+        d.configure(background=C["bg.surface"])
+        prefs = flow_prefs(app)
+        vars_ = {}
+        for r, (k, (name, std, what)) in enumerate(bf_flow.CHECKS.items()):
+            v = tk.BooleanVar(value=prefs["on"].get(k, True))
+            ttk.Checkbutton(d, text=T(name), variable=v, style=app.S("Card.TCheckbutton")).grid(
+                row=r, column=0, sticky="w", padx=int(12 * s), pady=1)
+            tv = None
+            if std is not None:
+                tv = tk.StringVar(value=str(prefs["th"].get(k, std)))
+                ttk.Spinbox(d, textvariable=tv, from_=1, to=100, width=5, style=app.S("TSpinbox")).grid(
+                    row=r, column=1, sticky="w")
+                tk.Label(d, text=T(what), background=C["bg.surface"], foreground=C["text.muted"],
+                         font=shell.ui(10)).grid(row=r, column=2, sticky="w", padx=(int(6 * s), int(12 * s)))
+            vars_[k] = (v, tv)
+
+        def save():
+            out = {"on": {}, "th": {}}
+            for k, (v, tv) in vars_.items():
+                out["on"][k] = bool(v.get())
+                if tv is not None:
+                    try:
+                        out["th"][k] = max(1, min(100, int(float(tv.get().replace(",", ".")))))
+                    except ValueError:
+                        pass
+            app._ui_prefs()["flow"] = out
+            app._save_ui_prefs()
+            d.destroy()
+            self.refresh()
+        ttk.Button(d, text="Done", style=shell.button_style(app, "primary", C["bg.surface"]), command=save).grid(
+            row=len(bf_flow.CHECKS), column=0, columnspan=3, sticky="e", padx=int(12 * s), pady=int(12 * s))
+
+    def close(self):
+        if self.app.__dict__.get("flow_win") is self:
+            self.app.flow_win = None
+        try:
+            self.win.destroy()
+        except tk.TclError:
+            pass
