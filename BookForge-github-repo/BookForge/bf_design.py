@@ -38,6 +38,19 @@ the page's text, the standard; "behind": under it) and "on" (the kinds of page t
 text pages: the title page, pages before the first chapter, blank pages, pages with a placed picture, chapter opening
 pages - SHOW_ON). Text boxes there can also hold {chapter} (what the running header prints), {part} and {page}.
 
+2.6.0 Single pages: any one page can have changes of its own on top of its design, kept in the same place:
+
+    book.designs["changes"] = [{"id", "scope": "page" | "chapter", "anchor": {...}, "items": {item id: {...}},
+                                "added": [item, ...], "order": [ids] (only when restacked), "bg": None | colour,
+                                "nothing": bool, "lines": 0, "was": {"page": n, "label": "n"}}, ...]
+
+A change keeps only what was changed (so a later change to the design still reaches the page). Its page is found
+again while the book is typeset, by what the page holds, never by its number (anchor_words, anchor_sig): the 8
+words after the page's first word (the nth page of the book starting with them), a chapter's own first page by its
+chapter, a
+page without words as the nth page after one with words. A chapter-wide change ("scope": "chapter") is for the odd or
+the even pages of one chapter. with_changes() makes the page's design, change_of() the change between two designs.
+
 The PDF draws a design with this module (DesignedPage); the designer window draws the same page through the same code
 (page_pdf), so it shows exactly what prints. The contents' page numbers come from the typesetting pass before
 (DesignIndex, which makes the PDF typeset again until they settle, like the automatic contents).
@@ -237,19 +250,192 @@ def mirrored(design, twins=True):
     id each was made from ("twin")."""
     out = clone(design)
     for item in out.get("items") or []:
-        x = num(item.get("x"), -1.0, 2.0, 0.0)
-        w = num(item.get("w"), -2.0, 3.0, 0.0)
-        if item.get("kind") == "line":
-            item["x"], item["w"] = 1.0 - x, -w
-        else:
-            item["x"] = 1.0 - x - w
-        a = item.get("align")
-        if a in ("left", "right"):
-            item["align"] = "right" if a == "left" else "left"
+        mirror_item(item)
         if twins:
             item["twin"] = item.get("id")
         item["id"] = new_id()
     return out
+
+
+def mirror_item(item):
+    """(2.6.0) Flip one item left to right across the page, in place (see mirrored)."""
+    x = num(item.get("x"), -1.0, 2.0, 0.0)
+    w = num(item.get("w"), -2.0, 3.0, 0.0)
+    if item.get("kind") == "line":
+        item["x"], item["w"] = 1.0 - x, -w
+    else:
+        item["x"] = 1.0 - x - w
+    a = item.get("align")
+    if a in ("left", "right"):
+        item["align"] = "right" if a == "left" else "left"
+    return item
+
+
+def chapter_side(design, even):
+    """(2.6.0) The chapter title page design as a chapter starting on an odd or an even page gets it: on an even page
+    mirrored (unless "mirror_even" is off). The mirrored items keep their ids, so a single page's change to one of
+    them finds it on either side."""
+    if not even or not design.get("mirror_even", True):
+        return design
+    out = mirrored(design, twins=False)
+    for a, b in zip(design.get("items") or [], out.get("items") or []):
+        b["id"] = a.get("id")
+    return out
+
+
+# ---------------------------------------------------------------- (2.6.0) Single pages: one page's own changes
+CHANGE_FIXED = ("id", "kind", "hidden")          # never changed by a page's change
+
+
+def changes_of(book):
+    """The book's single-page and chapter-wide changes (a list; never changes the book)."""
+    d = getattr(book, "designs", None)
+    ch = d.get("changes") if isinstance(d, dict) else None
+    return [c for c in ch if isinstance(c, dict) and c.get("id")] if isinstance(ch, list) else []
+
+
+def with_changes(design, changes):
+    """The design one page prints: the design with its changes on top, in order (a chapter-wide change before the
+    page's own). A change keeps only what it changed: an item's new values, an item hidden, items added for this page,
+    the order when restacked, its own background, or nothing at all on the page."""
+    if not changes:
+        return design
+    out = clone(design)
+    for ch in changes:
+        if ch.get("nothing"):
+            out["items"], out["bg"] = [], ""
+            continue
+        ov = ch.get("items") if isinstance(ch.get("items"), dict) else {}
+        items = []
+        for it in out.get("items") or []:
+            o = ov.get(it.get("id"))
+            if o is None:
+                items.append(it)
+            elif not o.get("hidden"):
+                items.append(dict(it, **{k: clone(v) for k, v in o.items() if k not in CHANGE_FIXED}))
+        items += [clone(a) for a in ch.get("added") or [] if isinstance(a, dict)]
+        order = ch.get("order")
+        if isinstance(order, list) and order:
+            rank = {i: n for n, i in enumerate(order)}
+            items.sort(key=lambda it: rank.get(it.get("id"), len(rank)))
+        out["items"] = items
+        if ch.get("bg") is not None:
+            out["bg"] = ch.get("bg") or ""
+    return out
+
+
+def change_of(base, work):
+    """What makes the design base look like work (both of one page), as a change's parts: {"items", "added",
+    "order", "bg"} (see with_changes)."""
+    bi = {it.get("id"): it for it in base.get("items") or []}
+    items, added, kept = {}, [], []
+    for it in work.get("items") or []:
+        b = bi.get(it.get("id"))
+        if b is None:
+            added.append(clone(it))
+            continue
+        kept.append(it.get("id"))
+        d = {k: clone(v) for k, v in it.items() if k not in CHANGE_FIXED and b.get(k) != v}
+        if d:
+            items[it.get("id")] = d
+    for i in bi:
+        if i not in kept:
+            items[i] = {"hidden": True}
+    out = {"items": items, "added": added, "bg": None}
+    natural = [i for i in bi if i in kept] + [a.get("id") for a in added]
+    order = [it.get("id") for it in work.get("items") or []]
+    if order != natural:
+        out["order"] = order
+    if (work.get("bg") or "") != (base.get("bg") or ""):
+        out["bg"] = work.get("bg") or ""
+    return out
+
+
+def change_empty(ch):
+    """A change that changes nothing (kept out of the book)."""
+    return not (ch.get("items") or ch.get("added") or ch.get("order") or ch.get("bg") is not None
+                or ch.get("nothing") or ch.get("lines"))
+
+
+def carry_change(change, from_base, to_base, mirror):
+    """(Apply mirrored / Apply as it is) A page's change made on a page with design from_base, for a page with design
+    to_base (the other side): the page as it was changed, flipped left to right when mirror, its items matched to
+    to_base's by id or by the id the even page's copy was made from ("twin"). Returns the change's new parts."""
+    work = with_changes(from_base, [change])
+    src_ids = {it.get("id") for it in from_base.get("items") or []}
+    to_items = to_base.get("items") or []
+
+    def counterpart(i):
+        for t in to_items:
+            if t.get("id") == i or (i and t.get("twin") == i):
+                return t
+        f = next((it for it in from_base.get("items") or [] if it.get("id") == i), None)
+        tw = (f or {}).get("twin")
+        t = next((t for t in to_items if tw and t.get("id") == tw), None)
+        if t is None and f is not None:        # (the only item of its kind on both pages: the number, say)
+            same = [t for t in to_items if t.get("kind") == f.get("kind")]
+            if len(same) == 1 and sum(1 for it in from_base.get("items") or [] if it.get("kind") == f.get("kind")) == 1:
+                t = same[0]
+        return t
+
+    moved, matched = [], set()
+    for it in work.get("items") or []:
+        it = clone(it)
+        if mirror:
+            mirror_item(it)
+        t = counterpart(it.get("id")) if it.get("id") in src_ids else None
+        if t is not None:
+            it["id"] = t.get("id")
+            for k in ("twin",):
+                if k in t:
+                    it[k] = t[k]
+                else:
+                    it.pop(k, None)
+            matched.add(t.get("id"))
+        elif it.get("id") in src_ids:
+            it["id"] = new_id()
+        moved.append(it)
+    hidden = {counterpart(i).get("id") for i in src_ids if counterpart(i) is not None} - matched
+    for t in to_items:                     # (to_base's items the other page doesn't have: as they are)
+        if t.get("id") not in matched and t.get("id") not in hidden:
+            moved.append(clone(t))
+    return change_of(to_base, dict(work, items=moved))
+
+
+def norm_text(text):
+    """Letters and digits only, in lower case: words compared this way don't change with spacing, hyphens put in at
+    a line's end or punctuation."""
+    return "".join(ch for ch in text.lower() if ch.isalnum())
+
+
+def anchor_words(text):
+    """(the words shown, the key) of a page that starts with text: the first word is left out (it may be the end of
+    a word hyphenated on the page before), then 8 words are shown and 40 letters kept. Writing without spaces gives
+    letters instead of words."""
+    t = " ".join((text or "").replace("\u00ad", "").split())
+    i = t.find(" ")
+    rest = t[i + 1:] if 0 <= i <= 30 else t[1:]
+    key = norm_text(rest[:400])[:40]
+    words = " ".join(rest.split()[:8])
+    if len(words) > 80:
+        words = words[:79] + "\u2026"
+    return words, key
+
+
+def anchor_sig(a):
+    """What a page's anchor is compared by: ("c", chapter) for a chapter's first page, ("w", key, nth) for the nth
+    page of the book starting with these words, ("a", <its page with words>, n) for the nth page after one. (Not the
+    chapter a page with words is in: reading the source again gives the chapters new ids.)"""
+    if not isinstance(a, dict):
+        return None
+    k = a.get("kind")
+    if k == "chapter":
+        return ("c", a.get("uid"))
+    if k == "words":
+        return ("w", a.get("key"), int(a.get("nth") or 0))
+    if k == "after":
+        return ("a", anchor_sig(a.get("base")), int(a.get("offset") or 0))
+    return None
 
 
 # ---------------------------------------------------------------- reading an item safely
@@ -942,6 +1128,68 @@ def page_pdf(design, pw, ph, ctx, page_i=0):
     return buf.getvalue()
 
 
+def bare_page(pdf_path, page_no):
+    """(2.6.0) Single pages: page page_no of a book's PDF as printed, without its page design (the PDF draws each
+    page's design in forms of its own, bfdf<page> and bfbg<page>, which are left out), as one-page PDF bytes."""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import ContentStream
+    r = PdfReader(pdf_path)
+    w = PdfWriter()
+    page = w.add_page(r.pages[page_no - 1])
+    drop = {f"/FormXob.bfdf{page_no}", f"/FormXob.bfbg{page_no}"}
+    cs = ContentStream(page.get_contents(), w)
+    cs.operations = [(ops, op) for ops, op in cs.operations
+                     if not (op == b"Do" and ops and str(ops[0]) in drop)]
+    page.replace_contents(cs)
+    buf = io.BytesIO()
+    w.write(buf)
+    return buf.getvalue()
+
+
+def page_over_pdf(design, pw, ph, ctx, bare, kinds=None):
+    """(2.6.0) Single pages: the design drawn over a page of the book as printed (bare: bare_page's bytes) - what is
+    behind the text, the page, then what is in front of it - as one-page PDF bytes."""
+    from pypdf import PdfReader, PdfWriter
+    from reportlab.pdfgen import canvas as rl_canvas
+
+    def layer(name, white):
+        buf = io.BytesIO()
+        c = rl_canvas.Canvas(buf, pagesize=(pw, ph))
+        if white:
+            c.setFillColor(colors.white)
+            c.rect(0, 0, pw, ph, stroke=0, fill=1)
+        draw(c, design, pw, ph, ctx, layer=name, kinds=kinds)
+        c.showPage()
+        c.save()
+        return PdfReader(io.BytesIO(buf.getvalue())).pages[0]
+    w = PdfWriter()
+    base = w.add_page(layer("behind", True))
+    base.merge_page(PdfReader(io.BytesIO(bare)).pages[0])
+    base.merge_page(layer("front", False))
+    out = io.BytesIO()
+    w.write(out)
+    return out.getvalue()
+
+
+def pdf_image(data, height_px, page_h):
+    """A one-page PDF (bytes) drawn as a PIL image height_px tall."""
+    import pypdfium2 as pdfium
+    from bf_pdfin import PDFIUM_LOCK
+    with PDFIUM_LOCK:
+        doc = pdfium.PdfDocument(data)
+        try:
+            page = doc[0]
+            try:
+                bm = page.render(scale=max(0.05, height_px / page_h))
+                img = bm.to_pil().convert("RGB").copy()
+                del bm
+            finally:
+                page.close()
+        finally:
+            doc.close()
+    return img
+
+
 def page_image(design, pw, ph, ctx, height_px, page_i=0):
     """The design drawn as a PIL image height_px tall (for the designer, and for the e-book, Word file and web page,
     which get a designed title page as a picture)."""
@@ -1071,6 +1319,8 @@ def auto_sides(book, s, pw, ph):
         out.append({"use": True, "bg": "", "items": items})
     odd_d, even_d = out
     even_d.pop("use", None)
+    for a, b in zip(odd_d["items"], even_d["items"]):      # (each even item is its odd item's twin: Single pages
+        b["twin"] = a["id"]                                #  carries a page's change across by them)
     return odd_d, even_d
 
 

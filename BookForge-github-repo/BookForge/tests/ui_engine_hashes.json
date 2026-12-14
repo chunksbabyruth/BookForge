@@ -34,9 +34,9 @@
   ]
  },
  "files": {
-  "bf_build.py": "30621c4ecc965d8994311f59fa1f2e753c21f9182856b5fa4aa850fbf97c6f4e",
+  "bf_build.py": "e0854025ed3af27a0c645beed6e29d8092e2f4b08722b5bf696011622f168008",
   "bf_core.py": "8ed1ab72918b6b1987da5f7a0fdc9c932cef7fb81c3697d572f2d4db5e113819",
-  "bf_design.py": "517e171f271607917f4558ab30e8ba7d25eff06dbca180d05585c532926ee926",
+  "bf_design.py": "eb73e25546c3d3bf41594e063518203aa51247c70470996ce8e4279b0091563d",
   "bf_edit.py": "0d76c71c88f3a8b64b704ad71fd63f813fe01588dc2988facc80b6ba0ba0a008",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
   "bf_export.py": "8ac16d6fcbdb6e5297c2829b1b4119ab79a67f08eb0080d22cbeecbe7a6d1ced",
@@ -46,16 +46,16 @@
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
   "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_pdf.py": "0e0a09efc369c648c5e26f78cbea57b9ee0e42c98ca5a47e5a3bd589701442bc",
+  "bf_pdf.py": "1099dcff17490ecff6170ac1415f403c90e25fb30709f8bcf086910b483ef37e",
   "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
   "bf_pictures.py": "6a0aed72383f4f1424bcd04f1e9a377aec182a3267e05d139e9c346d14cd9f10",
   "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
   "bf_update.py": "6d94c8766e29946715e159fa935c3e1c895cc8226a9403f589ba520763dc3d64"
  },
  "logic": {
-  "bf_build.py": "8bc15a92db8cedff5c1975f034843c35bee77820f0b588d13ca9211414bda13e",
+  "bf_build.py": "2a9032d3e6eddf9ada0172266cffb64fe84fe7bf31a192e416b0bc0f180d8aa5",
   "bf_core.py": "8b01e1b973176424f52732f3c0c1f274455340ae5b5ce58deba50429b7dc8365",
-  "bf_design.py": "6d56e2888c69498781fe36e7b344d0cf5d1057b89dce810ce530b22e0e409170",
+  "bf_design.py": "5562a356f758fb20b3c911ae99835e71eab54fc3ade061268d4599da70aaf808",
   "bf_edit.py": "717ea1d007cd396d47c0566bdcadb32945d541ce0d7489a244ec80d28ecf25b1",
   "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
   "bf_export.py": "fe278d498754bbec5ad8cd73eb2ae05436716ca29fe7ea941a744d64a3ffdf5d",
@@ -65,7 +65,7 @@
   "bf_keepfmt.py": "7fbb6bb46243d708818bad41c0923bc693cf334227993bb419c7aefd2fe94e29",
   "bf_matter.py": "a8095fc375084def22a8e6c44353d31fcd2f08033bc7e11a8b76c9c428c51d62",
   "bf_ocr.py": "db095a263fa5e863e304fa0071262c5e9ccb596b8a75bda37db2a50d212d182a",
-  "bf_pdf.py": "20c7895823dc3070780b83173c99a605868a606fcc85ed1330936a465b01dad0",
+  "bf_pdf.py": "0d7a7770fd9bfab650f5f82d96e724a0b10347e8dc1d207fa0999dc46183be86",
   "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
   "bf_pictures.py": "b3de2b1f306fd0c8e32ac5ad82c40fa90396ba12003c2c984373a89b6751ee50",
   "bf_script.py": "8065e05dbd0ee383aca48f25d041ffabbb4e415c527fc873e0635776ffdcfdc6",
@@ -133,6 +133,11 @@
   ],
   "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 5): Book flow - bf_flow.py (new: the checks), bf_pdf.py (a record of where each page's text ends, its pictures, hyphen ladders and chapter pages; nothing drawn changes; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_build.py (the Book flow lines in the printing notes and the preview)": [
    "bf_build.py",
+   "bf_pdf.py"
+  ],
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 6): Single pages - bf_pdf.py (each page's anchor worked out as it begins, from the story waiting to be typeset: its first words, its chapter, or the nth page after one with words; a page's own changes and its chapter's on its design, in the zones and the furniture; the page's design drawn in a form of its own; what became of each change and the notes; with Automatic none of it runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_design.py (with_changes, change_of, carry_change, the anchors' words, bare_page / page_over_pdf for the designer; the even page's items twins of the odd page's), bf_build.py (the preview gives the anchors, the changes' statuses and each page's design facts)": [
+   "bf_build.py",
+   "bf_design.py",
    "bf_pdf.py"
   ]
  }

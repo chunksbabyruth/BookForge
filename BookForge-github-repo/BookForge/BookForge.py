@@ -2850,6 +2850,9 @@ class PreviewWindow:
                    command=self.close).pack(side="right", ipady=5)
         ttk.Button(bot, text="\u270E  Edit this chapter", style="Header.TButton",
                    command=self.edit_here).pack(side="right", padx=(0, 8), ipady=5)
+        # (2.6.0) Single pages: the page designer on the page shown
+        ttk.Button(bot, text="Edit this page...", style="Header.TButton",
+                   command=self.edit_page).pack(side="right", padx=(0, 8), ipady=5)
         self.info.pack(side="left", fill="x", expand=True)          # (after the buttons: they keep their room)
         # (2.4.0) the line wraps at the room it really has (it wrapped at 420 px and ran under the buttons)
         self.info.bind("<Configure>", lambda e: self.info.configure(wraplength=max(120, e.width - 4))
@@ -3131,6 +3134,13 @@ class PreviewWindow:
         cid = self.chapter_at_page()
         self.close()
         self.app.edit_chapter(cid)
+
+    def edit_page(self):
+        """(2.6.0) The page designer's Single pages tab on the page shown (the left one of two side by side)."""
+        page = self.i + 1 if self.mode == "pages" else 1
+        if self._spreads():
+            page = next((k + 1 for k in self._pair(self.i) if k is not None), page)
+        self.app.design_page("pages", bf_ui_design.SINGLE, page=page)
 
     def generate(self):
         self.close()
@@ -11697,7 +11707,10 @@ class App(tk.Tk):
             self.exact = {"pdf": pdf, "pages": res.get("pages", 0), "key": self._preview_key(snap),
                           "rev": getattr(self, "_preview_rev", None), "img": {}, "idx": {},
                           "chapter_pages": list(res.get("chapter_pages", [])), "snap": dict(snap),
-                          "flow": res.get("flow")}
+                          "flow": res.get("flow"),
+                          # (2.6.0) Single pages: each page's anchor, what each change did, what each design printed
+                          "anchors": dict(res.get("anchors") or {}), "changes": dict(res.get("changes") or {}),
+                          "page_info": dict(res.get("page_info") or {})}
             self._last_pages = res.get("pages", 0)
         except Exception:
             self.exact = None
@@ -12063,9 +12076,9 @@ class App(tk.Tk):
     # ------------------------------------------------------------ designed title / contents pages (2.2.0)
     DESIGN_NAMES = {"title": N_("Design the title page..."), "contents": N_("Design the contents page...")}
 
-    def design_page(self, key, tab="odd"):
+    def design_page(self, key, tab="odd", page=None):
         """The page designer for the title page, the contents page or (2.6.0) the book's odd / even pages (one at a
-        time; tab: the page designs' tab to show)."""
+        time; tab: the page designs' tab to show; page: the Single pages tab's page)."""
         if self.book is None:
             messagebox.showinfo("Page designer", "Pick a source first (Import Book): the designer shows your book's "
                                                  "own page.")
@@ -12081,11 +12094,14 @@ class App(tk.Tk):
                 messagebox.showinfo("Page designer", "Finish the other page's design first (Done or Cancel).",
                                     parent=dw.win)
             elif key == "pages":
-                dw.set_tab(tab)
+                if tab == bf_ui_design.SINGLE and page:
+                    dw.sp_go(page)
+                else:
+                    dw.set_tab(tab)
             dw.win.deiconify()
             dw.win.lift()
             return
-        self.design_win = bf_ui_design.PageDesigner(self, key, tab) if key == "pages" else \
+        self.design_win = bf_ui_design.PageDesigner(self, key, tab, page=page) if key == "pages" else \
             bf_ui_design.PageDesigner(self, key)
 
     def set_design(self, key, design):
@@ -12099,10 +12115,10 @@ class App(tk.Tk):
         self._refresh_front_page()
 
     # ------------------------------------------------------------ (2.6.0, GitHub issue #11) odd and even page designs
-    def set_page_designs(self, odd, even, margins=None, chapter=None):
+    def set_page_designs(self, odd, even, margins=None, chapter=None, changes=None):
         """The odd and even page designs from the designer (odd["use"]: the pages are designed), the chapter title
-        page design (its "use": chapters start on designed pages), and the margins when their text area was changed
-        there: kept with the book (the margins as settings)."""
+        page design (its "use": chapters start on designed pages), the margins when their text area was changed
+        there, and (Single pages) the single pages' changes: kept with the book (the margins as settings)."""
         if self.book is None:
             return
         designs = dict(getattr(self.book, "designs", None) or {})
@@ -12110,6 +12126,11 @@ class App(tk.Tk):
             designs["page_odd"], designs["page_even"] = odd, even
         if chapter is not None:
             designs["chapter"] = chapter
+        if changes is not None:
+            if changes:
+                designs["changes"] = changes
+            else:
+                designs.pop("changes", None)
         self.book.designs = designs                # (a new dict: a preview being made keeps the one it has)
         for k, v in (margins or {}).items():
             try:
@@ -12118,6 +12139,7 @@ class App(tk.Tk):
                 pass
         self.unsaved = True
         self._page_design_rows()
+        self._flow_refresh()
 
     # ------------------------------------------------------------ (2.6.0) Book flow
     def book_flow(self):
@@ -12139,8 +12161,8 @@ class App(tk.Tk):
             pw._mode_buttons()
             pw.go(int(page) - 1)
             try:
-                pw.win.deiconify()
-                pw.win.lift()
+                pw.w.deiconify()
+                pw.w.lift()
             except (tk.TclError, AttributeError):
                 pass
             return
@@ -12160,6 +12182,19 @@ class App(tk.Tk):
                 text += " · " + (T("{0} flow check(s)").format(len(checks)) if checks else T("no flow checks"))
             try:
                 lab.configure(text=text)
+            except tk.TclError:
+                pass
+        sl = self.__dict__.get("single_line")
+        if sl is not None:                         # (2.6.0) Single pages
+            changes = bf_design.changes_of(self.book) if self.book is not None else []
+            status = ex.get("changes") or {}
+            look = sum(1 for c in changes if (status.get(c["id"]) or {}).get("state") in ("side", "lost"))
+            text = (T("Single pages: {0} page change(s)").format(len(changes)) if changes else
+                    T("Single pages: go through the book's pages and change any one of them."))
+            if look:
+                text += " · " + T("{0} need(s) a look").format(look)
+            try:
+                sl.configure(text=text)
             except tk.TclError:
                 pass
         fw = self.__dict__.get("flow_win")
@@ -12203,6 +12238,13 @@ class App(tk.Tk):
         self.wrap_to_width(self.flow_line)
         ttk.Button(fl, text="Book flow...", style=self.S("TButton"), command=self.book_flow).grid(
             row=0, column=1, sticky="e", padx=(10, 0))
+        # (2.6.0) Single pages: how many pages have changes of their own, and the way through the book
+        self.single_line = ttk.Label(fl, style=self.S("CardHint.TLabel"), justify="left", wraplength=int(300 * s))
+        self.single_line.grid(row=1, column=0, sticky="we", pady=(8, 0))
+        self.wrap_to_width(self.single_line)
+        ttk.Button(fl, text="Go through the pages...", style=self.S("TButton"),
+                   command=lambda: self.design_page("pages", bf_ui_design.SINGLE)).grid(
+            row=1, column=1, sticky="e", padx=(10, 0), pady=(8, 0))
         self.after_idle(self._flow_refresh)
         self.pdes_thumbs = {}
         for i, (tab, name) in enumerate((("chapter", N_("Chapter title page")), ("odd", N_("Odd pages")),
@@ -14587,6 +14629,9 @@ class App(tk.Tk):
                     self._refresh_contents_win()
                     self._capture_exact(res)                 # (the side panels show these pages)
                     self._flow_refresh()                     # (2.6.0) Book flow: what this preview found
+                    dw = self.__dict__.get("design_win")
+                    if dw is not None and dw.alive() and dw.key == "pages":
+                        dw.preview_done()                    # (2.6.0) Single pages: the new pages
                     self._stop(f"Preview ready: {res['pages']} pages. Nothing has been saved yet.", kind="ok")
                     self._panels_soon()
                     panel_only, self._panel_only = getattr(self, "_panel_only", False), False

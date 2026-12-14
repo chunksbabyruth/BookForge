@@ -4,6 +4,7 @@ What the last preview found (bf_flow): the book in numbers (pages, the printing 
 that finish the last sheet, the spine) and what changed since the preview before; a strip of every page in spreads,
 with the signature boundaries, chapter starts, blank pages, full-page pictures, the imposition's padding and the
 pages with a flow check; the checks, each with its pages and a suggested fix, and Go to page (the Preview window).
+The strip (strip_layout, draw_strip) is the page designer's Single pages tab's too.
 Which checks are on and their thresholds are window preferences (ui.json "flow"), never the book's settings.
 
     App.book_flow()   opens it (one at a time)
@@ -29,6 +30,66 @@ def flow_prefs(app):
     std = bf_flow.standard_prefs()
     return {"on": dict(std["on"], **{k: bool(v) for k, v in (p.get("on") or {}).items() if k in std["on"]}),
             "th": dict(std["th"], **{k: v for k, v in (p.get("th") or {}).items() if k in std["th"]})}
+
+
+def strip_layout(n, width, scale, big=18.0, min_h=None):
+    """([(page, x0, y0, x1, y1)], the height it needs) for a strip of n pages in spreads (page 1 alone, then 2-3,
+    4-5...), in rows as wide as width."""
+    spreads = 1 + n // 2
+    bw = max(6.0, min(big * scale, (width - 16) / max(1, spreads) / 2.3))     # (bigger for shorter books)
+    bh, gap, row_h = bw * 1.45, bw * 0.3, bw * 1.45 + 22
+    per_row = max(4, int((width - 16) // (2 * bw + gap)))
+    out = []
+    for p in range(1, n + 1):
+        sp = p // 2                             # (spread 0: page 1; spread k: pages 2k and 2k + 1)
+        row, col = divmod(sp, per_row)
+        x = 8 + col * (2 * bw + gap) + (bw if p % 2 == 1 else 0)
+        y = 12 + row * row_h
+        out.append((p, x, y, x + bw - 1, y + bh))
+    return out, max(int(96 * scale) if min_h is None else min_h, int(12 + (spreads // per_row + 1) * row_h + 4))
+
+
+def draw_strip(cv, rec, checks, nums, lay, marks=(), current=None):
+    """The strip of pages on canvas cv: chapter starts (a bar and their number), blank pages, full-page pictures,
+    the pages with a flow check (▲), signature ends, the padding the printing sheets add; (Single pages) marks: the
+    pages with changes of their own (✎), current: the page shown (outlined)."""
+    C = th.C
+    flagged = {p for c in checks if not c["info"] for p in c["pages"]}
+    chapters = {p: i + 1 for i, p in enumerate(rec["chapters"])}
+    blanks = set(rec["planned"]) | set(rec["userblank"])
+    bounds, at = set(), 0
+    unit = nums.get("unit") or 0
+    for sheets in nums.get("plan") or []:
+        at += sheets * unit
+        bounds.add(at)
+    marks = set(marks or ())
+    ink, paper = C["text.primary"], C["bg.page"] if "bg.page" in C else "#FFFFFF"
+    for p, x0, y0, x1, y1 in lay:
+        fill = "#D9D9D9" if p in blanks else ("#6F8FAF" if p in rec["fullpage"] else paper)
+        cv.create_rectangle(x0, y0, x1, y1, fill=fill, outline=ink if p in chapters else "#9AA3AD")
+        if p in chapters:
+            cv.create_rectangle(x0, y0, x1, y0 + 3, fill=ink, outline="")
+            cv.create_text((x0 + x1) / 2, y1 + 8, text=str(chapters[p]), fill=ink, font=shell.ui(8))
+        if p in flagged:
+            cv.create_text((x0 + x1) / 2, y0 - 6, text="▲", fill=C["text.warm"], font=shell.ui(8))
+        if p in marks:
+            cv.create_text((x0 + x1) / 2, (y0 + y1) / 2, text="✎", fill=C["accent.primary"], font=shell.ui(8))
+        if p in bounds:
+            cv.create_line(x1 + 2, y0 - 4, x1 + 2, y1 + 4, fill=C["accent.primary"], width=2)
+        if p == current:
+            cv.create_rectangle(x0 - 2, y0 - 2, x1 + 2, y1 + 2, outline=C["accent.primary"], width=2)
+    pads = nums.get("blanks") or 0
+    if pads and lay:
+        p, x0, y0, x1, y1 = lay[-1]
+        w_ = x1 - x0
+        for i in range(pads):
+            x = x1 + 6 + i * (w_ + 2)
+            cv.create_rectangle(x, y0, x + w_, y1, fill="#EFEFEF", outline="#9AA3AD", stipple="gray50")
+
+
+def strip_at(lay, x, y):
+    """The page of a strip under a point, or None."""
+    return next((p for p, x0, y0, x1, y1 in lay if x0 - 1 <= x <= x1 + 1 and y0 - 1 <= y <= y1 + 1), None)
 
 
 class BookFlowWindow:
@@ -155,67 +216,24 @@ class BookFlowWindow:
 
     # ------------------------------------------------------------ the strip of pages
     def layout(self):
-        """[(page, x0, y0, x1, y1)] of the strip's page blocks (spreads: page 1 alone, then 2-3, 4-5...)."""
+        """[(page, x0, y0, x1, y1)] of the strip's page blocks (see strip_layout)."""
         got = self.data()
         if got is None:
             return []
-        rec = got[0]
-        W = max(200, self.strip.winfo_width())
-        n = rec["pages"]
-        spreads = 1 + n // 2
-        bw = max(6.0, min(18.0 * self.s, (W - 16) / max(1, spreads) / 2.3))     # (bigger for shorter books)
-        bh, gap, row_h = bw * 1.45, bw * 0.3, bw * 1.45 + 22
-        per_row = max(4, int((W - 16) // (2 * bw + gap)))
-        out = []
-        for p in range(1, n + 1):
-            sp = p // 2                             # (spread 0: page 1; spread k: pages 2k and 2k + 1)
-            row, col = divmod(sp, per_row)
-            x = 8 + col * (2 * bw + gap) + (bw if p % 2 == 1 else 0)
-            y = 12 + row * row_h
-            out.append((p, x, y, x + bw - 1, y + bh))
-        self.strip.configure(height=max(int(96 * self.s), int(12 + (spreads // per_row + 1) * row_h + 4)))
+        out, height = strip_layout(got[0]["pages"], max(200, self.strip.winfo_width()), self.s)
+        self.strip.configure(height=height)
         return out
 
     def draw_strip(self):
         if not self.alive():
             return
-        cv, C = self.strip, th.C
-        cv.delete("all")
+        self.strip.delete("all")
         got = self.data()
-        if got is None:
-            return
-        rec, st, checks, nums = got
-        flagged = {p for c in checks if not c["info"] for p in c["pages"]}
-        chapters = {p: i + 1 for i, p in enumerate(rec["chapters"])}
-        blanks = set(rec["planned"]) | set(rec["userblank"])
-        bounds, at = set(), 0
-        unit = nums.get("unit") or 0
-        for sheets in nums.get("plan") or []:
-            at += sheets * unit
-            bounds.add(at)
-        ink, paper = C["text.primary"], C["bg.page"] if "bg.page" in C else "#FFFFFF"
-        for p, x0, y0, x1, y1 in self.layout():
-            fill = "#D9D9D9" if p in blanks else ("#6F8FAF" if p in rec["fullpage"] else paper)
-            cv.create_rectangle(x0, y0, x1, y1, fill=fill, outline=ink if p in chapters else "#9AA3AD")
-            if p in chapters:
-                cv.create_rectangle(x0, y0, x1, y0 + 3, fill=ink, outline="")
-                cv.create_text((x0 + x1) / 2, y1 + 8, text=str(chapters[p]), fill=ink, font=shell.ui(8))
-            if p in flagged:
-                cv.create_text((x0 + x1) / 2, y0 - 6, text="▲", fill=C["text.warm"], font=shell.ui(8))
-            if p in bounds:
-                cv.create_line(x1 + 2, y0 - 4, x1 + 2, y1 + 4, fill=C["accent.primary"], width=2)
-        pads = nums.get("blanks") or 0
-        lay = self.layout()
-        if pads and lay:
-            p, x0, y0, x1, y1 = lay[-1]
-            w_ = x1 - x0
-            for i in range(pads):
-                x = x1 + 6 + i * (w_ + 2)
-                cv.create_rectangle(x, y0, x + w_, y1, fill="#EFEFEF", outline="#9AA3AD", stipple="gray50")
+        if got is not None:
+            draw_strip(self.strip, got[0], got[2], got[3], self.layout())
 
     def _at(self, e):
-        return next((p for p, x0, y0, x1, y1 in self.layout() if x0 - 1 <= e.x <= x1 + 1 and y0 - 1 <= e.y <= y1 + 1),
-                    None)
+        return strip_at(self.layout(), e.x, e.y)
 
     def _strip_hover(self, e):
         p = self._at(e)

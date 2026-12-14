@@ -120,8 +120,8 @@ check(c["number"][0] == "13" and c["fields"]["page"] == "13" and "Lamp" in c["fi
       "the page shown is page 13 of the book, its chapter's title and the book's own text")
 check(len(dw.sides) == 3 and dw.sides["even"]["items"][0]["kind"] == "number"
       and dw.sides["even"]["items"][0]["id"] != num["id"], "the even pages have a design of their own")
-check(len(dw.tab_tags) == 3 and dw.tab_tags["odd"].teal and not dw.tab_tags["even"].teal,
-      "three tabs (Chapter title page, Odd pages, Even pages), Odd pages chosen")
+check(len(dw.tab_tags) == 4 and dw.tab_tags["odd"].teal and not dw.tab_tags["even"].teal and "single" in dw.tab_tags,
+      "four tabs (Chapter title page, Odd pages, Even pages, and Phase 6's Single pages), Odd pages chosen")
 check(dw.sides["odd"]["use"] and not dw.sides["chapter"]["use"],
       "opened for the odd and even pages: they are chosen, the chapter page isn't")
 

@@ -16,7 +16,7 @@ from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
                                 Spacer, PageBreak, Flowable, Image, CondPageBreak)
-from reportlab.platypus.flowables import DocIf, ImageAndFlowables
+from reportlab.platypus.flowables import DocIf, ImageAndFlowables, PageBreakIfNotEmpty
 from reportlab.platypus.doctemplate import ActionFlowable
 from reportlab.platypus.tableofcontents import TableOfContents, drawPageNumbers
 from reportlab.platypus import TableStyle, Table
@@ -757,6 +757,7 @@ class Anchor(Marker):
         if self.part:
             doc.bf["part"] = self.title             # (2.6.0) {part} in the page designs
         doc.bf.setdefault("anchors", {})[self.key] = p      # where each chapter starts (for the preview)
+        doc.bf["cur_uid"] = self.uid or "#" + self.key      # (2.6.0) Single pages: the section the next pages are in
         canv.bookmarkPage(self.key)
         canv.addOutlineEntry(self.outline, self.key, level=self.olevel, closed=True)
 
@@ -1408,8 +1409,96 @@ class ChapterPageStart(ActionFlowable):
         doc._chapter_page(self.fields, self.top)
 
 
+def _para_text(f):
+    """A paragraph's words as plain text - also the rest of a paragraph split across pages, which has no text of its
+    own, only the pieces of its lines."""
+    frags = getattr(f, "frags", None)
+    if frags:
+        out = []
+        for fr in frags:
+            if isinstance(fr, (list, tuple)):          # (a split paragraph's word: [width, (frag, text), ...])
+                out.extend(x[1] for x in fr[1:] if isinstance(x, tuple) and len(x) > 1 and isinstance(x[1], str))
+                out.append(" ")
+                continue
+            t = getattr(fr, "text", None)
+            if isinstance(t, str):
+                out.append(t)
+                continue
+            words = getattr(fr, "words", None)        # (a split paragraph's words: plain words)
+            if isinstance(words, list):
+                out.append(" " + " ".join(w for w in words if isinstance(w, str)) + " ")
+        return "".join(out)
+    t = getattr(f, "text", "")
+    return t if isinstance(t, str) else ""
+
+
+def story_start(story, page, need=160, cap=80):
+    """(2.6.0) Single pages: what page `page` starts with, read from the story waiting to be typeset when it begins
+    (the flowables that will be placed first): ("chapter", section id, designed) when a chapter or another section
+    starts the page (designed: on a designed chapter title page), or ("words", text) with about need characters of
+    the page's first words (text may be ""). It stops at a page break, a picture on a page of its own and the next
+    section; a choice made by the page number (DocIf: the blank page before a right-hand start) is made for this
+    page."""
+    out, have = [], [0]
+
+    class Done(Exception):
+        pass
+
+    class _Doc:
+        pass
+
+    def walk(fl, depth):
+        for f in fl:
+            if isinstance(f, ChapterPageStart):
+                if not have[0]:
+                    raise Done(("chapter", f.fields.get("uid"), True))
+                raise Done(None)
+            if isinstance(f, Anchor):
+                if not have[0]:
+                    raise Done(("chapter", f.uid or "#" + f.key, False))
+                raise Done(None)
+            if isinstance(f, DocIf):
+                d = _Doc()
+                d.page = page
+                try:
+                    take = bool(eval(f.expr, {"__builtins__": {}}, {"doc": d}))     # (BookForge's own: page % 2)
+                except Exception:
+                    raise Done(None)
+                block = f.blocks[int(take)]
+                walk(block if isinstance(block, (list, tuple)) else [block], depth + 1)
+                continue
+            if isinstance(f, PageBreak):
+                if isinstance(f, PageBreakIfNotEmpty) and not have[0]:
+                    continue                    # (nothing on the page yet: it doesn't break)
+                raise Done(None)
+            if isinstance(f, PagePicture):
+                raise Done(None)
+            if isinstance(f, Paragraph):
+                t = _para_text(f)
+                if t.strip():
+                    out.append(t)
+                    have[0] += len(t)
+                    if have[0] >= need:
+                        raise Done(None)
+                continue
+            sub = getattr(f, "_content", None)
+            if isinstance(sub, list) and depth < 4:
+                walk(sub, depth + 1)
+    try:
+        walk(story[:cap], 0)
+    except Done as d:
+        if d.args[0] is not None:
+            return d.args[0]
+    return ("words", " ".join(out))
+
+
 class BookDoc(BaseDocTemplate):
     folio = bf_folio.Folio()           # how the numbers are written (build_pdf sets the book's own)
+    _anchors_on = False                # (2.6.0) Single pages: each page's anchor (build_pdf: with page designs)
+    _windows_on = False                # ... and each page's first words, to find a change's words again
+    _chg_index = None                  # ... the single-page changes by their anchor: {anchor_sig: change}
+    _chg_chapter = None                # ... the chapter-wide ones: {(chapter id, "odd" / "even"): [change, ...]}
+    _sec_titles = {}                   # ... each chapter's title by its id (shown in the designer's list)
 
     def __init__(self, filename, s, book, **kw):
         BaseDocTemplate.__init__(self, filename, **kw)
@@ -1418,11 +1507,58 @@ class BookDoc(BaseDocTemplate):
 
     zone_fn = None                     # BF-004: (doc, page) -> the page's frames, or None (build_pdf sets it)
 
+    def build(self, flowables, *a, **kw):
+        self._bf_story = flowables     # (2.6.0) the story being typeset (multiBuild: this pass's copy)
+        return BaseDocTemplate.build(self, flowables, *a, **kw)
+
+    def _page_anchor(self, p):
+        """(2.6.0) Single pages: page p's anchor, worked out as it begins (from the pages before it, never from its
+        own changes), and the changes that are for it (bf["page_chg"][p], a chapter-wide one first)."""
+        got = story_start(getattr(self, "_bf_story", None) or [], p, 3200 if self._windows_on else 160,
+                          400 if self._windows_on else 80)
+        cur = self.bf.get("cur_uid")
+        a = None
+        if got[0] == "chapter":
+            a = {"kind": "chapter", "uid": got[1], "title": self._sec_titles.get(got[1], "")}
+            if got[2]:
+                a["designed"] = True
+        else:
+            words, key = bf_design.anchor_words(got[1])
+            if key:
+                n = self._anc_seen.get(key, 0)
+                self._anc_seen[key] = n + 1
+                a = {"kind": "words", "uid": cur, "key": key, "words": words, "nth": n}
+            if self._windows_on:
+                self.bf.setdefault("page_window", {})[p] = bf_design.norm_text(got[1])
+        if a is None:
+            self._anc_after += 1
+            a = {"kind": "after", "base": self._anc_last, "offset": self._anc_after, "uid": cur}
+        else:
+            self._anc_last, self._anc_after = a, 0
+        self.bf.setdefault("page_anchor", {})[p] = a
+        self.bf.setdefault("uids_seen", set()).add(a.get("uid"))
+        side = "odd" if p % 2 else "even"
+        chg = []
+        if self._chg_chapter and not a.get("designed"):
+            for c in self._chg_chapter.get((a.get("uid"), side), ()):
+                chg.append(c)
+                self.bf.setdefault("chg_pages", {}).setdefault(c["id"], []).append(p)
+        c = (self._chg_index or {}).get(bf_design.anchor_sig(a))
+        if c is not None and c["id"] in self.bf.get("chg_found", {}):
+            c = None                                # (never on two pages)
+        if c is not None:
+            self.bf.setdefault("chg_found", {})[c["id"]] = p
+            if (c.get("anchor") or {}).get("side", side) == side:
+                chg.append(c)
+        if chg:
+            self.bf.setdefault("page_chg", {})[p] = chg
+
     def beforeDocument(self):
         # Reset every pass; the body start is only trusted once reached in THIS pass.
         self._body_start_prev = getattr(self, "bf", {}).get("body_start")   # (BF-004: see zone_frames)
         self.bf = {"body_start": None, "opener": {}, "content": {}, "nonum": {}, "cur": "", "userblank": {}}
         self.folio.text_pages.clear()                # (numbers printed as text instead: this pass's pages only)
+        self._anc_seen, self._anc_last, self._anc_after = {}, None, 0     # (2.6.0) Single pages, this pass
         if self.zone_fn is not None:                 # BF-004: what the last pass found decides this pass's zones
             self._zone_hidden_prev = getattr(self, "_zone_hidden_now", None)
             self._zone_dropped_prev = getattr(self, "_zone_dropped_now", set())
@@ -1435,6 +1571,8 @@ class BookDoc(BaseDocTemplate):
         for t_, frames in getattr(self, "_bf_frames_back", None) or ():
             t_.frames = frames                      # (2.6.0) after a chapter title page: the template's own frames
         self._bf_frames_back = []
+        if self._anchors_on:                        # (2.6.0) Single pages: the page's anchor and changes
+            self._page_anchor(self.page + 1)
         if len(self.pageTemplates) == 2:
             self.pageTemplate = self.pageTemplates[0 if (self.page + 1) % 2 else 1]
         if self.zone_fn is not None:                 # BF-004: the page's frames around its number
@@ -1704,6 +1842,44 @@ class BookDoc(BaseDocTemplate):
             if best:
                 lad = self.bf.setdefault("flow_ladders", {})
                 lad[self.page] = max(lad.get(self.page, 0), best)
+
+
+def change_status(doc, changes):
+    """(2.6.0) Single pages: what the last pass did with each change, {change id: {"state", ...}}:
+        "on"     its page is where it was made ("page")
+        "moved"  its words start another page now, on the same side ("page"): used there
+        "side"   its words start a page on the other side now ("page"): not used (its boxes were placed for the other
+                 side; the designer offers Apply mirrored / Apply as it is / Remove)
+        "lost"   no page starts with its words now: not used; "suggest" is the page that holds them, if one does
+        "chapter" a chapter-wide change: used on "pages" (none: its chapter isn't in the book now -> "lost")"""
+    bf = doc.bf
+    found, pages, windows = bf.get("chg_found", {}), bf.get("chg_pages", {}), bf.get("page_window", {})
+    out = {}
+    for c in changes:
+        a = c.get("anchor") or {}
+        if c.get("scope") == "chapter":
+            got = sorted(pages.get(c["id"], ()))
+            uid = (getattr(doc, "_chg_uid", None) or {}).get(c["id"], a.get("uid"))
+            out[c["id"]] = {"state": "chapter", "pages": got} if got or uid in bf.get("uids_seen", ()) \
+                else {"state": "lost"}
+            continue
+        p = found.get(c["id"])
+        if p is not None:
+            side = "odd" if p % 2 else "even"
+            if a.get("side", side) != side:
+                out[c["id"]] = {"state": "side", "page": p}
+            else:
+                was = (c.get("was") or {}).get("page")
+                out[c["id"]] = {"state": "on" if was in (None, p) else "moved", "page": p}
+            continue
+        st = {"state": "lost"}
+        key = a.get("key") or ""
+        if a.get("kind") == "words" and key:
+            hold = [q for q, w in windows.items() if key in w]
+            if hold:
+                st["suggest"] = max(hold)        # (the last page whose first words reach them: the page they are on)
+        out[c["id"]] = st
+    return out
 
 
 def empty_pages(doc):
@@ -3479,11 +3655,18 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             canv.line(x - 40, yb + h + 2, x + 40, yb + h + 2)
 
     designs_on = pdes is not None or cdes is not None
-    behind = any(bf_design.has_behind(d) for d in (list(pdes or ()) + ([cdes] if cdes is not None else [])))
-    # (2.6.0) a chapter title page on an even page (New page): the design mirrored, unless it shouldn't be
-    cdes_even = bf_design.mirrored(cdes, twins=False) if cdes is not None and cdes.get("mirror_even", True) \
-        else cdes
+    # (2.6.0) Single pages: the changes of single pages (and the odd or even pages of one chapter) on their designs
+    page_changes = bf_design.changes_of(book) if designs_on else []
+    behind = any(bf_design.has_behind(d) for d in (list(pdes or ()) + ([cdes] if cdes is not None else []))) or \
+        bool(page_changes)
+    # (2.6.0) a chapter title page on an even page (New page): the design mirrored, unless it shouldn't be (its items
+    # keep their ids: a single page's change finds them on either side)
+    cdes_even = bf_design.chapter_side(cdes, True) if cdes is not None else None
     shrunk_titles = []                                 # chapters whose title was made smaller to fit its box
+
+    def changed(doc, p, design):
+        """(2.6.0) Single pages: page p's design with the page's own changes (see BookDoc._page_anchor)."""
+        return bf_design.with_changes(design, doc.bf.get("page_chg", {}).get(p))
 
     def page_kinds(doc, p):
         """(2.6.0) What kind of page p is, for the design items' "Shows on" (bf_design.SHOW_ON); none = an
@@ -3522,8 +3705,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                         shrunk_titles.append(title)
                     flow_item(doc, p, "title_shrunk", title)
             ctx["on_shrink"] = shrink
-            return (cdes if p % 2 == 1 else cdes_even), ctx, None
-        return pdes[0 if p % 2 == 1 else 1], ctx, page_kinds(doc, p)
+            return changed(doc, p, cdes if p % 2 == 1 else cdes_even), ctx, None
+        return changed(doc, p, pdes[0 if p % 2 == 1 else 1]), ctx, page_kinds(doc, p)
 
     def flow_item(doc, p, kind, what):
         """(2.6.0) Book flow: something worth checking on page p (see bf_flow)."""
@@ -3576,7 +3759,15 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             auto_furniture(canv, doc)                  # (odd and even pages Automatic: as before)
         elif not (doc.bf.get("fullpage", {}).get(p) or doc.bf["userblank"].get(p)):
             design, ctx, kinds = page_design_ctx(doc, p, cp)
+            # (Single pages: what the designer needs to draw this page's design over the page as printed)
+            doc.bf.setdefault("pg_info", {})[p] = {
+                "number": list(ctx["number"]) if ctx["number"] else None,
+                "fields": {k: ctx["fields"].get(k, "") for k in bf_design.PAGE_FIELDS + bf_design.CHAPTER_FIELDS},
+                "kinds": sorted(kinds) if kinds is not None else None, "chapter_page": cp is not None}
+            canv.beginForm(f"bfdf{p}")     # (Single pages: the page's design apart from its text, in a form)
             bf_design.draw(canv, design, W, H, ctx, layer="front", kinds=kinds)
+            canv.endForm()
+            canv.doForm(f"bfdf{p}")
             design_findings(doc, p, design, ctx, kinds)
             if pn_wrap:                                # (BF-004: no number printed here, so no zone next pass)
                 it = bf_design.number_item(design)
@@ -3658,6 +3849,32 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                   topMargin=mt, bottomMargin=mb, title=book.title, author=book.author,
                   creator="BookForge by ChunksBabyRuth")
     doc.folio = folio
+    if designs_on:                               # (2.6.0) Single pages: every page's anchor, the changes found
+        doc._anchors_on = True
+        doc._windows_on = bool(page_changes)
+        doc._chg_index, doc._chg_chapter, doc._chg_uid = {}, {}, {}
+        doc._sec_titles = {ch.uid: plain(ch.title or ch.label or "") for ch in chapters}
+        by_title = {}
+        for u, t in doc._sec_titles.items():
+            by_title.setdefault(t, u)
+
+        def now_uid(a):
+            """A chapter's id, or (the source read again: new ids) the id of the chapter with the same title."""
+            u = a.get("uid")
+            if u in doc._sec_titles or (u or "").startswith("#"):
+                return u
+            return by_title.get(a.get("title") or "\0", u)
+        for c in page_changes:
+            a = c.get("anchor") or {}
+            if c.get("scope") == "chapter":
+                doc._chg_chapter.setdefault((now_uid(a), a.get("side", "odd")), []).append(c)
+                doc._chg_uid[c["id"]] = now_uid(a)
+            else:
+                if a.get("kind") == "chapter":
+                    a = dict(a, uid=now_uid(a))
+                sig = bf_design.anchor_sig(a)
+                if sig is not None:
+                    doc._chg_index.setdefault(sig, c)
     if behind:                                   # (2.6.0) the designs' behind layer
         templates = [PageTemplate("odd", [odd_f], onPage=behind_start, onPageEnd=furniture,
                                   autoNextPageTemplate="even"),
@@ -3758,7 +3975,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             label = d.page_label(pg, bs)
             if not label:
                 return None
-            got = design_zone(d, pg, cdes if pg % 2 == 1 else cdes_even, label, bs)
+            got = design_zone(d, pg, changed(d, pg, cdes if pg % 2 == 1 else cdes_even), label, bs)
             if got is None:
                 return None
             px, py, bw, bh, clear, min_w = got
@@ -3783,7 +4000,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 return None
             odd = pg % 2 == 1
             if pdes is not None:                   # (2.6.0) the odd / even design's number
-                got = design_zone(d, pg, pdes[0 if odd else 1], label, bs)
+                got = design_zone(d, pg, changed(d, pg, pdes[0 if odd else 1]), label, bs)
                 if got is None:
                     return None
                 px, py, bw, bh, clear, min_w = got
@@ -3883,6 +4100,24 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     book._toc_labels = dict(doc.bf.get("toc_labels", {}))      # chapter uid -> page number (for Edit contents)
     book._empty_pages = empty_pages(doc)
     book._number_zones = dict(doc.bf.get("zone_rects", {})) if pn_wrap else {}    # BF-004 (for the checks)
+    # (2.6.0) Single pages: each page's anchor (the designer's navigator) and what became of each change
+    book._page_anchors = dict(doc.bf.get("page_anchor", {})) if designs_on else {}
+    book._change_status = change_status(doc, page_changes) if designs_on else {}
+    book._page_info = dict(doc.bf.get("pg_info", {})) if designs_on else {}
+    for state in ("side", "lost"):              # (whole sentences, so they can be translated - BF-002)
+        made = [str((c.get("was") or {}).get("label") or (c.get("was") or {}).get("page") or "?") for c in page_changes
+                if (book._change_status.get(c["id"]) or {}).get("state") == state and c.get("scope") != "chapter"]
+        if not made:
+            continue
+        shown = ", ".join(made[:12]) + (", \u2026" if len(made) > 12 else "")
+        if state == "side":
+            folio.note_once("chg_side", f"Single pages: {len(made)} page change(s) aren't used, because their words "
+                                        f"now start a page on the other side (made on pages: {shown}). Page designs "
+                                        f"→ Single pages: Apply mirrored, Apply as it is, or Remove.")
+        else:
+            folio.note_once("chg_lost", f"Single pages: {len(made)} page change(s) aren't used, because no page starts "
+                                        f"with their words now (made on pages: {shown}). Page designs → Single "
+                                        f"pages shows the page that holds them.")
     # (2.6.0) Book flow: what the last pass found on each page (bf_flow turns it into the checks)
     import bf_flow
     book._flow_rec = bf_flow.record(doc, s, (W, H), st["body"].leading, book._chapter_pages,

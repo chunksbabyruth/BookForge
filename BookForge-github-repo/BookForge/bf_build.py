@@ -353,7 +353,10 @@ def _preview_in(tmp, book, s, log, progress):
             "contents_fit": getattr(book, "_contents_fit", None),
             "folio_notes": list(getattr(book, "_folio_notes", None) or []),
             "folio_infos": list(getattr(book, "_folio_infos", None) or []),
-            "flow": getattr(book, "_flow_rec", None)}             # (2.6.0) Book flow: what this preview found
+            "flow": getattr(book, "_flow_rec", None),             # (2.6.0) Book flow: what this preview found
+            "anchors": dict(getattr(book, "_page_anchors", None) or {}),       # (2.6.0) Single pages: each page's
+            "changes": dict(getattr(book, "_change_status", None) or {}),      # anchor, what became of each change,
+            "page_info": dict(getattr(book, "_page_info", None) or {})}        # what each page's design printed
 
 
 def run_build(book, s, log=print, progress=None):
