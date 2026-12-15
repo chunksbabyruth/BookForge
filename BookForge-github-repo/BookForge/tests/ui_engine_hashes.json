@@ -31,11 +31,14 @@
   ],
   "Version 2.4.0 (Robert, 2026-12-09: '2.4.0 and push to GitHub'): APP_VERSION and BUILD_DATE, texts only (the 2.4.0 changes are in the window: BookForge.py, bf_ui_shell.py, bf_ui_design.py, bf_help.py, bf_theme.py, locales).": [
    "bf_core.py"
+  ],
+  "Version 2.6.0 (Robert, 2026-12-14: 'these will all be 2.6.0'): APP_VERSION 2.6.0 and BUILD_DATE 2026-12-15, texts only.": [
+   "bf_core.py"
   ]
  },
  "files": {
   "bf_build.py": "be4fd11235c7b393d864d407479890564d13f51b3f852ab52e4799c321a8f5f1",
-  "bf_core.py": "3deeb9b9f4a1853205063334bcec141ec0b498dd7995de407b82ec3a2ad6507a",
+  "bf_core.py": "f0e590c8272e7efa5fcee504e6d6f737eb164a3dbfa2dd82440097429c4fa0d7",
   "bf_design.py": "3d5b25fa9e8d7d7f41d2ed94c1db43a0023c77c786e05c5ea9af2f5343dd4fe5",
   "bf_edit.py": "c978752e4cebfefe8c9dd0182289588e90f0541e09a000d50527af6b18c335a8",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",

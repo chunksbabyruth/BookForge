@@ -510,38 +510,47 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v2.4 — easier to use**
+          **BookForge v2.6 — design your book's pages, and Forgemaster**
 
-          BookForge 2.4 is a quality-of-life update: Home knows your book, page previews get as big as you want, the page designer shows what a box lines up with, and switching between steps no longer flashes. Every feature was gone through again; books and projects print exactly as in 2.3.1.
+          BookForge 2.6 answers GitHub issue #11 (thanks, Duke-Archibald): design every odd page, every even page and every chapter title page once, and the whole book uses them, with the page number wherever you want it and the text flowing around it or going through it. Any single page can still be changed on its own, Book flow helps you plan how the book falls on its pages and sheets, and **Forgemaster** checks the whole book and fixes what it finds. Books left on Automatic print exactly as in 2.4.
 
-          **Home**
-          - BookForge now opens at **Home**. With a book open, Home is that book's overview: **Continue where you left off** takes you straight back to the step you were on (scrolled to the same place), with Preview book, Save project and Generate printing files beside it; **Your book** shows the title, author, source, chapters, pages and project; **The seven steps** lists each step with what it holds now (only what BookForge really knows) and an Open button. With no book open, Home is the welcome page as before.
-          - On Home with a book open, the bottom bar's Continue goes back to your step (it used to say New project). **Ctrl+0** opens Home from anywhere. Home lists your last four projects.
+          **Page designs** (Page Design → Page designs)
+          - Choose **Designed** and the page designer gets three tabs, **Chapter title page**, **Odd pages** and **Even pages**, each showing a real page of your book. Lay each one out once and every page of that kind uses it.
+          - The **page number** is an item you place anywhere, in its own font and size, with words before and after it and a line above it if you like. Put it inside the text and the text **flows around it** or **goes through it** (your choice).
+          - Text boxes with {chapter}, {part} and {page}, running headers, pictures, lines, boxes and a background colour, each in front of the text or behind it and on the kinds of page you choose. The chapter title page has the chapter's number line, title and sub-heading in boxes of their own, and "Text starts here" marks where the chapter's text begins. The text area is the margins, mirrored on even pages.
+          - **Save design...** / **Use a saved design...** keep the three designs (with their pictures and, if you want, the margins) in a .bfdesign file for another book.
+          - The Word document gets the odd and even designs as its headers and footers.
 
-          **Bigger previews**
-          - The preview column beside each step's settings grows with the window, and its edge can be dragged to make it wider (double-click the edge for the automatic width). The width is kept.
-          - Every page preview has a **Bigger view** button (or double-click the page): the page in its own window, as big as your screen, following every change you make.
-          - The Preview window fits your screen, opens at the size you last left it, can show **two pages side by side** as they face each other in the bound book, zooms with Ctrl + the mouse wheel and closes with Esc. Its note no longer runs under its buttons.
-          - Book Structure now shows a picture of the contents page its settings make.
+          **Single pages**
+          - Go through the book's real pages and change any one of them, the odd or even pages of one chapter, or every page of its kind.
+          - A change is remembered by the page's words, not its number, so it follows its page when the book reflows. If the page moves to the other side or disappears, the change is listed (in Single pages and in the printing notes) and never printed on the wrong page.
 
-          **Page designer**
-          - The line a box snaps to is now shown while you drag: the page's middle, a margin, the page's edge, or **another box** — each with its name. Before, the box snapped but the line never appeared.
-          - Resized edges and the ends of a line snap too, and boxes snap to each other.
-          - The page grows with the designer's window (make the window bigger, or maximise it).
+          **Book flow and flow fixes**
+          - **Book flow** shows the book in numbers: pages, sheets, signatures, the blank pages that finish the last sheet, and the spine. Its 13 checks point at the pages worth a look, such as a chapter whose last page has only a line or two, facing pages whose text ends at different heights, or a page number over a picture.
+          - **Flow fixes** run a page or a spread one or two lines long or short, or start a new page before a paragraph (also in the Book Editor: New page before).
 
-          **Switching steps**
-          - Each step is now made ready completely — its words, its layout and its previews — before it is shown, so the window no longer flashes a blank or half-drawn page. On Windows the area is painted once, whole. Opening Chapters & Contents no longer spends about a second working out the lines of a hidden copy of the chapter preview, and Book Structure no longer rebuilds its overview every time.
+          **Forgemaster** (Home, the File menu, Page Design, and the Preview window's Check this book...)
+          - Forgemaster checks the whole book with BookForge's own rules: 49 checks across the book details, chapters, page design, pictures, printing and binding, the pages of the last preview, and the spelling of English books. Each thing it finds says why it matters and where it is (**Go there** opens the step and outlines the setting).
+          - Fix things one at a time, or **Run Forgemaster** to fix everything it can, preview and check again (up to three times), then read a report of what it changed and what it left, and why. **Undo the last run** puts the settings back.
+          - **Your settings are yours.** Anything you changed yourself is locked: Forgemaster gives advice about it but won't change it unless you choose **Unlock and fix**. It never changes the words of your book, your page designs, your single-page changes, your edited contents or your own pages.
+          - The first time you use it on a book, it explains what it does and offers to save a copy of your project first. It can change settings you were happy with, so try it on a copy, or a new book, before using it on one you've set up carefully.
+          - **Finish my book...** sets the book up from three answers (what kind of book, how it's bound, how it's printed) and shows every setting it would change before you use them.
+          - **Make it fit...** aims for a page count, a number of signatures, a spine width, or a last sheet with no blank pages, by trying small changes to the type size, line spacing, margins and chapter starts on real previews. If the goal can't be reached, it shows the closest try.
+          - **Print checklist** says how to print, fold and sew this book (copy it or save it as text). **Spelling...** lists the English words that aren't in BookForge's word list of about 260,000 words, with where each one is: correct a typo in the Book Editor, or mark a word right for this book or for all your books. Nothing is changed for you.
+          - No AI and nothing sent anywhere: it works offline, and the same book always gets the same result. What it left, and why, goes in the printing notes.
 
-          **Also new or fixed**
-          - Drag a chapter up or down the Chapters & Contents list to move it (its contents entry moves with it), and drag an entry in Edit table of contents the same way.
-          - The Selected chapter box fills its card; the sidebar shows the open step's whole name on two lines; Esc closes Settings & storage, My fonts, Fonts & licences and the other smaller windows; new shortcuts listed in Help → Keyboard shortcuts.
-          - Fixed an error that could be reported while a window was being laid out (a hint's line wrapping).
+          **Also new**
+          - For a page number inside the text area, "the text flows around it" or "goes through it" is now one clear choice in Page Design → Page numbers & headers.
+
+          **Good to know**
+          - A project with page designs, single-page changes or a new page before a paragraph is saved in a newer project format: BookForge 2.4 and older say it was made by a newer version.
 
           **Checked**
-          - Every change has its own test, and the full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux. Switching steps was measured on GitHub's Windows machine with screen grabs: from up to 50 blank or half-drawn frames per switch in 2.3.1 to 0-4 (the first opening of Book Structure after starting still shows its first drawing for a moment).
-          - The 51 new texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
+          - Every change has its own tests (11 new test files), and the full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux.
+          - Automatic books print exactly as in 2.4: 183 comparison books, made with 2.4 and 2.6, have the same pages.
+          - The 754 new or reworded texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
 
-          **What's new in 2.3.1** (nothing cut off in any language): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.3.1 — **2.3** (fixes after 2.2): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.3
+          **What's new in 2.4** (Home knows your book, bigger previews): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.4
 
           **Downloads**
 
