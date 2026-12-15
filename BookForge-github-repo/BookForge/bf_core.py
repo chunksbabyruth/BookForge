@@ -364,6 +364,9 @@ class Book:
     # (2.2.0) Designed title page and contents page (bf_design): {"title": design, "contents": design}. Empty = the
     # automatic pages, as before. Saved in projects with the book (pictures inside), never in settings or presets.
     designs: dict = field(default_factory=dict)
+    # (2.6.0) Forgemaster's record for this book (bf_ui_forge.forge_state): the settings you set yourself (locked),
+    # the items left as they are, its last report and what Undo puts back. Empty = never used (not saved then).
+    forge: dict = field(default_factory=dict)
 
     def active(self):
         return [c for c in self.chapters if c.include]

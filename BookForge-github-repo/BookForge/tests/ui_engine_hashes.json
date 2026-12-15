@@ -34,10 +34,10 @@
   ]
  },
  "files": {
-  "bf_build.py": "0c3d1e01b0142b3a39435495b30b339836a3136bb27a1cf2293bb259d02a2504",
-  "bf_core.py": "bda1a1f5e4a50dc16175e81159636d3f45c9c984d397a8bcc006ee6f4038f00d",
+  "bf_build.py": "7bd359fa9368edfbbea1db4d97bb1c92479b944d615f8130aff7f8b63dbb34fb",
+  "bf_core.py": "3deeb9b9f4a1853205063334bcec141ec0b498dd7995de407b82ec3a2ad6507a",
   "bf_design.py": "3d5b25fa9e8d7d7f41d2ed94c1db43a0023c77c786e05c5ea9af2f5343dd4fe5",
-  "bf_edit.py": "a762b5f1cd50bfeb1c53cd53a3703df1bd0580e558e2bf77ecf7e6a35de2a0f7",
+  "bf_edit.py": "475eb22c02ba55c57041a7393c243c73628d44e3427046ba8b040387f6c9bacb",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
   "bf_export.py": "cf5ae9fb6534f910fc7da6f4f9511c10329499baec4e62d02a026b87b3a6e748",
   "bf_folio.py": "2540de3a3dfb5cddb05fd43677e99de3c658deb8755b3a3f76eac594855c97f3",
@@ -53,10 +53,10 @@
   "bf_update.py": "6d94c8766e29946715e159fa935c3e1c895cc8226a9403f589ba520763dc3d64"
  },
  "logic": {
-  "bf_build.py": "9957460a8c87560c4c9e73c6fb1609e9068edc85dfc3b29ffdc6387c9b9c4a9a",
-  "bf_core.py": "1a6124edd42ee55f9096a07f094690a807c94d0eac4bff342b579cd034f34ec9",
+  "bf_build.py": "00d2d38147d068365c54b9e94c3bf1ff467a27ee194734204c566b975d3cd5db",
+  "bf_core.py": "20cf519718d72f655a6d082a573f31ab20bca5782afc32ec929bf4a5dceff381",
   "bf_design.py": "2bd262f304304cb6dbb59b4fc845ad1803f988292c885d07757c020c6024bf4f",
-  "bf_edit.py": "51035a306a4f959442bb17175cb4b7ccd63234700c4831b907200442ae9243eb",
+  "bf_edit.py": "ed44d9e17af362f8d067f3d071f82ed1b2fec4792f210416623356cdde49f4e4",
   "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
   "bf_export.py": "92d4f76a4d80c8f5ebcecf7335ef2a59ad1e037361b242e98014e897ef186b06",
   "bf_folio.py": "1908df6fe3ff4e96be193164072c909db440dd19277d679f869d7ede2310a9ec",
@@ -150,6 +150,11 @@
   "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 8): finish - bf_design.py (Save design / Use a saved design: the .bfdesign file), bf_build.py (the printing notes: single pages are in the print PDF only); nothing the PDF draws changes": [
    "bf_build.py",
    "bf_design.py"
+  ],
+  "2026-12-15 Forgemaster (Robert asked; 2.6.0): Book.forge (bf_core) keeps Forgemaster's record with the book - the settings you set yourself (locked), the items left as they are, the last report - and bf_edit.save_project leaves it out when empty (projects written as 2.5 wrote them); bf_build adds the last run's lines to the printing notes (only when Forgemaster has run). Nothing is typeset differently.": [
+   "bf_build.py",
+   "bf_core.py",
+   "bf_edit.py"
   ]
  }
 }

@@ -669,6 +669,10 @@ def _stage_in(book, s, log, progress, folder, work):
             prefs = s.get("_flow_prefs") or bf_flow.standard_prefs()
             prefs = dict(prefs, on=dict(prefs.get("on") or {}, empty=False))   # (said above already)
             notes += bf_flow.notes_lines(book._flow_rec, s, prefs)
+        rep = (getattr(book, "forge", None) or {}).get("last_report")   # (2.6.0) Forgemaster: what its last run
+        if rep:                                                           # changed and what it left
+            import bf_forge
+            notes += bf_forge.notes_lines(rep, bf_forge.LABELS)
         fit = getattr(book, "_contents_fit", None)        # "Fit contents on one page"
         if fit is not None and not fit["fits"]:
             notes.append("WARNING: " + contents_fit_note(fit))

@@ -113,7 +113,8 @@ src = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in os.listd
                                                                   "bf_ui_shell.py", "bf_ui_kit.py", "bf_ui_tokens.py",
                                                                   "bf_placement.py", "bf_help.py", "bf_i18n.py",
                                                                   "bf_ui_design.py",     # (2.2.0: a window)
-                                                                  "bf_ui_flow.py")}      # (2.6.0: a window)
+                                                                  "bf_ui_flow.py",       # (2.6.0: a window)
+                                                                  "bf_ui_forge.py")}     # (2.6.0: a window)
 check(not [f for f, s in src.items() if re.search(r"^\s*(import|from)\s+bf_(theme|colors|ui_\w+)", s, re.M)],
       "the printing engine never reads the interface colours (the books print the same in every appearance)")
 

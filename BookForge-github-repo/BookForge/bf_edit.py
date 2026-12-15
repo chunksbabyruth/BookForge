@@ -263,6 +263,8 @@ def save_project(path, book, settings, app_version):
             "settings": settings, "book": _enc(book)}
     if not getattr(book, "designs", None):
         data["book"].pop("designs", None)          # (no design: the project is written exactly as 2.1 wrote it)
+    if not getattr(book, "forge", None):
+        data["book"].pop("forge", None)            # (2.6.0: Forgemaster never used - written as 2.5 wrote it)
     fd, tmp = tempfile.mkstemp(prefix=".bookforge_", suffix=".tmp", dir=folder)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:

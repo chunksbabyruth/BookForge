@@ -586,6 +586,7 @@ TOPICS = [
     (N_("Printing the imposed PDF"), "PRINTING THE \"IMPOSED FOR BINDING\" PDF", None),
     (N_("Perfect binding"), "PERFECT BINDING", None),
     (N_("Page designs, Single pages and Book flow"), "PAGE DESIGNS, SINGLE PAGES AND BOOK FLOW", None),   # (2.6.0)
+    (N_("Forgemaster"), "FORGEMASTER", None),                                                         # (2.6.0)
     (N_("Tips"), "TIPS", None),
 ]
 

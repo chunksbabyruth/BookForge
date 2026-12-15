@@ -76,6 +76,8 @@ import bf_design
 import bf_ui_colors
 import bf_ui_design
 import bf_ui_flow
+import bf_forge
+import bf_ui_forge
 import bf_ui_shell as shell
 import bf_ui_tokens as tokens
 import bf_help
@@ -407,6 +409,38 @@ PAGE DESIGNS, SINGLE PAGES AND BOOK FLOW
   its preview and the printing sheets. The Word file gets the odd and even
   designs as its headers and footers (it lays out its own pages); the
   e-book, web page and text file have no fixed pages.
+
+FORGEMASTER
+- Forgemaster (Home, File menu, Page Design → Page designs, and "Check this
+  book..." in the Preview window) checks the whole book with BookForge's own
+  rules, without AI and the same way every time: the source, the book's
+  details and structure, the chapters, the page design, the pictures, and the
+  printing and binding setup. Each thing it finds says why it matters and
+  where it is: Must fix (it would print wrong), Should fix (it looks wrong in
+  print), Could improve (polish) and Note (just so you know).
+- Each one has Fix (the setting it changes is listed), Go there (the step
+  and its box, outlined) and Leave as it is. Run Forgemaster fixes
+  everything it can (not the notes), makes the preview and checks again, up
+  to three times, then shows a report: what it changed and what it left, and
+  why. Undo the last run puts the settings back. The page checks (short last
+  pages, uneven spreads, blank pages...) use the last preview; on a book with
+  page designs, a short last page is fixed by running the page before it a
+  line or two long (a flow fix in Single pages).
+- Forgemaster changes settings only. It never changes the words of the book
+  or anything you made: page designs, single-page changes, Edit contents and
+  the Book Editor's changes. A setting you change yourself is locked: it is
+  left as you set it, and its item says so (Unlock and fix, or Your
+  settings..., to let Forgemaster change it). Projects keep the locks.
+- Finish my book asks what kind of book it is, how you will bind it, print
+  it and on what paper, sets the recommended settings for those answers (not
+  the locked ones) and runs. Make it fit finds the smallest change for a goal
+  (a page count, no blank pages on the last sheet, a number of signatures, a
+  spine width) by making up to eight previews of a copy of the book; nothing
+  changes until you click Use these settings. Print checklist says how to
+  print, fold and sew this book.
+- Its fixes follow general rules, so try it on a new book or a copy first
+  (the first window offers to save a copy), and look at the preview before
+  printing. What the last run did is in the printing notes too.
 
 TIPS
 - A Half Letter (5.5 x 8.5) book page size fits two pages to a side of
@@ -2930,6 +2964,9 @@ class PreviewWindow:
         # (2.6.0) Single pages: the page designer on the page shown
         ttk.Button(bot, text="Edit this page...", style="Header.TButton",
                    command=self.edit_page).pack(side="right", padx=(0, 8), ipady=5)
+        # (2.6.0) Forgemaster: check the whole book (the page checks use this preview)
+        ttk.Button(bot, text="Check this book...", style="Header.TButton",
+                   command=app.forgemaster).pack(side="right", padx=(0, 8), ipady=5)
         self.info.pack(side="left", fill="x", expand=True)          # (after the buttons: they keep their room)
         # (2.4.0) the line wraps at the room it really has (it wrapped at 420 px and ran under the buttons)
         self.info.bind("<Configure>", lambda e: self.info.configure(wraplength=max(120, e.width - 4))
@@ -5216,6 +5253,8 @@ class App(tk.Tk):
         self.unsaved = False          # edits not yet saved in a project file
         self._preview_target = None   # chapter to show when the next preview opens
         self.autofilled = {}          # title/author values BookForge filled in itself from a source
+        self.forge_yours = set()      # (2.6.0) the settings you changed yourself: Forgemaster leaves them as they are
+        self._forge_quiet = False     # (set while BookForge or Forgemaster changes a setting itself)
         self.toc_labels = {}          # chapter -> page number on the contents page, from the last preview/build
         self.contents_win = None      # the "Edit contents" window while it is open
         self.update_info = None       # the newer release found by the update check, if any
@@ -5259,6 +5298,7 @@ class App(tk.Tk):
                 v = tk.StringVar(value=d)
             self.vars[key] = v
             v.trace_add("write", lambda *a: self._setting_changed())
+            v.trace_add("write", lambda *a, k=key: self._forge_touch(k))      # (2.6.0) Forgemaster's locks
         return self.vars[key]
 
     def S(self, name):
@@ -5594,6 +5634,8 @@ class App(tk.Tk):
         sb.pack(side="right", fill="y")
         self.texts[key] = t
         t.bind("<KeyRelease>", lambda e: self._setting_changed(), add="+")
+        t.bind("<KeyRelease>", lambda e, k=key: self._forge_touch(k) if e.char or e.keysym in ("BackSpace", "Delete")
+               else None, add="+")                                           # (2.6.0) Forgemaster's locks
         return f
 
     @staticmethod
@@ -5888,6 +5930,7 @@ class App(tk.Tk):
         f.add_separator()
         f.add_command(label="Preview book", command=self.preview_book, accelerator="Ctrl+P")
         f.add_command(label="▶  Generate printing files", command=self.build, accelerator="Ctrl+G")
+        f.add_command(label="Forgemaster: check and finish the book...", command=self.forgemaster)   # (2.6.0)
         self.bind_all("<Control-p>", lambda e: self.preview_book())
         self.bind_all("<Control-g>", lambda e: self.build())
         self.bind_all("<F1>", self._f1)
@@ -9123,6 +9166,7 @@ class App(tk.Tk):
             return False
         self._embed_cover_art()
         self._embed_number_pictures()
+        self._forge_keep()
         try:
             bf_edit.save_project(p, self.book, self.collect(), APP_VERSION)
         except Exception as e:
@@ -9311,6 +9355,7 @@ class App(tk.Tk):
         self.apply(settings)
         self._mode_changed()
         self.book, self.edited, self.unsaved = book, True, False
+        self.forge_yours = set((getattr(book, "forge", None) or {}).get("yours") or [])     # (2.6.0)
         self._cover_thumb("front")
         self._cover_thumb("back")
         self.book_sig = self.source_sig(self.collect())
@@ -11471,7 +11516,10 @@ class App(tk.Tk):
                  ttk.Button(bar, text="Save project", style="Tool.TButton", command=self.save_project_dialog,
                             compound="left", image=shell.icon("save", int(14 * s), C["text.muted"])),
                  ttk.Button(bar, text="Generate printing files", style="Tool.TButton", command=self.build,
-                            compound="left", image=shell.icon("printer", int(14 * s), C["text.muted"]))]
+                            compound="left", image=shell.icon("printer", int(14 * s), C["text.muted"])),
+                 # (2.6.0) Forgemaster: check the whole book and fix what it finds
+                 ttk.Button(bar, text="Forgemaster", style="Tool.TButton", command=self.forgemaster,
+                            compound="left", image=shell.icon("sparkle", int(14 * s), C["text.muted"]))]
         self.home_cont_flow = shell.flow(bar, [self.home_cont_btn] + tools, gap=int(8 * s), row_gap=int(8 * s),
                                          before={tools[0]: int(10 * s)})
         self.home_book = self.group(ov, "Your book", icon="book", row=1, column=0, padx=(0, 14), cols=1)
@@ -11787,7 +11835,10 @@ class App(tk.Tk):
                           "flow": res.get("flow"),
                           # (2.6.0) Single pages: each page's anchor, what each change did, what each design printed
                           "anchors": dict(res.get("anchors") or {}), "changes": dict(res.get("changes") or {}),
-                          "page_info": dict(res.get("page_info") or {})}
+                          "page_info": dict(res.get("page_info") or {}),
+                          # (2.6.0) Forgemaster: the contents page's numbers and fit, the empty pages
+                          "toc_labels": dict(res.get("toc_labels") or {}), "contents_fit": res.get("contents_fit"),
+                          "empty_pages": list(res.get("empty_pages") or [])}
             self._last_pages = res.get("pages", 0)
         except Exception:
             self.exact = None
@@ -12233,6 +12284,232 @@ class App(tk.Tk):
             ed.select(ed.cur)                      # (shown again with the change)
         return True
 
+    # ------------------------------------------------------------ (2.6.0) Forgemaster
+    def forgemaster(self):
+        """The Forgemaster window (one at a time); the first time for a book, what it does and doesn't do."""
+        fw = self.__dict__.get("forge_win")
+        if fw is not None and fw.alive():
+            fw.win.deiconify()
+            fw.win.lift()
+            fw.refresh()
+            return
+        if self.busy or not self._commit_editor():
+            return
+        if not bf_ui_forge.forge_state(self).get("no_disclaimer") and not bf_ui_forge.disclaimer(self):
+            return
+        self.forge_win = bf_ui_forge.ForgeWindow(self)
+
+    def _forge_touch(self, key):
+        """A setting changed: when you changed it, it is yours (Forgemaster leaves it as it is). Not when settings
+        are loaded, or when BookForge or Forgemaster changes it itself."""
+        if self.__dict__.get("_loading_settings") or self.__dict__.get("_forge_quiet"):
+            return
+        self.__dict__.setdefault("forge_yours", set()).add(key)
+
+    def _forge_keep(self):
+        """Before a project is saved: the locks go with the book (Forgemaster's undo record doesn't)."""
+        if self.book is None:
+            return
+        st = getattr(self.book, "forge", None)
+        if self.forge_yours or st:
+            st = dict(st or {})
+            st["yours"] = sorted(self.forge_yours)
+            st.pop("undo", None)
+            self.book.forge = st
+
+    def forge_context(self, binding=None):
+        """What Forgemaster's checks read (bf_forge.Context): the settings now, the book, the last preview (and
+        whether it still shows the book as it is), the locks, the binding Finish my book was told."""
+        s = self.collect()
+        n, current = self._pages_known(s)
+        ex = dict(self.__dict__.get("exact") or {})
+        ex["fresh"] = bool(n and current and ex.get("rev") == self.__dict__.get("book_rev", 0))
+        st = bf_ui_forge.forge_state(self)
+        b = binding or (st.get("answers") or {}).get("binding")
+        return bf_forge.Context(s, self.book, ex, set(self.forge_yours), binding=b,
+                                flow_prefs=bf_ui_flow.flow_prefs(self))
+
+    def forge_apply(self, changes):
+        """Make Forgemaster's changes the way they are made here: a setting through its own box (not locked), a
+        flow fix as a single page's change (the page designer's own record). Returns (made, read the source again?):
+        made = [{"kind", "key", "before", "after", "data"}]."""
+        made, reread, pages = [], False, []
+        self._forge_quiet = True
+        try:
+            for c in changes:
+                if c.kind == "setting":
+                    cur = self.collect().get(c.key)
+                    if cur == c.after or c.key in self.forge_yours:
+                        continue
+                    if c.key in self.texts:
+                        self._set_box(c.key, c.after or "")
+                    else:
+                        try:
+                            self.var(c.key).set(c.after)
+                        except (tk.TclError, KeyError):
+                            continue
+                    made.append({"kind": "setting", "key": c.key, "before": cur, "after": c.after})
+                elif c.kind == "page":
+                    pages.append(c)
+                elif c.kind == "reread":
+                    reread = True
+        finally:
+            self._forge_quiet = False
+        dw = self.__dict__.get("design_win")
+        if pages and self.book is not None and not (dw is not None and dw.alive()):
+            have = bf_design.changes_of(self.book)
+            self.set_page_designs(None, None, changes=have + [copy.deepcopy(c.data) for c in pages])
+            made += [{"kind": "page", "key": c.key, "data": copy.deepcopy(c.data)} for c in pages]
+        if reread:
+            made.append({"kind": "reread", "key": "source"})
+        if made:
+            self.unsaved = True
+        return made, reread
+
+    def forge_reread(self):
+        """Read the source again for a fix (BookForge asks first when the book was changed). True: it started."""
+        if self.busy or self.collect().get("source_mode") not in ("file", "paste"):
+            return False
+        self.scan()
+        return bool(self.busy)
+
+    def forge_undo(self, u):
+        """Undo the last run: the settings and the single pages' changes as they were before. Returns whether the
+        source has to be read again (a setting of how it is read changed back)."""
+        now = self.collect()
+        before = dict(u.get("settings") or {})
+        reread = any(now.get(k) != before.get(k) for k in PARSE_KEYS if k in before)
+        self.apply(before)
+        if self.book is not None:
+            self.set_page_designs(None, None, changes=copy.deepcopy(u.get("changes") or []))
+        self.unsaved = True
+        return reread
+
+    def forge_unlock(self, keys):
+        self.forge_yours -= set(keys or ())
+        if self.book is not None and getattr(self.book, "forge", None) is not None:
+            self.book.forge["yours"] = sorted(self.forge_yours)
+
+    def forge_backup(self, parent=None):
+        """Save a copy of the project before Forgemaster changes anything (the open project stays as it is)."""
+        if self.book is None:
+            return True
+        name = (self.collect().get("title") or "Book").strip() or "Book"
+        name = re.sub(r'[\\/:*?"<>|]+', " ", name).strip()
+        p = filedialog.asksaveasfilename(parent=parent, title=T("Save a copy first"), defaultextension=".bookforge",
+                                         initialfile=f"{name} - before Forgemaster.bookforge",
+                                         filetypes=[("BookForge project", "*.bookforge")])
+        if not p:
+            return False
+        self._embed_cover_art()
+        self._embed_number_pictures()
+        self._forge_keep()
+        try:
+            bf_edit.save_project(p, self.book, self.collect(), APP_VERSION)
+        except Exception as e:
+            messagebox.showerror("Save a copy first", f"The copy couldn't be saved ({e}).", parent=parent)
+            return False
+        return True
+
+    def forge_go(self, key):
+        """Go there: the step and the section with a setting, opened and scrolled to, its box focused and outlined
+        for a moment."""
+        w = self._widget_of(key)
+        if w is None:
+            return False
+        page_i, p = None, w
+        while p is not None:
+            if p in self.pages:
+                page_i = self.pages.index(p)
+            if hasattr(p, "set_open") and not getattr(p, "opened", True):
+                try:
+                    p.set_open(True)
+                except tk.TclError:
+                    pass
+            p = getattr(p, "master", None)
+        if page_i is not None and page_i != getattr(self, "cur_page", None):
+            self.shelf.select(page_i)
+        self.lift()
+
+        def show():
+            try:
+                self._focus_into_view(w)
+                w.focus_set()
+                self._flash(w)
+            except tk.TclError:
+                pass
+        self.after(250, show)
+        return True
+
+    def forge_where(self, key):
+        """Where a setting is, in the window's own words: "Page Design → Margins & spacing" (None: not found)."""
+        w = self._widget_of(key)
+        step, card = None, None
+        p = w
+        while p is not None:
+            lab = getattr(p, "title_lab", None)
+            if card is None and lab is not None:
+                try:
+                    card = str(lab.cget("text"))
+                except tk.TclError:
+                    pass
+            if p in getattr(self, "pages", []):
+                step = T(th.TABS[self.pages.index(p)][1])
+            p = getattr(p, "master", None)
+        if step is None:
+            return None
+        return step + (" \u2192 " + card if card else "")
+
+    def _widget_of(self, key):
+        """The box of a setting on the seven steps (the first one, when it is shown in more than one place)."""
+        if key in self.texts:
+            return self.texts[key]
+        v = self.vars.get(key)
+        if v is None:
+            return None
+        name = str(v)
+        todo = list(getattr(self, "pages", []) or [])
+        while todo:
+            w = todo.pop(0)
+            ch = getattr(w, "_bf_choices", None)
+            if ch is not None and str(getattr(ch, "var", "")) == name:
+                return w
+            for opt in ("textvariable", "variable"):
+                try:
+                    if str(w.cget(opt)) == name:
+                        return w
+                except (tk.TclError, AttributeError):
+                    pass
+            for attr in ("variable", "var"):                 # (BookForge's own controls: tiles, switches...)
+                x = getattr(w, attr, None)
+                if isinstance(x, tk.Variable) and str(x) == name:
+                    return w
+            try:
+                todo.extend(w.winfo_children())
+            except tk.TclError:
+                pass
+        return None
+
+    def _flash(self, w, ms=2500):
+        """A box outlined for a moment (Go there)."""
+        top = w.winfo_toplevel()
+        self.update_idletasks()
+        x, y = w.winfo_rootx() - top.winfo_rootx() - 3, w.winfo_rooty() - top.winfo_rooty() - 3
+        W, H = w.winfo_width() + 6, w.winfo_height() + 6
+        bars = []
+        for bx, by, bw, bh in ((x, y, W, 3), (x, y + H - 3, W, 3), (x, y, 3, H), (x + W - 3, y, 3, H)):
+            f = tk.Frame(top, background=th.C["text.warm"])
+            f.place(x=bx, y=by, width=bw, height=bh)
+            bars.append(f)
+
+        def gone():
+            for b in bars:
+                try:
+                    b.destroy()
+                except tk.TclError:
+                    pass
+        self.after(ms, gone)
+
     # ------------------------------------------------------------ (2.6.0) Book flow
     def book_flow(self):
         """The Book flow window (one at a time)."""
@@ -12328,8 +12605,11 @@ class App(tk.Tk):
         self.flow_line = ttk.Label(fl, style=self.S("CardHint.TLabel"), justify="left", wraplength=int(300 * s))
         self.flow_line.grid(row=0, column=0, sticky="we")
         self.wrap_to_width(self.flow_line)
-        ttk.Button(fl, text="Book flow...", style=self.S("TButton"), command=self.book_flow).grid(
-            row=0, column=1, sticky="e", padx=(10, 0))
+        fb = ttk.Frame(fl, style=self.S("Card.TFrame"))
+        fb.grid(row=0, column=1, sticky="e", padx=(10, 0))
+        ttk.Button(fb, text="Book flow...", style=self.S("TButton"), command=self.book_flow).pack(side="left")
+        ttk.Button(fb, text="Forgemaster...", style=self.S("TButton"), command=self.forgemaster).pack(
+            side="left", padx=(6, 0))                                        # (2.6.0) fixes what Book flow finds
         # (2.6.0) Single pages: how many pages have changes of their own, and the way through the book
         self.single_line = ttk.Label(fl, style=self.S("CardHint.TLabel"), justify="left", wraplength=int(300 * s))
         self.single_line.grid(row=1, column=0, sticky="we", pady=(8, 0))
@@ -13094,14 +13374,19 @@ class App(tk.Tk):
                 "New book", "Start a new book? Your changes to the current book (chapters, text, front and back "
                             "pages) will be lost if you haven't saved them as a project."):
             return
-        for k in BOOK_KEYS:
-            if k in self.texts:
-                was = str(self.texts[k].cget("state"))
-                self.texts[k].configure(state="normal")
-                self.texts[k].delete("1.0", "end")
-                self.texts[k].configure(state=was)
-            else:
-                self.var(k).set("")
+        self._forge_quiet = True                   # (2.6.0: BookForge clears them, not you)
+        try:
+            for k in BOOK_KEYS:
+                if k in self.texts:
+                    was = str(self.texts[k].cget("state"))
+                    self.texts[k].configure(state="normal")
+                    self.texts[k].delete("1.0", "end")
+                    self.texts[k].configure(state=was)
+                else:
+                    self.var(k).set("")
+        finally:
+            self._forge_quiet = False
+        self.forge_yours -= set(BOOK_KEYS)
         self.book, self.book_sig, self.edited, self.autofilled = None, None, False, {}
         self.unsaved = False
         self._built_state = None
@@ -14676,6 +14961,9 @@ class App(tk.Tk):
                     self.refresh_fonts(item[1])
                 elif kind == "scanned":
                     bf_matter.carry_over(self.book, item[1])      # title page, dedication, end pages... stay
+                    if self.book is not None and getattr(self.book, "forge", None) and not getattr(item[1], "forge",
+                                                                                                    None):
+                        item[1].forge = self.book.forge          # (2.6.0) Forgemaster's record stays too
                     self.book, self.book_sig = item[1], item[2]
                     self.edited = False
                     self.unsaved = False
@@ -14690,7 +14978,11 @@ class App(tk.Tk):
                         cur = self.var(k).get().strip()
                         new = (getattr(self.book, k) or "").strip()
                         if not cur or cur == self.autofilled.get(k):
-                            self.var(k).set(new)
+                            self._forge_quiet = True          # (2.6.0: filled in by BookForge, not locked)
+                            try:
+                                self.var(k).set(new)
+                            finally:
+                                self._forge_quiet = False
                             self.autofilled[k] = new
                             if snap is not None:
                                 snap[k] = new          # filled in from the source: the preview uses it too
