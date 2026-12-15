@@ -3,6 +3,7 @@
 META = {"language": 'Português (Brasil)', "tag": 'pt', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'sfd5d53537b': 'Sem capitular',
     's95aaa82e67': 'A imagem da capa da frente não está mais lá.',
     'sd0f35e347b': 'A imagem da capa do verso não está mais lá.',
     'se0049a6651': 'Ativada',
@@ -1664,7 +1665,6 @@ STRINGS = {
     's4e311d31df': 'Aspas pendentes na margem',
     'se8f93333e8': 'Aspas no tamanho do texto antes da letra',
     's30dedd75b9': 'Aspas grandes também',
-    'sfd5d53537b': 'Sem capitular quando o capítulo começa com aspas',
     'sfa712710a5': 'Quebras de seção impressas como',
     'sf77f751eaa': 'Manter as da origem',
     'scf2f974d43': 'Espaço em branco',

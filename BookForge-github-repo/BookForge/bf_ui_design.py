@@ -83,62 +83,7 @@ UNDO_MAX = 80
 flow = shell.flow          # (2.3.1: rows of buttons that wrap instead of being cut off)
 
 
-def foot_row(frame, left, right, gap=8, row_gap=6, first_gap=14):
-    """(2.6.0) A window's bottom row: `left` widgets from the left edge and `right` ones (the window's buttons) to
-    the right edge when all fit on one row; otherwise the left ones wrap from the left and the right ones go on a
-    row of their own (or more), right-aligned - never cut off, in every language and window size."""
-    def lay(_e=None):
-        try:
-            width = frame.winfo_width()
-            if width <= 1:
-                width = 10 ** 6
-            lw = sum(w.winfo_reqwidth() for w in left) + gap * max(0, len(left) - 1) + \
-                (first_gap - gap if len(left) > 1 else 0)
-            rw = sum(w.winfo_reqwidth() for w in right) + gap * max(0, len(right) - 1)
-            spots, y, row_h = [], 0, 0
-            if lw + first_gap + rw <= width:
-                x = 0
-                for i, w in enumerate(left):
-                    spots.append((w, x, 0))
-                    x += w.winfo_reqwidth() + (first_gap if i == 0 else gap)
-                x = width - rw
-                for w in right:
-                    spots.append((w, x, 0))
-                    x += w.winfo_reqwidth() + gap
-                y_end = max(w.winfo_reqheight() for w in left + right)
-            else:
-                x = 0
-                for i, w in enumerate(left):          # (the left ones, wrapping)
-                    if x and x + w.winfo_reqwidth() > width:
-                        x, y, row_h = 0, y + row_h + row_gap, 0
-                    spots.append((w, x, y))
-                    x += w.winfo_reqwidth() + (first_gap if i == 0 else gap)
-                    row_h = max(row_h, w.winfo_reqheight())
-                y += row_h + row_gap
-                rows, row, x, row_h = [], [], 0, 0  # (the right ones, right-aligned rows)
-                for w in right:
-                    if row and x + w.winfo_reqwidth() > width:
-                        rows.append((row, x - gap, row_h))
-                        row, x, row_h = [], 0, 0
-                    row.append((w, x))
-                    x += w.winfo_reqwidth() + gap
-                    row_h = max(row_h, w.winfo_reqheight())
-                rows.append((row, x - gap, row_h))
-                for row, used, rh in rows:
-                    shift = max(0, width - used) if width < 10 ** 6 else 0
-                    for w, wx in row:
-                        spots.append((w, wx + shift, y))
-                    y += rh + row_gap
-                y_end = y - row_gap
-            for w, wx, wy in spots:
-                w.place(x=wx, y=wy)
-            if int(float(str(frame.cget("height")) or 0)) != y_end:
-                frame.configure(height=y_end)
-        except tk.TclError:
-            pass
-    frame.bind("<Configure>", lay, add="+")
-    lay()
-    return lay
+foot_row = shell.split_flow     # (2.6.0) the bottom row: tick box and buttons, wrapping (bf_ui_shell)
 
 
 class PageDesigner:

@@ -3,6 +3,7 @@
 META = {"language": 'Türkçe', "tag": 'tr', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'sfd5d53537b': 'Büyük ilk harf kullanma',
     's95aaa82e67': 'Ön kapak resmi artık yok.',
     'sd0f35e347b': 'Arka kapak resmi artık yok.',
     'se0049a6651': 'Açık',
@@ -1664,7 +1665,6 @@ STRINGS = {
     's4e311d31df': 'Tırnak işaretini kenar boşluğuna taşı',
     'se8f93333e8': 'Harften önce metin boyutunda tırnak işareti',
     's30dedd75b9': 'Tırnak işaretini de büyüt',
-    'sfd5d53537b': 'Bölüm tırnak işaretiyle başlıyorsa büyük ilk harf kullanma',
     'sfa712710a5': 'Sahne araları şöyle basılır',
     'sf77f751eaa': 'Kaynaktakini koru',
     'scf2f974d43': 'Boşluk',

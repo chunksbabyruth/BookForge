@@ -300,6 +300,15 @@ class BookFlowWindow:
             self.refresh()
         ttk.Button(d, text="Done", style=shell.button_style(app, "primary", C["bg.surface"]), command=save).grid(
             row=len(bf_flow.CHECKS), column=0, columnspan=3, sticky="e", padx=int(12 * s), pady=int(12 * s))
+        try:                       # (2.6.0) placed where all of it is on the screen (it could open below its edge)
+            d.update_idletasks()
+            sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+            w, h = d.winfo_reqwidth(), d.winfo_reqheight()
+            x = max(0, min(self.win.winfo_rootx() + int(40 * s), sw - w - 8))
+            y = max(0, min(self.win.winfo_rooty() + int(40 * s), sh - h - 70))
+            d.geometry(f"+{x}+{y}")
+        except tk.TclError:
+            pass
 
     def close(self):
         if self.app.__dict__.get("flow_win") is self:

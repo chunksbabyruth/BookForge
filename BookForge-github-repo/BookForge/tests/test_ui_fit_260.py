@@ -37,7 +37,7 @@ def check(ok, msg):
 
 try:
     import tkinter as tk
-    from tkinter import messagebox, ttk
+    from tkinter import messagebox
     _r = tk.Tk()
     _r.destroy()
 except Exception as e:                                   # noqa: BLE001
@@ -184,7 +184,9 @@ def on_screen(top, sw, sh):
         x, y, w, h = top.winfo_rootx(), top.winfo_rooty(), top.winfo_width(), top.winfo_height()
     except tk.TclError:
         return True, "?"
-    ok = w <= sw - 16 and h <= sh - 60 and x >= 0 and y >= 0 and x + w <= sw and y + h <= sh - 40
+    # (the size leaves room for a title bar and a taskbar; where it is, the window manager may move it a little -
+    # below macOS's menu bar - so it must only be on the screen)
+    ok = w <= sw - 16 and h <= sh - 60 and x >= 0 and y >= 0 and x + w <= sw and y + h <= sh
     return ok, f"{w}x{h}+{x}+{y}"
 
 

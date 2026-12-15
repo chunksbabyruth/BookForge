@@ -3,11 +3,11 @@
 META = {"language": 'Tiếng Việt', "tag": 'vi', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'sfd5d53537b': 'Không dùng chữ hoa lớn',
+    'se8f93333e8': 'Ngoặc kép cỡ chữ thường trước chữ đầu',
     'sa1e8a278df': 'Chương mở đầu bằng dấu ngoặc kép',
     's4e311d31df': 'Treo dấu ngoặc kép ra lề',
-    'se8f93333e8': 'Dấu ngoặc kép cỡ chữ thường trước chữ cái đầu',
     's30dedd75b9': 'Cũng làm dấu ngoặc kép to',
-    'sfd5d53537b': 'Bỏ chữ hoa lớn nếu chương mở bằng ngoặc kép',
     's95aaa82e67': 'Hình bìa trước không còn nữa.',
     'sd0f35e347b': 'Hình bìa sau không còn nữa.',
     'se0049a6651': 'Bật',

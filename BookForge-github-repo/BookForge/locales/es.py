@@ -3,11 +3,11 @@
 META = {"language": 'Español', "tag": 'es', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'sfd5d53537b': 'Sin letra capital',
     'sa1e8a278df': 'El capítulo empieza con comillas',
     's4e311d31df': 'Colgar las comillas en el margen',
     'se8f93333e8': 'Comillas al tamaño del texto antes de la letra',
     's30dedd75b9': 'Comillas grandes también',
-    'sfd5d53537b': 'Sin letra capital si empieza con comillas',
     's95aaa82e67': 'La imagen de la cubierta delantera ya no está.',
     'sd0f35e347b': 'La imagen de la cubierta trasera ya no está.',
     'se0049a6651': 'Activada',

@@ -3,7 +3,7 @@
 META = {"language": 'پنجابی (شاہ مکھی)', "tag": 'pa-Arab-PK', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
-    'sfd5d53537b': 'باب واوین نال شروع ہووے تاں وڈا اکھر نہیں',
+    'sfd5d53537b': 'وڈا اکھر نہیں',
     's08ca22e481': 'پہلاں ویکھن نوں تازہ کرو',
     's95aaa82e67': 'اگلے سرورق دی تصویر ہن نہیں رہی۔',
     'sd0f35e347b': 'پچھلے سرورق دی تصویر ہن نہیں رہی۔',

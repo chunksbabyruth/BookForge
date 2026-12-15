@@ -2924,10 +2924,11 @@ class PreviewWindow:
                     pass
         w.configure(background=th.PAPER)
         w.protocol("WM_DELETE_WINDOW", self.close)
-        top = ttk.Frame(w, padding=(10, 8, 10, 2), style="Paper.TFrame")
+        outer = ttk.Frame(w, padding=(10, 8, 10, 2), style="Paper.TFrame")
+        outer.pack(fill="x")
+        top = ttk.Frame(outer, style="Paper.TFrame")      # (2.6.0: the row inside the padding, laid out by split_flow)
         top.pack(fill="x")
         self.modes = ttk.Frame(top, style="Paper.TFrame")
-        self.modes.pack(side="left")
         self.zoom = tk.StringVar(value=self.ZOOMS[0])
         try:                # (2.6.0) as wide as its longest choice in the interface's language (was 11 letters)
             import tkinter.font as tkfont
@@ -2936,16 +2937,18 @@ class PreviewWindow:
         except tk.TclError:
             zw = 11
         z = ttk.Combobox(top, state="readonly", width=zw, style=app.S("TCombobox"))
-        z.pack(side="right")
         z.bind("<<ComboboxSelected>>", lambda e: self.render())
         z._bf_choices = bf_i18n.Choices(z, self.zoom, self.ZOOMS)
-        ttk.Label(top, text="Zoom", style="Paper.TLabel").pack(side="right", padx=(0, 6))
+        zl = ttk.Label(top, text="Zoom", style="Paper.TLabel")
         # (2.4.0) the book's pages as they face each other in the bound book: 1 alone (a right-hand page), then
         # 2-3, 4-5...; kept for the next preview
         self.spread = tk.BooleanVar(value=bool(_prefs_of(app).get("preview_spread")))
         self.spread_btn = ttk.Checkbutton(top, text="Two pages side by side", variable=self.spread,
                                           style="Paper.TCheckbutton", command=self._spread_changed)
-        self.spread_btn.pack(side="right", padx=(0, 16))
+        # (2.6.0) the views on the left, Two pages side by side and Zoom on the right, when they fit on one row; in a
+        # narrower window or a longer language the right ones go on a second row (the tick box was cut off)
+        self._top_lay = shell.split_flow(top, [self.modes], [self.spread_btn, zl, z], gap=6, row_gap=4,
+                                         first_gap=16)
         navrow = ttk.Frame(w, padding=(10, 2, 10, 8), style="Paper.TFrame")
         navrow.pack(fill="x")
         nav = ttk.Frame(navrow, style="Paper.TFrame")
@@ -3085,10 +3088,21 @@ class PreviewWindow:
         if len(views) == 1:
             ttk.Label(self.modes, text=views[0][1], style="Paper.TLabel",
                       font=th.semi(11)).pack(side="left")
-            return
-        for key, txt in views:
-            ttk.Button(self.modes, text=("\u25CF  " if self.mode == key else "") + T(txt), style="Header.TButton",
-                       command=lambda k=key: self.set_mode(k)).pack(side="left", padx=(0, 6))
+        else:
+            for key, txt in views:
+                ttk.Button(self.modes, text=("\u25CF  " if self.mode == key else "") + T(txt),
+                           style="Header.TButton", command=lambda k=key: self.set_mode(k)).pack(side="left",
+                                                                                                padx=(0, 6))
+        self._relay_top()
+
+    def _relay_top(self):
+        """(2.6.0) The top row laid out again once the views' buttons changed (their width)."""
+        lay = self.__dict__.get("_top_lay")
+        if lay is not None:
+            try:
+                self.w.after(30, lay)      # (after the views' buttons are measured)
+            except tk.TclError:
+                pass
 
     def set_mode(self, m):
         self.mode, self.i = m, 0
@@ -3238,6 +3252,7 @@ class PreviewWindow:
             c.destroy()
         ttk.Label(self.modes, text="Out of date", style="Paper.TLabel",
                   font=th.semi(11)).pack(side="left")
+        self._relay_top()
         c = self.canvas
         c.delete("all")
         c.create_text(20, 20, anchor="nw", width=max(300, c.winfo_width() - 40), fill=th.INK,
