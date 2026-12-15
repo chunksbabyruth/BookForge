@@ -2957,21 +2957,26 @@ class PreviewWindow:
         bot = ttk.Frame(w, padding=(10, 8), style="Paper.TFrame")
         bot.pack(side="bottom", fill="x")
         self.info = ttk.Label(bot, style="PaperHint.TLabel", wraplength=420, justify="left")
-        ttk.Button(bot, text="Generate printing files  \u25B6", style="Build.TButton",
-                   command=self.generate).pack(side="right")
-        ttk.Button(bot, text="\u21BB  Update preview", style="Header.TButton",
-                   command=app.preview_book).pack(side="right", padx=8, ipady=5)
-        ttk.Button(bot, text="\u25C0  Back to settings", style="Header.TButton",
-                   command=self.close).pack(side="right", ipady=5)
-        ttk.Button(bot, text="\u270E  Edit this chapter", style="Header.TButton",
-                   command=self.edit_here).pack(side="right", padx=(0, 8), ipady=5)
-        # (2.6.0) Single pages: the page designer on the page shown
-        ttk.Button(bot, text="Edit this page...", style="Header.TButton",
-                   command=self.edit_page).pack(side="right", padx=(0, 8), ipady=5)
-        # (2.6.0) Forgemaster: check the whole book (the page checks use this preview)
-        ttk.Button(bot, text="Check this book...", style="Header.TButton",
-                   command=app.forgemaster).pack(side="right", padx=(0, 8), ipady=5)
-        self.info.pack(side="left", fill="x", expand=True)          # (after the buttons: they keep their room)
+        # (2.6.0) the note has a row of its own above the buttons (with Edit this page... and Check this book... the
+        # buttons left it a narrow column), and the buttons go on to a second row, right-aligned, when the window is
+        # too narrow for them
+        acts = ttk.Frame(bot, style="Paper.TFrame")
+        acts.pack(side="bottom", fill="x", pady=(6, 0))
+        sc = shell.scaling(app)
+        btns = [ttk.Button(acts, text="Check this book...", style="Header.TButton",      # (2.6.0) Forgemaster
+                           command=app.forgemaster),
+                ttk.Button(acts, text="Edit this page...", style="Header.TButton",       # (2.6.0) Single pages
+                           command=self.edit_page),
+                ttk.Button(acts, text="\u270E  Edit this chapter", style="Header.TButton",
+                           command=self.edit_here),
+                ttk.Button(acts, text="\u25C0  Back to settings", style="Header.TButton",
+                           command=self.close),
+                ttk.Button(acts, text="\u21BB  Update preview", style="Header.TButton",
+                           command=app.preview_book),
+                ttk.Button(acts, text="Generate printing files  \u25B6", style="Build.TButton",
+                           command=self.generate)]
+        shell.flow(acts, btns, gap=int(8 * sc), row_gap=int(6 * sc), align="right", same_height=True)
+        self.info.pack(side="top", fill="x", expand=True)
         # (2.4.0) the line wraps at the room it really has (it wrapped at 420 px and ran under the buttons)
         self.info.bind("<Configure>", lambda e: self.info.configure(wraplength=max(120, e.width - 4))
                        if abs(int(float(str(self.info.cget("wraplength")) or 0)) - max(120, e.width - 4)) > 2 else None,

@@ -706,8 +706,13 @@ class Card(Panel):
 
 def wrap(label_widget, minimum=60):
     """Let a label wrap to the width it really gets."""
-    def fit(e):
-        w = max(minimum, e.width - 2)
+    def fit(e=None):
+        # (2.6.0) also when Tk calls it with no event, as App.wrap_to_width since 2.4.0 (changing the language
+        # while the Preview window was open: "fit() missing 1 required positional argument: 'e'")
+        try:
+            w = max(minimum, (e.width if e is not None else label_widget.winfo_width()) - 2)
+        except (tk.TclError, AttributeError):
+            return
         try:
             cur = int(str(label_widget.cget("wraplength")) or 0)
         except (tk.TclError, ValueError):
@@ -1657,11 +1662,12 @@ class Segmented(tk.Canvas):
 
 
 # ---------------------------------------------------------------- a step's page
-def flow(frame, widgets, gap=0, row_gap=0, before=None):
+def flow(frame, widgets, gap=0, row_gap=0, before=None, align="left", same_height=False):
     """(2.3.1) Widgets side by side in `frame`, going on to another row when the frame is narrower than they are
     (button names are longer in some languages, and a smaller screen gives the window less room), so none is cut
     off. A tuple of widgets stays together on one row (Undo and Redo). before: {widget: extra space before it} (none
-    at the start of a row). The widgets are children of frame."""
+    at the start of a row). The widgets are children of frame. (2.6.0) align="right": each row ends at the frame's
+    right edge (a window's bottom buttons); same_height: the widgets of a row are as tall as its tallest."""
     before = before or {}
     items = [w if isinstance(w, tuple) else (w,) for w in widgets]
 
@@ -1671,16 +1677,27 @@ def flow(frame, widgets, gap=0, row_gap=0, before=None):
             if width <= 1:
                 width = 10 ** 6                      # (not on the screen yet: one row, laid out again when it is)
             x = y = row_h = 0
+            rows, row = [], []                       # (each row: [(widget, x, y)], placed once it is complete)
             for group in items:
                 need = sum(w.winfo_reqwidth() for w in group) + gap * (len(group) - 1)
                 extra = before.get(group[0], 0) if x else 0
                 if x and x + extra + need > width:
+                    rows.append((row, x - gap, row_h))
+                    row = []
                     x, y, extra, row_h = 0, y + row_h + row_gap, 0, 0
                 x += extra
                 for w in group:
-                    w.place(x=x, y=y)
+                    row.append((w, x, y))
                     x += w.winfo_reqwidth() + gap
                     row_h = max(row_h, w.winfo_reqheight())
+            rows.append((row, x - gap, row_h))
+            for row, used, rh in rows:
+                shift = max(0, width - used) if align == "right" and width < 10 ** 6 else 0
+                for w, wx, wy in row:
+                    if same_height:
+                        w.place(x=wx + shift, y=wy, height=rh)
+                    else:
+                        w.place(x=wx + shift, y=wy)
             if int(float(str(frame.cget("height")) or 0)) != y + row_h:
                 frame.configure(height=y + row_h)
         except tk.TclError:
