@@ -654,7 +654,7 @@ class ForgeWindow:
                 except queue.Empty:
                     pass
                 if lines and d.winfo_exists():
-                    write(lines[-1:])
+                    write([T(x) for x in lines[-1:]])
                 if d.winfo_exists():
                     d.after(300, poll)
             d.after(300, poll)
@@ -792,7 +792,7 @@ def fit_search(book, s0, ctx, goal, n, q):
             if gap == 0:
                 break
     except Exception as e:
-        q.put(("say", T("The preview couldn't be made: {0}").format(e)))
+        q.put(("say", f"The preview couldn't be made: {e}"))       # (translated where it is shown)
     finally:
         for d in dirs:
             if d:

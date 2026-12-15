@@ -723,7 +723,7 @@ def _page_change(ctx, p, lines=0, spread=0):
     if not a:
         return None
     import bf_design
-    anchor = dict(a, side="odd" if p % 2 else "even")
+    anchor = dict(a, side="odd" if p % 2 else "even") if ctx.designed() else dict(a)   # (without designs: either side)
     anchor.pop("designed", None)
     data = {"id": bf_design.new_id(), "scope": "page", "anchor": anchor, "items": {}, "added": [], "bg": None,
             "nothing": False, "lines": lines, "spread_lines": spread, "was": {"page": p, "label": str(p)},
@@ -746,7 +746,6 @@ def _flow(ctx):
     if not checks:
         return out
     rec = ctx.last.get("flow") or {}
-    designed = ctx.designed()
     for c in checks:
         key, pages = c["key"], c["pages"]
         if not pages and key not in ("sheet_fill",):
@@ -758,28 +757,26 @@ def _flow(ctx):
                 n = _lines(rec, p)
                 if q < 1 or _has_change(ctx, q) or _has_change(ctx, p):
                     continue
-                ch = _page_change(ctx, q, lines=n) if designed and 1 <= n <= 2 else None
+                ch = _page_change(ctx, q, lines=n) if 1 <= n <= 2 else None
                 out.append(Item(f"short_last:{p}", "flow", "lay", "could",
                                 say(f"Page {p} ends a chapter with only a line or two."), say(
                                     "A chapter's last page with a line or two looks like an accident."), where, (),
                                 [ch] if ch else [], say(f"Run page {q} {n} line(s) long (a flow fix) to take them "
                                                        f"back.") if ch else "",
-                                "" if ch else (say("Turn on page designs (Page Design → Page designs) to use flow "
-                                                   "fixes, or change a setting a little.") if not designed else
-                                               say("Too many lines to take back on the page before: change a "
-                                                   "setting a little, or let it be.")), (p,)))
+                                "" if ch else (say("Too many lines to take back on the page before: change a "
+                                                   "setting a little, or let it be.") if n > 2 else
+                                               say("Update the preview, then check again.")), (p,)))
         elif key == "uneven":
             for p in pages[:12]:
                 lo = _shorter(rec, p)
                 if lo is None or _has_change(ctx, lo):
                     continue
-                ch = _page_change(ctx, lo, lines=1) if designed else None
+                ch = _page_change(ctx, lo, lines=1)
                 out.append(Item(f"uneven:{p}", "flow", "lay", "could",
                                 say(f"The text of facing pages {p} and {p + 1} ends at different heights."),
                                 say("An open book shows two pages whose text doesn't end level."), where, (),
                                 [ch] if ch else [], say(f"Run page {lo} one line long (a flow fix).") if ch else "",
-                                "" if ch else say("Turn on page designs (Page Design → Page designs) to use flow "
-                                                  "fixes."), (p, p + 1)))
+                                "" if ch else say("Update the preview, then check again."), (p, p + 1)))
         elif key == "chapter_blanks":
             n = len(pages)
             if ctx.s.get("chapter_start") == "Right-hand page" and n >= RULES["blank_starts"]:

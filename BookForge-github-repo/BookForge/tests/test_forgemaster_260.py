@@ -334,6 +334,50 @@ if found is not None:
     check(not [i for i in fm.check(fm.Context(s, book, dict(res2, fresh=True))) if i.id == found.id],
           "and the item isn't found any more")
 
+# ---------------------------------------------------------------- (Robert, 2026-12-15) the same without page designs
+print("== a flow fix without page designs ==")
+import pdfplumber                                                    # noqa: E402
+from bf_build import run_build                                       # noqa: E402
+found, book, s, res = None, None, None, None
+for extra in range(100, 400, 6):
+    book = book_of(n_ch=3, paras=6)
+    book.chapters[0].blocks.append(para(extra))
+    s = settings(chapter_start="New page", toc=False, title_page=False)
+    res = build_preview(copy.deepcopy(book), dict(s), log=lambda m: None)
+    its = [i for i in fm.check(fm.Context(s, book, dict(res, fresh=True))) if i.id.startswith("short_last:")
+           and i.changes]
+    if its:
+        found = its[0]
+        break
+check(found is not None and not bd.page_designs(book), "no page designs: the short last page has a flow fix too")
+if found is not None:
+    ch = found.changes[0]
+    check("side" not in ch.data["anchor"], "...made for its words' page on either side (no design to mirror)")
+    book.designs = {"changes": [copy.deepcopy(ch.data)]}
+    res2 = build_preview(copy.deepcopy(book), dict(s), log=lambda m: None)
+    check(res2["pages"] < res["pages"] and not [i for i in fm.check(fm.Context(s, book, dict(res2, fresh=True)))
+                                                if i.id == found.id],
+          f"made again without designs, the short page is gone ({res['pages']} -> {res2['pages']} pages)")
+    check(bd.project_format(book) == 3, "a project with a flow fix says it needs 2.6.0")
+    out = tempfile.mkdtemp(dir=TMP)
+    _f, made, _n = run_build(copy.deepcopy(book), dict(s, out_dir=out), lambda m: None)
+    pp = next(m for m in made if m.endswith("Print.pdf"))
+    with pdfplumber.open(pp) as pdf:
+        check(len(pdf.pages) == res2["pages"], "Generate printing files makes the same pages as the preview")
+# the anchors a preview works out never change the pages
+plain_book = book_of(n_ch=4, paras=9)
+s = settings(chapter_start="Right-hand page")
+texts = []
+for flag in (False, True):
+    out = tempfile.mkdtemp(dir=TMP)
+    import bf_pdf as _bp                                             # noqa: E402
+    pdf_path = os.path.join(out, "t.pdf")
+    _bp.build_pdf(copy.deepcopy(plain_book), dict(s, _anchors=flag), pdf_path, log=lambda m: None)
+    with pdfplumber.open(pdf_path) as pdf:
+        texts.append([(round(c["x0"], 2), round(c["top"], 2), c["text"]) for pg in pdf.pages for c in pg.chars])
+check(texts[0] == texts[1] and texts[0], "a book without designs or fixes: the same letters in the same places "
+                                         "with the preview's anchors as without")
+
 # ---------------------------------------------------------------- the print checklist, the printing notes
 print("== the print checklist ==")
 lines = fm.checklist(settings(fmt_impose=True, imp_layout="Folio - 2 pages per side", sig_format="Standard signatures",

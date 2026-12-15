@@ -1508,6 +1508,7 @@ def story_start(story, page, need=160, cap=80):
 class BookDoc(BaseDocTemplate):
     folio = bf_folio.Folio()           # how the numbers are written (build_pdf sets the book's own)
     _anchors_on = False                # (2.6.0) Single pages: each page's anchor (build_pdf: with page designs)
+    _sides_matter = True               # ... a change made on an odd page is for odd pages (not for flow fixes alone)
     _windows_on = False                # ... and each page's first words, to find a change's words again
     _chg_index = None                  # ... the single-page changes by their anchor: {anchor_sig: change}
     _chg_chapter = None                # ... the chapter-wide ones: {(chapter id, "odd" / "even"): [change, ...]}
@@ -1561,7 +1562,7 @@ class BookDoc(BaseDocTemplate):
             c = None                                # (never on two pages)
         if c is not None:
             self.bf.setdefault("chg_found", {})[c["id"]] = p
-            if (c.get("anchor") or {}).get("side", side) == side:
+            if not self._sides_matter or (c.get("anchor") or {}).get("side", side) == side:
                 chg.append(c)
         if chg:
             self.bf.setdefault("page_chg", {})[p] = chg
@@ -1918,7 +1919,7 @@ def change_status(doc, changes):
         p = found.get(c["id"])
         if p is not None:
             side = "odd" if p % 2 else "even"
-            if a.get("side", side) != side:
+            if getattr(doc, "_sides_matter", True) and a.get("side", side) != side:
                 out[c["id"]] = {"state": "side", "page": p}
             else:
                 was = (c.get("was") or {}).get("page")
@@ -3711,6 +3712,13 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     designs_on = pdes is not None or cdes is not None
     # (2.6.0) Single pages: the changes of single pages (and the odd or even pages of one chapter) on their designs
     page_changes = bf_design.changes_of(book) if designs_on else []
+    # (2.6.0, Robert asked: Forgemaster) flow fixes on a book without page designs: only the single pages' changes that
+    # make a page a line or two longer or shorter are used (there is no design for the rest), and every page's anchor
+    # is worked out for them - and for a preview (s["_anchors"]), so Forgemaster can make them. Nothing else changes:
+    # without such changes the pages are typeset exactly as before.
+    flow_changes = [] if designs_on else [c for c in bf_design.changes_of(book) if c.get("scope") != "chapter"
+                                          and (c.get("lines") or c.get("spread_lines"))]
+    anchors_on = designs_on or bool(flow_changes) or bool(s.get("_anchors"))
     behind = any(bf_design.has_behind(d) for d in (list(pdes or ()) + ([cdes] if cdes is not None else []))) or \
         bool(page_changes)
     # (2.6.0) a chapter title page on an even page (New page): the design mirrored, unless it shouldn't be (its items
@@ -3903,10 +3911,11 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                   topMargin=mt, bottomMargin=mb, title=book.title, author=book.author,
                   creator="BookForge by ChunksBabyRuth")
     doc.folio = folio
-    if designs_on:                               # (2.6.0) Single pages: every page's anchor, the changes found
+    if anchors_on:                               # (2.6.0) Single pages: every page's anchor, the changes found
         doc._anchors_on = True
+        doc._sides_matter = designs_on           # (a flow fix alone is for its words' page, on either side)
         doc._lines_lead = st["body"].leading
-        doc._windows_on = bool(page_changes)
+        doc._windows_on = bool(page_changes or flow_changes)
         doc._chg_index, doc._chg_chapter, doc._chg_uid = {}, {}, {}
         doc._sec_titles = {ch.uid: plain(ch.title or ch.label or "") for ch in chapters}
         by_title = {}
@@ -3919,7 +3928,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             if u in doc._sec_titles or (u or "").startswith("#"):
                 return u
             return by_title.get(a.get("title") or "\0", u)
-        for c in page_changes:
+        for c in page_changes or flow_changes:
             a = c.get("anchor") or {}
             if c.get("scope") == "chapter":
                 doc._chg_chapter.setdefault((now_uid(a), a.get("side", "odd")), []).append(c)
@@ -4156,16 +4165,21 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     book._empty_pages = empty_pages(doc)
     book._number_zones = dict(doc.bf.get("zone_rects", {})) if pn_wrap else {}    # BF-004 (for the checks)
     # (2.6.0) Single pages: each page's anchor (the designer's navigator) and what became of each change
-    book._page_anchors = dict(doc.bf.get("page_anchor", {})) if designs_on else {}
-    book._change_status = change_status(doc, page_changes) if designs_on else {}
+    book._page_anchors = dict(doc.bf.get("page_anchor", {})) if anchors_on else {}
+    book._change_status = change_status(doc, page_changes or flow_changes) if anchors_on else {}
     book._page_info = dict(doc.bf.get("pg_info", {})) if designs_on else {}
     for state in ("side", "lost"):              # (whole sentences, so they can be translated - BF-002)
-        made = [str((c.get("was") or {}).get("label") or (c.get("was") or {}).get("page") or "?") for c in page_changes
+        made = [str((c.get("was") or {}).get("label") or (c.get("was") or {}).get("page") or "?")
+                for c in page_changes or flow_changes
                 if (book._change_status.get(c["id"]) or {}).get("state") == state and c.get("scope") != "chapter"]
         if not made:
             continue
         shown = ", ".join(made[:12]) + (", \u2026" if len(made) > 12 else "")
-        if state == "side":
+        if not designs_on:                      # (flow fixes on a book without page designs)
+            folio.note_once("chg_lost", f"Flow fixes: {len(made)} flow fix(es) aren't used, because no page starts "
+                                        f"with their words now (made on pages: {shown}). Forgemaster can make them "
+                                        f"again.")
+        elif state == "side":
             folio.note_once("chg_side", f"Single pages: {len(made)} page change(s) aren't used, because their words "
                                         f"now start a page on the other side (made on pages: {shown}). Page designs "
                                         f"→ Single pages: Apply mirrored, Apply as it is, or Remove.")

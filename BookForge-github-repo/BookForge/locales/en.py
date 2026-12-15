@@ -2816,7 +2816,6 @@ STRINGS = {
     's1526a17ee7': 'Unlock',  # bf_ui_forge.py:747
     'sf38ed08dd7': 'Unlock all',  # bf_ui_forge.py:749
     'scb4ee2f867': 'Try {0} of {1}...',  # bf_ui_forge.py:780
-    's0f86218eb2': "The preview couldn't be made: {0}",  # bf_ui_forge.py:795
     's25fc4c7a64': 'No try could be made (see the log).',  # bf_ui_forge.py:805
     'sf0bf36bb1d': 'Now: {0} pages, {1} blank page(s) on the last sheet, {2} signature(s), spine {3:.2f} in.',  # bf_ui_forge.py:807
     's88f2f2fee7': 'The goal is already reached: nothing needs to change.',  # bf_ui_forge.py:810
@@ -2997,6 +2996,7 @@ TEMPLATES = {
     's8fc1be1dd1': 'Generating the printing files stopped at this step: {0}.',  # BookForge.py:14720
     's0040b89e49': '{0} file(s) would be replaced and {1} removed.',  # BookForge.py:14765
     'saac8e281a9': '{0} file(s) would be replaced.',  # BookForge.py:14766
+    's0f86218eb2': "The preview couldn't be made: {0}",  # BookForge.py:14829
     'sdce72a98d1': 'PDF ready: {0} pages, kept as they are. Click Preview book.',  # BookForge.py:14993
     's59b8af5c57': 'Found {0} chapters. Check the list, then click Preview book.',  # BookForge.py:14995
     'sb6498b25b4': 'The source was read, but {0}',  # BookForge.py:15000

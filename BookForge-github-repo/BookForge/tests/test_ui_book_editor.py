@@ -944,9 +944,10 @@ for page, go in (("chapter", lambda: pick("ch", 0)), ("dedication", lambda: pick
     # (UI Phase 10: in Guided mode the step's guidance under the heading has a "Next: Print & Export" button)
     check(set(extra) <= {"find_var", "Find a page or chapter", "Go to Import Book", "Open project...", "Start writing",
                          "Go to Book Details", "Go to Book Structure", "Go to Print & Export", "Add chapter", "",
-                         "Next: Print & Export"},
-          f"{page}: the only new controls are the list's search, the empty page's buttons and (Guided) the step "
-          f"guidance's Next button ({extra})")
+                         "Next: Print & Export",
+                         "New page before"},              # (2.6.0 Phase 7: a flow fix, Robert asked - issue #11)
+          f"{page}: the only new controls are the list's search, the empty page's buttons, (Guided) the step "
+          f"guidance's Next button and (2.6.0) New page before ({extra})")
     for c in WAS["pages"][page]["controls"]:
         if c["kind"] == "combo" and c["var"] != "font_var":
             check(combo_values(getattr(ed, c["var"])) == c["values"],

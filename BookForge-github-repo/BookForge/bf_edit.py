@@ -5,6 +5,7 @@ shows the paragraphs of one chapter in a text box; this module converts between 
 (chapters made of Blocks whose text is markup such as "<i>word</i>") that the preview and every output use.
 """
 import base64
+import copy
 import dataclasses
 import html
 import json
@@ -245,6 +246,23 @@ def _dec(o):
     return o
 
 
+NEW_UNSET = {"Block": {"page_before": False}}     # (fields added since 2.0, left out of projects while unset)
+
+
+def _drop_unset(o):
+    """A project as the version before these fields wrote it, when they aren't used (they read back as unset)."""
+    if isinstance(o, list):
+        for x in o:
+            _drop_unset(x)
+    elif isinstance(o, dict):
+        for k, v in NEW_UNSET.get(o.get("__type__"), {}).items():
+            if k in o and o[k] == v:
+                del o[k]
+        for x in o.values():
+            if isinstance(x, (list, dict)):
+                _drop_unset(x)
+
+
 def save_project(path, book, settings, app_version):
     """Write a .bookforge project (book with all edits + settings). Written to a temporary file first,
     so a failed save never destroys an earlier project file."""
@@ -263,8 +281,10 @@ def save_project(path, book, settings, app_version):
             "settings": settings, "book": _enc(book)}
     if not getattr(book, "designs", None):
         data["book"].pop("designs", None)          # (no design: the project is written exactly as 2.1 wrote it)
-    if not getattr(book, "forge", None):
-        data["book"].pop("forge", None)            # (2.6.0: Forgemaster never used - written as 2.5 wrote it)
+    data["book"].pop("forge", None)                # (2.6.0) Forgemaster's record goes with the settings, so the book
+    if getattr(book, "forge", None):               # part is written exactly as 2.5 wrote it
+        data["settings"]["_forge"] = copy.deepcopy(book.forge)
+    _drop_unset(data["book"])                      # (2.6.0: "New page before" kept only where it is set)
     fd, tmp = tempfile.mkstemp(prefix=".bookforge_", suffix=".tmp", dir=folder)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -292,6 +312,9 @@ def load_project(path):
     except Exception as e:
         raise ValueError(f"the book inside it is damaged ({type(e).__name__})") from e
     settings = dict(data.get("settings") or {})
+    forge = settings.pop("_forge", None)           # (2.6.0) Forgemaster's record (locks, items left as they are)
+    if isinstance(forge, dict):
+        book.forge = forge
     moved_folders(settings, path)
     return book, settings
 

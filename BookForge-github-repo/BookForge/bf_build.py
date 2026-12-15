@@ -314,6 +314,7 @@ def build_preview(book, s, log=print, progress=None):
     so the preview IS the final layout. Nothing is written to the output folder.
     progress: a bf_pdf.Progress, or None; when it stops the preview (Cancel), the temporary folder is removed."""
     s = dict(s)
+    s["_anchors"] = True              # (2.6.0) each page's anchor, so Forgemaster can make flow fixes (same pages)
     check_settings(s)
     check_book(book, log)
     tmp = tempfile.mkdtemp(prefix="BookForge preview ")
