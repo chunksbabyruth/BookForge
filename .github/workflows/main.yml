@@ -44,7 +44,8 @@ jobs:
             "bf_pdf.py",
             "bookforge.ico",
             "version_info.txt",
-            "requirements.txt"
+            "requirements.txt",
+            "dictionaries/en_words.txt.gz"
           )
 
           foreach ($file in $requiredFiles) {
@@ -122,7 +123,7 @@ jobs:
       - name: Build folder version
         shell: pwsh
         run: |
-          python -m PyInstaller --noconfirm --clean --onedir --windowed --name BookForge --icon bookforge.ico --add-data "bookforge.ico;." --version-file version_info.txt --add-data "fonts;fonts" --collect-data docx --collect-data pyphen --collect-all pypdfium2 --collect-submodules reportlab.pdfbase --collect-submodules fontTools.ttLib.tables --collect-submodules fontTools.varLib BookForge.py
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --name BookForge --icon bookforge.ico --add-data "bookforge.ico;." --version-file version_info.txt --add-data "fonts;fonts" --add-data "dictionaries;dictionaries" --collect-data docx --collect-data pyphen --collect-all pypdfium2 --collect-submodules reportlab.pdfbase --collect-submodules fontTools.ttLib.tables --collect-submodules fontTools.varLib BookForge.py
           if ($LASTEXITCODE -ne 0) { throw "The folder build failed." }
 
       - name: Verify bundled fonts and PDF preview engine
@@ -167,7 +168,7 @@ jobs:
       - name: Build single-file version
         shell: pwsh
         run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name BookForge --icon bookforge.ico --add-data "bookforge.ico;." --version-file version_info.txt --add-data "fonts;fonts" --collect-data docx --collect-data pyphen --collect-all pypdfium2 --collect-submodules reportlab.pdfbase --collect-submodules fontTools.ttLib.tables --collect-submodules fontTools.varLib --distpath dist_onefile --workpath build_onefile BookForge.py
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name BookForge --icon bookforge.ico --add-data "bookforge.ico;." --version-file version_info.txt --add-data "fonts;fonts" --add-data "dictionaries;dictionaries" --collect-data docx --collect-data pyphen --collect-all pypdfium2 --collect-submodules reportlab.pdfbase --collect-submodules fontTools.ttLib.tables --collect-submodules fontTools.varLib --distpath dist_onefile --workpath build_onefile BookForge.py
           if ($LASTEXITCODE -ne 0) { throw "The single-file build failed." }
           if (-not (Test-Path "dist_onefile/BookForge.exe" -PathType Leaf)) {
             throw "The single-file executable was not created."

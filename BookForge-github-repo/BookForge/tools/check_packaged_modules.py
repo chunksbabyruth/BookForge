@@ -21,6 +21,8 @@ REQUIRED = [
     "bf_help",
     # your own colours: the Custom appearance and the Customize colours window (2.1.0)
     "bf_colors", "bf_ui_colors", "bf_design", "bf_ui_design",
+    # (2.6.0) Book flow, Forgemaster and its spelling check
+    "bf_flow", "bf_ui_flow", "bf_forge", "bf_ui_forge", "bf_spell",
     # the interface languages (2.0)
     "locales", "locales.en", "locales.zh_Hans", "locales.es", "locales.hi", "locales.pt", "locales.bn",
     "locales.ru", "locales.ja", "locales.pa_Arab_PK", "locales.tr", "locales.vi",
@@ -90,6 +92,21 @@ def main():
         raise SystemExit("FAIL: the tkdnd library (dropping files on the Import Book step) is missing from the "
                          "packaged app - is tkinterdnd2 installed where PyInstaller ran?")
     print(f"PASS: the drag-and-drop library (tkdnd) is inside the packaged app ({', '.join(dnd)})")
+    if not data_file(exe, list(arch.toc), "dictionaries/en_words.txt.gz"):
+        raise SystemExit("FAIL: the English word list (Forgemaster's spelling check) is missing from the packaged app "
+                         "- was it built with --add-data for the dictionaries folder?")
+    print("PASS: the English word list (dictionaries/en_words.txt.gz) is inside the packaged app")
+
+
+def data_file(exe, toc_names, rel):
+    """(2.6.0) A data file added with --add-data: inside a --onefile executable, or in the folder next to it
+    (--onedir; on macOS in the app's Resources / Frameworks)."""
+    if rel in [n.replace("\\", "/") for n in toc_names]:
+        return True
+    base = os.path.dirname(os.path.abspath(exe))
+    return any(os.path.isfile(os.path.join(root, *rel.split("/")))
+               for root in (base, os.path.join(base, "_internal"), os.path.join(base, "..", "Resources"),
+                            os.path.join(base, "..", "Frameworks")))
 
 
 if __name__ == "__main__":

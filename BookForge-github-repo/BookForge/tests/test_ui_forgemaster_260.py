@@ -317,6 +317,29 @@ button(yd, "Unlock all").invoke()
 pump(app, 0.3)
 check(not app.forge_yours, "Your settings: Unlock all")
 
+# ---------------------------------------------------------------- spelling (listed, never changed)
+print("== spelling ==")
+blk = app.book.chapters[2].blocks[0]
+blk.text = blk.text + " The keeper saw teh lamp."
+was_text = blk.text
+fw.spelling_dialog()
+pump(app, 0.5)
+sd = next(w for w in fw.win.winfo_children() if isinstance(w, tk.Toplevel) and w.title() == "Spelling")
+tree = next(x for w in sd.winfo_children() for x in w.winfo_children() if isinstance(x, ttk.Treeview))
+check("teh" in tree.get_children(), "Spelling lists the typo")
+tree.selection_set("teh")
+button(sd, "Go there").invoke()
+pump(app, 0.8)
+sel = app.editor.txt.get("sel.first", "sel.last") if app.editor.txt.tag_ranges("sel") else ""
+check(app.cur_page == app.edit_tab() and sel == "teh", "Go there opens the Book Editor on the word")
+tree.selection_set("teh")
+button(sd, "Right in this book").invoke()
+pump(app, 0.3)
+check("teh" not in tree.get_children() and "teh" in bf_ui_forge.forge_state(app).get("words", []),
+      "Right in this book: kept with the book, and not listed again")
+check(app.book.chapters[2].blocks[0].text == was_text, "the text isn't changed")
+sd.destroy()
+
 # ---------------------------------------------------------------- a project keeps the locks
 app.var("line_spacing").set(1.3)
 proj = os.path.join(TMP, "book.bookforge")

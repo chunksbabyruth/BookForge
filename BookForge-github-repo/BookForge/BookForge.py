@@ -423,9 +423,9 @@ FORGEMASTER
   everything it can (not the notes), makes the preview and checks again, up
   to three times, then shows a report: what it changed and what it left, and
   why. Undo the last run puts the settings back. The page checks (short last
-  pages, uneven spreads, blank pages...) use the last preview; on a book with
-  page designs, a short last page is fixed by running the page before it a
-  line or two long (a flow fix in Single pages).
+  pages, uneven spreads, blank pages...) use the last preview. A short last
+  page is fixed by running the page before it a line or two long (a flow fix,
+  with or without page designs; with them, Single pages lists it).
 - Forgemaster changes settings only. It never changes the words of the book
   or anything you made: page designs, single-page changes, Edit contents and
   the Book Editor's changes. A setting you change yourself is locked: it is
@@ -438,6 +438,10 @@ FORGEMASTER
   spine width) by making up to eight previews of a copy of the book; nothing
   changes until you click Use these settings. Print checklist says how to
   print, fold and sew this book.
+- Spelling... (English books) lists the words in small letters that aren't
+  in BookForge's word list, with where each is: Go there opens it in the
+  Book Editor. Some are typos, others rare, old or made-up words: mark those
+  Right in this book or Right in all my books. Nothing is ever changed.
 - Its fixes follow general rules, so try it on a new book or a copy first
   (the first window offers to save a copy), and look at the preview before
   printing. What the last run did is in the printing notes too.
@@ -12327,7 +12331,45 @@ class App(tk.Tk):
         st = bf_ui_forge.forge_state(self)
         b = binding or (st.get("answers") or {}).get("binding")
         return bf_forge.Context(s, self.book, ex, set(self.forge_yours), binding=b,
-                                flow_prefs=bf_ui_flow.flow_prefs(self))
+                                flow_prefs=bf_ui_flow.flow_prefs(self), spell_ok=self.forge_spell_ok())
+
+    def forge_spell_ok(self):
+        """The words you said are right (the spelling check): this book's and all your books' (ui.json)."""
+        st = bf_ui_forge.forge_state(self)
+        return set(st.get("words") or []) | set(self._ui_prefs().get("spell_words") or [])
+
+    def forge_spell_add(self, words, everywhere=False):
+        """Words that are right: kept with the book (its project), or for all your books (this computer)."""
+        words = {w.lower() for w in words if w}
+        if everywhere:
+            p = self._ui_prefs()
+            p["spell_words"] = sorted(set(p.get("spell_words") or []) | words)
+            self._save_ui_prefs()
+        else:
+            st = bf_ui_forge.forge_state(self)
+            st["words"] = sorted(set(st.get("words") or []) | words)
+            self.unsaved = True
+
+    def forge_go_word(self, chapter_no, word):
+        """Go there (spelling): the chapter in the Book Editor, the word selected."""
+        if self.book is None or not (1 <= chapter_no <= len(self.book.chapters)):
+            return False
+        self.shelf.select(self.edit_tab())
+        self.update_idletasks()
+        ed = self.__dict__.get("editor")
+        if ed is None:
+            return False
+        ed.select(chapter_no - 1)
+        t = ed.txt
+        pos, end = shell.text_search(t, word, "1.0", nocase=False)
+        if pos:
+            t.tag_remove("sel", "1.0", "end")
+            t.tag_add("sel", pos, end)
+            t.mark_set("insert", end)
+            t.see(pos)
+            t.focus_set()
+        self.lift()
+        return True
 
     def forge_apply(self, changes):
         """Make Forgemaster's changes the way they are made here: a setting through its own box (not locked), a

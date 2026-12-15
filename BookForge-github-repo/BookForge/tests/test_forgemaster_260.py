@@ -378,6 +378,29 @@ for flag in (False, True):
 check(texts[0] == texts[1] and texts[0], "a book without designs or fixes: the same letters in the same places "
                                          "with the preview's anchors as without")
 
+# ---------------------------------------------------------------- (Robert, 2026-12-15) spelling: listed, never changed
+print("== spelling ==")
+import bf_spell                                                      # noqa: E402
+sb = book_of(n_ch=2, paras=2)
+TYPO = ("Thou hast seen the keeper\u2019s lamp, and teh sea recieve the ship. O\u2019er the hills, \u2019tis said, the "
+        "colour of the realised dream was grey-green; Mowgli went huntin\u2019 with Akela. Accomodation was scarce.")
+sb.chapters[1].blocks.append(K("para", TYPO))
+before = [b.text for c in sb.chapters for b in c.blocks]
+check(bf_spell.available("en") and len(bf_spell.words("en")) > 200000, "the English word list is there")
+got = bf_spell.unknown_words(sb)
+check(set(got) == {"teh", "recieve"}, f"only the two typos in small letters are listed ({sorted(got)})")
+check(got["teh"]["where"][0][0] == 2 and "teh sea" in got["teh"]["where"][0][2], "...with the chapter and the words "
+                                                                                  "around it")
+it = [i for i in items(s0, sb) if i.id == "spelling"]
+check(it and it[0].level == "note" and not it[0].changes and "teh" in it[0].what,
+      "Forgemaster lists them as a note, with no fix (it never changes the words)")
+check(not [i for i in fm.check(fm.Context(s0, sb, None, (), None, None, {"teh", "recieve"})) if i.id == "spelling"],
+      "words you say are right aren't listed")
+check([b.text for c in sb.chapters for b in c.blocks] == before, "the book's text is the same")
+fr_book = copy.deepcopy(sb)
+fr_book.language = "fr"
+check(not [i for i in items(s0, fr_book) if i.id == "spelling"], "a French book: no spelling check (no word list)")
+
 # ---------------------------------------------------------------- the print checklist, the printing notes
 print("== the print checklist ==")
 lines = fm.checklist(settings(fmt_impose=True, imp_layout="Folio - 2 pages per side", sig_format="Standard signatures",

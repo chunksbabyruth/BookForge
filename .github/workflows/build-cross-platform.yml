@@ -83,6 +83,7 @@ jobs:
             test -f "$file" || { echo "::error::Required file missing: $file"; exit 1; }
           done
           test -d fonts || { echo "::error::fonts folder is missing"; exit 1; }
+          test -f dictionaries/en_words.txt.gz || { echo "::error::the English word list (dictionaries) is missing"; exit 1; }
           font_folder_count="$(find fonts -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
           ttf_count="$(find fonts -type f -iname '*.ttf' | wc -l | tr -d ' ')"
           ofl_count="$(find fonts -type f -name 'OFL.txt' | wc -l | tr -d ' ')"
@@ -161,7 +162,7 @@ jobs:
           # Identical to the Windows options (path separator ':' instead of ';'). Windows-only: --version-file
           # (the macOS version goes into Info.plist below). macOS/Linux need PIL._tkinter_finder for the preview.
           common=(--noconfirm --clean --onedir --windowed --name BookForge
-                  --add-data "bookforge.ico:." --add-data "fonts:fonts"
+                  --add-data "bookforge.ico:." --add-data "fonts:fonts" --add-data "dictionaries:dictionaries"
                   --collect-data docx --collect-data pyphen
                   --collect-all pypdfium2 --collect-all pypdfium2_raw
                   --collect-submodules reportlab.pdfbase --collect-submodules fontTools.ttLib.tables
@@ -185,7 +186,7 @@ jobs:
           # single item users download; PyInstaller does not support one-file .app bundles.)
           docx_parts="$(python -c 'import os, docx.parts; print(os.path.dirname(docx.parts.__file__))')"
           python -m PyInstaller --noconfirm --clean --onefile --windowed --name BookForge \
-            --add-data "bookforge.ico:." --add-data "fonts:fonts" \
+            --add-data "bookforge.ico:." --add-data "fonts:fonts" --add-data "dictionaries:dictionaries" \
             --add-data "$docx_parts/__init__.py:docx/parts" \
             --collect-data docx --collect-data pyphen \
             --collect-all pypdfium2 --collect-all pypdfium2_raw \

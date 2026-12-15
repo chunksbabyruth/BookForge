@@ -102,3 +102,14 @@ what is still open. Please report anything else through GitHub Issues.
   pages) to see it.
 - (2.6.0) A project with page designs, single-page changes or a new page before a paragraph is saved as project
   format 3: BookForge 2.4 and older say it was made by a newer version.
+- (2.6.0) Forgemaster follows BookForge's own rules of thumb (margins, line length, type size, signatures...),
+  not a printer's or a publisher's house style: a fix can change a setting you had a reason for. Settings you
+  changed yourself are locked, but settings you left as they were are fair game, so try it on a copy first, and
+  Undo the last run puts back what a run changed. Its page checks use the last preview: preview again after a
+  change.
+- (2.6.0) Forgemaster's spelling check is for English books only and knows about 260,000 words: names, invented
+  words, old spellings and dialect are listed too (mark them right), and words that are wrongly used but spelled
+  right (their/there) aren't found. Words starting with a capital letter aren't checked. It never changes the text.
+- (2.6.0) A flow fix on a book without page designs is kept by its page's words like one with designs; when a
+  reflow leaves no page starting with those words, it isn't used (the printing notes say so) and Forgemaster can
+  make it again.

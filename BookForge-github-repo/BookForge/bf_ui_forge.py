@@ -33,9 +33,8 @@ DISCLAIMER = (
        "structure, the chapters, the page design, the pictures, and the printing and binding setup. It lists what it "
        "finds, from things that would print wrong to small polish, and says why each matters."),
     N_("It can fix them one at a time, or all at once (Run Forgemaster). A fix changes BookForge settings, such as "
-       "the margins, the type size, the contents page or the signatures; on a book with page designs it can also "
-       "run a page a line or two long. When a fix needs it, the source is read again (BookForge asks first if you "
-       "changed the book)."),
+       "the margins, the type size, the contents page or the signatures; it can also run a page a line or two long "
+       "(a flow fix). When a fix needs it, the source is read again (BookForge asks first if you changed the book)."),
     N_("It never changes the words of your book, or anything you made yourself: your page designs and single-page "
        "changes, Edit contents, and the changes made in the Book Editor."),
     N_("Settings you change yourself are locked: Forgemaster leaves them as you set them and only gives advice "
@@ -100,6 +99,8 @@ class ForgeWindow:
                            command=self.fit_dialog),
                 ttk.Button(bar, text="Print checklist...", style=shell.button_style(app, "secondary", bg),
                            command=self.checklist_dialog),
+                ttk.Button(bar, text="Spelling...", style=shell.button_style(app, "secondary", bg),
+                           command=self.spelling_dialog),
                 ttk.Button(bar, text="Your settings...", style=shell.button_style(app, "secondary", bg),
                            command=self.yours_dialog)]
         self.undo_btn = ttk.Button(bar, text="Undo the last run", style=shell.button_style(app, "secondary", bg),
@@ -710,6 +711,90 @@ class ForgeWindow:
             side="right", padx=(0, int(8 * s)))
         ttk.Button(foot, text="Copy", style=shell.button_style(app, "secondary", bg), command=copy_).pack(
             side="right", padx=(0, int(8 * s)))
+
+    # ------------------------------------------------------------ (2.6.0) spelling: listed, never changed
+    def spelling_dialog(self):
+        import bf_spell
+        C, s, app = th.C, self.s, self.app
+        bg = C["bg.surface"]
+        ctx = app.forge_context()
+        lang = ctx.language()
+        if app.book is None:
+            messagebox.showinfo(T(TITLE[0]), T("Read a book first (Import Book): Forgemaster checks the book and its "
+                                               "settings."), parent=self.win)
+            return
+        if not lang or not bf_spell.available(lang):
+            messagebox.showinfo(T("Spelling"), T("BookForge has a word list for English books only: the spelling of "
+                                                 "this book isn't checked."), parent=self.win)
+            return
+        d = tk.Toplevel(self.win)
+        d.title(T("Spelling"))
+        d.transient(self.win)
+        d.configure(background=bg)
+        app._dialog_head(d, "Spelling", "The words in small letters that aren't in BookForge's word list. Some may "
+                                        "be typos; others are rare, old or made-up words. Nothing here changes the "
+                                        "book: correct a typo in the Book Editor (Go there).")
+        body = tk.Frame(d, background=bg)
+        body.pack(fill="both", expand=True, padx=int(16 * s), pady=int(6 * s))
+        tree = ttk.Treeview(body, columns=("n", "where"), show="tree headings", height=14, selectmode="extended")
+        tree.heading("#0", text=T("Unknown word"))
+        tree.heading("n", text=T("Times"))
+        tree.heading("where", text=T("First found in"))
+        tree.column("#0", width=int(180 * s))
+        tree.column("n", width=int(60 * s), anchor="e")
+        tree.column("where", width=int(360 * s))
+        sb = ttk.Scrollbar(body, command=tree.yview)
+        tree.configure(yscrollcommand=sb.set)
+        tree.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        ctxt = tk.Label(d, background=bg, foreground=C["text.muted"], font=shell.ui(10.5), anchor="w", justify="left",
+                        wraplength=int(640 * s))
+        ctxt.pack(fill="x", padx=int(16 * s), pady=(int(4 * s), 0))
+        found = {}
+
+        def fill():
+            found.clear()
+            found.update(bf_spell.unknown_words(app.book, lang, app.forge_spell_ok()))
+            tree.delete(*tree.get_children())
+            for w, e in found.items():
+                ci, title, _snip = e["where"][0]
+                tree.insert("", "end", iid=w, text=w, values=(e["count"], f"{ci}. {title}"))
+            ctxt.configure(text=T("{0} word(s).").format(len(found)) if found else
+                           T("Every word in small letters is in the word list (or marked right)."))
+
+        def chosen():
+            return [w for w in tree.selection() if w in found]
+
+        def show(_e=None):
+            ws = chosen()
+            if ws:
+                e = found[ws[0]]
+                ctxt.configure(text="\n".join(f"{ci}. {title}: {snip}" for ci, title, snip in e["where"]))
+        tree.bind("<<TreeviewSelect>>", show)
+
+        def right(everywhere):
+            ws = chosen()
+            if ws:
+                app.forge_spell_add(ws, everywhere)
+                fill()
+
+        def go():
+            ws = chosen()
+            if ws:
+                app.forge_go_word(found[ws[0]]["where"][0][0], ws[0])
+        tree.bind("<Double-1>", lambda e: go())
+        foot = tk.Frame(d, background=bg)
+        foot.pack(fill="x", padx=int(16 * s), pady=int(12 * s))
+        ttk.Button(foot, text="Close", style=shell.button_style(app, "primary", bg),
+                   command=lambda: (d.destroy(), self.refresh())).pack(side="right")
+        ttk.Button(foot, text="Go there", style=shell.button_style(app, "secondary", bg), command=go).pack(
+            side="right", padx=(0, int(8 * s)))
+        ttk.Button(foot, text="Right in this book", style=shell.button_style(app, "secondary", bg),
+                   command=lambda: right(False)).pack(side="left")
+        ttk.Button(foot, text="Right in all my books", style=shell.button_style(app, "secondary", bg),
+                   command=lambda: right(True)).pack(side="left", padx=(int(8 * s), 0))
+        fill()
+        d.geometry(f"{int(700 * s)}x{int(560 * s)}")
 
     # ------------------------------------------------------------ your settings (the locks)
     def yours_dialog(self):

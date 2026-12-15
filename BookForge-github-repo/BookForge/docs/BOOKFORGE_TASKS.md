@@ -1392,3 +1392,24 @@ answers them.
       - The printing notes: single-page changes and flow fixes are in the print PDF and the sheets only.
       - 21 new texts in the 10 languages. The full suite, GitHub Actions, the packaged apps and the release notes
         come once Forgemaster is done (one release: 2.6.0).
+- [x] Forgemaster (2.6.0's second part; Robert's choices 2026-12-14: name Forgemaster, part of 2.6.0, fixes safe
+      and unsafe settings after reading the code, a disclaimer that explains what it does).
+      - bf_forge.py (no Tk): 49 checks over every BookForge setting (Book Details to Print & Export, the last
+        preview's pages and Book flow's checks), each with why, where, and the changes a fix makes; must / should /
+        could / note. Settings the user changed are locked (book.forge, saved in projects as settings["_forge"]);
+        Unlock and fix. Finish my book (kind, binding, printer: the settings shown before they are used), Make it
+        fit (pages, signatures, spine, no blank last-sheet pages: small moves of type size, line spacing, margins and
+        chapter starts, tried on real previews in the background), Print checklist, Your settings, the printing
+        notes (what it left and why).
+      - bf_ui_forge.py: the Forgemaster window (Fix / Unlock and fix / Go there / Leave as it is, Run Forgemaster:
+        up to three rounds, a report, Undo the last run), the disclaimer (Continue / Save a copy first... / Cancel,
+        once per book). Buttons: Home, File menu, beside Book flow..., the Preview window's Check this book....
+      - Robert (2026-12-15), from the limitations: "Tier 3" only. Flow fixes without page designs: the engine
+        keeps page anchors and flow fixes on any book (bf_pdf flow_changes; Automatic books without fixes print as
+        2.4.0); a fix whose words no longer start a page is named in the printing notes. Spelling (bf_spell.py):
+        the English words in small letters not in the word list (dictionaries/en_words.txt.gz: 261,924 words from
+        the English Speller Database, size 80, all spellings; its notice in dictionaries/README.txt, bundled by
+        build_exe.bat and both workflows, checked by tools/check_packaged_modules.py), where each is (Go there opens
+        the Book Editor), Right in this book / in all my books; advice only, never changes the text.
+      - Tests: tests/test_forgemaster_260.py, tests/test_ui_forgemaster_260.py. Texts in the 10 languages
+        (machine-drafted). Help topic Forgemaster; README, KNOWN_ISSUES, COMMUNITY_FEATURE_BACKLOG.

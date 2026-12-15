@@ -98,7 +98,7 @@ class Context:
     last preview found (App.exact: "flow", "anchors", "changes", "page_info", "pages", "contents_fit", "toc_labels",
     "empty_pages", "fresh"); locked: the settings you set yourself; binding: Finish my book's answer, if given."""
 
-    def __init__(self, s, book=None, last=None, locked=(), binding=None, flow_prefs=None):
+    def __init__(self, s, book=None, last=None, locked=(), binding=None, flow_prefs=None, spell_ok=()):
         self.s = dict(bf_core.DEFAULTS)
         try:
             import bf_impose
@@ -111,6 +111,7 @@ class Context:
         self.locked = set(locked or ())
         self.binding = binding
         self.flow_prefs = flow_prefs
+        self.spell_ok = set(spell_ok or ())          # (words you said are right: this book's and all your books')
         self._cache = {}
 
     # -- the book
@@ -1698,6 +1699,28 @@ def checklist(s, pages, book=None):
         out.append(say("Cover: print it on cardstock large enough, measure the bound book block, and check the "
                        "spine width before trimming."))
     return out
+
+
+# ---------------------------------------------------------------- (Robert, 2026-12-15) the spelling check
+@_check("spelling", "edit", ())
+def _spelling(ctx):
+    """Words in small letters that aren't in BookForge's word list (bf_spell): listed, never changed."""
+    if ctx.book is None or ctx.fixed():
+        return []
+    import bf_spell
+    lang = ctx.language()
+    if not lang or not bf_spell.available(lang):
+        return []
+    found = bf_spell.unknown_words(ctx.book, lang, ctx.spell_ok)
+    if not found:
+        return []
+    sample = ", ".join(f"\u201c{w}\u201d" for w in list(found)[:3])
+    return [Item("spelling", "spelling", "edit", "note",
+                 say(f"{len(found)} word(s) in small letters aren't in BookForge's word list ({sample})."),
+                 say("Some may be typos; others are rare, old or made-up words. Forgemaster never changes them."),
+                 say("Book Editor"), (),
+                 advice=say("Spelling... lists each word with where it is: correct the typos in the Book Editor, and "
+                            "mark the words that are right."))]
 
 
 # ---------------------------------------------------------------- settings that can't be used, and the rest
