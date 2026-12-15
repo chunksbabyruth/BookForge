@@ -2972,10 +2972,12 @@ class PreviewWindow:
         acts = ttk.Frame(bot, style="Paper.TFrame")
         acts.pack(side="bottom", fill="x", pady=(6, 0))
         sc = shell.scaling(app)
-        btns = [ttk.Button(acts, text="Check this book...", style="Header.TButton",      # (2.6.0) Forgemaster
-                           command=app.forgemaster),
-                ttk.Button(acts, text="Edit this page...", style="Header.TButton",       # (2.6.0) Single pages
-                           command=self.edit_page),
+        # (2.6.0) Forgemaster's button only with the whole BookForge window behind it (the packaged-app check opens
+        # the Preview window on a plain Tk window)
+        forge = getattr(app, "forgemaster", None) if hasattr(type(app), "forgemaster") else None
+        btns = [ttk.Button(acts, text="Check this book...", style="Header.TButton", command=forge)] if forge else []
+        btns += [ttk.Button(acts, text="Edit this page...", style="Header.TButton",      # (2.6.0) Single pages
+                            command=self.edit_page),
                 ttk.Button(acts, text="\u270E  Edit this chapter", style="Header.TButton",
                            command=self.edit_here),
                 ttk.Button(acts, text="\u25C0  Back to settings", style="Header.TButton",
