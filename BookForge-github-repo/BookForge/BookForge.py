@@ -2929,7 +2929,13 @@ class PreviewWindow:
         self.modes = ttk.Frame(top, style="Paper.TFrame")
         self.modes.pack(side="left")
         self.zoom = tk.StringVar(value=self.ZOOMS[0])
-        z = ttk.Combobox(top, state="readonly", width=11, style=app.S("TCombobox"))
+        try:                # (2.6.0) as wide as its longest choice in the interface's language (was 11 letters)
+            import tkinter.font as tkfont
+            f = tkfont.nametofont("TkDefaultFont")
+            zw = max(11, min(30, int(max(f.measure(T(n)) for n in self.ZOOMS) / max(1, f.measure("0"))) + 3))
+        except tk.TclError:
+            zw = 11
+        z = ttk.Combobox(top, state="readonly", width=zw, style=app.S("TCombobox"))
         z.pack(side="right")
         z.bind("<<ComboboxSelected>>", lambda e: self.render())
         z._bf_choices = bf_i18n.Choices(z, self.zoom, self.ZOOMS)
@@ -10040,13 +10046,15 @@ class App(tk.Tk):
                         "another book. Applying one changes only those settings - nothing else - and asks first.",
                   pady=(0, 6))
         pb = ttk.Frame(x, style=self.S("Card.TFrame"))
-        pb.grid(row=7, column=0, columnspan=2, sticky="w", padx=6)
-        ttk.Button(pb, text="Save typography preset...", command=self.save_typography_preset,
-                   style=self.S("TButton"), image=shell.icon("save", int(14 * s), C["text.muted"]),
-                   compound="left").pack(side="left")
-        ttk.Button(pb, text="Apply typography preset...", command=self._apply_typography_asking,
-                   style=self.S("TButton"), image=shell.icon("download", int(14 * s), C["text.muted"]),
-                   compound="left").pack(side="left", padx=(8, 0))
+        pb.grid(row=7, column=0, columnspan=2, sticky="we", padx=6)
+        # (2.6.0) on two rows when the card is narrower than the two buttons (a longer language, a smaller screen)
+        shell.flow(pb, [ttk.Button(pb, text="Save typography preset...", command=self.save_typography_preset,
+                                   style=self.S("TButton"), image=shell.icon("save", int(14 * s), C["text.muted"]),
+                                   compound="left"),
+                        ttk.Button(pb, text="Apply typography preset...", command=self._apply_typography_asking,
+                                   style=self.S("TButton"), image=shell.icon("download", int(14 * s),
+                                                                             C["text.muted"]),
+                                   compound="left")], gap=8, row_gap=6)
 
         # the section shown at the top of the page is marked in the row of sections
         canvas = page.canvas

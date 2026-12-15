@@ -16,6 +16,7 @@ import queue
 import shutil
 import threading
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import filedialog, messagebox, ttk
 
 import bf_core
@@ -50,6 +51,51 @@ FIX_LEVELS = ("must", "should", "could")          # Run Forgemaster fixes these;
 ROUNDS = 3
 
 
+def place(app, win, w, h):
+    """(2.6.0) A window of w x h (at 100 % scaling), never bigger than the screen (16 px across and 100 px down to
+    spare, for the title bar and a taskbar), placed on it. All of Forgemaster's windows can be made smaller."""
+    s = shell.scaling(app)
+    try:
+        sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+    except tk.TclError:
+        return
+    W, H = min(int(w * s), sw - 16), min(int(h * s), sh - 100)
+    x = max(0, min(app.winfo_rootx() + int(40 * s), sw - W - 8))
+    y = max(0, min(app.winfo_rooty() + int(20 * s), sh - H - 70))
+    win.geometry(f"{W}x{H}+{x}+{y}")
+    win.minsize(min(W, int(420 * s)), min(H, int(300 * s)))
+
+
+def wrapping(app, label, start=300):
+    """(2.6.0) A label whose words wrap at the width it really gets, in every language and window size (start: its
+    wrapping until it is laid out, small enough never to make its window wider)."""
+    label.configure(wraplength=int(start * shell.scaling(app)))
+    return app.wrap_to_width(label)
+
+
+def buttons_row(app, parent, bg, buttons, pady=12):
+    """(2.6.0) A window's bottom row of buttons, right-aligned, going on to a second row when the window is too
+    narrow for them (longer names in some languages): buttons = [(text, kind, command)], left to right. Pack it
+    before the part of the window that grows, so it is never pushed out of the window."""
+    s = shell.scaling(app)
+    foot = tk.Frame(parent, background=bg)
+    foot.pack(side="bottom", fill="x", padx=int(16 * s), pady=int(pady * s))
+    made = [ttk.Button(foot, text=text, style=shell.button_style(app, kind, bg), command=cmd)
+            for text, kind, cmd in buttons]
+    shell.flow(foot, made, gap=int(8 * s), row_gap=int(6 * s), align="right")
+    return foot, made
+
+
+def chars_for(names, least=24, most=70):
+    """(2.6.0) A dropdown's width (in characters) for its longest choice, in the interface's font."""
+    try:
+        f = tkfont.nametofont("TkDefaultFont")
+        px = max((f.measure(str(n)) for n in names), default=0)
+        return max(least, min(most, int(px / max(1, f.measure("0"))) + 3))
+    except tk.TclError:
+        return least
+
+
 def forge_state(app):
     """The book's Forgemaster record (book.forge): "yours" (locked settings), "ignored" (items left as they are),
     "no_disclaimer", "last_report", "undo". Without a book: the app's own, until a book is read."""
@@ -73,7 +119,7 @@ class ForgeWindow:
         self.win.protocol("WM_DELETE_WINDOW", self.close)
         self.show_left = tk.BooleanVar(value=False)
         self.build()
-        self.win.geometry(f"{int(1000 * self.s)}x{int(720 * self.s)}")
+        place(app, self.win, 1000, 720)
         self.refresh()
 
     def alive(self):
@@ -108,27 +154,31 @@ class ForgeWindow:
         btns.append(self.undo_btn)
         shell.flow(bar, btns, gap=int(8 * s), row_gap=int(6 * s))
         self.summary = tk.Label(self.win, background=bg, foreground=C["text.primary"], font=shell.ui(12, True),
-                                anchor="w", justify="left", wraplength=int(940 * s))
+                                anchor="w", justify="left")
         self.summary.pack(fill="x", padx=int(16 * s))
+        wrapping(app, self.summary, 600)
         line = tk.Frame(self.win, background=bg)
         line.pack(fill="x", padx=int(16 * s), pady=(int(2 * s), int(6 * s)))
         self.fresh_lab = tk.Label(line, background=bg, foreground=C["text.muted"], font=shell.ui(10.5), anchor="w",
-                                  justify="left", wraplength=int(760 * s))
+                                  justify="left")
         self.fresh_lab.pack(side="left", fill="x", expand=True)
+        wrapping(app, self.fresh_lab, 400)
         self.preview_btn = ttk.Button(line, text="Update preview", style=shell.button_style(app, "secondary", bg,
                                                                                           small=True),
                                       command=self.update_preview)
         self.preview_btn.pack(side="right")
-        foot = tk.Frame(self.win, background=bg)
-        foot.pack(side="bottom", fill="x", padx=int(16 * s), pady=int(12 * s))
-        ttk.Button(foot, text="Close", style=shell.button_style(app, "primary", bg), command=self.close).pack(
-            side="right")
-        ttk.Button(foot, text="Check again", style=shell.button_style(app, "secondary", bg),
-                   command=self.refresh).pack(side="right", padx=(0, int(8 * s)))
-        ttk.Checkbutton(foot, text="Show what you left as it is", variable=self.show_left,
-                        style=app.S("Card.TCheckbutton"), command=self.refresh).pack(side="left")
-        self.status = tk.Label(foot, background=bg, foreground=C["text.warm"], font=shell.ui(10.5), anchor="w")
-        self.status.pack(side="left", padx=(int(12 * s), 0))
+        # (2.6.0) the buttons wrap in a narrow window; the tick box and what Forgemaster is doing on a row above them
+        buttons_row(app, self.win, bg, [("Check again", "secondary", self.refresh), ("Close", "primary", self.close)],
+                    pady=10)
+        opts = tk.Frame(self.win, background=bg)
+        opts.pack(side="bottom", fill="x", padx=int(16 * s), pady=(int(6 * s), 0))
+        opts.columnconfigure(1, weight=1)
+        ttk.Checkbutton(opts, text="Show what you left as it is", variable=self.show_left,
+                        style=app.S("Card.TCheckbutton"), command=self.refresh).grid(row=0, column=0, sticky="nw")
+        self.status = tk.Label(opts, background=bg, foreground=C["text.warm"], font=shell.ui(10.5), anchor="w",
+                               justify="left")
+        self.status.grid(row=0, column=1, sticky="we", padx=(int(12 * s), 0))
+        wrapping(app, self.status, 200)
         self.list = shell.ScrollColumn(self.win, bg=bg)
         self.list.pack(fill="both", expand=True, padx=int(16 * s), pady=(int(4 * s), 0))
 
@@ -198,9 +248,10 @@ class ForgeWindow:
         tk.Label(row, text=LEVEL_MARK.get(it.level, "•"), width=2, background=bg,
                  foreground=C["text.warm"] if warm else C["text.muted"], font=shell.ui(12, True)).grid(
             row=0, column=0, rowspan=3, sticky="n")
-        tk.Label(row, text=T(bf_forge.LEVEL_NAMES[it.level]) + ":  " + T(it.what), background=bg,
-                 foreground=C["text.primary"], font=shell.ui(11, True), anchor="w", justify="left",
-                 wraplength=int(620 * s)).grid(row=0, column=1, sticky="we")
+        head = tk.Label(row, text=T(bf_forge.LEVEL_NAMES[it.level]) + ":  " + T(it.what), background=bg,
+                        foreground=C["text.primary"], font=shell.ui(11, True), anchor="w", justify="left")
+        head.grid(row=0, column=1, sticky="we")
+        wrapping(app, head)
         what = T(it.why)
         if it.changes:
             what += "  " + T("Fix:") + " " + T(it.fix)
@@ -209,12 +260,16 @@ class ForgeWindow:
         where = (self.app.forge_where(it.keys[0]) if it.keys else None) or (T(it.where) if it.where else "")
         if where:
             what += "  (" + where + ")"
-        tk.Label(row, text=what, background=bg, foreground=C["text.muted"], font=shell.ui(10.5), anchor="w",
-                 justify="left", wraplength=int(620 * s)).grid(row=1, column=1, sticky="we")
+        body = tk.Label(row, text=what, background=bg, foreground=C["text.muted"], font=shell.ui(10.5), anchor="w",
+                        justify="left")
+        body.grid(row=1, column=1, sticky="we")
+        wrapping(app, body)
         if it.locked:
             names = ", ".join(T(bf_forge.label(k)) for k in it.locked)
-            tk.Label(row, text=T("Locked: you set {0}.").format(names), background=bg, foreground=C["text.warm"],
-                     font=shell.ui(10.5), anchor="w").grid(row=2, column=1, sticky="w")
+            lk = tk.Label(row, text=T("Locked: you set {0}.").format(names), background=bg, foreground=C["text.warm"],
+                          font=shell.ui(10.5), anchor="w", justify="left")
+            lk.grid(row=2, column=1, sticky="we")
+            wrapping(app, lk)
         btns = tk.Frame(row, background=bg)
         btns.grid(row=0, column=2, rowspan=3, sticky="ne", padx=(int(8 * s), 0))
         style = shell.button_style(app, "secondary", bg, small=True)
@@ -437,20 +492,20 @@ class ForgeWindow:
         d.configure(background=C["bg.surface"])
         app._dialog_head(d, "Forgemaster's report", T("{0} round(s): {1} found, {2} change(s) made, {3} left.").format(
             rep.get("rounds", 0), len(rep.get("found") or []), len(rep.get("made") or []), len(rep.get("left") or [])))
-        box = tk.Text(d, height=20, width=96, wrap="word", font=(th.UI, 10), padx=8, pady=6)
+        buttons_row(app, d, C["bg.surface"], [("Preview book", "secondary", lambda: (d.destroy(), app.preview_book())),
+                                              ("Close", "primary", d.destroy)])
+        if rep.get("stopped"):
+            stop = tk.Label(d, text=T("The run stopped: the preview couldn't be made (see the message)."),
+                            background=C["bg.surface"], foreground=C["text.warm"], font=shell.ui(10.5), anchor="w",
+                            justify="left")
+            stop.pack(side="bottom", fill="x", padx=int(16 * s), pady=(int(6 * s), 0))
+            wrapping(app, stop)
+        box = tk.Text(d, height=12, width=60, wrap="word", font=(th.UI, 10), padx=8, pady=6)
         th.style_text(box, app.k)
         box.pack(fill="both", expand=True, padx=int(16 * s), pady=(int(6 * s), 0))
         box.insert("end", "\n".join(self.report_lines(rep)))
         box.configure(state="disabled")
-        foot = tk.Frame(d, background=C["bg.surface"])
-        foot.pack(fill="x", padx=int(16 * s), pady=int(12 * s))
-        ttk.Button(foot, text="Close", style=shell.button_style(app, "primary", C["bg.surface"]),
-                   command=d.destroy).pack(side="right")
-        ttk.Button(foot, text="Preview book", style=shell.button_style(app, "secondary", C["bg.surface"]),
-                   command=lambda: (d.destroy(), app.preview_book())).pack(side="right", padx=(0, int(8 * s)))
-        if rep.get("stopped"):
-            tk.Label(foot, text=T("The run stopped: the preview couldn't be made (see the message)."),
-                     background=C["bg.surface"], foreground=C["text.warm"], font=shell.ui(10.5)).pack(side="left")
+        place(app, d, 780, 560)
 
     def report_lines(self, rep):
         out = [T("Changed:")]
@@ -461,8 +516,8 @@ class ForgeWindow:
             elif c.get("kind") == "reread":
                 out.append("  • " + T("The source was read again."))
             else:
-                out.append("  • " + T(bf_forge.label(c.get("key"))) + ": " + T(str(c.get("before"))) +
-                           " → " + T(str(c.get("after"))))
+                out.append("  • " + T(bf_forge.label(c.get("key"))) + ": " + T(bf_forge.shown(c.get("before"))) +
+                           " → " + T(bf_forge.shown(c.get("after"))))
         if not rep.get("made"):
             out.append("  " + T("Nothing."))
         out.append("")
@@ -491,27 +546,34 @@ class ForgeWindow:
                                               "answers (not the ones you set yourself), then runs.")
         ctx = app.forge_context()
         kind, bind, printer, paper = bf_forge.guess_answers(ctx)
+        state = {}
+        buttons_row(app, d, bg, [("Cancel", "secondary", d.destroy),
+                                 ("Finish my book", "primary", lambda: state["go"]())])
         body = tk.Frame(d, background=bg)
-        body.pack(fill="both", expand=True, padx=int(16 * s), pady=int(6 * s))
+        body.pack(fill="x", padx=int(16 * s), pady=int(6 * s))
+        body.columnconfigure(0, weight=1)
         vars_ = {}
-        rows = (("kind", "What kind of book is it?", bf_forge.KINDS, kind),
-                ("bind", "How will you bind it?", bf_forge.BINDINGS, bind),
-                ("printer", "How will you print it?", bf_forge.PRINTERS, printer))
-        for r, (key, q, opts, cur) in enumerate(rows):
-            tk.Label(body, text=T(q), background=bg, foreground=C["text.primary"], font=shell.ui(11),
-                     anchor="w").grid(row=r, column=0, sticky="w", pady=int(3 * s))
-            names = [T(n) for _k, n in opts]
-            v = tk.StringVar(value=T(dict(opts).get(cur, opts[0][1])))
-            ttk.Combobox(body, textvariable=v, values=names, state="readonly", width=40,
-                         style=app.S("TCombobox")).grid(row=r, column=1, sticky="w", padx=(int(10 * s), 0))
-            vars_[key] = (v, opts)
-        tk.Label(body, text=T("What paper will you print on?"), background=bg, foreground=C["text.primary"],
-                 font=shell.ui(11), anchor="w").grid(row=3, column=0, sticky="w", pady=int(3 * s))
         papers = list(bf_core.PAPERS)
         pv = tk.StringVar(value=paper if paper in papers else papers[0])
-        ttk.Combobox(body, textvariable=pv, values=papers, state="readonly", width=40,
-                     style=app.S("TCombobox")).grid(row=3, column=1, sticky="w", padx=(int(10 * s), 0))
-        out = tk.Text(d, height=12, width=90, wrap="word", font=(th.UI, 10), padx=8, pady=6)
+        rows = (("kind", "What kind of book is it?", bf_forge.KINDS, kind),
+                ("bind", "How will you bind it?", bf_forge.BINDINGS, bind),
+                ("printer", "How will you print it?", bf_forge.PRINTERS, printer),
+                ("paper", "What paper will you print on?", None, None))
+        for r, (key, q, opts, cur) in enumerate(rows):
+            # (2.6.0) the question above its choices, the choices as wide as the longest one (in every language)
+            lab = tk.Label(body, text=T(q), background=bg, foreground=C["text.primary"], font=shell.ui(11),
+                           anchor="w", justify="left")
+            lab.grid(row=2 * r, column=0, sticky="we", pady=(int(6 * s) if r else 0, int(2 * s)))
+            wrapping(app, lab)
+            if opts is None:
+                names, v = papers, pv
+            else:
+                names = [T(n) for _k, n in opts]
+                v = tk.StringVar(value=T(dict(opts).get(cur, opts[0][1])))
+                vars_[key] = (v, opts)
+            ttk.Combobox(body, textvariable=v, values=names, state="readonly", width=chars_for(names),
+                         style=app.S("TCombobox")).grid(row=2 * r + 1, column=0, sticky="w")
+        out = tk.Text(d, height=8, width=60, wrap="word", font=(th.UI, 10), padx=8, pady=6)
         th.style_text(out, app.k)
         out.pack(fill="both", expand=True, padx=int(16 * s), pady=(int(6 * s), 0))
 
@@ -525,8 +587,8 @@ class ForgeWindow:
             k, b, p, pa = answers()
             changes, locked = bf_forge.profile_changes(app.forge_context(binding=b), k, b, p, pa)
             lines = [T("Forgemaster will change:")]
-            lines += ["  • " + T(bf_forge.label(c.key)) + ": " + T(str(c.before)) + " → " + T(str(c.after))
-                      for c in changes] or ["  " + T("Nothing: the settings are already the recommended ones.")]
+            lines += ["  • " + T(bf_forge.label(c.key)) + ": " + T(bf_forge.shown(c.before)) + " → " +
+                      T(bf_forge.shown(c.after)) for c in changes] or ["  " + T("Nothing: the settings are already the recommended ones.")]
             if locked:
                 lines += ["", T("Kept as you set them:")] + ["  • " + T(bf_forge.label(k2)) for k2 in locked]
             lines += ["", T("Then it runs: it fixes what it finds, previews the book and checks it again.")]
@@ -551,12 +613,8 @@ class ForgeWindow:
             self.refresh()
             self.running = False
             self._run_now()
-        foot = tk.Frame(d, background=bg)
-        foot.pack(fill="x", padx=int(16 * s), pady=int(12 * s))
-        ttk.Button(foot, text="Finish my book", style=shell.button_style(app, "primary", bg), command=go).pack(
-            side="right")
-        ttk.Button(foot, text="Cancel", style=shell.button_style(app, "secondary", bg), command=d.destroy).pack(
-            side="right", padx=(0, int(8 * s)))
+        state["go"] = go
+        place(app, d, 760, 640)
 
     def _run_now(self):
         """Run Forgemaster without asking again (Finish my book has asked)."""
@@ -586,29 +644,26 @@ class ForgeWindow:
         app._dialog_head(d, "Make it fit", "Forgemaster tries small changes (at most 8, each a real preview of a "
                                            "copy of the book) and keeps the least change that reaches the goal. The "
                                            "book isn't changed until you click Use these settings.")
+        # (2.6.0) the buttons wrap in a narrow window; the goal's dropdown as wide as its longest choice
+        _foot, (_close, find, use) = buttons_row(app, d, bg, [("Close", "secondary", d.destroy),
+                                                              ("Find the settings", "secondary", None),
+                                                              ("Use these settings", "primary", None)])
+        use.configure(state="disabled")
         body = tk.Frame(d, background=bg)
         body.pack(fill="x", padx=int(16 * s), pady=int(6 * s))
         names = [(k, n) for k, n in bf_forge.GOALS]
-        gv = tk.StringVar(value=T(names[0][1]).replace("{n}", "N"))
-        ttk.Combobox(body, textvariable=gv, values=[T(n).replace("{n}", "N") for _k, n in names], state="readonly",
-                     width=36, style=app.S("TCombobox")).grid(row=0, column=0, sticky="w")
+        goals = [T(n).replace("{n}", "N") for _k, n in names]
+        gv = tk.StringVar(value=goals[0])
+        ttk.Combobox(body, textvariable=gv, values=goals, state="readonly", width=chars_for(goals),
+                     style=app.S("TCombobox")).grid(row=0, column=0, sticky="w")
         tk.Label(body, text="N =", background=bg, foreground=C["text.primary"], font=shell.ui(11)).grid(
             row=0, column=1, padx=(int(10 * s), int(4 * s)))
         nv = tk.StringVar(value=str(max(1, (app.__dict__.get("_last_pages") or 100) - 8)))
         ttk.Spinbox(body, textvariable=nv, from_=0, to=5000, increment=1, width=8, style=app.S("TSpinbox")).grid(
             row=0, column=2, sticky="w")
-        out = tk.Text(d, height=14, width=90, wrap="word", font=(th.UI, 10), padx=8, pady=6)
+        out = tk.Text(d, height=10, width=60, wrap="word", font=(th.UI, 10), padx=8, pady=6)
         th.style_text(out, app.k)
         out.pack(fill="both", expand=True, padx=int(16 * s), pady=(int(6 * s), 0))
-        foot = tk.Frame(d, background=bg)
-        foot.pack(fill="x", padx=int(16 * s), pady=int(12 * s))
-        use = ttk.Button(foot, text="Use these settings", style=shell.button_style(app, "primary", bg),
-                         state="disabled")
-        use.pack(side="right")
-        find = ttk.Button(foot, text="Find the settings", style=shell.button_style(app, "secondary", bg))
-        find.pack(side="right", padx=(0, int(8 * s)))
-        ttk.Button(foot, text="Close", style=shell.button_style(app, "secondary", bg), command=d.destroy).pack(
-            side="left")
         state = {"best": None}
 
         def write(lines):
@@ -673,6 +728,7 @@ class ForgeWindow:
         find.configure(command=start)
         use.configure(command=apply_best)
         write([T("Choose a goal and click Find the settings.")])
+        place(app, d, 760, 540)
 
     # ------------------------------------------------------------ the print checklist
     def checklist_dialog(self):
@@ -686,16 +742,7 @@ class ForgeWindow:
         d.transient(self.win)
         d.configure(background=bg)
         app._dialog_head(d, "Print checklist", "How to print, fold and bind this book, from its own settings.")
-        box = tk.Text(d, height=16, width=90, wrap="word", font=(th.UI, 10), padx=8, pady=6)
-        th.style_text(box, app.k)
-        box.pack(fill="both", expand=True, padx=int(16 * s), pady=(int(6 * s), 0))
         text = "\n".join("☐  " + x for x in lines)
-        box.insert("end", text)
-        box.configure(state="disabled")
-        foot = tk.Frame(d, background=bg)
-        foot.pack(fill="x", padx=int(16 * s), pady=int(12 * s))
-        ttk.Button(foot, text="Close", style=shell.button_style(app, "primary", bg), command=d.destroy).pack(
-            side="right")
 
         def copy_():
             d.clipboard_clear()
@@ -707,10 +754,14 @@ class ForgeWindow:
             if path:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(text + "\n")
-        ttk.Button(foot, text="Save as text...", style=shell.button_style(app, "secondary", bg), command=save).pack(
-            side="right", padx=(0, int(8 * s)))
-        ttk.Button(foot, text="Copy", style=shell.button_style(app, "secondary", bg), command=copy_).pack(
-            side="right", padx=(0, int(8 * s)))
+        buttons_row(app, d, bg, [("Copy", "secondary", copy_), ("Save as text...", "secondary", save),
+                                 ("Close", "primary", d.destroy)])
+        box = tk.Text(d, height=12, width=60, wrap="word", font=(th.UI, 10), padx=8, pady=6)
+        th.style_text(box, app.k)
+        box.pack(fill="both", expand=True, padx=int(16 * s), pady=(int(6 * s), 0))
+        box.insert("end", text)
+        box.configure(state="disabled")
+        place(app, d, 720, 600)
 
     # ------------------------------------------------------------ (2.6.0) spelling: listed, never changed
     def spelling_dialog(self):
@@ -734,22 +785,32 @@ class ForgeWindow:
         app._dialog_head(d, "Spelling", "The words in small letters that aren't in BookForge's word list. Some may "
                                         "be typos; others are rare, old or made-up words. Nothing here changes the "
                                         "book: correct a typo in the Book Editor (Go there).")
+        state = {}
+        # (2.6.0) the buttons (wrapping in a narrow window) and the line about the words are packed first: the list
+        # gets the room that is left, so neither is ever pushed out of the window
+        buttons_row(app, d, bg, [("Right in this book", "secondary", lambda: state["right"](False)),
+                                 ("Right in all my books", "secondary", lambda: state["right"](True)),
+                                 ("Go there", "secondary", lambda: state["go"]()),
+                                 ("Close", "primary", lambda: (d.destroy(), self.refresh()))])
+        ctxt = tk.Label(d, background=bg, foreground=C["text.muted"], font=shell.ui(10.5), anchor="w", justify="left")
+        ctxt.pack(side="bottom", fill="x", padx=int(16 * s), pady=(int(4 * s), 0))
+        wrapping(app, ctxt, 500)
         body = tk.Frame(d, background=bg)
         body.pack(fill="both", expand=True, padx=int(16 * s), pady=int(6 * s))
-        tree = ttk.Treeview(body, columns=("n", "where"), show="tree headings", height=14, selectmode="extended")
-        tree.heading("#0", text=T("Unknown word"))
-        tree.heading("n", text=T("Times"))
-        tree.heading("where", text=T("First found in"))
-        tree.column("#0", width=int(180 * s))
-        tree.column("n", width=int(60 * s), anchor="e")
-        tree.column("where", width=int(360 * s))
+        tree = ttk.Treeview(body, columns=("n", "where"), show="tree headings", height=10, selectmode="extended")
+        try:
+            hf = tkfont.nametofont("TkHeadingFont")
+        except tk.TclError:
+            hf = None
+        for col, head, least, anchor in (("#0", "Unknown word", 180, "w"), ("n", "Times", 60, "e"),
+                                         ("where", "First found in", 360, "w")):
+            tree.heading(col, text=T(head))
+            need = hf.measure(T(head)) + int(16 * s) if hf is not None else 0      # (the column's name shown whole)
+            tree.column(col, width=max(int(least * s), need), minwidth=need, anchor=anchor)
         sb = ttk.Scrollbar(body, command=tree.yview)
         tree.configure(yscrollcommand=sb.set)
-        tree.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
-        ctxt = tk.Label(d, background=bg, foreground=C["text.muted"], font=shell.ui(10.5), anchor="w", justify="left",
-                        wraplength=int(640 * s))
-        ctxt.pack(fill="x", padx=int(16 * s), pady=(int(4 * s), 0))
+        tree.pack(side="left", fill="both", expand=True)
         found = {}
 
         def fill():
@@ -783,18 +844,9 @@ class ForgeWindow:
             if ws:
                 app.forge_go_word(found[ws[0]]["where"][0][0], ws[0])
         tree.bind("<Double-1>", lambda e: go())
-        foot = tk.Frame(d, background=bg)
-        foot.pack(fill="x", padx=int(16 * s), pady=int(12 * s))
-        ttk.Button(foot, text="Close", style=shell.button_style(app, "primary", bg),
-                   command=lambda: (d.destroy(), self.refresh())).pack(side="right")
-        ttk.Button(foot, text="Go there", style=shell.button_style(app, "secondary", bg), command=go).pack(
-            side="right", padx=(0, int(8 * s)))
-        ttk.Button(foot, text="Right in this book", style=shell.button_style(app, "secondary", bg),
-                   command=lambda: right(False)).pack(side="left")
-        ttk.Button(foot, text="Right in all my books", style=shell.button_style(app, "secondary", bg),
-                   command=lambda: right(True)).pack(side="left", padx=(int(8 * s), 0))
+        state.update(right=right, go=go)
         fill()
-        d.geometry(f"{int(700 * s)}x{int(560 * s)}")
+        place(app, d, 740, 580)
 
     # ------------------------------------------------------------ your settings (the locks)
     def yours_dialog(self):
@@ -806,34 +858,33 @@ class ForgeWindow:
         d.configure(background=bg)
         app._dialog_head(d, "Your settings", "Settings you changed yourself are locked: Forgemaster leaves them as "
                                              "you set them. Tick the ones it may change, then click Unlock.")
-        col = shell.ScrollColumn(d, bg=bg)
-        col.pack(fill="both", expand=True, padx=int(16 * s), pady=int(6 * s))
         vars_ = {}
-        yours = sorted(app.forge_yours, key=lambda k: T(bf_forge.label(k)).lower())
-        if not yours:
-            tk.Label(col.inner, text=T("None yet: Forgemaster may change any setting."), background=bg,
-                     foreground=C["text.muted"], font=shell.ui(11), anchor="w").pack(fill="x")
-        for k in yours:
-            v = tk.BooleanVar(value=False)
-            ttk.Checkbutton(col.inner, text=T(bf_forge.label(k)) + "  —  " + str(app.collect().get(k, ""))[:60],
-                            variable=v, style=app.S("Card.TCheckbutton")).pack(anchor="w")
-            vars_[k] = v
-        col._fit()
-        foot = tk.Frame(d, background=bg)
-        foot.pack(fill="x", padx=int(16 * s), pady=int(12 * s))
 
         def unlock(all_=False):
             keys = [k for k, v in vars_.items() if all_ or v.get()]
             app.forge_unlock(keys)
             d.destroy()
             self.refresh()
-        ttk.Button(foot, text="Close", style=shell.button_style(app, "primary", bg), command=d.destroy).pack(
-            side="right")
-        ttk.Button(foot, text="Unlock", style=shell.button_style(app, "secondary", bg), command=unlock).pack(
-            side="right", padx=(0, int(8 * s)))
-        ttk.Button(foot, text="Unlock all", style=shell.button_style(app, "secondary", bg),
-                   command=lambda: unlock(True)).pack(side="left")
-        d.geometry(f"{int(620 * s)}x{int(480 * s)}")
+        buttons_row(app, d, bg, [("Unlock all", "secondary", lambda: unlock(True)), ("Unlock", "secondary", unlock),
+                                 ("Close", "primary", d.destroy)])
+        col = shell.ScrollColumn(d, bg=bg)
+        col.pack(fill="both", expand=True, padx=int(16 * s), pady=int(6 * s))
+        yours = sorted(app.forge_yours, key=lambda k: T(bf_forge.label(k)).lower())
+        if not yours:
+            none = tk.Label(col.inner, text=T("None yet: Forgemaster may change any setting."), background=bg,
+                            foreground=C["text.muted"], font=shell.ui(11), anchor="w", justify="left")
+            none.pack(fill="x")
+            wrapping(app, none)
+        for k in yours:
+            v = tk.BooleanVar(value=False)
+            cb = ttk.Checkbutton(col.inner, text=T(bf_forge.label(k)) + "  —  " +
+                                 T(bf_forge.shown(app.collect().get(k, "")))[:60],
+                                 variable=v, style=app.S("Card.TCheckbutton"))
+            cb.pack(fill="x", anchor="w")
+            app.wrap_button(cb)                  # (2.6.0: its words go on two lines rather than being cut off)
+            vars_[k] = v
+        col._fit()
+        place(app, d, 640, 500)
 
     def close(self):
         if self.app.__dict__.get("forge_win") is self:
@@ -896,7 +947,7 @@ def fit_lines(best, goal, n):
         return out
     out.append((T("Reached with:") if best.get("met") else T("Not reached. The closest try:")))
     for k, v in best["changes"].items():
-        out.append("  • " + T(bf_forge.label(k)) + ": " + T(str(v)))
+        out.append("  • " + T(bf_forge.label(k)) + ": " + T(bf_forge.shown(v)))
     out.append(T("Then: {0} pages, {1} blank page(s) on the last sheet, {2} signature(s), spine {3:.2f} in.").format(
         m["pages"], m["blanks"], m["signatures"], m["spine"]))
     return out
@@ -912,17 +963,25 @@ def disclaimer(app, parent=None):
     d.transient(parent or app)
     d.configure(background=bg)
     app._dialog_head(d, DISCLAIMER[0], "")
-    body = tk.Frame(d, background=bg)
-    body.pack(fill="both", expand=True, padx=int(16 * s), pady=(0, int(6 * s)))
+    got = {"ok": False}
+    # (2.6.0) the buttons first (they wrap in a narrow window and are never pushed out of it); the words scroll
+    # when the screen is too low for all of them
+    buttons_row(app, d, bg, [("Cancel", "secondary", d.destroy), ("Save a copy first...", "secondary",
+                                                                  lambda: backup()),
+                             ("Continue", "primary", lambda: ok())])
+    sc = shell.ScrollColumn(d, bg=bg)
+    sc.pack(fill="both", expand=True, padx=int(16 * s), pady=(0, int(6 * s)))
+    body = sc.inner
+    try:                       # (the paragraphs as wide as before, narrower on a narrow screen)
+        wl = min(int(620 * s), app.winfo_screenwidth() - int(100 * s))
+    except tk.TclError:
+        wl = int(620 * s)
     for para in DISCLAIMER[1:]:
         tk.Label(body, text=T(para), background=bg, foreground=C["text.primary"], font=shell.ui(11), anchor="w",
-                 justify="left", wraplength=int(620 * s)).pack(fill="x", pady=(0, int(8 * s)))
+                 justify="left", wraplength=wl).pack(fill="x", pady=(0, int(8 * s)))
     again = tk.BooleanVar(value=False)
     ttk.Checkbutton(body, text="Don't show this again for this book", variable=again,
                     style=app.S("Card.TCheckbutton")).pack(anchor="w")
-    got = {"ok": False}
-    foot = tk.Frame(d, background=bg)
-    foot.pack(fill="x", padx=int(16 * s), pady=int(12 * s))
 
     def ok():
         got["ok"] = True
@@ -934,11 +993,11 @@ def disclaimer(app, parent=None):
     def backup():
         if app.forge_backup(d):
             ok()
-    ttk.Button(foot, text="Continue", style=shell.button_style(app, "primary", bg), command=ok).pack(side="right")
-    ttk.Button(foot, text="Save a copy first...", style=shell.button_style(app, "secondary", bg),
-               command=backup).pack(side="right", padx=(0, int(8 * s)))
-    ttk.Button(foot, text="Cancel", style=shell.button_style(app, "secondary", bg), command=d.destroy).pack(
-        side="left")
+    app._fit_dialog(d, sc)
+    try:
+        d.minsize(min(d.winfo_reqwidth(), wl + int(40 * s)), int(240 * s))
+    except tk.TclError:
+        pass
     d.bind("<Escape>", lambda e: d.destroy())
     try:
         d.grab_set()

@@ -19,6 +19,7 @@ with each.
 """
 import os
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from reportlab.lib.units import inch
@@ -80,6 +81,64 @@ UNDO_MAX = 80
 
 
 flow = shell.flow          # (2.3.1: rows of buttons that wrap instead of being cut off)
+
+
+def foot_row(frame, left, right, gap=8, row_gap=6, first_gap=14):
+    """(2.6.0) A window's bottom row: `left` widgets from the left edge and `right` ones (the window's buttons) to
+    the right edge when all fit on one row; otherwise the left ones wrap from the left and the right ones go on a
+    row of their own (or more), right-aligned - never cut off, in every language and window size."""
+    def lay(_e=None):
+        try:
+            width = frame.winfo_width()
+            if width <= 1:
+                width = 10 ** 6
+            lw = sum(w.winfo_reqwidth() for w in left) + gap * max(0, len(left) - 1) + \
+                (first_gap - gap if len(left) > 1 else 0)
+            rw = sum(w.winfo_reqwidth() for w in right) + gap * max(0, len(right) - 1)
+            spots, y, row_h = [], 0, 0
+            if lw + first_gap + rw <= width:
+                x = 0
+                for i, w in enumerate(left):
+                    spots.append((w, x, 0))
+                    x += w.winfo_reqwidth() + (first_gap if i == 0 else gap)
+                x = width - rw
+                for w in right:
+                    spots.append((w, x, 0))
+                    x += w.winfo_reqwidth() + gap
+                y_end = max(w.winfo_reqheight() for w in left + right)
+            else:
+                x = 0
+                for i, w in enumerate(left):          # (the left ones, wrapping)
+                    if x and x + w.winfo_reqwidth() > width:
+                        x, y, row_h = 0, y + row_h + row_gap, 0
+                    spots.append((w, x, y))
+                    x += w.winfo_reqwidth() + (first_gap if i == 0 else gap)
+                    row_h = max(row_h, w.winfo_reqheight())
+                y += row_h + row_gap
+                rows, row, x, row_h = [], [], 0, 0  # (the right ones, right-aligned rows)
+                for w in right:
+                    if row and x + w.winfo_reqwidth() > width:
+                        rows.append((row, x - gap, row_h))
+                        row, x, row_h = [], 0, 0
+                    row.append((w, x))
+                    x += w.winfo_reqwidth() + gap
+                    row_h = max(row_h, w.winfo_reqheight())
+                rows.append((row, x - gap, row_h))
+                for row, used, rh in rows:
+                    shift = max(0, width - used) if width < 10 ** 6 else 0
+                    for w, wx in row:
+                        spots.append((w, wx + shift, y))
+                    y += rh + row_gap
+                y_end = y - row_gap
+            for w, wx, wy in spots:
+                w.place(x=wx, y=wy)
+            if int(float(str(frame.cget("height")) or 0)) != y_end:
+                frame.configure(height=y_end)
+        except tk.TclError:
+            pass
+    frame.bind("<Configure>", lay, add="+")
+    lay()
+    return lay
 
 
 class PageDesigner:
@@ -421,22 +480,24 @@ class PageDesigner:
         flow(bar, buttons + [(self.undo_btn, self.redo_btn)], gap=int(6 * s), row_gap=int(6 * s),
              before={self.undo_btn: int(14 * s)})
 
+        # (2.6.0) the tick box (and Save design... / Use a saved design...) on the left and Cancel / Done on the right
+        # when they fit on one row; in a narrower window or a longer language they go on to more rows instead of
+        # being cut off (Cancel and Use a saved design... were)
         foot = tk.Frame(self.win, background=C["bg.surface"])
         foot.pack(side="bottom", fill="x", padx=int(16 * s), pady=int(12 * s))
         self.use_var = tk.BooleanVar(value=self._use_value())
         self.use_check = ttk.Checkbutton(foot, text=self._use_text(), variable=self.use_var,
                                          style=app.S("Card.TCheckbutton"), command=self._use_changed)
-        self.use_check.pack(side="left")
+        left_ = [self.use_check]
         if self.key == "pages":               # (2.6.0) the same look in another book
             small_f = shell.button_style(app, "secondary", C["bg.surface"], small=True)
-            ttk.Button(foot, text="Save design...", style=small_f, command=self.save_design_file).pack(
-                side="left", padx=(int(14 * s), 0))
-            ttk.Button(foot, text="Use a saved design...", style=small_f, command=self.use_design_file).pack(
-                side="left", padx=(int(6 * s), 0))
-        ttk.Button(foot, text="Done", style=shell.button_style(app, "primary", C["bg.surface"]),
-                   command=self.done).pack(side="right")
-        ttk.Button(foot, text="Cancel", style=shell.button_style(app, "secondary", C["bg.surface"]),
-                   command=self.cancel).pack(side="right", padx=(0, int(8 * s)))
+            left_ += [ttk.Button(foot, text="Save design...", style=small_f, command=self.save_design_file),
+                      ttk.Button(foot, text="Use a saved design...", style=small_f, command=self.use_design_file)]
+        right_ = [ttk.Button(foot, text="Cancel", style=shell.button_style(app, "secondary", C["bg.surface"]),
+                             command=self.cancel),
+                  ttk.Button(foot, text="Done", style=shell.button_style(app, "primary", C["bg.surface"]),
+                             command=self.done)]
+        self._foot_lay = foot_row(foot, left_, right_, gap=int(8 * s), row_gap=int(6 * s), first_gap=int(14 * s))
 
         # (2.3.1) the notes about the page across the whole window, above the buttons (under the page they had its
         # width only, and two or three notes - or a longer language - ran past their lines and were cut off)
@@ -510,6 +571,13 @@ class PageDesigner:
         sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
         win.update_idletasks()
         want_w = self.pw_px + 2 * self.pad + int((340 + 3 * 16 + 30) * self.s)   # (the page, the panel, the gaps)
+        nav = self.__dict__.get("sp_nav")
+        if nav is not None:                   # (2.6.0) Single pages' row under the page: its widest part fits
+            try:
+                need = max((c.winfo_reqwidth() for c in nav.winfo_children()), default=0)
+                want_w = max(want_w, need + int(16 * self.s) + int((340 + 3 * 16 + 30) * self.s))
+            except tk.TclError:
+                pass
         w = min(max(want_w, int(760 * self.s)), sw - 16)
         try:
             # (2.3.1) the width first, then the height its contents need at that width: the description at the
@@ -1220,6 +1288,7 @@ class PageDesigner:
         self.use_var.set(self._use_value())
         try:
             self.use_check.configure(text=T(self._use_text()))
+            self._foot_lay()                  # (2.6.0) its words changed: the row laid out again
         except (tk.TclError, AttributeError):
             pass
         self.sel = self._tab_sel.get(tab) if self.item(self._tab_sel.get(tab)) is not None else None
@@ -1232,6 +1301,8 @@ class PageDesigner:
             self.use_var.set(self._use_value())
             try:
                 self.use_check.configure(text=T(self._use_text()))
+                if "_foot_lay" in self.__dict__:
+                    self._foot_lay()
             except (tk.TclError, AttributeError):
                 pass
         for k, tg in (self.__dict__.get("tab_tags") or {}).items():
@@ -1822,8 +1893,22 @@ class PageDesigner:
         names = [T(n) if translate else n for _v, n in pairs]
         cur = next((i for i, (val, _n) in enumerate(pairs) if val == it.get(key)), 0)
         v = tk.StringVar(value=names[cur] if names else "")
-        cb = ttk.Combobox(r, textvariable=v, values=names, state="readonly", width=34, style=self.app.S("TCombobox"))
-        cb.pack(side="left", fill="x", expand=True)
+        try:                    # (2.6.0) a few choices too long for a dropdown in the panel: one under the other
+            f = tkfont.nametofont("TkDefaultFont")
+            long_ = len(names) <= 4 and max((f.measure(n) for n in names), default=0) > int(290 * self.s)
+        except tk.TclError:
+            long_ = False
+        if long_:
+            for n in names:
+                rb = ttk.Radiobutton(r, text=n, value=n, variable=v, style=self.app.S("Card.TRadiobutton"),
+                                     command=lambda: chosen())
+                rb.pack(fill="x", anchor="w")
+                self.app.wrap_button(rb)
+        else:
+            cb = ttk.Combobox(r, textvariable=v, values=names, state="readonly", width=34,
+                              style=self.app.S("TCombobox"))
+            cb.pack(side="left", fill="x", expand=True)
+            cb.bind("<<ComboboxSelected>>", lambda e: chosen())
 
         def chosen(_e=None):
             try:
@@ -1833,7 +1918,6 @@ class PageDesigner:
             self._set(it, key, val)
             if key in ("uid", "numbers", "show"):
                 self.update_msg()
-        cb.bind("<<ComboboxSelected>>", chosen)
         self._keep_vars.append(v)
 
     def _font(self, box, it, key, label="Font", same=False):
@@ -2081,7 +2165,12 @@ class PageDesigner:
             side="left", padx=(int(4 * s), 0))
         names = [T(n) for _k, n in SHOW_ONLY_NAMES]
         self.sp_filter_var = tk.StringVar(value=names[[k for k, _n in SHOW_ONLY_NAMES].index(self.sp_filter)])
-        cb = ttk.Combobox(nav, textvariable=self.sp_filter_var, values=names, state="readonly", width=26,
+        try:                    # (2.6.0) as wide as its longest choice, in every language
+            f = tkfont.nametofont("TkDefaultFont")
+            chars = max(26, min(60, int(max(f.measure(n) for n in names) / max(1, f.measure("0"))) + 3))
+        except tk.TclError:
+            chars = 26
+        cb = ttk.Combobox(nav, textvariable=self.sp_filter_var, values=names, state="readonly", width=chars,
                           style=self.app.S("TCombobox"))
         cb.bind("<<ComboboxSelected>>", lambda e: self._sp_filter_changed())
         self.sp_update_btn = ttk.Button(nav, text="Update the pages", style=small, command=self.sp_update)
@@ -2783,8 +2872,10 @@ class PageDesigner:
                          ttk.Button(r, text="One line short", style=small, command=lambda: self.sp_lines(-1, True))],
                      gap=int(6 * s), row_gap=int(4 * s))
             r = self._row(box, "")
-            ttk.Button(r, text="Start a new page before a paragraph...", style=small,
-                       command=self.sp_page_before).pack(side="left")
+            nb = ttk.Button(r, text="Start a new page before a paragraph...", style=small,
+                            command=self.sp_page_before)
+            nb.pack(side="left", fill="x", expand=True)
+            self.app.wrap_button(nb)          # (2.6.0: on two lines when a language needs more than the panel)
             self._hint(box, T("A flow fix moves where the next pages break, by a line at most: the typesetter's way "
                               "to take a short last page away or to level two facing pages. The next preview "
                               "finds every changed page again by its words."))

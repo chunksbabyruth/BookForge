@@ -120,11 +120,13 @@ subs = [w for w in m.winfo_children() if isinstance(w, tk.Menu)]
 labels = [[sm.entrycget(i, "label") for i in range(sm.index("end") + 1) if sm.type(i) == "command"] for sm in subs[:2]]
 # (redesign: Preview book and Generate printing files were added to the File menu - Ctrl+P / Ctrl+G - so the printing
 # files can be made from any step; the bottom bar shows Generate on the Print & Export step)
+# (2.6.0) Forgemaster: check and finish the book... after Generate printing files
 check(labels[0] == ["New book", "Open project...", "Save project...", "Open source file...", "Preview book",
-                    "\u25B6  Generate printing files", "Save settings as preset...",
+                    "\u25B6  Generate printing files", "Forgemaster: check and finish the book...",
+                    "Save settings as preset...",
                     "Load preset...", "Save typography preset...", "Apply typography preset...",
                     "Reset all settings to defaults", "Settings & storage...", "Interface language...", "Exit"],
-      "File menu: all 12 commands, in order, plus Preview book and Generate printing files")
+      "File menu: all 12 commands, in order, plus Preview book, Generate printing files and Forgemaster")
 # (UI Phase 10: First book walkthrough, Bookbinding terms and Keyboard shortcuts were added after the guide; the four
 # commands that were there are all still there, in the same order)
 check(labels[1] == ["How to use, print and bind", "First book walkthrough", "Bookbinding terms…", "Keyboard shortcuts",

@@ -3,6 +3,9 @@
 META = {"language": 'Türkçe', "tag": 'tr', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    's95aaa82e67': 'Ön kapak resmi artık yok.',
+    'sd0f35e347b': 'Arka kapak resmi artık yok.',
+    'se0049a6651': 'Açık',
     's9a60476baf': "- Her birinde Düzelt (değiştirdiği ayar yazılır), Oraya git (adım ve kutusu, çerçeveli) ve Olduğu gibi bırak vardır. Forgemaster'ı çalıştır düzeltebildiği her şeyi düzeltir (notlar hariç), önizleme yapar ve yeniden denetler, en fazla üç kez; sonra bir rapor gösterir: neyi değiştirdi, neyi bıraktı ve neden. Son çalıştırmayı geri al ayarları geri getirir. Sayfa denetimleri (kısa son sayfalar, eşit olmayan karşılıklı sayfalar, boş sayfalar...) son önizlemeyi kullanır. Kısa bir son sayfa, önceki sayfayı bir iki satır uzatarak düzeltilir (bir akış düzeltmesi, sayfa tasarımlı ya da tasarımsız; tasarımlıysa Tek sayfalar onu gösterir).",
     's5682ff8f79': "- Yazım... (İngilizce kitaplar) BookForge'un sözcük listesinde olmayan küçük harfli sözcükleri, her birinin nerede olduğuyla listeler: Oraya git onu Kitap düzenleyici'de açar. Kimi yazım hatasıdır, kimi seyrek, eski ya da uydurma sözcüklerdir: onları Bu kitapta doğru ya da Tüm kitaplarımda doğru olarak işaretleyin. Hiçbir şey değiştirilmez.",
     's234f1b82be': 'Önizlemeyi güncelleyin, sonra yeniden denetleyin.',
@@ -2846,6 +2849,14 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    's043df058cb': 'İç kenar boşluğu basılı sayfada {0} inç; {1} sayfalık tutkallı bir kitabın yaklaşık {2} inçe ihtiyacı var.',
+    'sa2af1cdd9f': 'İç kenar boşluğu basılı sayfada {0} inç; {1} sayfalık dikişli bir kitabın yaklaşık {2} inçe ihtiyacı var.',
+    's4a1062226c': 'Üst kenar boşluğu basılı sayfada {0} inç.',
+    'sef6fc544f6': 'Alt kenar boşluğu basılı sayfada {0} inç.',
+    's0cf44cec4e': 'Dış kenar boşluğu basılı sayfada {0} inç.',
+    's62e97b4b31': 'Tek sayfa tasarımının {0} öğesi sayfanın dışında.',
+    's46a2903847': 'Çift sayfa tasarımının {0} öğesi sayfanın dışında.',
+    's88a3560cdd': 'Bölüm başlığı sayfası tasarımının {0} öğesi sayfanın dışında.',
     'sd783681f67': "Küçük harfli {0} sözcük BookForge'un sözcük listesinde yok ({1}).",
     'sf39e4b61a3': 'Akış düzeltmeleri: {0} akış düzeltmesi kullanılmıyor, çünkü artık hiçbir sayfa onların sözcükleriyle başlamıyor (yapıldıkları sayfalar: {1}). Forgemaster onları yeniden yapabilir.',
     'saa3455a1b4': "{0} - Forgemaster'dan önce.bookforge",
@@ -2866,9 +2877,7 @@ TEMPLATES = {
     's7901a4e900': 'Baskı kâğıtları kitabın sayfalarını boyutlarının %{0} kadarına küçültüyor.',
     'sf67038c6e3': 'Baskı kâğıtları kitabın sayfalarını boyutlarının %{0} kadarına büyütüyor.',
     's902722e004': '{0} kitap sayfa boyutunu kullanın: kâğıtlar onu kendi boyutunda basar.',
-    's2e01cb746f': 'İç kenar boşluğu basılı sayfada {0} inç; {2} sayfalık {1} bir kitabın yaklaşık {3} inçe ihtiyacı var.',
     's2c6fdf8c61': 'İç kenar boşluğunu {0} inç yapın.',
-    's60b930f69b': '{0} kenar boşluğu basılı sayfada {1} inç.',
     's024c255a61': 'Onu {0} inç yapın.',
     's00af041b8d': 'Gövde metni {0} pt.',
     's3744ab12ce': "Gövde boyutu'nu {0} pt yapın.",
@@ -2879,7 +2888,6 @@ TEMPLATES = {
     's86ca6d475f': "Satır aralığı'nı {0} yapın.",
     'sbacadc61c6': 'Sözcükler o dilde olmayan bir kitapta {0} kurallarıyla heceleniyor.',
     's7d082286a6': '{0} kurallarıyla hecele.',
-    's38aab4e93b': '{1} öğelerinden {0} tanesi sayfanın dışında.',
     's2d5120d239': 'Sayfa {0} bir bölümü yalnızca bir iki satırla bitiriyor.',
     'sd04ba25498': "Onları geri almak için sayfa {0}'ı {1} satır uzatın (bir akış düzeltmesi).",
     's6f8e2b96d2': 'Karşılıklı {0} ve {1} sayfalarının metni farklı yüksekliklerde bitiyor.',
@@ -2895,7 +2903,6 @@ TEMPLATES = {
     'sa1d901bc5c': 'Forma başına {0} kâğıt kullanın.',
     'se5a78c788c': '{0} kâğıtlık tek bir kitapçık katlanıp tel dikilemeyecek kadar kalın.',
     's8d542c5600': '{0} kâğıtlık formalar kullanın (birlikte ciltlenmiş).',
-    's12a745f506': '{0} kapak resmi artık yok.',
     'sf022c9bdfd': 'Ölçülen sırt ({0} inç) bu kâğıt ve sayfa sayısı için tahminden ({1} inç) çok farklı.',
     's4717141cd8': 'Bir denetim çalışamadı ({0}).',
     'se8a2616c1b': 'Kaynakta kapağın dışında {0} resim var; dışarıda bırakılıyorlar.',

@@ -64,7 +64,7 @@ NOT_UI_CALLS = {"compile", "match", "search", "sub", "split", "findall", "findit
                 "after", "encode", "decode", "strftime", "getattr", "setattr", "hasattr", "isinstance", "index",
                 "lower", "upper", "strip", "format", "rstrip", "lstrip", "write", "read", "Font", "font",
                 "PhotoImage", "registerFont", "ParagraphStyle", "Paragraph", "translate", "normalize", "event_add",
-                "tk_call", "eval", "winfo_class", "cget", "keys", "trace_add", "pop", "setdefault", "remove",
+                "tk_call", "eval", "winfo_class", "cget", "keys", "trace_add", "pop", "setdefault", "remove", "nametofont",
                 "count", "find", "rfind", "zfill", "add_separator", "grid", "pack", "place", "columnconfigure",
                 "rowconfigure", "geometry", "iconbitmap", "iconphoto", "Image", "new", "truetype", "save",
                 "listdir", "walk", "isdir", "isfile", "dirname", "basename", "splitext", "abspath", "expanduser",

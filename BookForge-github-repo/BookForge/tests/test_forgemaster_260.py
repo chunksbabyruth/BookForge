@@ -414,8 +414,8 @@ check("fronts file" in one, "a one-sided printer: the fronts file, then the back
 rep = fm.report(every[:2], [{"kind": "setting", "key": "toc", "before": False, "after": True}],
                 [(every[2], "locked")])
 nl = fm.notes_lines(rep, {"toc": "Contents page"})
-check(nl[0].startswith("Forgemaster: 1 change(s), 1 thing(s) left") and "Contents page: False → True" in nl[1]
-      and nl[2].startswith("Forgemaster left:"), "the printing notes' lines")
+check(nl[0].startswith("Forgemaster: 1 change(s), 1 thing(s) left") and "Contents page: Off → On" in nl[1]
+      and nl[2].startswith("Forgemaster left:"), "the printing notes' lines (a tick box as Off / On, not False / True)")
 
 print(f"\n{len(FAILS)} failure(s)")
 sys.exit(1 if FAILS else 0)

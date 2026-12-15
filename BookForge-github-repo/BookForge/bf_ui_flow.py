@@ -15,6 +15,7 @@ from tkinter import ttk
 import bf_flow
 import bf_theme as th
 import bf_ui_shell as shell
+from bf_ui_forge import buttons_row, place, wrapping      # (2.6.0) windows that fit every language and screen
 from bf_i18n import N_, T
 
 TITLE = (N_("Book flow"),
@@ -102,7 +103,7 @@ class BookFlowWindow:
         self.win.protocol("WM_DELETE_WINDOW", self.close)
         self.photo = None
         self.build()
-        self.win.geometry(f"{int(980 * self.s)}x{int(700 * self.s)}")
+        place(app, self.win, 980, 700)            # (2.6.0) never bigger than the screen
         self.refresh()
 
     def alive(self):
@@ -130,31 +131,30 @@ class BookFlowWindow:
         top = tk.Frame(self.win, background=C["bg.surface"])
         top.pack(fill="x", padx=int(16 * s))
         self.numbers = tk.Label(top, background=C["bg.surface"], foreground=C["text.primary"], font=shell.ui(12, True),
-                                anchor="w", justify="left", wraplength=int(900 * s))
+                                anchor="w", justify="left")
         self.numbers.pack(fill="x")
+        wrapping(app, self.numbers, 600)          # (2.6.0) the lines wrap at the room they really have
         self.since = tk.Label(top, background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11),
-                              anchor="w", justify="left", wraplength=int(900 * s))
+                              anchor="w", justify="left")
         self.since.pack(fill="x", pady=(int(2 * s), int(8 * s)))
+        wrapping(app, self.since, 600)
         self.strip = tk.Canvas(self.win, height=int(96 * s), background=C["bg.app"], highlightthickness=1,
                                highlightbackground=C["border.card"])
         self.strip.pack(fill="x", padx=int(16 * s))
         self.strip.bind("<Configure>", lambda e: self.draw_strip(), add="+")
         self.strip.bind("<Button-1>", self._strip_click)
         self.strip.bind("<Motion>", self._strip_hover)
-        tk.Label(self.win, text=T(KEY_TEXT), background=C["bg.surface"], foreground=C["text.muted"],
-                 font=shell.ui(10), anchor="w").pack(fill="x", padx=int(16 * s), pady=(int(4 * s), 0))
+        key = tk.Label(self.win, text=T(KEY_TEXT), background=C["bg.surface"], foreground=C["text.muted"],
+                       font=shell.ui(10), anchor="w", justify="left")
+        key.pack(fill="x", padx=int(16 * s), pady=(int(4 * s), 0))
+        wrapping(app, key, 600)
         self.hover = tk.Label(self.win, background=C["bg.surface"], foreground=C["text.warm"], font=shell.ui(10.5),
-                              anchor="w")
+                              anchor="w", justify="left")
         self.hover.pack(fill="x", padx=int(16 * s))
-        foot = tk.Frame(self.win, background=C["bg.surface"])
-        foot.pack(side="bottom", fill="x", padx=int(16 * s), pady=int(12 * s))
-        ttk.Button(foot, text="Close", style=shell.button_style(app, "primary", C["bg.surface"]),
-                   command=self.close).pack(side="right")
-        ttk.Button(foot, text="Preview book", style=shell.button_style(app, "secondary", C["bg.surface"]),
-                   command=self.app.preview_book).pack(side="right", padx=(0, int(8 * s)))
-        ttk.Button(foot, text="Checks and their numbers...", style=shell.button_style(app, "secondary",
-                                                                                     C["bg.surface"]),
-                   command=self.edit_prefs).pack(side="left")
+        wrapping(app, self.hover, 600)
+        buttons_row(app, self.win, C["bg.surface"], [("Checks and their numbers...", "secondary", self.edit_prefs),
+                                                     ("Preview book", "secondary", self.app.preview_book),
+                                                     ("Close", "primary", self.close)])
         self.list = shell.ScrollColumn(self.win, bg=C["bg.surface"])
         self.list.pack(fill="both", expand=True, padx=int(16 * s), pady=(int(10 * s), 0))
 
@@ -182,8 +182,11 @@ class BookFlowWindow:
         import bf_design
         designed = self.app.book is not None and bf_design.page_designs(self.app.book) is not None
         if not checks:
-            tk.Label(inner, text=T("No flow checks: nothing on the pages needs a look."), background=C["bg.surface"],
-                     foreground=C["text.muted"], font=shell.ui(11), anchor="w").pack(fill="x")
+            none = tk.Label(inner, text=T("No flow checks: nothing on the pages needs a look."),
+                            background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11), anchor="w",
+                            justify="left")
+            none.pack(fill="x")
+            wrapping(self.app, none)
         for c in checks:
             row = tk.Frame(inner, background=C["bg.surface"])
             row.pack(fill="x", pady=(0, int(8 * s)))
@@ -191,12 +194,15 @@ class BookFlowWindow:
             tk.Label(row, text="\u24d8" if c["info"] else "\u25b2", width=2, background=C["bg.surface"],
                      foreground=C["text.muted"] if c["info"] else C["text.warm"], font=shell.ui(12, True)).grid(
                 row=0, column=0, rowspan=2, sticky="n")
-            tk.Label(row, text=T(bf_flow.CHECKS[c["key"]][0]), background=C["bg.surface"],
-                     foreground=C["text.primary"], font=shell.ui(11, True), anchor="w").grid(row=0, column=1,
-                                                                                            sticky="w")
-            tk.Label(row, text=T(c["text"]) + ((" " + T(c["fix"])) if c["fix"] else ""), background=C["bg.surface"],
-                     foreground=C["text.muted"], font=shell.ui(10.5), anchor="w", justify="left",
-                     wraplength=int(760 * s)).grid(row=1, column=1, sticky="we")
+            name = tk.Label(row, text=T(bf_flow.CHECKS[c["key"]][0]), background=C["bg.surface"],
+                            foreground=C["text.primary"], font=shell.ui(11, True), anchor="w", justify="left")
+            name.grid(row=0, column=1, sticky="we")
+            wrapping(self.app, name)
+            what = tk.Label(row, text=T(c["text"]) + ((" " + T(c["fix"])) if c["fix"] else ""),
+                            background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(10.5), anchor="w",
+                            justify="left")
+            what.grid(row=1, column=1, sticky="we")
+            wrapping(self.app, what)
             if c["pages"]:
                 ttk.Button(row, text=T("Go to page {0}").format(c["pages"][0]), style=shell.button_style(
                     self.app, "secondary", C["bg.surface"], small=True),
@@ -275,7 +281,8 @@ class BookFlowWindow:
                 ttk.Spinbox(d, textvariable=tv, from_=1, to=100, width=5, style=app.S("TSpinbox")).grid(
                     row=r, column=1, sticky="w")
                 tk.Label(d, text=T(what), background=C["bg.surface"], foreground=C["text.muted"],
-                         font=shell.ui(10)).grid(row=r, column=2, sticky="w", padx=(int(6 * s), int(12 * s)))
+                         font=shell.ui(10), anchor="w", justify="left", wraplength=int(300 * s)).grid(
+                    row=r, column=2, sticky="w", padx=(int(6 * s), int(12 * s)))
             vars_[k] = (v, tv)
 
         def save():

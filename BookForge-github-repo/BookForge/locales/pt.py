@@ -3,6 +3,9 @@
 META = {"language": 'Português (Brasil)', "tag": 'pt', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    's95aaa82e67': 'A imagem da capa da frente não está mais lá.',
+    'sd0f35e347b': 'A imagem da capa do verso não está mais lá.',
+    'se0049a6651': 'Ativada',
     's9a60476baf': '- Cada uma tem Corrigir (o ajuste que muda é indicado), Ir até lá (a etapa e o seu campo, destacado) e Deixar como está. Executar o Forgemaster corrige tudo o que pode (não as notas), faz a visualização e verifica de novo, até três vezes, e depois mostra um relatório: o que mudou, o que deixou e por quê. Desfazer a última execução devolve os ajustes. As verificações das páginas (últimas páginas curtas, páginas espelhadas desiguais, páginas em branco...) usam a última visualização. Uma última página curta é corrigida alongando em uma ou duas linhas a página anterior (um ajuste de fluxo, com ou sem designs de página; com eles, Páginas avulsas o mostra).',
     's5682ff8f79': '- Ortografia... (livros em inglês) lista as palavras em minúsculas que não estão na lista de palavras do BookForge, com onde está cada uma: Ir até lá a abre no Editor do livro. Algumas são erros de digitação, outras palavras raras, antigas ou inventadas: marque-as como Certa neste livro ou Certa em todos os meus livros. Nada é mudado.',
     's234f1b82be': 'Atualize a visualização e verifique de novo.',
@@ -2846,6 +2849,14 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    's043df058cb': 'A margem interna tem {0} pol. na página impressa; um livro colado de {1} páginas precisa de cerca de {2} pol.',
+    'sa2af1cdd9f': 'A margem interna tem {0} pol. na página impressa; um livro costurado de {1} páginas precisa de cerca de {2} pol.',
+    's4a1062226c': 'A margem superior tem {0} pol. na página impressa.',
+    'sef6fc544f6': 'A margem inferior tem {0} pol. na página impressa.',
+    's0cf44cec4e': 'A margem externa tem {0} pol. na página impressa.',
+    's62e97b4b31': '{0} item(ns) do design das páginas ímpares estão fora da página.',
+    's46a2903847': '{0} item(ns) do design das páginas pares estão fora da página.',
+    's88a3560cdd': '{0} item(ns) do design da página de título de capítulo estão fora da página.',
     'sd783681f67': '{0} palavra(s) em minúsculas não estão na lista de palavras do BookForge ({1}).',
     'sf39e4b61a3': 'Ajustes de fluxo: {0} ajuste(s) de fluxo não são usados, porque nenhuma página começa mais com as palavras deles (feitos nas páginas: {1}). O Forgemaster pode fazê-los de novo.',
     'saa3455a1b4': '{0} - antes do Forgemaster.bookforge',
@@ -2866,9 +2877,7 @@ TEMPLATES = {
     's7901a4e900': 'As folhas de impressão reduzem as páginas do livro a {0} % do tamanho delas.',
     'sf67038c6e3': 'As folhas de impressão ampliam as páginas do livro a {0} % do tamanho delas.',
     's902722e004': 'Use o tamanho de página do livro {0}: as folhas o imprimem no próprio tamanho.',
-    's2e01cb746f': 'A margem interna tem {0} pol. na página impressa; um livro {1} de {2} páginas precisa de cerca de {3} pol.',
     's2c6fdf8c61': 'Defina a margem interna como {0} pol.',
-    's60b930f69b': 'A margem {0} tem {1} pol. na página impressa.',
     's024c255a61': 'Defina-a como {0} pol.',
     's00af041b8d': 'O texto tem {0} pt.',
     's3744ab12ce': 'Defina o Tamanho do texto como {0} pt.',
@@ -2879,7 +2888,6 @@ TEMPLATES = {
     's86ca6d475f': 'Defina a Entrelinha como {0}.',
     'sbacadc61c6': 'As palavras são hifenizadas pelas regras de {0} num livro que não está nesse idioma.',
     's7d082286a6': 'Hifenizar pelas regras de {0}.',
-    's38aab4e93b': '{0} item(ns) do {1} estão fora da página.',
     's2d5120d239': 'A página {0} termina um capítulo com só uma ou duas linhas.',
     'sd04ba25498': 'Alongue a página {0} em {1} linha(s) (um ajuste de fluxo) para trazê-las de volta.',
     's6f8e2b96d2': 'O texto das páginas espelhadas {0} e {1} termina em alturas diferentes.',
@@ -2895,7 +2903,6 @@ TEMPLATES = {
     'sa1d901bc5c': 'Use {0} folhas por caderno.',
     'se5a78c788c': 'Um livreto de {0} folhas é grosso demais para dobrar e grampear.',
     's8d542c5600': 'Use cadernos de {0} folhas (encadernados juntos).',
-    's12a745f506': 'A imagem da capa {0} não está mais lá.',
     'sf022c9bdfd': 'A lombada medida ({0} pol.) está longe da estimativa para este papel e número de páginas ({1} pol.).',
     's4717141cd8': 'Uma verificação não pôde ser feita ({0}).',
     'se8a2616c1b': 'A origem tem {0} imagem(ns) além da capa; elas são omitidas.',

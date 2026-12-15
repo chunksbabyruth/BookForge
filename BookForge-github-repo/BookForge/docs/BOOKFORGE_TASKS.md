@@ -1397,7 +1397,7 @@ answers them.
       - bf_forge.py (no Tk): 49 checks over every BookForge setting (Book Details to Print & Export, the last
         preview's pages and Book flow's checks), each with why, where, and the changes a fix makes; must / should /
         could / note. Settings the user changed are locked (book.forge, saved in projects as settings["_forge"]);
-        Unlock and fix. Finish my book (kind, binding, printer: the settings shown before they are used), Make it
+        Unlock and fix. Finish my book (kind, binding, printer, paper: the settings shown before they are used), Make it
         fit (pages, signatures, spine, no blank last-sheet pages: small moves of type size, line spacing, margins and
         chapter starts, tried on real previews in the background), Print checklist, Your settings, the printing
         notes (what it left and why).

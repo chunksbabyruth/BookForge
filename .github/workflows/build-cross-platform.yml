@@ -534,7 +534,7 @@ jobs:
           - Fix things one at a time, or **Run Forgemaster** to fix everything it can, preview and check again (up to three times), then read a report of what it changed and what it left, and why. **Undo the last run** puts the settings back.
           - **Your settings are yours.** Anything you changed yourself is locked: Forgemaster gives advice about it but won't change it unless you choose **Unlock and fix**. It never changes the words of your book, your page designs, your single-page changes, your edited contents or your own pages.
           - The first time you use it on a book, it explains what it does and offers to save a copy of your project first. It can change settings you were happy with, so try it on a copy, or a new book, before using it on one you've set up carefully.
-          - **Finish my book...** sets the book up from three answers (what kind of book, how it's bound, how it's printed) and shows every setting it would change before you use them.
+          - **Finish my book...** sets the book up from four answers (what kind of book, how it's bound, how it's printed, and on what paper) and shows every setting it would change before you use them.
           - **Make it fit...** aims for a page count, a number of signatures, a spine width, or a last sheet with no blank pages, by trying small changes to the type size, line spacing, margins and chapter starts on real previews. If the goal can't be reached, it shows the closest try.
           - **Print checklist** says how to print, fold and sew this book (copy it or save it as text). **Spelling...** lists the English words that aren't in BookForge's word list of about 260,000 words, with where each one is: correct a typo in the Book Editor, or mark a word right for this book or for all your books. Nothing is changed for you.
           - No AI and nothing sent anywhere: it works offline, and the same book always gets the same result. What it left, and why, goes in the printing notes.
@@ -546,7 +546,8 @@ jobs:
           - A project with page designs, single-page changes or a new page before a paragraph is saved in a newer project format: BookForge 2.4 and older say it was made by a newer version.
 
           **Checked**
-          - Every change has its own tests (11 new test files), and the full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux.
+          - Every change has its own tests (12 new test files), and the full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux.
+          - Every new window and dialog was gone through in all 11 interface languages on a 1366 x 768 and a 1440 x 900 screen: no words cut off, nothing running out of its box or off the screen, buttons going onto a second row when a language needs the room.
           - Automatic books print exactly as in 2.4: 183 comparison books, made with 2.4 and 2.6, have the same pages.
           - The 754 new or reworded texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
 

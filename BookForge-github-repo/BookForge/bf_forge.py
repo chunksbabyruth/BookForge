@@ -547,8 +547,12 @@ def _margins(ctx):
         glued = ctx.binding not in ("sewn", "coptic", "saddle")
         new = round(need / k + 0.004, 2)
         out.append(Item("gutter", "margins", "lay", "should",
-                        say(f"The inside margin is {inner * k:.2f} in on the printed page; a "
-                            f"{'glued' if glued else 'sewn'} book of {ctx.pages()} pages needs about {need:.2f} in."),
+                        # (2.6.0) a whole sentence for each binding: "glued" / "sewn" put into one sentence stayed
+                        # English in the other languages
+                        say(f"The inside margin is {inner * k:.2f} in on the printed page; a glued book of "
+                            f"{ctx.pages()} pages needs about {need:.2f} in.") if glued else
+                        say(f"The inside margin is {inner * k:.2f} in on the printed page; a sewn book of "
+                            f"{ctx.pages()} pages needs about {need:.2f} in."),
                         say("Text near the spine disappears into the binding when the book is opened."),
                         say("Page Design → Margins & spacing"), ("margin_inner",),
                         [setting("margin_inner", inner, new)], say(f"Set the inside margin to {new:.2f} in.")))
@@ -557,7 +561,10 @@ def _margins(ctx):
         if v * k < RULES["margin_min"] - 0.005:
             new = round(RULES["margin_fix"] / k + 0.004, 2)
             out.append(Item(f"margin:{key}", "margins", "lay", "should",
-                            say(f"The {name} margin is {v * k:.2f} in on the printed page."),
+                            {"top": say(f"The top margin is {v * k:.2f} in on the printed page."),     # (2.6.0:
+                             "bottom": say(f"The bottom margin is {v * k:.2f} in on the printed page."),  # whole
+                             "outside": say(f"The outside margin is {v * k:.2f} in on the printed page.")  # sentences)
+                             }[name],
                             say("Trimming and thumbs reach that close to the edge; the text looks crowded."),
                             say("Page Design → Margins & spacing"), (key,),
                             [setting(key, v, new)], say(f"Set it to {new:.2f} in.")))
@@ -712,7 +719,10 @@ def _designs_off(ctx):
                 off.append(it)
         if off:
             out.append(Item(f"design_off:{key}", "designs_off_page", "lay", "should",
-                            say(f"{len(off)} item(s) of the {name} are off the page."),
+                            {"page_odd": say(f"{len(off)} item(s) of the odd page design are off the page."),
+                             "page_even": say(f"{len(off)} item(s) of the even page design are off the page."),
+                             "chapter": say(f"{len(off)} item(s) of the chapter title page design are off the "
+                                            f"page.")}[key],                       # (2.6.0: whole sentences)
                             say("They don't print."), say("Page Design → Page designs"), (),
                             advice=say("Open the page designer and drag them onto the page, or delete them.")))
     return out
@@ -975,7 +985,8 @@ def _cover(ctx):
         p = (ctx.s.get(key) or "").strip()
         if p and not os.path.isfile(p) and not getattr(ctx.book, attr, None):
             out.append(Item(f"cover_missing:{key}", "cover", "out", "should",
-                            say(f"The {name} cover picture isn't there any more."),
+                            say("The front cover picture isn't there any more.") if key == "cover_front_image" else
+                            say("The back cover picture isn't there any more."),          # (2.6.0: whole sentences)
                             say("The cover prints without it."), say("Print & Export → Book cover"), (key,),
                             advice=say("Choose the picture again.")))
     spine = ctx.num("spine_width")
@@ -1644,7 +1655,7 @@ def notes_lines(rep, names=None):
             out.append(say("Forgemaster read the source again."))
         else:
             name = (names or {}).get(c.get("key"), c.get("key"))
-            out.append(say(f"Forgemaster changed: {name}: {c.get('before')!s} \u2192 {c.get('after')!s}."))
+            out.append(say(f"Forgemaster changed: {name}: {shown(c.get('before'))} \u2192 {shown(c.get('after'))}."))
     for r in left:
         out.append(say(f"Forgemaster left: {r.get('what')}"))
     return out
@@ -2275,6 +2286,16 @@ LABELS = {             # (the names the steps give them: their translations are 
     "fore_edge_ticks": N_("Page edge marks at the fore-edge"),
     "fore_edge_lines": N_("Head and tail cut lines across the sheet"),
 }
+
+
+def shown(v):
+    """(2.6.0) A setting's value as Forgemaster shows it: On / Off for a tick box (not True / False), numbers
+    without trailing zeros, text as it is (translated where it is shown)."""
+    if isinstance(v, bool):
+        return say("On") if v else say("Off")
+    if isinstance(v, float):
+        return f"{v:g}"
+    return "" if v is None else str(v)
 
 
 def label(key):
