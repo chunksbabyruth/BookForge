@@ -2110,11 +2110,7 @@ class PageDesigner:
             side="left", padx=(int(4 * s), 0))
         names = [T(n) for _k, n in SHOW_ONLY_NAMES]
         self.sp_filter_var = tk.StringVar(value=names[[k for k, _n in SHOW_ONLY_NAMES].index(self.sp_filter)])
-        try:                    # (2.6.0) as wide as its longest choice, in every language
-            f = tkfont.nametofont("TkDefaultFont")
-            chars = max(26, min(60, int(max(f.measure(n) for n in names) / max(1, f.measure("0"))) + 3))
-        except tk.TclError:
-            chars = 26
+        chars = shell.chars_for(names, 26, 70)     # (2.6.0) as wide as its longest choice, in every language
         cb = ttk.Combobox(nav, textvariable=self.sp_filter_var, values=names, state="readonly", width=chars,
                           style=self.app.S("TCombobox"))
         cb.bind("<<ComboboxSelected>>", lambda e: self._sp_filter_changed())

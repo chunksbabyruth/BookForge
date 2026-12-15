@@ -87,13 +87,8 @@ def buttons_row(app, parent, bg, buttons, pady=12):
 
 
 def chars_for(names, least=24, most=70):
-    """(2.6.0) A dropdown's width (in characters) for its longest choice, in the interface's font."""
-    try:
-        f = tkfont.nametofont("TkDefaultFont")
-        px = max((f.measure(str(n)) for n in names), default=0)
-        return max(least, min(most, int(px / max(1, f.measure("0"))) + 3))
-    except tk.TclError:
-        return least
+    """(2.6.0) A dropdown's width (in characters) for its longest choice (bf_ui_shell.chars_for)."""
+    return shell.chars_for(names, least, most)
 
 
 def forge_state(app):

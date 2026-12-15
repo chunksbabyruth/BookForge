@@ -2930,12 +2930,7 @@ class PreviewWindow:
         top.pack(fill="x")
         self.modes = ttk.Frame(top, style="Paper.TFrame")
         self.zoom = tk.StringVar(value=self.ZOOMS[0])
-        try:                # (2.6.0) as wide as its longest choice in the interface's language (was 11 letters)
-            import tkinter.font as tkfont
-            f = tkfont.nametofont("TkDefaultFont")
-            zw = max(11, min(30, int(max(f.measure(T(n)) for n in self.ZOOMS) / max(1, f.measure("0"))) + 3))
-        except tk.TclError:
-            zw = 11
+        zw = shell.chars_for([T(n) for n in self.ZOOMS], 11, 30)   # (2.6.0) its longest choice (was 11 letters)
         z = ttk.Combobox(top, state="readonly", width=zw, style=app.S("TCombobox"))
         z.bind("<<ComboboxSelected>>", lambda e: self.render())
         z._bf_choices = bf_i18n.Choices(z, self.zoom, self.ZOOMS)

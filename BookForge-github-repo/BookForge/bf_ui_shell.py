@@ -1766,6 +1766,18 @@ def split_flow(frame, left, right, gap=8, row_gap=6, first_gap=14):
     return lay
 
 
+def chars_for(names, least=11, most=70):
+    """(2.6.0) A dropdown's width, in characters, wide enough for its longest choice with room for its arrow and
+    padding (the field's own font: TkTextFont), in every language and on every system."""
+    import tkinter.font as tkfont
+    try:
+        f = tkfont.nametofont("TkTextFont")
+        px = max((f.measure(str(n)) for n in names), default=0)
+        return max(least, min(most, -(-(px + int(44 * f.metrics("linespace") / 15)) // max(1, f.measure("0")))))
+    except tk.TclError:
+        return max(least, 30)
+
+
 HOLD_PAINT = True        # (2.4.0) Windows: hold the painting of the pages' area while a step is switched
 _HELD = {}               # (window: how many holds are open - only the last one to end paints)
 # RedrawWindow: RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_FRAME | RDW_UPDATENOW (painted at once, nothing erased
