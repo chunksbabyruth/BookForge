@@ -1,4 +1,4 @@
-"""Forgemaster (BookForge 2.6.0): check the whole book and fix what it finds - with BookForge's own rules, offline,
+"""Forgemaster (BookForge 2.5.0): check the whole book and fix what it finds - with BookForge's own rules, offline,
 the same way every time. No window code here (bf_ui_forge is the window), so it is tested without a display.
 
     check(ctx)                 -> [Item]: every problem found, each with what / why / where, how sure, and its fix
@@ -9,7 +9,7 @@ the same way every time. No window code here (bf_ui_forge is the window), so it 
     COVERAGE                   every BookForge setting and what Forgemaster does with it (the plan's Appendix A);
                                tests/test_forgemaster_coverage.py fails when a setting has no line
 
-A fix is a list of Change records - a setting's new value, a flow fix on a page (2.6.0 Single pages), or reading
+A fix is a list of Change records - a setting's new value, a flow fix on a page (2.5.0 Single pages), or reading
 the source again - and is never applied here: the window applies it through BookForge's own functions, exactly as
 if you had made the change (App.var(key).set, App.set_page_designs, App.scan). Forgemaster never changes the words
 of the book, a setting you changed yourself (locked: Context.locked) or anything you did to the book itself (your
@@ -65,7 +65,8 @@ RULES = {
 @dataclasses.dataclass
 class Change:
     """One change a fix makes. kind: "setting" (key, before, after), "page" (a flow fix on page `key`: data is the
-    change for book.designs["changes"]) or "reread" (read the source again after the settings change)."""
+    change for book.designs["changes"]), "unpage" ((2.5.0) remove Forgemaster's own flow fixes whose page moved:
+    data["ids"]) or "reread" (read the source again after the settings change)."""
     kind: str
     key: str
     before: object = None
@@ -88,6 +89,8 @@ class Item:
     advice: str = ""             # what only you can do
     pages: tuple = ()
     locked: tuple = ()           # settings the fix would change that you set yourself (filled in by check)
+    also: tuple = ()             # (2.5.0) settings its fix sets too, so it doesn't cause another problem (keys)
+    risk: tuple = ()             # (2.5.0) what its fix would still make worse (sentences), when nothing could prevent it
 
     def fixable(self):
         return bool(self.changes) and not self.locked
@@ -547,7 +550,7 @@ def _margins(ctx):
         glued = ctx.binding not in ("sewn", "coptic", "saddle")
         new = round(need / k + 0.004, 2)
         out.append(Item("gutter", "margins", "lay", "should",
-                        # (2.6.0) a whole sentence for each binding: "glued" / "sewn" put into one sentence stayed
+                        # (2.5.0) a whole sentence for each binding: "glued" / "sewn" put into one sentence stayed
                         # English in the other languages
                         say(f"The inside margin is {inner * k:.2f} in on the printed page; a glued book of "
                             f"{ctx.pages()} pages needs about {need:.2f} in.") if glued else
@@ -561,7 +564,7 @@ def _margins(ctx):
         if v * k < RULES["margin_min"] - 0.005:
             new = round(RULES["margin_fix"] / k + 0.004, 2)
             out.append(Item(f"margin:{key}", "margins", "lay", "should",
-                            {"top": say(f"The top margin is {v * k:.2f} in on the printed page."),     # (2.6.0:
+                            {"top": say(f"The top margin is {v * k:.2f} in on the printed page."),     # (2.5.0:
                              "bottom": say(f"The bottom margin is {v * k:.2f} in on the printed page."),  # whole
                              "outside": say(f"The outside margin is {v * k:.2f} in on the printed page.")  # sentences)
                              }[name],
@@ -722,14 +725,14 @@ def _designs_off(ctx):
                             {"page_odd": say(f"{len(off)} item(s) of the odd page design are off the page."),
                              "page_even": say(f"{len(off)} item(s) of the even page design are off the page."),
                              "chapter": say(f"{len(off)} item(s) of the chapter title page design are off the "
-                                            f"page.")}[key],                       # (2.6.0: whole sentences)
+                                            f"page.")}[key],                       # (2.5.0: whole sentences)
                             say("They don't print."), say("Page Design → Page designs"), (),
                             advice=say("Open the page designer and drag them onto the page, or delete them.")))
     return out
 
 
 def _page_change(ctx, p, lines=0, spread=0):
-    """A flow fix for page p of the last preview (its anchor), as a Change (2.6.0 Single pages)."""
+    """A flow fix for page p of the last preview (its anchor), as a Change (2.5.0 Single pages)."""
     a = (ctx.last.get("anchors") or {}).get(p)
     if not a:
         return None
@@ -751,7 +754,7 @@ def _has_change(ctx, p):
 
 @_check("flow", "lay", ('chapter_start', 'hyph_min'))
 def _flow(ctx):
-    """Book flow's checks on the last preview, with the flow fixes Single pages has (2.6.0)."""
+    """Book flow's checks on the last preview, with the flow fixes Single pages has (2.5.0)."""
     out = []
     checks = ctx.flow_checks()
     if not checks:
@@ -851,10 +854,25 @@ def _page_changes(ctx):
     bad = [c for c in bf_design.changes_of(ctx.book) if (st.get(c["id"]) or {}).get("state") in ("side", "lost")]
     if not bad:
         return []
+    # (2.5.0) A fix that moves the book's pages (a text size, a page size...) leaves Forgemaster's own flow fixes on
+    # pages that aren't there any more: those it can remove (the next preview's checks suggest new ones where they
+    # are needed). Anything else is a change you made: only you can say where it goes.
+    own = [c["id"] for c in bad if own_flow_fix(c)]
+    mine = len(own) == len(bad)                  # (all of them Forgemaster's own: its fix removes them)
     return [Item("page_changes", "page_changes", "lay", "should",
                  say(f"{len(bad)} single-page change(s) aren't used: their page moved."),
                  say("Those pages print with their design only."), say("Page Design → Page designs → Single pages"),
-                 (), advice=say("Single pages lists them: Apply mirrored, Apply as it is, Attach to page or Remove."))]
+                 (), [Change("unpage", "flow", None, None, {"ids": own})] if mine else [],
+                 fix=say("Remove the flow fixes Forgemaster made there; the next preview suggests new ones where they "
+                         "are needed.") if mine else "",
+                 advice=say("Single pages lists them: Apply mirrored, Apply as it is, Attach to page or Remove."))]
+
+
+def own_flow_fix(c):
+    """(2.5.0) A single page's change Forgemaster made that only runs its page longer or shorter (a flow fix: no
+    boxes, pictures or background of its own, nothing you added in Single pages): Forgemaster may remove it."""
+    return (c.get("by") == "forgemaster" and not c.get("items") and not c.get("added") and not c.get("bg")
+            and not c.get("nothing"))
 
 
 # ---- 6. Book Editor
@@ -986,7 +1004,7 @@ def _cover(ctx):
         if p and not os.path.isfile(p) and not getattr(ctx.book, attr, None):
             out.append(Item(f"cover_missing:{key}", "cover", "out", "should",
                             say("The front cover picture isn't there any more.") if key == "cover_front_image" else
-                            say("The back cover picture isn't there any more."),          # (2.6.0: whole sentences)
+                            say("The back cover picture isn't there any more."),          # (2.5.0: whole sentences)
                             say("The cover prints without it."), say("Print & Export → Book cover"), (key,),
                             advice=say("Choose the picture again.")))
     spine = ctx.num("spine_width")
@@ -1007,9 +1025,10 @@ def _cover(ctx):
 
 
 # ---------------------------------------------------------------- running the checks
-def check(ctx, ignored=()):
+def check(ctx, ignored=(), look_ahead=True):
     """Every item the checks find (in step order), with locked fixes marked; items you chose to leave as they are
-    (ignored ids) are left out."""
+    (ignored ids) are left out. look_ahead: each fix is tried first on a copy of the settings, and also makes the
+    changes that keep it from causing another problem (2.5.0, follow_on)."""
     out = []
     for cid, step, fn in CHECKS:
         try:
@@ -1022,10 +1041,85 @@ def check(ctx, ignored=()):
                 continue
             it.locked = tuple(sorted({c.key for c in it.changes if c.kind == "setting" and c.key in ctx.locked}))
             out.append(it)
+    if look_ahead:
+        base = None
+        for it in out:
+            if it.fixable() and any(c.kind == "setting" for c in it.changes):
+                if base is None:
+                    base = _sim_run(_sim(ctx, {}))
+                follow_on(ctx, it, base)
     order = {s: i for i, s in enumerate(STEPS)}
     lv = {lvl: i for i, lvl in enumerate(LEVELS)}
     out.sort(key=lambda it: (order.get(it.step, 99), lv.get(it.level, 9)))
     return out
+
+
+# ---------------------------------------------------------------- (2.5.0) fixes that don't cause other problems
+SIM_SKIP = {"spelling", "src_missing"}       # (checks that no setting changes: not run on the copies)
+
+
+def _sim(ctx, values):
+    """A copy of ctx with some settings changed; the last preview no longer shows the book (as after a change)."""
+    s = dict(ctx.s)
+    s.update(values)
+    last = dict(ctx.last or {})
+    last["fresh"] = False
+    return Context(s, ctx.book, last, ctx.locked, ctx.binding, ctx.flow_prefs, ctx.spell_ok)
+
+
+def _sim_run(ctx):
+    """{id: Item} the checks that read settings find in ctx."""
+    out = {}
+    for cid, _step, fn in CHECKS:
+        if cid in SIM_SKIP:
+            continue
+        try:
+            got = fn(ctx) or []
+        except Exception:
+            got = []
+        for it in got:
+            out[it.id] = it
+    return out
+
+
+def follow_on(ctx, item, base=None, rounds=3):
+    """A fix tried on a copy of the settings first. When it would make another check find something new (a bigger
+    text size making the lines too long, a smaller page making them too short), that problem's fix is made with it,
+    as long as the first problem stays fixed and nothing you set yourself is changed: item.changes then holds all of
+    them and item.also their settings. When nothing can keep it from causing another problem, item.risk says what
+    (and the fix stays as it was). Returns the item."""
+    first = {c.key: c.after for c in item.changes if c.kind == "setting"}
+    if not first:
+        return item
+    if base is None:
+        base = _sim_run(_sim(ctx, {}))
+    values = dict(first)
+    for _round in range(rounds):
+        after = _sim_run(_sim(ctx, values))
+        new = [it for i, it in after.items() if i not in base and not i.startswith("error:") and it.level != "note"]
+        if item.id not in after and not new:
+            if values != first:
+                before = {c.key: c.before for c in item.changes if c.kind == "setting"}
+                rest = [c for c in item.changes if c.kind != "setting"]
+                item.changes = [setting(k, before.get(k, ctx.s.get(k)), v) for k, v in values.items()] + rest
+                item.also = tuple(k for k in values if k not in first or first[k] != values[k])
+            return item
+        if item.id in after:
+            break                                   # (a follow-on fix undid the first one)
+        grew = False
+        for it in new:
+            if it.level == "note":                 # (notes are only shown: never made by a fix)
+                continue
+            for c in it.changes:
+                if c.kind == "setting" and c.key not in ctx.locked and values.get(c.key) != c.after:
+                    values[c.key] = c.after
+                    grew = True
+        if not grew:
+            break
+    after = _sim_run(_sim(ctx, first))
+    item.risk = tuple(it.what for i, it in after.items() if i not in base and i != item.id and
+                      not i.startswith("error:") and it.level != "note")
+    return item
 
 
 def counts(items):
@@ -1651,6 +1745,9 @@ def notes_lines(rep, names=None):
     for c in made:
         if c.get("kind") == "page":
             out.append(say(f"Forgemaster changed: page {c.get('key')} (a flow fix)."))
+        elif c.get("kind") == "unpage":
+            out.append(say(f"Forgemaster removed {len((c.get('data') or {}).get('ids') or [])} flow fix(es) whose "
+                           f"page moved."))
         elif c.get("kind") == "reread":
             out.append(say("Forgemaster read the source again."))
         else:
@@ -2289,7 +2386,7 @@ LABELS = {             # (the names the steps give them: their translations are 
 
 
 def shown(v):
-    """(2.6.0) A setting's value as Forgemaster shows it: On / Off for a tick box (not True / False), numbers
+    """(2.5.0) A setting's value as Forgemaster shows it: On / Off for a tick box (not True / False), numbers
     without trailing zeros, text as it is (translated where it is shown)."""
     if isinstance(v, bool):
         return say("On") if v else say("Off")

@@ -1,4 +1,4 @@
-"""Book flow (2.6.0, GitHub issue #11; plain Python - run: python tests/test_book_flow_260.py).
+"""Book flow (2.5.0, GitHub issue #11; plain Python - run: python tests/test_book_flow_250.py).
 
 While a book is typeset BookForge notes, page by page, where its text starts and ends, the pictures, tables and drop
 caps placed, hyphen ladders and what a page design found; bf_flow turns that into "the book in numbers" and the

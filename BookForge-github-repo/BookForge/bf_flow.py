@@ -1,4 +1,4 @@
-"""BookForge Book flow (2.6.0, GitHub issue #11): plan how the book flows and find the pages worth fixing.
+"""BookForge Book flow (2.5.0, GitHub issue #11): plan how the book flows and find the pages worth fixing.
 
 While the book is typeset, bf_pdf.BookDoc notes for every page where its text starts and ends, the pictures, tables
 and drop caps placed, the longest hyphen ladder, and (page designs) what the design found there; record() keeps that

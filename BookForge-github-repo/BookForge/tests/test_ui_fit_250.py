@@ -1,4 +1,4 @@
-"""2.6.0: every window and dialog new in 2.6.0, in all 11 interface languages, on a 1366 x 768 and a 1440 x 900
+"""2.5.0: every window and dialog new in 2.5.0, in all 11 interface languages, on a 1366 x 768 and a 1440 x 900
 screen: no word cut off, nothing running past its row, its card or its window, and every window on the screen.
 
 Checked (each in every language, on both screens):
@@ -10,7 +10,7 @@ Checked (each in every language, on both screens):
 For each: every label, button, tick box and choice is as wide and tall as its words need (or wraps), inside the
 frame around it, and (outside a scrolling list) inside its window; dropdowns are wide enough for their choices; the
 window fits the screen (16 px to spare across, 60 px for a taskbar) and is placed on it.
-Run: python tests/test_ui_fit_260.py   (BOOKFORGE_I18N_TEST_LANGS=ru,vi: only those languages)"""
+Run: python tests/test_ui_fit_250.py   (BOOKFORGE_I18N_TEST_LANGS=ru,vi: only those languages)"""
 import os
 import sys
 import tempfile
@@ -158,7 +158,7 @@ def survey(win):
                 except tk.TclError:
                     pass
                 vals = list(w.tk.splitlist(w.cget("values"))) + [w.get()]
-                if len(vals) > 40:          # (a font list: the computer's own font names, as before 2.6.0)
+                if len(vals) > 40:          # (a font list: the computer's own font names, as before 2.5.0)
                     continue
                 need = max((f.measure(v) for v in vals if v), default=0)
                 if need > w.winfo_width() - 22:

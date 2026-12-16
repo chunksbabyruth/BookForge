@@ -32,24 +32,32 @@
   "Version 2.4.0 (Robert, 2026-12-09: '2.4.0 and push to GitHub'): APP_VERSION and BUILD_DATE, texts only (the 2.4.0 changes are in the window: BookForge.py, bf_ui_shell.py, bf_ui_design.py, bf_help.py, bf_theme.py, locales).": [
    "bf_core.py"
   ],
-  "Version 2.6.0 (Robert, 2026-12-14: 'these will all be 2.6.0'): APP_VERSION 2.6.0 and BUILD_DATE 2026-12-15, texts only.": [
+  "Version 2.5.0 (Robert: first 2.6.0, 2026-12-14 'these will all be 2.6.0', then 2026-12-15 'make it all 2.5'): APP_VERSION 2.5.0 and BUILD_DATE 2026-12-15, texts only.": [
    "bf_core.py"
+  ],
+  "2026-12-15 (Robert: 'make it all 2.5'): the release number 2.6.0 renamed 2.5.0 in the comments; no logic changed.": [
+   "bf_build.py",
+   "bf_core.py",
+   "bf_design.py",
+   "bf_edit.py",
+   "bf_export.py",
+   "bf_pdf.py"
   ]
  },
  "files": {
-  "bf_build.py": "be4fd11235c7b393d864d407479890564d13f51b3f852ab52e4799c321a8f5f1",
-  "bf_core.py": "f0e590c8272e7efa5fcee504e6d6f737eb164a3dbfa2dd82440097429c4fa0d7",
-  "bf_design.py": "3d5b25fa9e8d7d7f41d2ed94c1db43a0023c77c786e05c5ea9af2f5343dd4fe5",
-  "bf_edit.py": "c978752e4cebfefe8c9dd0182289588e90f0541e09a000d50527af6b18c335a8",
+  "bf_build.py": "a98061a2c70d8f52ab493edea44337633ffd9d9373c2098c86b735ffaca3fd39",
+  "bf_core.py": "5e4d2f98526bbc8564f1d360941d9f43a9655a7d212d173013d3d763e63304cb",
+  "bf_design.py": "c4f0fd80e30f80d28fe5ff57367b9f65bc15fdb662d0934fe4da5da5a662b0b1",
+  "bf_edit.py": "488c19f1db7607014bde75e8a86d66397c2f53bd0c6ca5133ae8f4bf18839b98",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
-  "bf_export.py": "cf5ae9fb6534f910fc7da6f4f9511c10329499baec4e62d02a026b87b3a6e748",
+  "bf_export.py": "71999b6d78df043b85f5c32083816b1bff1b47ec6e31bc759046e49b18dcef5d",
   "bf_folio.py": "2540de3a3dfb5cddb05fd43677e99de3c658deb8755b3a3f76eac594855c97f3",
   "bf_fonts.py": "0c08090298ec4c0161bcb2901ffd170a5b3341161dc3444fb26b8283b0975230",
   "bf_impose.py": "f30893c4a429393de965f7f4756b84f67527b3d46e38c547284f4d75e12ce1b7",
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
   "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_pdf.py": "58c17e893565cfbd845336de2566c4a5f6c45452cbced4ff2732278a92b48534",
+  "bf_pdf.py": "f9700308287050522b5fe31fbdfe0f200cfa541ce480b54084be06af22a3343f",
   "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
   "bf_pictures.py": "6a0aed72383f4f1424bcd04f1e9a377aec182a3267e05d139e9c346d14cd9f10",
   "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
@@ -119,42 +127,42 @@
    "bf_design.py",
    "bf_pdf.py"
   ],
-  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 2): odd and even page designs - bf_design.py (the page_odd / page_even designs, the page number item, {chapter} {part} {page}, front / behind layers, Shows on, Start from my current settings, the designer's page of text), bf_pdf.py (the designs drawn instead of the automatic page number and running header when chosen; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_export.py (Word's odd and even headers and footers), bf_edit.py (project format 3 only with page designs), bf_build.py (the printing notes)": [
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.5.0 Phase 2): odd and even page designs - bf_design.py (the page_odd / page_even designs, the page number item, {chapter} {part} {page}, front / behind layers, Shows on, Start from my current settings, the designer's page of text), bf_pdf.py (the designs drawn instead of the automatic page number and running header when chosen; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_export.py (Word's odd and even headers and footers), bf_edit.py (project format 3 only with page designs), bf_build.py (the printing notes)": [
    "bf_build.py",
    "bf_design.py",
    "bf_edit.py",
    "bf_export.py",
    "bf_pdf.py"
   ],
-  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 3): chapter title page designs - bf_design.py (the chapter design, its fields {chapter_label} {chapter_title} {chapter_subtitle} {chapter_number}, Text starts here, the ornament's diamond on a line, Start from my current settings for chapter pages), bf_pdf.py (a designed chapter page: its words in the design, its text from the design's line, mirrored on even pages; the template's own frames back on the next page; notes for Continuous mode and titles made smaller; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0)": [
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.5.0 Phase 3): chapter title page designs - bf_design.py (the chapter design, its fields {chapter_label} {chapter_title} {chapter_subtitle} {chapter_number}, Text starts here, the ornament's diamond on a line, Start from my current settings for chapter pages), bf_pdf.py (a designed chapter page: its words in the design, its text from the design's line, mirrored on even pages; the template's own frames back on the next page; notes for Continuous mode and titles made smaller; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0)": [
    "bf_design.py",
    "bf_pdf.py"
   ],
-  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 4): the text flows around a designed page number - bf_design.py (number_item, number_rect: the number as drawn; the designer's text around it, sample_frames), bf_pdf.py (BF-004's zones around the odd / even design's number and, in the same pass, the chapter design's; the item's own clearance and narrowest text; Fit contents on one page counts it; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0)": [
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.5.0 Phase 4): the text flows around a designed page number - bf_design.py (number_item, number_rect: the number as drawn; the designer's text around it, sample_frames), bf_pdf.py (BF-004's zones around the odd / even design's number and, in the same pass, the chapter design's; the item's own clearance and narrowest text; Fit contents on one page counts it; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0)": [
    "bf_design.py",
    "bf_pdf.py"
   ],
-  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 5): Book flow - bf_flow.py (new: the checks), bf_pdf.py (a record of where each page's text ends, its pictures, hyphen ladders and chapter pages; nothing drawn changes; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_build.py (the Book flow lines in the printing notes and the preview)": [
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.5.0 Phase 5): Book flow - bf_flow.py (new: the checks), bf_pdf.py (a record of where each page's text ends, its pictures, hyphen ladders and chapter pages; nothing drawn changes; with Automatic the same code runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_build.py (the Book flow lines in the printing notes and the preview)": [
    "bf_build.py",
    "bf_pdf.py"
   ],
-  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 6): Single pages - bf_pdf.py (each page's anchor worked out as it begins, from the story waiting to be typeset: its first words, its chapter, or the nth page after one with words; a page's own changes and its chapter's on its design, in the zones and the furniture; the page's design drawn in a form of its own; what became of each change and the notes; with Automatic none of it runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_design.py (with_changes, change_of, carry_change, the anchors' words, bare_page / page_over_pdf for the designer; the even page's items twins of the odd page's), bf_build.py (the preview gives the anchors, the changes' statuses and each page's design facts)": [
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.5.0 Phase 6): Single pages - bf_pdf.py (each page's anchor worked out as it begins, from the story waiting to be typeset: its first words, its chapter, or the nth page after one with words; a page's own changes and its chapter's on its design, in the zones and the furniture; the page's design drawn in a form of its own; what became of each change and the notes; with Automatic none of it runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_design.py (with_changes, change_of, carry_change, the anchors' words, bare_page / page_over_pdf for the designer; the even page's items twins of the odd page's), bf_build.py (the preview gives the anchors, the changes' statuses and each page's design facts)": [
    "bf_build.py",
    "bf_design.py",
    "bf_pdf.py"
   ],
-  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 7): flow fixes - bf_pdf.py (a page's text area one or two body lines longer or shorter, a spread's both pages, kept on its left page; designed chapter pages too; back as it was when the next page begins; a new page before a paragraph, unless the page is still empty; with Automatic none of it runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_core.py (Block.page_before), bf_edit.py (the editor's paragraphs keep it), bf_export.py (Word's page break before, the web page's and e-book's CSS), bf_design.py (project format 3 with a new page before a paragraph; spread fixes)": [
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.5.0 Phase 7): flow fixes - bf_pdf.py (a page's text area one or two body lines longer or shorter, a spread's both pages, kept on its left page; designed chapter pages too; back as it was when the next page begins; a new page before a paragraph, unless the page is still empty; with Automatic none of it runs: 183 comparison books, 3,184 pages identical to 2.4.0), bf_core.py (Block.page_before), bf_edit.py (the editor's paragraphs keep it), bf_export.py (Word's page break before, the web page's and e-book's CSS), bf_design.py (project format 3 with a new page before a paragraph; spread fixes)": [
    "bf_core.py",
    "bf_design.py",
    "bf_edit.py",
    "bf_export.py",
    "bf_pdf.py"
   ],
-  "2026-12-14 GitHub issue #11 (Robert asked; 2.6.0 Phase 8): finish - bf_design.py (Save design / Use a saved design: the .bfdesign file), bf_build.py (the printing notes: single pages are in the print PDF only); nothing the PDF draws changes": [
+  "2026-12-14 GitHub issue #11 (Robert asked; 2.5.0 Phase 8): finish - bf_design.py (Save design / Use a saved design: the .bfdesign file), bf_build.py (the printing notes: single pages are in the print PDF only); nothing the PDF draws changes": [
    "bf_build.py",
    "bf_design.py"
   ],
-  "2026-12-15 Forgemaster (Robert asked; 2.6.0): Book.forge (bf_core) keeps Forgemaster's record with the book - the settings you set yourself (locked), the items left as they are, the last report - and bf_edit.save_project leaves it out when empty (projects written as 2.5 wrote them); bf_build adds the last run's lines to the printing notes (only when Forgemaster has run). Nothing is typeset differently.": [
+  "2026-12-15 Forgemaster (Robert asked; 2.5.0): Book.forge (bf_core) keeps Forgemaster's record with the book - the settings you set yourself (locked), the items left as they are, the last report - and bf_edit.save_project leaves it out when empty (projects written as 2.5 wrote them); bf_build adds the last run's lines to the printing notes (only when Forgemaster has run). Nothing is typeset differently.": [
    "bf_build.py",
    "bf_core.py",
    "bf_edit.py"

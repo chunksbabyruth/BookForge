@@ -707,7 +707,7 @@ class Card(Panel):
 def wrap(label_widget, minimum=60):
     """Let a label wrap to the width it really gets."""
     def fit(e=None):
-        # (2.6.0) also when Tk calls it with no event, as App.wrap_to_width since 2.4.0 (changing the language
+        # (2.5.0) also when Tk calls it with no event, as App.wrap_to_width since 2.4.0 (changing the language
         # while the Preview window was open: "fit() missing 1 required positional argument: 'e'")
         try:
             w = max(minimum, (e.width if e is not None else label_widget.winfo_width()) - 2)
@@ -1666,7 +1666,7 @@ def flow(frame, widgets, gap=0, row_gap=0, before=None, align="left", same_heigh
     """(2.3.1) Widgets side by side in `frame`, going on to another row when the frame is narrower than they are
     (button names are longer in some languages, and a smaller screen gives the window less room), so none is cut
     off. A tuple of widgets stays together on one row (Undo and Redo). before: {widget: extra space before it} (none
-    at the start of a row). The widgets are children of frame. (2.6.0) align="right": each row ends at the frame's
+    at the start of a row). The widgets are children of frame. (2.5.0) align="right": each row ends at the frame's
     right edge (a window's bottom buttons); same_height: the widgets of a row are as tall as its tallest."""
     before = before or {}
     items = [w if isinstance(w, tuple) else (w,) for w in widgets]
@@ -1708,7 +1708,7 @@ def flow(frame, widgets, gap=0, row_gap=0, before=None, align="left", same_heigh
 
 
 def split_flow(frame, left, right, gap=8, row_gap=6, first_gap=14):
-    """(2.6.0) A row with `left` widgets from the left edge and `right` ones to the right edge when all fit on one
+    """(2.5.0) A row with `left` widgets from the left edge and `right` ones to the right edge when all fit on one
     row; otherwise the left ones wrap from the left and the right ones go on a row of their own (or more),
     right-aligned - never cut off, in every language and window size (a window's bottom row of buttons, the
     Preview window's top row). Returns the function that lays it out (call it when a widget's size changed)."""
@@ -1767,7 +1767,7 @@ def split_flow(frame, left, right, gap=8, row_gap=6, first_gap=14):
 
 
 def chars_for(names, least=11, most=70):
-    """(2.6.0) A dropdown's width, in characters, wide enough for its longest choice with room for its arrow and
+    """(2.5.0) A dropdown's width, in characters, wide enough for its longest choice with room for its arrow and
     padding (the field's own font: TkTextFont), in every language and on every system."""
     import tkinter.font as tkfont
     try:

@@ -1,4 +1,4 @@
-"""Forgemaster's spelling check (BookForge 2.6.0, Robert asked): the words of an English book that aren't in BookForge's
+"""Forgemaster's spelling check (BookForge 2.5.0, Robert asked): the words of an English book that aren't in BookForge's
 English word list (dictionaries/en_words.txt.gz, made from the English Speller Database - see dictionaries/README.txt).
 
 It only lists them, with how often and where each is; it never changes the text. To keep the list short and useful it

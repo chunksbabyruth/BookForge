@@ -33,7 +33,7 @@ _OUT = {"b": "b", "i": "i", "u": "u", "s": "strike", "sup": "super", "sub": "sub
 BR = "\u21b5"                                             # a line break inside a paragraph (shown as the ↵ sign)
 # Project files: 1 = BookForge 1.x - 2.1; 2 = a project with a designed title or contents page (2.2.0), so an older
 # BookForge says to update instead of opening it without the design. A project without one is still written as 1.
-PROJECT_FORMAT = 3       # 3 (2.6.0): odd / even page designs; 2 (2.2.0): title / contents designs
+PROJECT_FORMAT = 3       # 3 (2.5.0): odd / even page designs; 2 (2.2.0): title / contents designs
 
 
 # --------------------------------------------------------------------------- markup <-> runs
@@ -138,7 +138,7 @@ class Para:
     group: int = None        # poetry lines from the same poem
     block: object = None     # the original Block (pictures and section breaks keep it)
     note: str = ""           # a footnote's text (Block.note, Phase 9)
-    page_before: bool = False   # (2.6.0) a new page before it (Block.page_before)
+    page_before: bool = False   # (2.5.0) a new page before it (Block.page_before)
 
 
 def blocks_to_paras(blocks):
@@ -281,10 +281,10 @@ def save_project(path, book, settings, app_version):
             "settings": settings, "book": _enc(book)}
     if not getattr(book, "designs", None):
         data["book"].pop("designs", None)          # (no design: the project is written exactly as 2.1 wrote it)
-    data["book"].pop("forge", None)                # (2.6.0) Forgemaster's record goes with the settings, so the book
+    data["book"].pop("forge", None)                # (2.5.0) Forgemaster's record goes with the settings, so the book
     if getattr(book, "forge", None):               # part is written exactly as 2.5 wrote it
         data["settings"]["_forge"] = copy.deepcopy(book.forge)
-    _drop_unset(data["book"])                      # (2.6.0: "New page before" kept only where it is set)
+    _drop_unset(data["book"])                      # (2.5.0: "New page before" kept only where it is set)
     fd, tmp = tempfile.mkstemp(prefix=".bookforge_", suffix=".tmp", dir=folder)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -312,7 +312,7 @@ def load_project(path):
     except Exception as e:
         raise ValueError(f"the book inside it is damaged ({type(e).__name__})") from e
     settings = dict(data.get("settings") or {})
-    forge = settings.pop("_forge", None)           # (2.6.0) Forgemaster's record (locks, items left as they are)
+    forge = settings.pop("_forge", None)           # (2.5.0) Forgemaster's record (locks, items left as they are)
     if isinstance(forge, dict):
         book.forge = forge
     moved_folders(settings, path)

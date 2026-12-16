@@ -1,4 +1,4 @@
-"""Forgemaster's window (2.6.0; run: python tests/test_ui_forgemaster_260.py - needs a display, skips without one).
+"""Forgemaster's window (2.5.0; run: python tests/test_ui_forgemaster_250.py - needs a display, skips without one).
 
 Checked: a setting you change is locked (yours) and one loaded or filled in by BookForge isn't; the disclaimer says
 what it does and goes on with Continue ("Don't show this again" is kept with the book); the window lists what the
@@ -9,6 +9,10 @@ the changes and what was left; the flow fix on a designed book is a single page'
 recommended settings for the answers (not the locked ones) and runs; Make it fit finds settings with real builds of
 a copy (the book isn't changed until Use these settings); the print checklist; Your settings unlocks; a project keeps
 the locks; the words of the book are never changed; the buttons on Home, Page Design and the Preview window.
+(2.5.0, Robert's report) Leave as it is keeps the preview up to date (the page checks stay listed); after a change
+the page checks are shown from the last preview (Update preview, no Fix) instead of disappearing; Fix with an
+up-to-date preview makes the preview again; in a run, two fixes setting one setting differently: the more important
+one is made and the other doesn't pull it back.
 """
 import os
 import sys
@@ -252,6 +256,113 @@ if fix is not None:
     pump(app, 0.3)
     check(len(bf_design.changes_of(app.book)) == had, "Undo takes it away again")
 
+# ---------------------------------------------------------------- (Robert, 2026-12-15) fixing one made everything go
+print("== the page checks after a fix ==")
+
+
+def page_ids():
+    """The items only an up-to-date preview finds (the page checks)."""
+    c = app.forge_context()
+    with_p = {i.id for i in bf_forge.check(c, look_ahead=False)}
+    c2 = bf_forge.Context(c.s, c.book, dict(c.last, fresh=False), c.locked, c.binding, c.flow_prefs, c.spell_ok)
+    return with_p - {i.id for i in bf_forge.check(c2, look_ahead=False)}
+
+
+def wait_window(limit=180):
+    end = time.time() + limit
+    while time.time() < end and (app.busy or "Making the preview" in fw.status.cget("text")):
+        app.update()
+        time.sleep(0.05)
+    pump(app, 0.8)
+
+
+app.var("chapter_start").set("Right-hand page")
+app.var("pn_hide_title").set(True)
+app.forge_yours -= {"chapter_start", "pn_hide_title"}
+fw.update_preview(then=lambda ok: None)
+wait_window()
+fw.refresh()
+pids = page_ids()
+check(app.forge_context().fresh() and pids and pids <= {i.id for i in fw.items},
+      f"with an up-to-date preview the window lists the page checks ({sorted(pids)})")
+some = next(i for i in fw.items if i.id not in pids)
+fw.ignore(some)
+pump(app, 0.3)
+check(app.forge_context().fresh() and pids <= {i.id for i in fw.items},
+      "Leave as it is keeps the preview up to date: the page checks stay listed")
+fw.unignore(some)
+check(app.forge_context().fresh(), "...and so does Check it again")
+app.var("pn_hide_title").set(False)            # (a change of yours: the preview is out of date now)
+app.forge_yours.discard("pn_hide_title")
+fw.refresh()
+pump(app, 0.3)
+stale = {i.id for i in fw.__dict__.get("stale") or []}
+check(not app.forge_context().fresh() and pids <= stale and "From the last preview" in labels_text(fw.list.inner),
+      f"after a change, the page checks are shown from the last preview, not gone as if fixed ({sorted(stale)})")
+rows = [w for w in fw.list.inner.winfo_children() if isinstance(w, tk.Frame)]
+check(any("Update preview" in [b.cget("text") for b in buttons(r)] and "Fix" not in [b.cget("text") for b in buttons(r)]
+          for r in rows), "...with Update preview, and no Fix (they may be fixed already)")
+fw.update_preview(then=lambda ok: None)
+wait_window()
+fw.refresh()
+tn = next((i for i in fw.items if i.fixable() and i.id not in pids and i.changes and
+           all(c.kind == "setting" for c in i.changes)), None)
+check(tn is not None and tn.fixable() and app.forge_context().fresh(),
+      f"the preview is up to date again; an item to fix ({tn.id if tn else None})")
+if tn is not None:
+    n0 = app.__dict__.get("_exact_n", 0)
+    fw.fix([tn])
+    pump(app, 0.5)
+    wait_window()
+    now = {i.id for i in fw.items}
+    check(app.__dict__.get("_exact_n", 0) != n0 and app.forge_context().fresh(),
+          "Fix with an up-to-date preview makes the preview again")
+    check(tn.id not in now and page_ids() <= now and not fw.__dict__.get("stale"),
+          "...and the page checks are listed again, checked with the new preview")
+
+# ---------------------------------------------------------------- two fixes setting one setting differently
+print("== two fixes setting one setting ==")
+real_check = bf_forge.check
+
+
+def two_fixes(ctx, ignored=(), look_ahead=True):
+    """Two items whose fixes set the line spacing to different values (a more important one, and one that would
+    pull it back the other way)."""
+    sp = ctx.num("line_spacing")
+    out = []
+    if sp < 1.25:
+        out.append(bf_forge.Item("t_should", "body_small", "lay", "should", "x", "x", "", ("line_spacing",),
+                                 [bf_forge.setting("line_spacing", sp, 1.3)]))
+    if sp != 1.6:
+        out.append(bf_forge.Item("t_could", "body_small", "lay", "could", "y", "y", "", ("line_spacing",),
+                                 [bf_forge.setting("line_spacing", sp, 1.6), bf_forge.setting("indent", 0.25, 0.3)]))
+    return [i for i in out if i.id not in ignored]
+
+
+app.forge_yours.discard("line_spacing")
+app.forge_yours.discard("indent")
+app.var("line_spacing").set(1.0)
+app.forge_yours.discard("line_spacing")
+bf_forge.check = two_fixes
+try:
+    fw.run_all()
+    end = time.time() + 400
+    while time.time() < end and fw.running:
+        app.update()
+        time.sleep(0.05)
+    pump(app, 0.8)
+finally:
+    bf_forge.check = real_check
+rep = bf_ui_forge.forge_state(app).get("last_report") or {}
+mk = [(c.get("key"), c.get("after")) for c in rep.get("made") or [] if c.get("kind") == "setting"]
+check(("line_spacing", 1.3) in mk and ("line_spacing", 1.6) not in mk and abs(app.var("line_spacing").get() - 1.3) < 1e-9,
+      f"the more important fix is made, the other doesn't pull it back ({mk})")
+check(any(r["id"] == "t_could" for r in rep.get("left") or []), "...and the other one is left, in the report")
+for w in fw.win.winfo_children():
+    if isinstance(w, tk.Toplevel) and w.title() == "Forgemaster's report":
+        w.destroy()
+fw.refresh()
+
 # ---------------------------------------------------------------- Finish my book
 print("== Finish my book ==")
 app.forge_yours = {"body_size"}
@@ -344,7 +455,7 @@ sd.destroy()
 app.var("line_spacing").set(1.3)
 proj = os.path.join(TMP, "book.bookforge")
 app._forge_keep()
-bf_edit.save_project(proj, app.book, app.collect(), "2.6.0")
+bf_edit.save_project(proj, app.book, app.collect(), "2.5.0")
 book2, _s2 = bf_edit.load_project(proj)
 check("line_spacing" in (book2.forge or {}).get("yours", []) and "undo" not in (book2.forge or {}),
       "a project keeps the locks (and not the undo record)")

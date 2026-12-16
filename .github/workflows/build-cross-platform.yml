@@ -510,9 +510,9 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v2.6 — design your book's pages, and Forgemaster**
+          **BookForge v2.5 — design your book's pages, and Forgemaster**
 
-          BookForge 2.6 answers GitHub issue #11 (thanks, Duke-Archibald): design every odd page, every even page and every chapter title page once, and the whole book uses them, with the page number wherever you want it and the text flowing around it or going through it. Any single page can still be changed on its own, Book flow helps you plan how the book falls on its pages and sheets, and **Forgemaster** checks the whole book and fixes what it finds. Books left on Automatic print exactly as in 2.4.
+          BookForge 2.5 answers GitHub issue #11 (thanks, Duke-Archibald): design every odd page, every even page and every chapter title page once, and the whole book uses them, with the page number wherever you want it and the text flowing around it or going through it. Any single page can still be changed on its own, Book flow helps you plan how the book falls on its pages and sheets, and **Forgemaster** checks the whole book and fixes what it finds. Books left on Automatic print exactly as in 2.4.
 
           **Page designs** (Page Design → Page designs)
           - Choose **Designed** and the page designer gets three tabs, **Chapter title page**, **Odd pages** and **Even pages**, each showing a real page of your book. Lay each one out once and every page of that kind uses it.
@@ -548,7 +548,7 @@ jobs:
           **Checked**
           - Every change has its own tests (12 new test files), and the full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux.
           - Every new window and dialog was gone through in all 11 interface languages on a 1366 x 768 and a 1440 x 900 screen: no words cut off, nothing running out of its box or off the screen, buttons going onto a second row when a language needs the room.
-          - Automatic books print exactly as in 2.4: 183 comparison books, made with 2.4 and 2.6, have the same pages.
+          - Automatic books print exactly as in 2.4: 183 comparison books, made with 2.4 and 2.5, have the same pages.
           - The 754 new or reworded texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
 
           **What's new in 2.4** (Home knows your book, bigger previews): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.4

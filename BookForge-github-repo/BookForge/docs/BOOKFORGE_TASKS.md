@@ -1245,14 +1245,15 @@ Based on bookforge-2.0 (Phases 1-2, version 2.0.0). Tracker: docs/COMMUNITY_FEAT
 - [x] Version 2.4.0 (Robert, 2026-12-09: "2.4.0 and push to GitHub"): APP_VERSION "2.4.0", BUILD_DATE 2026-12-09,
       version_info.txt 2.4.0.0, README "New in 2.4" and tag example, known issues, workflow release notes (V2.4).
 
-## 2.6.0 (in progress) - GitHub issue #11: page designs for odd, even and chapter title pages, single pages, Book flow; then Forgemaster
+## 2.5.0 - GitHub issue #11: page designs for odd, even and chapter title pages, single pages, Book flow; then Forgemaster
 
 Plan (Robert, 2026-12-14, version 3): Book Forge\BookForge 2.5.0 (planned)\BookForge 2.5.0 plan - issue 11 page designer.md
 (also in the Project), and Book Forge\BookForge 2.6.0 (planned)\BookForge 2.6.0 plan - Forgemaster.md (the wizard, built
-after the page designs). Robert (2026-12-14): everything ships together as BookForge 2.6.0; nothing goes to GitHub until
-all of it is finished, then the branch is pushed and the V2.6 release published (Windows, macOS and Linux downloads,
-full notes) in one go. Until then: local commits on branch bookforge-2.6.0 and a checkpoint per phase in his Book Forge
-folder (BookForge 2.6.0 (in progress)). The plan's recommended choices (the "(a)" of each decision) are used until he
+after the page designs). Robert (2026-12-14): everything ships together, as one release; nothing goes to GitHub until
+all of it is finished, then the branch is pushed and the release published (Windows, macOS and Linux downloads, full
+notes) in one go. He first numbered it 2.6.0 ("these will all be 2.6.0"), then on 2026-12-15 made it 2.5.0 ("make it all
+2.5"): the V2.6 release published that evening was taken down and V2.5 published instead. Until then: local commits on
+branch bookforge-2.6.0 and a checkpoint per phase in his Book Forge folder (BookForge 2.6.0 (in progress)). The plan's recommended choices (the "(a)" of each decision) are used until he
 answers them.
 
 - [x] Phase 0 - baseline: GitHub main = 3b77a25 = the 2.4.0 source in Robert's folder; full suite run on it before
@@ -1278,7 +1279,7 @@ answers them.
         wording with only the changed sentence replaced).
       - Not changed on purpose: bf_pdf's own refusal (only reached when building from the command line, the window
         refuses first) still names the old tick; it changes in Phase 2, when bf_pdf changes anyway.
-      - Tests: tests/test_number_choice_260.py (28 checks, new); test_ui_census and test_ui_layout told about the
+      - Tests: tests/test_number_choice_250.py (28 checks, new); test_ui_census and test_ui_layout told about the
         approved change (MIRRORS; D2 for the refusal's wording; the two old tick boxes are the one choice). Full
         suite on the final code (Linux, Python 3.12.3, Tk 8.6, 1920 x 1200): 73 files, 4,804 passed, 0 failed,
         8 skipped (2.4.0 baseline: 72 files, 4,773 passed, 8 skipped; its 2 test_qol_240 failures at 1600 x 1000
@@ -1318,7 +1319,7 @@ answers them.
         chapter's words on the sample), its own Automatic / Designed choice; Drop chapter start down and Hide number
         on chapter opening pages greyed (Chapter styling's sizes, ornament and alignment are not: they also style
         parts, the contents title and other headings - a line says so).
-      - Tests: tests/test_page_designs_260.py, tests/test_chapter_designs_260.py, tests/test_ui_page_designs_260.py;
+      - Tests: tests/test_page_designs_250.py, tests/test_chapter_designs_250.py, tests/test_ui_page_designs_250.py;
         test_ui_layout (nine sections). 74 new texts in the 10 languages (machine-drafted).
 - [x] Phase 4 - the text flows around (or goes through) a designed number.
       - BF-004's zones (zone_frames, ZoneFrame, ZoneSettle) around the number the page's design draws
@@ -1330,7 +1331,7 @@ answers them.
         counts the odd design's number. The designer's page of text flows around the number (sample_frames).
       - Automatic and Custom position's own "text flows around": the same code (183 comparison books identical to
         2.4.0; tests/test_number_wrap_200.py passes unchanged).
-      - Tests: tests/test_designed_number_wrap_260.py (odd / even places, clearance, words, Roman, digit pictures,
+      - Tests: tests/test_designed_number_wrap_250.py (odd / even places, clearance, words, Roman, digit pictures,
         Shows on, chapter pages, all three together, goes through, the designer's sample).
 - [x] Phase 5 - Book flow checks.
       - bf_flow (new): after each build, a record of the book's flow (bf_pdf keeps where each page's text ends, its
@@ -1345,7 +1346,7 @@ answers them.
         padding, checks; a click opens that page in the Preview window), the checks with Go to page. The Print step's
         notes and the preview carry a "Book flow:" line. Nothing in it changes the book.
       - Automatic = 2.4.0: 183 comparison books identical (the record only adds data after the build).
-      - Tests: tests/test_book_flow_260.py, tests/test_ui_book_flow_260.py; test_colors_210 knows bf_ui_flow.py is a
+      - Tests: tests/test_book_flow_250.py, tests/test_ui_book_flow_250.py; test_colors_210 knows bf_ui_flow.py is a
         window. 67 new texts of Phases 4-5 in the 10 languages (machine-drafted).
 - [x] Phase 6 - Single pages.
       - bf_pdf: with page designs, every page's anchor is worked out as the page begins, from the story waiting to
@@ -1370,9 +1371,9 @@ answers them.
         Undo. The Preview window's Edit this page...; Page designs' line (changes, how many need a look) and Go
         through the pages...; Book flow's Fix it in Single pages...
       - Automatic = 2.4.0: 183 comparison books, 3,184 pages identical.
-      - Tests: tests/test_single_pages_260.py (anchors = the pages' real first words in 4 layouts; changes on
+      - Tests: tests/test_single_pages_250.py (anchors = the pages' real first words in 4 layouts; changes on
         their pages only; moved / other side / lost; chapter pages by their chapter; nth; chapter-wide; nothing;
-        the form; 200 reflows, never on another page; Automatic untouched), tests/test_ui_single_pages_260.py.
+        the form; 200 reflows, never on another page; Automatic untouched), tests/test_ui_single_pages_250.py.
 - [x] Phase 7 - flow fixes (Decision 13, recommended (a): Robert asked for everything).
       - One line long / short (at most 2 either way) for a page, or for a spread (kept on its left page, both pages
         stay level): the page's text area ends lower or higher (its last frame, zone frames and designed chapter
@@ -1382,17 +1383,17 @@ answers them.
         is still empty (NewPageBefore); Word's page break before, the web page's / e-book's CSS. The Book Editor's
         New page before button (a framed paragraph with space above it); the designer's Start a new page before a
         paragraph... (the paragraphs that start on the page).
-      - Tests: in tests/test_single_pages_260.py and tests/test_ui_single_pages_260.py. 94 new texts of Phases 6-7
+      - Tests: in tests/test_single_pages_250.py and tests/test_ui_single_pages_250.py. 94 new texts of Phases 6-7
         in the 10 languages (machine-drafted).
-- [x] Phase 8 - finish (2.6.0's page-design part).
-      - Help: a topic "Page designs, Single pages and Book flow" (6 paragraphs). README: "New in 2.6", Page Design,
+- [x] Phase 8 - finish (2.5.0's page-design part).
+      - Help: a topic "Page designs, Single pages and Book flow" (6 paragraphs). README: "New in 2.5", Page Design,
         What it does. docs/KNOWN_ISSUES.md (5 lines), docs/COMMUNITY_FEATURE_BACKLOG.md (the #11 row).
       - Decision 9: Save design... / Use a saved design... in the page designer (a .bfdesign file: the three
         designs with their pictures and the margins; the margins are used only if you say so; Undo takes it back).
       - The printing notes: single-page changes and flow fixes are in the print PDF and the sheets only.
       - 21 new texts in the 10 languages. The full suite, GitHub Actions, the packaged apps and the release notes
-        come once Forgemaster is done (one release: 2.6.0).
-- [x] Forgemaster (2.6.0's second part; Robert's choices 2026-12-14: name Forgemaster, part of 2.6.0, fixes safe
+        come once Forgemaster is done (one release: 2.5.0).
+- [x] Forgemaster (2.5.0's second part; Robert's choices 2026-12-14: name Forgemaster, part of 2.5.0, fixes safe
       and unsafe settings after reading the code, a disclaimer that explains what it does).
       - bf_forge.py (no Tk): 49 checks over every BookForge setting (Book Details to Print & Export, the last
         preview's pages and Book flow's checks), each with why, where, and the changes a fix makes; must / should /
@@ -1411,5 +1412,5 @@ answers them.
         the English Speller Database, size 80, all spellings; its notice in dictionaries/README.txt, bundled by
         build_exe.bat and both workflows, checked by tools/check_packaged_modules.py), where each is (Go there opens
         the Book Editor), Right in this book / in all my books; advice only, never changes the text.
-      - Tests: tests/test_forgemaster_260.py, tests/test_ui_forgemaster_260.py. Texts in the 10 languages
+      - Tests: tests/test_forgemaster_250.py, tests/test_ui_forgemaster_250.py. Texts in the 10 languages
         (machine-drafted). Help topic Forgemaster; README, KNOWN_ISSUES, COMMUNITY_FEATURE_BACKLOG.

@@ -86,8 +86,8 @@ for k, ws in app.texts.items():
 # settings shown through a helper control that stores the real value (translated or converted for display)
 MIRRORS = {"split_mode": "split_disp", "book_language": "lang_disp", "sheet_unit": "unit_disp", "sheet_w": "sheet_entries",
            "sheet_h": "sheet_entries", "dark_mode": "dark_btn", "custom_fonts": "font_count",
-           # (2.6.0, issue #11) one choice, "When the number is inside the text area", shown with its own variable and
-           # kept in these two settings (tests/test_number_choice_260.py checks the two ways between them)
+           # (2.5.0, issue #11) one choice, "When the number is inside the text area", shown with its own variable and
+           # kept in these two settings (tests/test_number_choice_250.py checks the two ways between them)
            "pn_custom_over_text": "pn_inside_var", "pn_custom_wrap": "pn_inside_var"}
 DATA_ONLY = {"ocr_path", "custom_font_path"}         # carried through unchanged; no control (Phase 0 inventory)
 missing = []
@@ -120,7 +120,7 @@ subs = [w for w in m.winfo_children() if isinstance(w, tk.Menu)]
 labels = [[sm.entrycget(i, "label") for i in range(sm.index("end") + 1) if sm.type(i) == "command"] for sm in subs[:2]]
 # (redesign: Preview book and Generate printing files were added to the File menu - Ctrl+P / Ctrl+G - so the printing
 # files can be made from any step; the bottom bar shows Generate on the Print & Export step)
-# (2.6.0) Forgemaster: check and finish the book... after Generate printing files
+# (2.5.0) Forgemaster: check and finish the book... after Generate printing files
 check(labels[0] == ["New book", "Open project...", "Save project...", "Open source file...", "Preview book",
                     "\u25B6  Generate printing files", "Forgemaster: check and finish the book...",
                     "Save settings as preset...",

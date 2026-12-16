@@ -732,7 +732,11 @@ class FootnoteFlush(Flowable):
         top = getattr(getattr(self, "_frame", None), "_atTop", 0)      # (an empty page: the notes go on as they are)
         if doc is not None and doc.bf.get("fn_next") and doc.zone_fn is None and not top:
             return 0, ah + 1                   # (doesn't fit: the next page begins, with the notes at its foot)
-        return 0, 0
+        # (2.5.0) Nothing to print: it always fits. The space after a chapter's last paragraph can end a little
+        # below the text area's bottom (a paragraph ending within its space after of the bottom); ReportLab then
+        # finds no room even for nothing, and the chapter's page break came after an empty page. Its height takes
+        # back what the space went past, so it stays on the page.
+        return 0, min(0.0, ah)
 
     def draw(self):
         pass
@@ -745,7 +749,7 @@ class Anchor(Marker):
         self.key, self.outline, self.olevel = key, outline, olevel
         self.toc_text, self.toc_level, self.title = toc_text, toc_level, title
         self.opener, self.body_start, self.uid = opener, body_start, uid
-        self.part = part                    # (2.6.0) a part's heading: its title is the pages' {part}
+        self.part = part                    # (2.5.0) a part's heading: its title is the pages' {part}
 
     def _run(self, canv, doc):
         p = canv.getPageNumber()
@@ -755,9 +759,9 @@ class Anchor(Marker):
             doc.bf["opener"][p] = True
             doc.bf["cur"] = self.title
         if self.part:
-            doc.bf["part"] = self.title             # (2.6.0) {part} in the page designs
+            doc.bf["part"] = self.title             # (2.5.0) {part} in the page designs
         doc.bf.setdefault("anchors", {})[self.key] = p      # where each chapter starts (for the preview)
-        doc.bf["cur_uid"] = self.uid or "#" + self.key      # (2.6.0) Single pages: the section the next pages are in
+        doc.bf["cur_uid"] = self.uid or "#" + self.key      # (2.5.0) Single pages: the section the next pages are in
         canv.bookmarkPage(self.key)
         canv.addOutlineEntry(self.outline, self.key, level=self.olevel, closed=True)
 
@@ -1063,7 +1067,7 @@ class PagePicture(Flowable):
 
 
 class NewPageBefore(ActionFlowable):
-    """(2.6.0) "Start a new page before this paragraph" (Block.page_before): a new page, unless nothing has been
+    """(2.5.0) "Start a new page before this paragraph" (Block.page_before): a new page, unless nothing has been
     printed on this page yet (as PageForPicture)."""
 
     def __init__(self):
@@ -1409,7 +1413,7 @@ class EndPicturePage(ActionFlowable):
 
 
 class ChapterPageStart(ActionFlowable):
-    """(2.6.0, GitHub issue #11) A chapter starts on a designed chapter title page: run at the top of the page the
+    """(2.5.0, GitHub issue #11) A chapter starts on a designed chapter title page: run at the top of the page the
     chapter starts on (after its page break), before its Anchor. It marks the page as that chapter's page (its
     words for the design's fields) and makes the page's text start at the design's "Text starts here" line
     (top: points from the page's top), instead of under the automatic heading (which isn't printed)."""
@@ -1446,7 +1450,7 @@ def _para_text(f):
 
 
 def story_start(story, page, need=160, cap=80):
-    """(2.6.0) Single pages: what page `page` starts with, read from the story waiting to be typeset when it begins
+    """(2.5.0) Single pages: what page `page` starts with, read from the story waiting to be typeset when it begins
     (the flowables that will be placed first): ("chapter", section id, designed) when a chapter or another section
     starts the page (designed: on a designed chapter title page), or ("words", text) with about need characters of
     the page's first words (text may be ""). It stops at a page break, a picture on a page of its own and the next
@@ -1507,7 +1511,7 @@ def story_start(story, page, need=160, cap=80):
 
 class BookDoc(BaseDocTemplate):
     folio = bf_folio.Folio()           # how the numbers are written (build_pdf sets the book's own)
-    _anchors_on = False                # (2.6.0) Single pages: each page's anchor (build_pdf: with page designs)
+    _anchors_on = False                # (2.5.0) Single pages: each page's anchor (build_pdf: with page designs)
     _sides_matter = True               # ... a change made on an odd page is for odd pages (not for flow fixes alone)
     _windows_on = False                # ... and each page's first words, to find a change's words again
     _chg_index = None                  # ... the single-page changes by their anchor: {anchor_sig: change}
@@ -1522,11 +1526,11 @@ class BookDoc(BaseDocTemplate):
     zone_fn = None                     # BF-004: (doc, page) -> the page's frames, or None (build_pdf sets it)
 
     def build(self, flowables, *a, **kw):
-        self._bf_story = flowables     # (2.6.0) the story being typeset (multiBuild: this pass's copy)
+        self._bf_story = flowables     # (2.5.0) the story being typeset (multiBuild: this pass's copy)
         return BaseDocTemplate.build(self, flowables, *a, **kw)
 
     def _page_anchor(self, p):
-        """(2.6.0) Single pages: page p's anchor, worked out as it begins (from the pages before it, never from its
+        """(2.5.0) Single pages: page p's anchor, worked out as it begins (from the pages before it, never from its
         own changes), and the changes that are for it (bf["page_chg"][p], a chapter-wide one first)."""
         got = story_start(getattr(self, "_bf_story", None) or [], p, 3200 if self._windows_on else 160,
                           400 if self._windows_on else 80)
@@ -1572,7 +1576,7 @@ class BookDoc(BaseDocTemplate):
         self._body_start_prev = getattr(self, "bf", {}).get("body_start")   # (BF-004: see zone_frames)
         self.bf = {"body_start": None, "opener": {}, "content": {}, "nonum": {}, "cur": "", "userblank": {}}
         self.folio.text_pages.clear()                # (numbers printed as text instead: this pass's pages only)
-        self._anc_seen, self._anc_last, self._anc_after = {}, None, 0     # (2.6.0) Single pages, this pass
+        self._anc_seen, self._anc_last, self._anc_after = {}, None, 0     # (2.5.0) Single pages, this pass
         if self.zone_fn is not None:                 # BF-004: what the last pass found decides this pass's zones
             self._zone_hidden_prev = getattr(self, "_zone_hidden_now", None)
             self._zone_dropped_prev = getattr(self, "_zone_dropped_now", set())
@@ -1583,16 +1587,16 @@ class BookDoc(BaseDocTemplate):
         # always on the spine side. (ReportLab's autoNextPageTemplate alone kept each template for two
         # pages in a row, putting the wide inside margin on the outside of every other pair of pages.)
         for t_, frames in getattr(self, "_bf_frames_back", None) or ():
-            t_.frames = frames                      # (2.6.0) after a chapter title page: the template's own frames
+            t_.frames = frames                      # (2.5.0) after a chapter title page: the template's own frames
         self._bf_frames_back = []
         for f, geom in getattr(self, "_bf_lines_back", None) or ():
-            f._y1, f._height = geom                 # (2.6.0) a flow fix's longer / shorter page: as it was
+            f._y1, f._height = geom                 # (2.5.0) a flow fix's longer / shorter page: as it was
             f.__dict__.pop("_bf_fn_geom", None)
             if hasattr(f, "zarea_bottom") and hasattr(f, "_bf_lines_zab"):
                 f.zarea_bottom = f.__dict__.pop("_bf_lines_zab")
             f._geom()
         self._bf_lines_back = []
-        if self._anchors_on:                        # (2.6.0) Single pages: the page's anchor and changes
+        if self._anchors_on:                        # (2.5.0) Single pages: the page's anchor and changes
             self._page_anchor(self.page + 1)
         if len(self.pageTemplates) == 2:
             self.pageTemplate = self.pageTemplates[0 if (self.page + 1) % 2 else 1]
@@ -1603,12 +1607,12 @@ class BookDoc(BaseDocTemplate):
                 if hasattr(f, "_bf_fn_geom"):
                     f._y1, f._height = f.__dict__.pop("_bf_fn_geom")
                     f._geom()
-        if self._anchors_on:                         # (2.6.0) flow fixes: this page a line or two longer / shorter
+        if self._anchors_on:                         # (2.5.0) flow fixes: this page a line or two longer / shorter
             self._page_lines(self.page + 1, self.pageTemplate.frames)
         BaseDocTemplate.handle_pageBegin(self)
 
     def _page_lines(self, p, frames):
-        """(2.6.0) A flow fix: page p's text area ends lines x one body line lower (more lines) or higher (fewer),
+        """(2.5.0) A flow fix: page p's text area ends lines x one body line lower (more lines) or higher (fewer),
         at most two either way: its last frame's bottom moves (and back when the next page begins)."""
         chg = self.bf.get("page_chg", {}).get(p, ())
         n = sum(int(c.get("lines") or 0) + int(c.get("spread_lines") or 0) for c in chg)
@@ -1633,7 +1637,7 @@ class BookDoc(BaseDocTemplate):
         f._geom()
         self.bf.setdefault("lines_pages", {})[p] = n
 
-    _lines_lead = 0.0                  # (2.6.0) the body's line height (build_pdf sets it with page designs)
+    _lines_lead = 0.0                  # (2.5.0) the body's line height (build_pdf sets it with page designs)
 
     def _zone_drop(self, why="item"):
         """BF-004: this page gets one full text frame and no number (something that can't be split or moved
@@ -1651,7 +1655,7 @@ class BookDoc(BaseDocTemplate):
         self._zone_dropped_now.add(p)
 
     def _chapter_page(self, fields, top):
-        """(2.6.0) See ChapterPageStart: page p is the chapter's title page; its text frame starts top pt from the
+        """(2.5.0) See ChapterPageStart: page p is the chapter's title page; its text frame starts top pt from the
         page's top, the sides and bottom as the text area's. Only at the top of a page, before anything is on it
         (it always is: the chapter's page break comes first); otherwise the page is left as it is."""
         p = self.page
@@ -1773,7 +1777,7 @@ class BookDoc(BaseDocTemplate):
                     break
 
     def handle_pageEnd(self):
-        if hasattr(self, "bf"):                     # (2.6.0) Book flow: where the page's text starts and ends
+        if hasattr(self, "bf"):                     # (2.5.0) Book flow: where the page's text starts and ends
             fr, frames = getattr(self, "frame", None), getattr(self.pageTemplate, "frames", None)
             if fr is not None and frames:
                 f0 = frames[0]
@@ -1865,7 +1869,7 @@ class BookDoc(BaseDocTemplate):
         self._flow_note(f)
 
     def _flow_note(self, f):
-        """(2.6.0) Book flow: the band of a picture, table or drop cap placed on this page (for "Number on a
+        """(2.5.0) Book flow: the band of a picture, table or drop cap placed on this page (for "Number on a
         picture or table"), and the longest run of lines ending with a hyphen in a paragraph (a hyphen ladder)."""
         fr = getattr(self, "frame", None)
         if fr is None:
@@ -1898,7 +1902,7 @@ class BookDoc(BaseDocTemplate):
 
 
 def change_status(doc, changes):
-    """(2.6.0) Single pages: what the last pass did with each change, {change id: {"state", ...}}:
+    """(2.5.0) Single pages: what the last pass did with each change, {change id: {"state", ...}}:
         "on"     its page is where it was made ("page")
         "moved"  its words start another page now, on the same side ("page"): used there
         "side"   its words start a page on the other side now ("page"): not used (its boxes were placed for the other
@@ -2642,7 +2646,7 @@ def number_band(s, R="Times-Roman", book=None):
     """BF-004: the height (pt) of the band a page number takes out of the text area when the text flows around it
     (for "Fit contents on one page": the contents page has its number too). 0 when the option is off or the number
     is in a margin. Worked out for a three-digit number on a right-hand page (the height doesn't depend on the
-    digits; the band is the same on left-hand pages). (2.6.0) With odd / even page designs: the odd pages' number."""
+    digits; the band is the same on left-hand pages). (2.5.0) With odd / even page designs: the odd pages' number."""
     pdes = bf_design.page_designs(book) if book is not None else None
     if pdes is not None:
         it = bf_design.number_item(pdes[0])
@@ -2884,9 +2888,9 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     # (2.2.0) designed title / contents pages (bf_design): their fonts, Book Details words and glyph fallbacks
     dctx = {"fonts": bf_design.Fonts(s, (R, B, I, BI), (HR, HB, HI, HBI), log), "fields": bf_design.fields_of(book),
             "log": log, "cov_for": cov_for}
-    # (2.6.0, GitHub issue #11) the odd and even page designs, or None: the automatic page furniture as before
+    # (2.5.0, GitHub issue #11) the odd and even page designs, or None: the automatic page furniture as before
     pdes = bf_design.page_designs(book)
-    cdes = bf_design.chapter_design(book)              # (2.6.0) the chapter title page design, or None
+    cdes = bf_design.chapter_design(book)              # (2.5.0) the chapter title page design, or None
     ctop = bf_design.text_top(cdes, H, mt, mb, lead) if cdes is not None else 0.0     # its "Text starts here"
     runts = bool(s.get("avoid_runts", True))
     body_styles = ("body", "flush", "quote", "item", "anote")
@@ -3134,7 +3138,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         room = fh - _block_height(block + plate, fw, fh) - 2
         story.append(Spacer(1, top if top <= room else max(0.0, room)))
         story.extend(block)
-        if pdes is not None:            # (2.6.0) designed pages: the items' "Shows on: the title page" decide
+        if pdes is not None:            # (2.5.0) designed pages: the items' "Shows on: the title page" decide
             story.append(Marker(lambda c, d: d.bf.setdefault("titlepage", {}).__setitem__(c.getPageNumber(), True)))
         elif s.get("pn_hide_title"):
             story.append(Marker(lambda c, d: d.bf["nonum"].__setitem__(c.getPageNumber(), True)))
@@ -3437,7 +3441,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 # link (its page number, opening page and running head) goes with them; it used to stay
                 # behind, so the contents gave the page before the one the chapter starts on.
                 anchor.keepWithNext = 1
-            # (2.6.0, GitHub issue #11) a designed chapter title page: the design prints the chapter's words; its
+            # (2.5.0, GitHub issue #11) a designed chapter title page: the design prints the chapter's words; its
             # text starts at the design's "Text starts here" line (the automatic heading isn't printed)
             cpage = cdes is not None and not cont and bool(lbl or title)
             if cpage:
@@ -3498,7 +3502,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         prev_label, in_note = None, False
         for b in blocks:
             fmt_now[0] = b
-            if getattr(b, "page_before", False):         # (2.6.0) a new page before this paragraph
+            if getattr(b, "page_before", False):         # (2.5.0) a new page before this paragraph
                 story.append(NewPageBefore())
             if b.kind != "anote" and in_note:
                 in_note, prev_label = False, None
@@ -3648,7 +3652,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     # ---- Page furniture
     pn_custom = None                    # "Custom position" (BF-003): % of the finished page, see bf_folio
     pn_wrap = False                     # BF-004
-    if pdes is None and s.get("pn_position") == bf_folio.CUSTOM:     # (2.6.0: designed pages have their own number)
+    if pdes is None and s.get("pn_position") == bf_folio.CUSTOM:     # (2.5.0: designed pages have their own number)
         pn_custom = bf_folio.custom_values(s)            # (a plain ValueError when the values can't be used)
         if bf_folio.custom_in_text(pn_custom, W, H, mi, mo, mt, mb):
             if s.get("pn_custom_wrap"):
@@ -3662,7 +3666,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 folio.note_once("over", "Page numbers: the custom position is inside the text area, so the numbers "
                                         "print over the text there (you allowed it; the text is not moved out of "
                                         "their way).", info=True)
-    # (2.6.0, GitHub issue #11) a designed page number the text flows around: the BF-004 zones, around that number
+    # (2.5.0, GitHub issue #11) a designed page number the text flows around: the BF-004 zones, around that number
     wrap_items = []                     # (design, its number item, text area (x0, y0, x1, y1) of an odd page)
 
     def around(des, top):
@@ -3710,9 +3714,9 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             canv.line(x - 40, yb + h + 2, x + 40, yb + h + 2)
 
     designs_on = pdes is not None or cdes is not None
-    # (2.6.0) Single pages: the changes of single pages (and the odd or even pages of one chapter) on their designs
+    # (2.5.0) Single pages: the changes of single pages (and the odd or even pages of one chapter) on their designs
     page_changes = bf_design.changes_of(book) if designs_on else []
-    # (2.6.0, Robert asked: Forgemaster) flow fixes on a book without page designs: only the single pages' changes that
+    # (2.5.0, Robert asked: Forgemaster) flow fixes on a book without page designs: only the single pages' changes that
     # make a page a line or two longer or shorter are used (there is no design for the rest), and every page's anchor
     # is worked out for them - and for a preview (s["_anchors"]), so Forgemaster can make them. Nothing else changes:
     # without such changes the pages are typeset exactly as before.
@@ -3721,17 +3725,17 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     anchors_on = designs_on or bool(flow_changes) or bool(s.get("_anchors"))
     behind = any(bf_design.has_behind(d) for d in (list(pdes or ()) + ([cdes] if cdes is not None else []))) or \
         bool(page_changes)
-    # (2.6.0) a chapter title page on an even page (New page): the design mirrored, unless it shouldn't be (its items
+    # (2.5.0) a chapter title page on an even page (New page): the design mirrored, unless it shouldn't be (its items
     # keep their ids: a single page's change finds them on either side)
     cdes_even = bf_design.chapter_side(cdes, True) if cdes is not None else None
     shrunk_titles = []                                 # chapters whose title was made smaller to fit its box
 
     def changed(doc, p, design):
-        """(2.6.0) Single pages: page p's design with the page's own changes (see BookDoc._page_anchor)."""
+        """(2.5.0) Single pages: page p's design with the page's own changes (see BookDoc._page_anchor)."""
         return bf_design.with_changes(design, doc.bf.get("page_chg", {}).get(p))
 
     def page_kinds(doc, p):
-        """(2.6.0) What kind of page p is, for the design items' "Shows on" (bf_design.SHOW_ON); none = an
+        """(2.5.0) What kind of page p is, for the design items' "Shows on" (bf_design.SHOW_ON); none = an
         ordinary text page. The same facts the automatic furniture goes by."""
         kinds = set()
         if doc.bf.get("titlepage", {}).get(p):
@@ -3748,7 +3752,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         return kinds
 
     def page_design_ctx(doc, p, cp):
-        """(2.6.0, GitHub issue #11) Page p's design and what it prints: (design, ctx, kinds). A chapter title page
+        """(2.5.0, GitHub issue #11) Page p's design and what it prints: (design, ctx, kinds). A chapter title page
         (cp: its chapter's words) gets the chapter design, mirrored on even pages; any other page its side's odd /
         even design, with the items that show on its kind of page (kinds; None = all of them)."""
         label = doc.page_label(p)
@@ -3771,13 +3775,13 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         return changed(doc, p, pdes[0 if p % 2 == 1 else 1]), ctx, page_kinds(doc, p)
 
     def flow_item(doc, p, kind, what):
-        """(2.6.0) Book flow: something worth checking on page p (see bf_flow)."""
+        """(2.5.0) Book flow: something worth checking on page p (see bf_flow)."""
         items = doc.bf.setdefault("flow_items", {}).setdefault(p, [])
         if (kind, what) not in items:
             items.append((kind, what))
 
     def design_findings(doc, p, design, ctx, kinds):
-        """(2.6.0) Book flow: a design item in front of the page's text, the number over a picture, a table or a
+        """(2.5.0) Book flow: a design item in front of the page's text, the number over a picture, a table or a
         drop cap, a header cut, a field with nothing to print."""
         pg = doc.bf.get("flow_pg", {}).get(p)
         pics = doc.bf.get("flow_pics", {}).get(p, [])
@@ -3809,7 +3813,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 flow_item(doc, p, "over_text", it.get("kind"))
 
     def furniture(canv, doc):
-        """(2.6.0, GitHub issue #11) With page designs: each page's design instead of the automatic page number
+        """(2.5.0, GitHub issue #11) With page designs: each page's design instead of the automatic page number
         and running header (the parts that are Automatic run the automatic furniture, unchanged). Full-page
         pictures, designed pages and the blank pages added at the start or end get nothing, as before. The behind
         layer (a background colour, behind items) goes in the form the page drew first (behind_start), so it
@@ -3844,7 +3848,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             canv.endForm()
 
     def behind_start(canv, doc):
-        canv.doForm(f"bfbg{canv.getPageNumber()}")     # (2.6.0) the page's behind layer, under everything on it
+        canv.doForm(f"bfbg{canv.getPageNumber()}")     # (2.5.0) the page's behind layer, under everything on it
 
     def auto_furniture(canv, doc):
         p = canv.getPageNumber()
@@ -3899,7 +3903,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             head = plain(head)
             if len(head) > 70:
                 head = head[:67] + "..."
-                doc.bf.setdefault("flow_items", {}).setdefault(p, []).append(("head_cut", head))   # (2.6.0)
+                doc.bf.setdefault("flow_items", {}).setdefault(p, []).append(("head_cut", head))   # (2.5.0)
             hp = Paragraph(cov.apply(esc(head), st["head"].fontSize), st["head"])
             hp.wrapOn(canv, fw, H)
             hp.drawOn(canv, mi if odd else mo, H - mt * 0.55 - st["head"].fontSize * 0.25)
@@ -3911,7 +3915,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                   topMargin=mt, bottomMargin=mb, title=book.title, author=book.author,
                   creator="BookForge by ChunksBabyRuth")
     doc.folio = folio
-    if anchors_on:                               # (2.6.0) Single pages: every page's anchor, the changes found
+    if anchors_on:                               # (2.5.0) Single pages: every page's anchor, the changes found
         doc._anchors_on = True
         doc._sides_matter = designs_on           # (a flow fix alone is for its words' page, on either side)
         doc._lines_lead = st["body"].leading
@@ -3939,7 +3943,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 sig = bf_design.anchor_sig(a)
                 if sig is not None:
                     doc._chg_index.setdefault(sig, c)
-    if behind:                                   # (2.6.0) the designs' behind layer
+    if behind:                                   # (2.5.0) the designs' behind layer
         templates = [PageTemplate("odd", [odd_f], onPage=behind_start, onPageEnd=furniture,
                                   autoNextPageTemplate="even"),
                      PageTemplate("even", [even_f], onPage=behind_start, onPageEnd=furniture,
@@ -3955,13 +3959,13 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         wrap_clear, wrap_min = bf_folio.wrap_settings(s)
         note_clear, note_min = wrap_clear, wrap_min      # (what the notes say)
         if pdes is not None and wrap_items or pn_custom is None and cwrap:
-            it0 = (wrap_items or [bf_design.number_item(cdes)])[0]       # (2.6.0) the designed number's own
+            it0 = (wrap_items or [bf_design.number_item(cdes)])[0]       # (2.5.0) the designed number's own
             note_clear = bf_design.num(it0.get("clear"), 0.0, 144.0, 6.0)
             note_min = bf_design.num(it0.get("min_w"), 0.0, 20.0, 1.5) * inch
         templates[0]._bf_full, templates[1]._bf_full = odd_f, even_f
 
         def text_area(pg):
-            ct = doc.bf.get("chapter_top", {}).get(pg)     # (2.6.0: a designed chapter page's text starts lower)
+            ct = doc.bf.get("chapter_top", {}).get(pg)     # (2.5.0: a designed chapter page's text starts lower)
             if ct is not None:
                 return (mi if pg % 2 else mo), mb, fw, H - ct - mb
             return (mi if pg % 2 else mo), mb, fw, fh
@@ -3989,7 +3993,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             return pdfmetrics.stringWidth(txt, R, nsize), nsize
 
         def design_zone(d, pg, des, label, bs):
-            """(2.6.0) The page design's number the text flows around on page pg: (cx, cy, w, h, clear, narrowest)
+            """(2.5.0) The page design's number the text flows around on page pg: (cx, cy, w, h, clear, narrowest)
             or None (no number there, or its text goes through it)."""
             it = bf_design.number_item(des)
             if it is None or it.get("text_mode", "around") != "around":
@@ -4033,7 +4037,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             return frames or None
 
         def chapter_zone(d, pg, top, bs):
-            """(2.6.0) A designed chapter page's frames around its number (its text from top pt down), or None."""
+            """(2.5.0) A designed chapter page's frames around its number (its text from top pt down), or None."""
             if not cwrap or pg in (d._zone_dropped_prev or ()):
                 return None
             label = d.page_label(pg, bs)
@@ -4063,7 +4067,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             if not label:
                 return None
             odd = pg % 2 == 1
-            if pdes is not None:                   # (2.6.0) the odd / even design's number
+            if pdes is not None:                   # (2.5.0) the odd / even design's number
                 got = design_zone(d, pg, changed(d, pg, pdes[0 if odd else 1]), label, bs)
                 if got is None:
                     return None
@@ -4073,7 +4077,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 px, py = bf_folio.custom_point(pn_custom, odd, W, H)
                 clear, min_w = wrap_clear, wrap_min
             else:
-                return None                        # (2.6.0: only designed chapter pages have zones - their own)
+                return None                        # (2.5.0: only designed chapter pages have zones - their own)
             x0 = mi if odd else mo
             return zone_parts(d, pg, px, py, bw, bh, clear, min_w, (x0, mb, fw, fh))
 
@@ -4093,7 +4097,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         doc.multiBuild(story, maxPasses=12)
     else:
         doc.build(story)
-    if cdes is not None:                         # (2.6.0) chapter title pages, in plain words
+    if cdes is not None:                         # (2.5.0) chapter title pages, in plain words
         if cont:
             folio.note_once("ccont", "Chapter title pages: chapters run on in Continuous mode, so they have no title "
                                      "page of their own - their headings are automatic.", info=True)
@@ -4164,7 +4168,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     book._toc_labels = dict(doc.bf.get("toc_labels", {}))      # chapter uid -> page number (for Edit contents)
     book._empty_pages = empty_pages(doc)
     book._number_zones = dict(doc.bf.get("zone_rects", {})) if pn_wrap else {}    # BF-004 (for the checks)
-    # (2.6.0) Single pages: each page's anchor (the designer's navigator) and what became of each change
+    # (2.5.0) Single pages: each page's anchor (the designer's navigator) and what became of each change
     book._page_anchors = dict(doc.bf.get("page_anchor", {})) if anchors_on else {}
     book._change_status = change_status(doc, page_changes or flow_changes) if anchors_on else {}
     book._page_info = dict(doc.bf.get("pg_info", {})) if designs_on else {}
@@ -4187,7 +4191,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             folio.note_once("chg_lost", f"Single pages: {len(made)} page change(s) aren't used, because no page starts "
                                         f"with their words now (made on pages: {shown}). Page designs → Single "
                                         f"pages shows the page that holds them.")
-    # (2.6.0) Book flow: what the last pass found on each page (bf_flow turns it into the checks)
+    # (2.5.0) Book flow: what the last pass found on each page (bf_flow turns it into the checks)
     import bf_flow
     book._flow_rec = bf_flow.record(doc, s, (W, H), st["body"].leading, book._chapter_pages,
                                     sorted(getattr(doc, "_zone_dropped_now", ()) or ()))

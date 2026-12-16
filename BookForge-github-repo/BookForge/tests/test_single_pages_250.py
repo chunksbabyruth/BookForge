@@ -1,5 +1,5 @@
-"""Single pages: a page's own changes on top of its design, found again by what the page holds (2.6.0, GitHub issue
-#11; plain Python - run: python tests/test_single_pages_260.py).
+"""Single pages: a page's own changes on top of its design, found again by what the page holds (2.5.0, GitHub issue
+#11; plain Python - run: python tests/test_single_pages_250.py).
 
 With page designs, every page gets an anchor while it is typeset (bf_pdf.BookDoc._page_anchor): the 8 words after its
 first word in its chapter (the nth such page), a chapter's first page by its chapter, a page without words as the nth

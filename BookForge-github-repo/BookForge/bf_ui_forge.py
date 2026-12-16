@@ -1,4 +1,4 @@
-"""The Forgemaster window (BookForge 2.6.0): check the whole book and fix what it finds, with BookForge's own rules.
+"""The Forgemaster window (BookForge 2.5.0): check the whole book and fix what it finds, with BookForge's own rules.
 
 Everything it finds (bf_forge.check), grouped by the seven steps, each with why it matters, where it is, and its
 fix (or what only you can do): Fix, Go there, Leave as it is, and Unlock and fix for a setting you set yourself.
@@ -52,7 +52,7 @@ ROUNDS = 3
 
 
 def place(app, win, w, h):
-    """(2.6.0) A window of w x h (at 100 % scaling), never bigger than the screen (16 px across and 100 px down to
+    """(2.5.0) A window of w x h (at 100 % scaling), never bigger than the screen (16 px across and 100 px down to
     spare, for the title bar and a taskbar), placed on it. All of Forgemaster's windows can be made smaller."""
     s = shell.scaling(app)
     try:
@@ -67,14 +67,14 @@ def place(app, win, w, h):
 
 
 def wrapping(app, label, start=300):
-    """(2.6.0) A label whose words wrap at the width it really gets, in every language and window size (start: its
+    """(2.5.0) A label whose words wrap at the width it really gets, in every language and window size (start: its
     wrapping until it is laid out, small enough never to make its window wider)."""
     label.configure(wraplength=int(start * shell.scaling(app)))
     return app.wrap_to_width(label)
 
 
 def buttons_row(app, parent, bg, buttons, pady=12):
-    """(2.6.0) A window's bottom row of buttons, right-aligned, going on to a second row when the window is too
+    """(2.5.0) A window's bottom row of buttons, right-aligned, going on to a second row when the window is too
     narrow for them (longer names in some languages): buttons = [(text, kind, command)], left to right. Pack it
     before the part of the window that grows, so it is never pushed out of the window."""
     s = shell.scaling(app)
@@ -87,7 +87,7 @@ def buttons_row(app, parent, bg, buttons, pady=12):
 
 
 def chars_for(names, least=24, most=70):
-    """(2.6.0) A dropdown's width (in characters) for its longest choice (bf_ui_shell.chars_for)."""
+    """(2.5.0) A dropdown's width (in characters) for its longest choice (bf_ui_shell.chars_for)."""
     return shell.chars_for(names, least, most)
 
 
@@ -100,6 +100,13 @@ def forge_state(app):
             book.forge = {}
         return book.forge
     return app.__dict__.setdefault("_forge_loose", {})
+
+
+def keep_unsaved(app):
+    """(2.5.0) Forgemaster's own record changed (an item left as it is, its report, words that are right, the
+    disclaimer): the project needs saving, but the book's pages are as they were. Not counted as an edit of the book
+    (book_rev): the preview stays up to date, and so do its page checks (they had all gone from the list)."""
+    app.__dict__["_unsaved"] = True
 
 
 class ForgeWindow:
@@ -162,7 +169,7 @@ class ForgeWindow:
                                                                                           small=True),
                                       command=self.update_preview)
         self.preview_btn.pack(side="right")
-        # (2.6.0) the buttons wrap in a narrow window; the tick box and what Forgemaster is doing on a row above them
+        # (2.5.0) the buttons wrap in a narrow window; the tick box and what Forgemaster is doing on a row above them
         buttons_row(app, self.win, bg, [("Check again", "secondary", self.refresh), ("Close", "primary", self.close)],
                     pady=10)
         opts = tk.Frame(self.win, background=bg)
@@ -191,6 +198,17 @@ class ForgeWindow:
         found = bf_forge.check(ctx)
         self.items = [it for it in found if it.id not in ignored]
         left = [it for it in found if it.id in ignored] if self.show_left.get() else []
+        # (2.5.0) after a change the page checks of the last preview are out of date: shown as they were (greyed,
+        # without a fix) until the preview is made again, instead of disappearing as if they had been fixed
+        stale = []
+        if not ctx.fresh() and (ctx.last.get("flow") or ctx.last.get("pages")):
+            then = dict(ctx.last)
+            then["fresh"] = True
+            ids = {it.id for it in found}
+            stale = [it for it in bf_forge.check(bf_forge.Context(ctx.s, ctx.book, then, ctx.locked, ctx.binding,
+                                                                  ctx.flow_prefs, ctx.spell_ok), look_ahead=False)
+                     if it.id not in ids and it.id not in ignored]
+        self.stale = stale
         self._draw(self.items, left, ctx)
         self.undo_btn.configure(state="normal" if st.get("undo") else "disabled")
         self.run_btn.configure(state="disabled" if self.running else "normal")
@@ -205,6 +223,8 @@ class ForgeWindow:
         if self.app.book is None:
             self.summary.configure(text=T("Read a book first (Import Book): Forgemaster checks the book and its "
                                           "settings."))
+        elif not items and self.__dict__.get("stale"):        # (2.5.0: only the last preview's, out of date)
+            self.summary.configure(text=T("Update the preview, then check again."))
         elif not items:
             self.summary.configure(text=T("Nothing to fix: Forgemaster found nothing that needs a look."))
         else:
@@ -226,6 +246,18 @@ class ForgeWindow:
                      font=shell.ui(13, True), anchor="w").pack(fill="x", pady=(int(8 * s), int(2 * s)))
             for it in got:
                 self._row(inner, it)
+        stale = self.__dict__.get("stale") or []
+        if stale:
+            tk.Label(inner, text=T("From the last preview"), background=bg, foreground=C["text.muted"],
+                     font=shell.ui(13, True), anchor="w").pack(fill="x", pady=(int(12 * s), int(2 * s)))
+            note = tk.Label(inner, text=T("The preview was made before your last changes: these may be fixed now, "
+                                          "or changed. Update the preview to check them again."),
+                            background=bg, foreground=C["text.muted"], font=shell.ui(10.5), anchor="w",
+                            justify="left")
+            note.pack(fill="x", pady=(0, int(6 * s)))
+            wrapping(self.app, note)
+            for it in stale:
+                self._row(inner, it, stale=True)
         if left:
             tk.Label(inner, text=T("Left as it is"), background=bg, foreground=C["text.muted"],
                      font=shell.ui(13, True), anchor="w").pack(fill="x", pady=(int(12 * s), int(2 * s)))
@@ -233,25 +265,35 @@ class ForgeWindow:
                 self._row(inner, it, left=True)
         self.list._fit()
 
-    def _row(self, parent, it, left=False):
+    def _row(self, parent, it, left=False, stale=False):
         C, s, app = th.C, self.s, self.app
         bg = C["bg.surface"]
         row = tk.Frame(parent, background=bg)
         row.pack(fill="x", pady=(0, int(8 * s)))
         row.columnconfigure(1, weight=1)
-        warm = it.level in ("must", "should")
+        warm = it.level in ("must", "should") and not stale
         tk.Label(row, text=LEVEL_MARK.get(it.level, "•"), width=2, background=bg,
                  foreground=C["text.warm"] if warm else C["text.muted"], font=shell.ui(12, True)).grid(
             row=0, column=0, rowspan=3, sticky="n")
         head = tk.Label(row, text=T(bf_forge.LEVEL_NAMES[it.level]) + ":  " + T(it.what), background=bg,
-                        foreground=C["text.primary"], font=shell.ui(11, True), anchor="w", justify="left")
+                        foreground=C["text.muted"] if stale else C["text.primary"], font=shell.ui(11, True),
+                        anchor="w", justify="left")
         head.grid(row=0, column=1, sticky="we")
         wrapping(app, head)
         what = T(it.why)
-        if it.changes:
+        if it.changes and it.also:
+            # (2.5.0) the fix sets more than its own setting, so it doesn't cause another problem: every change listed
+            what += "  " + T("Fix:") + " " + "; ".join(
+                T(bf_forge.label(c.key)) + ": " + T(bf_forge.shown(c.before)) + " → " + T(bf_forge.shown(c.after))
+                for c in it.changes if c.kind == "setting") + "  " + T(
+                "(Set together, so the fix doesn't cause another problem.)")
+        elif it.changes:
             what += "  " + T("Fix:") + " " + T(it.fix)
         elif it.advice:
             what += "  " + T(it.advice)
+        if it.changes and it.risk:
+            what += "  " + T("This fix may also make something else need a look: {0}").format(
+                " ".join(T(x) for x in it.risk))
         where = (self.app.forge_where(it.keys[0]) if it.keys else None) or (T(it.where) if it.where else "")
         if where:
             what += "  (" + where + ")"
@@ -268,6 +310,9 @@ class ForgeWindow:
         btns = tk.Frame(row, background=bg)
         btns.grid(row=0, column=2, rowspan=3, sticky="ne", padx=(int(8 * s), 0))
         style = shell.button_style(app, "secondary", bg, small=True)
+        if stale:                             # (2.5.0: out of date - checked again with a new preview)
+            ttk.Button(btns, text="Update preview", style=style, command=self.update_preview).pack(side="left")
+            return
         if left:
             ttk.Button(btns, text="Check it again", style=style, command=lambda: self.unignore(it)).pack(side="left")
             return
@@ -293,13 +338,13 @@ class ForgeWindow:
     def ignore(self, it):
         st = forge_state(self.app)
         st["ignored"] = sorted(set(st.get("ignored") or []) | {it.id})
-        self.app.unsaved = True
+        keep_unsaved(self.app)
         self.refresh()
 
     def unignore(self, it):
         st = forge_state(self.app)
         st["ignored"] = sorted(set(st.get("ignored") or []) - {it.id})
-        self.app.unsaved = True
+        keep_unsaved(self.app)
         self.refresh()
 
     def unlock_fix(self, it):
@@ -317,15 +362,26 @@ class ForgeWindow:
             self.say("BookForge is busy: try again when it has finished.")
             return
         changes = [c for it in items for c in it.changes]
+        fresh = then is None and self.app.forge_context().fresh()
         self._remember_undo()
         made, reread = self.app.forge_apply(changes)
         st = forge_state(self.app)
         st.setdefault("undo", {}).setdefault("made", []).extend(made)
         self.say(T("{0} change(s) made.").format(len(made)) if made else "")
+        # (2.5.0) the preview was up to date: it is made again, so the page checks are checked again at once
+        after = then or ((lambda: self._preview_after(made)) if fresh and made else self.refresh)
         if reread:
-            self._after_reread(then or self.refresh)
+            self._after_reread(after)
         else:
-            (then or self.refresh)()
+            after()
+
+    def _preview_after(self, made):
+        """(2.5.0) After a fix: the settings' checks at once, the page checks again once the preview is made."""
+        self.refresh()
+        if self.alive() and not self.app.busy:
+            n = len(made)
+            self.update_preview(then=lambda ok=True: (self.refresh(), self.say(
+                T("{0} change(s) made.").format(n) if ok else "The preview wasn't made (see the message).")))
 
     def _remember_undo(self, fresh=False):
         """The settings and page fixes before Forgemaster changes anything (kept until the next run)."""
@@ -434,8 +490,18 @@ class ForgeWindow:
                 skip.add(it.id)                  # (two fixes pulling one setting in different directions: left)
                 continue
             todo.append(it)
-        bad = bf_forge.conflicts([c for it in todo for c in it.changes])
-        todo = [it for it in todo if not any(c.kind == "setting" and c.key in bad for c in it.changes)]
+        # (2.5.0) Two fixes setting one setting to different values (a fix can set more than one, so it doesn't
+        # cause another problem): the more important one is made now, the other one is checked again next round,
+        # with the new settings (before, both were left).
+        lv = {lvl: i for i, lvl in enumerate(bf_forge.LEVELS)}
+        taken, now = {}, []
+        for it in sorted(todo, key=lambda x: lv.get(x.level, 9)):
+            sets = {c.key: c.after for c in it.changes if c.kind == "setting"}
+            if any(k in taken and taken[k] != v for k, v in sets.items()):
+                continue
+            taken.update(sets)
+            now.append(it)
+        todo = now
         if not todo or self.rounds >= ROUNDS:
             self._finish(items)
             return
@@ -473,7 +539,7 @@ class ForgeWindow:
         rep = bf_forge.report(self.found_first or [], made, left, self.rounds)
         rep["stopped"] = stopped
         st["last_report"] = rep
-        self.app.unsaved = True
+        keep_unsaved(self.app)
         self.refresh()
         self.report_dialog(rep)
         if self.after_run:
@@ -508,6 +574,9 @@ class ForgeWindow:
             if c.get("kind") == "page":
                 out.append("  • " + T("Page {0}: runs {1} line(s) long (a flow fix).").format(
                     c.get("key"), (c.get("data") or {}).get("lines", 0)))
+            elif c.get("kind") == "unpage":
+                out.append("  • " + T("Removed {0} flow fix(es) whose page moved.").format(
+                    len((c.get("data") or {}).get("ids") or [])))
             elif c.get("kind") == "reread":
                 out.append("  • " + T("The source was read again."))
             else:
@@ -555,7 +624,7 @@ class ForgeWindow:
                 ("printer", "How will you print it?", bf_forge.PRINTERS, printer),
                 ("paper", "What paper will you print on?", None, None))
         for r, (key, q, opts, cur) in enumerate(rows):
-            # (2.6.0) the question above its choices, the choices as wide as the longest one (in every language)
+            # (2.5.0) the question above its choices, the choices as wide as the longest one (in every language)
             lab = tk.Label(body, text=T(q), background=bg, foreground=C["text.primary"], font=shell.ui(11),
                            anchor="w", justify="left")
             lab.grid(row=2 * r, column=0, sticky="we", pady=(int(6 * s) if r else 0, int(2 * s)))
@@ -639,7 +708,7 @@ class ForgeWindow:
         app._dialog_head(d, "Make it fit", "Forgemaster tries small changes (at most 8, each a real preview of a "
                                            "copy of the book) and keeps the least change that reaches the goal. The "
                                            "book isn't changed until you click Use these settings.")
-        # (2.6.0) the buttons wrap in a narrow window; the goal's dropdown as wide as its longest choice
+        # (2.5.0) the buttons wrap in a narrow window; the goal's dropdown as wide as its longest choice
         _foot, (_close, find, use) = buttons_row(app, d, bg, [("Close", "secondary", d.destroy),
                                                               ("Find the settings", "secondary", None),
                                                               ("Use these settings", "primary", None)])
@@ -758,7 +827,7 @@ class ForgeWindow:
         box.configure(state="disabled")
         place(app, d, 720, 600)
 
-    # ------------------------------------------------------------ (2.6.0) spelling: listed, never changed
+    # ------------------------------------------------------------ (2.5.0) spelling: listed, never changed
     def spelling_dialog(self):
         import bf_spell
         C, s, app = th.C, self.s, self.app
@@ -781,7 +850,7 @@ class ForgeWindow:
                                         "be typos; others are rare, old or made-up words. Nothing here changes the "
                                         "book: correct a typo in the Book Editor (Go there).")
         state = {}
-        # (2.6.0) the buttons (wrapping in a narrow window) and the line about the words are packed first: the list
+        # (2.5.0) the buttons (wrapping in a narrow window) and the line about the words are packed first: the list
         # gets the room that is left, so neither is ever pushed out of the window
         buttons_row(app, d, bg, [("Right in this book", "secondary", lambda: state["right"](False)),
                                  ("Right in all my books", "secondary", lambda: state["right"](True)),
@@ -876,7 +945,7 @@ class ForgeWindow:
                                  T(bf_forge.shown(app.collect().get(k, "")))[:60],
                                  variable=v, style=app.S("Card.TCheckbutton"))
             cb.pack(fill="x", anchor="w")
-            app.wrap_button(cb)                  # (2.6.0: its words go on two lines rather than being cut off)
+            app.wrap_button(cb)                  # (2.5.0: its words go on two lines rather than being cut off)
             vars_[k] = v
         col._fit()
         place(app, d, 640, 500)
@@ -959,7 +1028,7 @@ def disclaimer(app, parent=None):
     d.configure(background=bg)
     app._dialog_head(d, DISCLAIMER[0], "")
     got = {"ok": False}
-    # (2.6.0) the buttons first (they wrap in a narrow window and are never pushed out of it); the words scroll
+    # (2.5.0) the buttons first (they wrap in a narrow window and are never pushed out of it); the words scroll
     # when the screen is too low for all of them
     buttons_row(app, d, bg, [("Cancel", "secondary", d.destroy), ("Save a copy first...", "secondary",
                                                                   lambda: backup()),
@@ -982,7 +1051,7 @@ def disclaimer(app, parent=None):
         got["ok"] = True
         if again.get():
             forge_state(app)["no_disclaimer"] = True
-            app.unsaved = True
+            keep_unsaved(app)
         d.destroy()
 
     def backup():

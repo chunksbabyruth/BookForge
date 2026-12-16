@@ -224,7 +224,7 @@ def format_limits(book, s):
                    "formats.")
     import bf_design
     pdes = bf_design.page_designs(book) if not getattr(book, "fixed_pdf", "") else None
-    if pdes is not None:                 # (2.6.0) odd / even page designs
+    if pdes is not None:                 # (2.5.0) odd / even page designs
         if s.get("fmt_docx"):
             lines.append("Word document: the page numbers and the words in the top and bottom margins of the odd and "
                          "even page designs are in Word's odd and even headers and footers. Pictures, lines, boxes, "
@@ -314,7 +314,7 @@ def build_preview(book, s, log=print, progress=None):
     so the preview IS the final layout. Nothing is written to the output folder.
     progress: a bf_pdf.Progress, or None; when it stops the preview (Cancel), the temporary folder is removed."""
     s = dict(s)
-    s["_anchors"] = True              # (2.6.0) each page's anchor, so Forgemaster can make flow fixes (same pages)
+    s["_anchors"] = True              # (2.5.0) each page's anchor, so Forgemaster can make flow fixes (same pages)
     check_settings(s)
     check_book(book, log)
     tmp = tempfile.mkdtemp(prefix="BookForge preview ")
@@ -357,8 +357,8 @@ def _preview_in(tmp, book, s, log, progress):
             "contents_fit": getattr(book, "_contents_fit", None),
             "folio_notes": list(getattr(book, "_folio_notes", None) or []),
             "folio_infos": list(getattr(book, "_folio_infos", None) or []),
-            "flow": getattr(book, "_flow_rec", None),             # (2.6.0) Book flow: what this preview found
-            "anchors": dict(getattr(book, "_page_anchors", None) or {}),       # (2.6.0) Single pages: each page's
+            "flow": getattr(book, "_flow_rec", None),             # (2.5.0) Book flow: what this preview found
+            "anchors": dict(getattr(book, "_page_anchors", None) or {}),       # (2.5.0) Single pages: each page's
             "changes": dict(getattr(book, "_change_status", None) or {}),      # anchor, what became of each change,
             "page_info": dict(getattr(book, "_page_info", None) or {})}        # what each page's design printed
 
@@ -665,12 +665,12 @@ def _stage_in(book, s, log, progress, folder, work):
         for note in getattr(book, "_folio_notes", None) or []:     # page numbers (bf_folio)
             notes.append("WARNING: " + note)
         notes += getattr(book, "_folio_infos", None) or []        # (what was done as asked: plain notes)
-        if getattr(book, "_flow_rec", None) and not fixed:         # (2.6.0) Book flow: the numbers and the checks
+        if getattr(book, "_flow_rec", None) and not fixed:         # (2.5.0) Book flow: the numbers and the checks
             import bf_flow
             prefs = s.get("_flow_prefs") or bf_flow.standard_prefs()
             prefs = dict(prefs, on=dict(prefs.get("on") or {}, empty=False))   # (said above already)
             notes += bf_flow.notes_lines(book._flow_rec, s, prefs)
-        rep = (getattr(book, "forge", None) or {}).get("last_report")   # (2.6.0) Forgemaster: what its last run
+        rep = (getattr(book, "forge", None) or {}).get("last_report")   # (2.5.0) Forgemaster: what its last run
         if rep:                                                           # changed and what it left
             import bf_forge
             notes += bf_forge.notes_lines(rep, bf_forge.LABELS)

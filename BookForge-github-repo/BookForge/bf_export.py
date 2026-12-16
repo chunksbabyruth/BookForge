@@ -356,7 +356,7 @@ def para_style(b):
         css.append(f"margin-left:{0.25 * int(b.indent):g}in")
     if getattr(b, "space", 0):
         css.append(f"margin-top:{int(b.space)}pt")
-    if getattr(b, "page_before", False):           # (2.6.0) a new page before it (e-book readers that page)
+    if getattr(b, "page_before", False):           # (2.5.0) a new page before it (e-book readers that page)
         css.append("break-before:page;page-break-before:always")
     return f' style="{";".join(css)}"' if css else ""
 
@@ -906,7 +906,7 @@ def build_docx(book, s, out_path):
             p.paragraph_format.left_indent = Inches(0.25 * int(b.indent))
         if getattr(b, "space", 0):
             p.paragraph_format.space_before = Pt(int(b.space))
-        if getattr(b, "page_before", False):       # (2.6.0) "Start a new page before this paragraph"
+        if getattr(b, "page_before", False):       # (2.5.0) "Start a new page before this paragraph"
             p.paragraph_format.page_break_before = True
 
     def add_markup(p, markup, base_italic=False):
@@ -1262,7 +1262,7 @@ def build_docx(book, s, out_path):
 
     import bf_design
     pdes = bf_design.page_designs(book)
-    if pdes is not None:            # (2.6.0) odd / even page designs: their numbers and words in Word's odd / even
+    if pdes is not None:            # (2.5.0) odd / even page designs: their numbers and words in Word's odd / even
         word_page_designs(d, sec, book, s, pdes, has_parts)    # headers and footers
     elif s["pn_position"] != "None":
         fp = sec.footer.paragraphs[0] if not bf_folio.word_in_header(s) else sec.header.paragraphs[0]
@@ -1315,7 +1315,7 @@ def _word_field(p, instr):
 
 
 def word_design_items(design, s):
-    """(2.6.0) The items of an odd / even page design that go into Word's header and footer:
+    """(2.5.0) The items of an odd / even page design that go into Word's header and footer:
     [("header" | "footer", item)], top to bottom. Page numbers always (in the header when their middle is in the
     page's top half), text boxes when their middle is in the top or bottom margin. Pictures, lines, boxes and
     anything else on the page aren't carried (Word has no fixed pages; the printing notes say so)."""
@@ -1342,7 +1342,7 @@ def import_num(v):
 
 
 def word_page_designs(d, sec, book, s, pdes, has_parts):
-    """(2.6.0, GitHub issue #11) Word's odd and even headers and footers from the odd and even page designs: one
+    """(2.5.0, GitHub issue #11) Word's odd and even headers and footers from the odd and even page designs: one
     paragraph per number or text box (word_design_items), in its alignment, size, bold and italic. The page number
     is Word's PAGE field (in Word's Roman format when the book's numerals are Roman), {page} the same field,
     {chapter} / {part} Word's STYLEREF fields for the chapter / part headings (so Word fills in each page's own),

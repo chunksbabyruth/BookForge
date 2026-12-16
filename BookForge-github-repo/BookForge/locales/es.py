@@ -3,6 +3,12 @@
 META = {"language": 'Español', "tag": 'es', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'saccf733a80': 'Quitar los ajustes de flujo que Forgemaster hizo allí; la próxima vista previa sugiere otros donde hagan falta.',
+    'se4203c5490': 'Se quitaron {0} ajuste(s) de flujo cuya página se movió.',
+    's2bdbe3b12f': 'De la última vista previa',
+    's6293794095': 'La vista previa se hizo antes de sus últimos cambios: puede que ya estén corregidas, o que hayan cambiado. Actualice la vista previa para revisarlas otra vez.',
+    's14f2ec4d9a': '(Se ajustan juntos, para que la corrección no cause otro problema.)',
+    's4ca248ccb3': 'Esta corrección puede hacer que otra cosa necesite un vistazo: {0}',
     'sfd5d53537b': 'Sin letra capital',
     'sa1e8a278df': 'El capítulo empieza con comillas',
     's4e311d31df': 'Colgar las comillas en el margen',
@@ -2849,6 +2855,7 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    'seb3557c3c9': 'Forgemaster quitó {0} ajuste(s) de flujo cuya página se movió.',
     's043df058cb': 'El margen interior es de {0} pulg. en la página impresa; un libro encolado de {1} páginas necesita unas {2} pulg.',
     'sa2af1cdd9f': 'El margen interior es de {0} pulg. en la página impresa; un libro cosido de {1} páginas necesita unas {2} pulg.',
     's4a1062226c': 'El margen superior es de {0} pulg. en la página impresa.',

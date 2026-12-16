@@ -1,4 +1,4 @@
-"""2.6.0 work, Phase 1 (GitHub issue #11): "text flows around the number, or goes through it" made easy to find.
+"""2.5.0 work, Phase 1 (GitHub issue #11): "text flows around the number, or goes through it" made easy to find.
 
 The Custom position box's two ticks ("Allow it inside the text area", "Text flows around the number") became one
 choice, "When the number is inside the text area": Not allowed / The text goes through it / The text flows around it.
@@ -13,7 +13,7 @@ Checked:
 3. the little picture: with the number inside the text, the grey lines run around it ("flows around"), under it
    ("goes through"); the message and the preview's refusal ("Not allowed") name the new choice.
 4. the new texts are translated (Spanish and Japanese checked here; every language: test_i18n_200).
-Run: python tests/test_number_choice_260.py   (needs a display; skips without one)"""
+Run: python tests/test_number_choice_250.py   (needs a display; skips without one)"""
 import os
 import sys
 import tempfile

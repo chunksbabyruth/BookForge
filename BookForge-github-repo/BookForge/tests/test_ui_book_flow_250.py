@@ -1,4 +1,4 @@
-"""The Book flow window (2.6.0, GitHub issue #11; run: python tests/test_ui_book_flow_260.py - needs a display, skips
+"""The Book flow window (2.5.0, GitHub issue #11; run: python tests/test_ui_book_flow_250.py - needs a display, skips
 without one).
 
 Checked: Page Design → Page designs has the Book flow line (before a preview: what to do; after: the book in numbers

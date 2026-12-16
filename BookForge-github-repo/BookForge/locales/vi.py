@@ -3,6 +3,12 @@
 META = {"language": 'Tiếng Việt', "tag": 'vi', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'saccf733a80': 'Gỡ các sửa dòng chảy Forgemaster đã làm ở đó; bản xem trước tiếp theo sẽ gợi ý sửa mới ở chỗ cần.',
+    'se4203c5490': 'Đã gỡ {0} sửa dòng chảy có trang đã dời chỗ.',
+    's2bdbe3b12f': 'Từ bản xem trước gần nhất',
+    's6293794095': 'Bản xem trước được tạo trước các thay đổi gần nhất của bạn: các mục này có thể đã được sửa, hoặc đã khác. Cập nhật bản xem trước để kiểm tra lại.',
+    's14f2ec4d9a': '(Đặt cùng nhau, để bản sửa không gây ra vấn đề khác.)',
+    's4ca248ccb3': 'Bản sửa này cũng có thể khiến một chỗ khác cần xem lại: {0}',
     'sfd5d53537b': 'Không dùng chữ hoa lớn',
     'se8f93333e8': 'Ngoặc kép cỡ chữ thường trước chữ đầu',
     'sa1e8a278df': 'Chương mở đầu bằng dấu ngoặc kép',
@@ -2849,6 +2855,7 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    'seb3557c3c9': 'Forgemaster đã gỡ {0} sửa dòng chảy có trang đã dời chỗ.',
     's043df058cb': 'Lề trong là {0} inch trên trang in; một cuốn sách đóng keo {1} trang cần khoảng {2} inch.',
     'sa2af1cdd9f': 'Lề trong là {0} inch trên trang in; một cuốn sách khâu chỉ {1} trang cần khoảng {2} inch.',
     's4a1062226c': 'Lề trên là {0} inch trên trang in.',

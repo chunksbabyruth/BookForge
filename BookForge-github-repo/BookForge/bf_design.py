@@ -17,11 +17,11 @@ fractions of the finished page, from its top left corner, so a design follows a 
     list      (contents only) the contents entries - the same entries as the automatic contents, with Edit contents'
               changes - with their page numbers, in its own font, sizes, spacing, indent, leader and numbers
     entry     (contents only) one contents entry: its words, its page number or both
-    number    (2.6.0, page designs only) the page number: its point is the middle of its box; its own font, size,
+    number    (2.5.0, page designs only) the page number: its point is the middle of its box; its own font, size,
               colour, alignment, words before / after it ("\u2014 " ... " \u2014", "Page "), a line above it; the
               numerals and numbering come from Page numbers & headers (pictures too, fitted to the box)
 
-2.6.0 (GitHub issue #11): every odd and every even page of the book can have its own design too, drawn with the page:
+2.5.0 (GitHub issue #11): every odd and every even page of the book can have its own design too, drawn with the page:
 
     book.designs["page_odd"]  = {"use": bool, "bg": ..., "items": [...]}   # "use": odd AND even pages are designed
     book.designs["page_even"] = {"bg": ..., "items": [...]}                 # ("use" comes from page_odd)
@@ -38,7 +38,7 @@ the page's text, the standard; "behind": under it) and "on" (the kinds of page t
 text pages: the title page, pages before the first chapter, blank pages, pages with a placed picture, chapter opening
 pages - SHOW_ON). Text boxes there can also hold {chapter} (what the running header prints), {part} and {page}.
 
-2.6.0 Single pages: any one page can have changes of its own on top of its design, kept in the same place:
+2.5.0 Single pages: any one page can have changes of its own on top of its design, kept in the same place:
 
     book.designs["changes"] = [{"id", "scope": "page" | "chapter", "anchor": {...}, "items": {item id: {...}},
                                 "added": [item, ...], "order": [ids] (only when restacked), "bg": None | colour,
@@ -75,13 +75,13 @@ from reportlab.platypus.tableofcontents import IndexingFlowable
 
 KINDS = ("text", "picture", "line", "box", "list", "entry", "number")
 PAGES = ("title", "contents")                   # designs that take a whole page
-SIDES = ("page_odd", "page_even")               # (2.6.0) designs drawn on every odd / even page of the book
-LAYERS = ("front", "behind")                    # (2.6.0) over the page's text (standard) / under it
-# (2.6.0) the kinds of page an odd / even page item can also show on ("Shows on"); an ordinary text page shows every
+SIDES = ("page_odd", "page_even")               # (2.5.0) designs drawn on every odd / even page of the book
+LAYERS = ("front", "behind")                    # (2.5.0) over the page's text (standard) / under it
+# (2.5.0) the kinds of page an odd / even page item can also show on ("Shows on"); an ordinary text page shows every
 # item. A page of several kinds (a blank page before the first chapter) shows the items ticked for all of them.
 SHOW_ON = ("title", "front", "blank", "pictures", "openers")
 SHOW_ON_STANDARD = {"title": False, "front": True, "blank": False, "pictures": True, "openers": True}
-TEXT_MODES = ("around", "through_top", "through_behind")   # (2.6.0) the text and a number inside the text area
+TEXT_MODES = ("around", "through_top", "through_behind")   # (2.5.0) the text and a number inside the text area
 ALIGNS = ("left", "center", "right", "justify")
 VALIGNS = ("top", "middle", "bottom")
 FITS = ("fit", "fill", "stretch")
@@ -90,8 +90,8 @@ NUMBERS = ("right", "after", "none")
 SHOWS = ("both", "text", "number")              # an entry box: its words and number, the words only, the number only
 OVERFLOWS = ("continue", "shrink")              # a list longer than its box: more pages with the same design / smaller
 FIELDS = ("title", "subtitle", "author", "credit")
-PAGE_FIELDS = ("chapter", "part", "page")      # (2.6.0) odd / even page designs: the page's own words
-CHAPTER_FIELDS = ("chapter_label", "chapter_title", "chapter_subtitle", "chapter_number")   # (2.6.0) chapter pages
+PAGE_FIELDS = ("chapter", "part", "page")      # (2.5.0) odd / even page designs: the page's own words
+CHAPTER_FIELDS = ("chapter_label", "chapter_title", "chapter_subtitle", "chapter_number")   # (2.5.0) chapter pages
 TEXT_TOP_STANDARD = 0.36
 SAME_BODY = ""                                  # an item's font: "" = the book's body font
 HEADINGS = "(headings)"                         # ... or the book's heading font
@@ -171,7 +171,7 @@ def used_any(book):
 
 
 def project_format(book):
-    """(2.6.0) The project file format a book needs: 3 with odd / even page designs (or 2.6.0's later page designs
+    """(2.5.0) The project file format a book needs: 3 with odd / even page designs (or 2.5.0's later page designs
     and changes), 2 with only a title or contents design, 1 with none - so a BookForge too old to print the designs
     says the project is from a newer BookForge instead of opening it and printing automatic pages."""
     d = getattr(book, "designs", None)
@@ -184,12 +184,12 @@ def project_format(book):
     if isinstance(d.get("changes"), list) and d["changes"]:
         return 3
     if any(getattr(b, "page_before", False) for ch in getattr(book, "chapters", None) or [] for b in ch.blocks):
-        return 3                                     # (a paragraph that starts a new page: 2.6.0's flow fixes)
+        return 3                                     # (a paragraph that starts a new page: 2.5.0's flow fixes)
     return 2 if used_any(book) else 1
 
 
 def page_designs(book):
-    """(2.6.0) (odd design, even design) when the book's odd and even pages are designed, else None (automatic).
+    """(2.5.0) (odd design, even design) when the book's odd and even pages are designed, else None (automatic).
     Never changes the book."""
     d = getattr(book, "designs", None)
     odd = d.get("page_odd") if isinstance(d, dict) else None
@@ -205,7 +205,7 @@ def page_designs(book):
 
 
 def chapter_design(book):
-    """(2.6.0) The chapter title page design when chapters start on designed pages, else None. Never changes the
+    """(2.5.0) The chapter title page design when chapters start on designed pages, else None. Never changes the
     book."""
     d = getattr(book, "designs", None)
     des = d.get("chapter") if isinstance(d, dict) else None
@@ -217,14 +217,14 @@ def chapter_design(book):
 
 
 def text_top(design, ph, mt, mb, lead):
-    """(2.6.0) Where a chapter page's text starts, in points from the top of the page: the design's "Text starts
+    """(2.5.0) Where a chapter page's text starts, in points from the top of the page: the design's "Text starts
     here" line, never above the top margin and leaving at least two lines above the bottom margin."""
     top = num(design.get("text_top"), 0.0, 1.0, TEXT_TOP_STANDARD) * ph
     return max(mt, min(top, ph - mb - 2 * lead))
 
 
 def layer_of(item):
-    """(2.6.0) "behind" (printed under the page's text) or "front" (over it, the standard). A number whose text
+    """(2.5.0) "behind" (printed under the page's text) or "front" (over it, the standard). A number whose text
     goes through it "behind" is always behind."""
     if item.get("kind") == "number" and item.get("text_mode") == "through_behind":
         return "behind"
@@ -232,25 +232,25 @@ def layer_of(item):
 
 
 def shows_on(item):
-    """(2.6.0) The item's "Shows on" ticks, each read with its standard."""
+    """(2.5.0) The item's "Shows on" ticks, each read with its standard."""
     on = item.get("on") if isinstance(item.get("on"), dict) else {}
     return {k: bool(on.get(k, SHOW_ON_STANDARD[k])) for k in SHOW_ON}
 
 
 def shows_here(item, kinds):
-    """(2.6.0) Does the item print on a page of these kinds (a set from SHOW_ON; empty = an ordinary text page)?"""
+    """(2.5.0) Does the item print on a page of these kinds (a set from SHOW_ON; empty = an ordinary text page)?"""
     on = shows_on(item)
     return all(on.get(k, True) for k in kinds)
 
 
 def has_behind(design):
-    """(2.6.0) Does the design print anything under the page's text (a background colour or a behind item)?"""
+    """(2.5.0) Does the design print anything under the page's text (a background colour or a behind item)?"""
     return bool(design) and (color(design.get("bg")) is not None or
                              any(layer_of(i) == "behind" for i in design.get("items") or []))
 
 
 def mirrored(design, twins=True):
-    """(2.6.0) A copy of a design flipped left to right across the page (each box at x -> 1 - x - w, a line's ends
+    """(2.5.0) A copy of a design flipped left to right across the page (each box at x -> 1 - x - w, a line's ends
     swapped, left and right alignment swapped), for a left-hand page. Its items get new ids; twins=True keeps the
     id each was made from ("twin")."""
     out = clone(design)
@@ -263,7 +263,7 @@ def mirrored(design, twins=True):
 
 
 def mirror_item(item):
-    """(2.6.0) Flip one item left to right across the page, in place (see mirrored)."""
+    """(2.5.0) Flip one item left to right across the page, in place (see mirrored)."""
     x = num(item.get("x"), -1.0, 2.0, 0.0)
     w = num(item.get("w"), -2.0, 3.0, 0.0)
     if item.get("kind") == "line":
@@ -277,7 +277,7 @@ def mirror_item(item):
 
 
 def chapter_side(design, even):
-    """(2.6.0) The chapter title page design as a chapter starting on an odd or an even page gets it: on an even page
+    """(2.5.0) The chapter title page design as a chapter starting on an odd or an even page gets it: on an even page
     mirrored (unless "mirror_even" is off). The mirrored items keep their ids, so a single page's change to one of
     them finds it on either side."""
     if not even or not design.get("mirror_even", True):
@@ -288,7 +288,7 @@ def chapter_side(design, even):
     return out
 
 
-# ---------------------------------------------------------------- (2.6.0) Single pages: one page's own changes
+# ---------------------------------------------------------------- (2.5.0) Single pages: one page's own changes
 CHANGE_FIXED = ("id", "kind", "hidden")          # never changed by a page's change
 
 
@@ -470,7 +470,7 @@ def box(item, pw, ph):
 
 
 def fill_fields(text, fields):
-    """{title}, {subtitle}, {author}, {credit} -> the book's words; (2.6.0) on odd / even pages also {chapter}, {part}
+    """{title}, {subtitle}, {author}, {credit} -> the book's words; (2.5.0) on odd / even pages also {chapter}, {part}
     and {page} (the fields the page has: anything else in braces stays as typed)."""
     return re.sub(r"\{(title|subtitle|author|credit|chapter|part|page|chapter_label|chapter_title|chapter_subtitle"
                   r"|chapter_number)\}",
@@ -562,7 +562,7 @@ def _draw_text(c, item, pw, ph, ctx):
     x, w = min(x, x + w), abs(w)
     y, h = min(y, y + h), abs(h)
     p, ph_, _k = fitted_text(item, w, h, ctx["fonts"], ctx["fields"], ctx.get("cov_for"))
-    if _k < 0.999 and ctx.get("on_shrink") is not None:     # (2.6.0: a chapter title made smaller to fit its box)
+    if _k < 0.999 and ctx.get("on_shrink") is not None:     # (2.5.0: a chapter title made smaller to fit its box)
         ctx["on_shrink"](item)
     va = item.get("valign", "top")
     yy = y + h - ph_ if va == "top" else (y + (h - ph_) / 2 if va == "middle" else y)
@@ -611,7 +611,7 @@ def _draw_line(c, item, pw, ph, ctx):
     c.saveState()
     c.setStrokeColor(col)
     c.setLineWidth(width)
-    if item.get("diamond") and abs(h) < 0.01:     # (2.6.0) a flat line with a diamond in its middle (the ornament)
+    if item.get("diamond") and abs(h) < 0.01:     # (2.5.0) a flat line with a diamond in its middle (the ornament)
         g = 4
         x0, x1 = min(x, x + w), max(x, x + w)
         cx = (x0 + x1) / 2
@@ -646,7 +646,7 @@ def _draw_box(c, item, pw, ph, ctx):
     c.restoreState()
 
 
-# ---------------------------------------------------------------- the page number (2.6.0, page designs)
+# ---------------------------------------------------------------- the page number (2.5.0, page designs)
 def number_look(item, fonts):
     """(font name, size) of a number item."""
     return (fonts.pick(item.get("font", ""), bool(item.get("bold")), bool(item.get("italic"))),
@@ -654,12 +654,12 @@ def number_look(item, fonts):
 
 
 def number_item(design):
-    """(2.6.0) A design's page number item, or None."""
+    """(2.5.0) A design's page number item, or None."""
     return next((it for it in (design or {}).get("items") or [] if it.get("kind") == "number"), None)
 
 
 def number_rect(item, ctx, pw, ph):
-    """(2.6.0) The number as _draw_number draws it on this page (ctx["number"], ctx["folio"], ctx["fonts"]): its
+    """(2.5.0) The number as _draw_number draws it on this page (ctx["number"], ctx["folio"], ctx["fonts"]): its
     middle and size (cx, cy, w, h) in points - the box the text flows around - or None when it draws nothing. Words
     before / after it count (as the automatic number's dashes do)."""
     got = ctx.get("number")
@@ -929,8 +929,8 @@ def _draw_rows(c, item, rows, x, top, w, fonts, labels, k, links=True):
 def draw(c, design, pw, ph, ctx, page_i=0, layer=None, kinds=None):
     """Draw a design on a canvas page of pw x ph points. ctx: {"fonts": Fonts, "fields", "log", "cov" (optional),
     "labels": {uid: page label, ("key", uid): link key} (contents), "entries": [...] (contents),
-    "layout": {item id: (scale, pages)} (contents lists), "number": (label, value) and "folio" (2.6.0: the page's
-    number, page designs)}. page_i: which page of a contents list (0 = the first). (2.6.0) layer: "front" / "behind"
+    "layout": {item id: (scale, pages)} (contents lists), "number": (label, value) and "folio" (2.5.0: the page's
+    number, page designs)}. page_i: which page of a contents list (0 = the first). (2.5.0) layer: "front" / "behind"
     = only that layer's items (the background colour is behind), None = everything; kinds: the page's kinds
     (SHOW_ON) = only the items that show on it, None = every item."""
     c.saveState()
@@ -1057,7 +1057,7 @@ class DesignedPage(Flowable):
 
 # ---------------------------------------------------------------- the designer's picture of the page
 def sample_frames(design, ctx, pw, ph):
-    """(2.6.0) The designer's text frames around the design's number when "the text flows around it" and it is
+    """(2.5.0) The designer's text frames around the design's number when "the text flows around it" and it is
     inside the text area (the same zone as the book: bf_folio.wrap_zone, the item's clearance and narrowest text):
     [(x, y, w, h), ...] above, beside and below it - or None (one frame: the text area)."""
     sample = ctx.get("sample")
@@ -1085,7 +1085,7 @@ def sample_frames(design, ctx, pw, ph):
 
 
 def draw_sample(c, sample, frames=None):
-    """(2.6.0) The designer's page of real text: sample = {"area": (x, y, w, h) in points (the text area),
+    """(2.5.0) The designer's page of real text: sample = {"area": (x, y, w, h) in points (the text area),
     "paras": [plain words, ...], "font", "size", "leading", "align" ("justify" / "left"), "indent", "space"} -
     the book's own paragraphs typeset in its body font, size, line spacing, alignment, first-line indent and space
     between paragraphs, as many as fill the text area. (Hyphenation and drop caps: Preview book.)"""
@@ -1099,7 +1099,7 @@ def draw_sample(c, sample, frames=None):
                         firstLineIndent=sample.get("indent", 0.0), spaceAfter=sample.get("space", 0.0))
     story = [Paragraph(html.escape(p, quote=False), st) for p in sample.get("paras") or [] if p.strip()]
     try:
-        for fx, fy, fw_, fh_ in frames:          # (2.6.0: above, beside and below a number the text flows around)
+        for fx, fy, fw_, fh_ in frames:          # (2.5.0: above, beside and below a number the text flows around)
             fr = Frame(fx, fy, fw_, fh_, 0, 0, 0, 0)
             while story:
                 if fr.add(story[0], c, trySplit=0):
@@ -1115,7 +1115,7 @@ def draw_sample(c, sample, frames=None):
 
 def page_pdf(design, pw, ph, ctx, page_i=0):
     """The design as a one-page PDF (bytes): what the designer window shows (the same drawing as the book).
-    (2.6.0) With ctx["sample"] (odd / even page designs): what is behind the text, a page of the book's text, then
+    (2.5.0) With ctx["sample"] (odd / even page designs): what is behind the text, a page of the book's text, then
     what is in front of it - as the page prints."""
     from reportlab.pdfgen import canvas as rl_canvas
     buf = io.BytesIO()
@@ -1134,7 +1134,7 @@ def page_pdf(design, pw, ph, ctx, page_i=0):
 
 
 def bare_page(pdf_path, page_no):
-    """(2.6.0) Single pages: page page_no of a book's PDF as printed, without its page design (the PDF draws each
+    """(2.5.0) Single pages: page page_no of a book's PDF as printed, without its page design (the PDF draws each
     page's design in forms of its own, bfdf<page> and bfbg<page>, which are left out), as one-page PDF bytes."""
     from pypdf import PdfReader, PdfWriter
     from pypdf.generic import ContentStream
@@ -1152,7 +1152,7 @@ def bare_page(pdf_path, page_no):
 
 
 def page_over_pdf(design, pw, ph, ctx, bare, kinds=None):
-    """(2.6.0) Single pages: the design drawn over a page of the book as printed (bare: bare_page's bytes) - what is
+    """(2.5.0) Single pages: the design drawn over a page of the book as printed (bare: bare_page's bytes) - what is
     behind the text, the page, then what is in front of it - as one-page PDF bytes."""
     from pypdf import PdfReader, PdfWriter
     from reportlab.pdfgen import canvas as rl_canvas
@@ -1261,7 +1261,7 @@ def from_automatic(kind, book, s, pw, ph):
 
 
 def auto_sides(book, s, pw, ph):
-    """(2.6.0) "Start from my current settings": the odd and even page designs that print what the automatic pages
+    """(2.5.0) "Start from my current settings": the odd and even page designs that print what the automatic pages
     print now (Page numbers & headers): the number where Position puts it, in the same font and size, Rule above /
     Dashes / Plain as its line and words, its hide ticks as "Shows on", and with Running headers the same headers
     as text boxes ({chapter} on odd pages, {title} on even ones) on the pages that have them. Worked out from the
@@ -1330,7 +1330,7 @@ def auto_sides(book, s, pw, ph):
 
 
 def auto_chapter(book, s, pw, ph, fonts, words):
-    """(2.6.0) "Start from my current settings" for chapter title pages: the heading boxes where the automatic
+    """(2.5.0) "Start from my current settings" for chapter title pages: the heading boxes where the automatic
     heading prints them (Chapter number line, title and sub-heading in their fonts, sizes and alignment, the
     ornament, "Drop chapter start down"), sized for this chapter's words (words: {"chapter_label", "chapter_title",
     "chapter_subtitle"}), "Text starts here" where its text starts today, and the number of the odd pages' automatic
@@ -1388,7 +1388,7 @@ def clone(design):
     return copy.deepcopy(design)
 
 
-# ---------------------------------------------------------------- (2.6.0) a design file (.bfdesign)
+# ---------------------------------------------------------------- (2.5.0) a design file (.bfdesign)
 DESIGN_FILE = "BookForge page designs"
 DESIGN_KEYS = ("page_odd", "page_even", "chapter")
 

@@ -3,6 +3,12 @@
 META = {"language": 'Türkçe', "tag": 'tr', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'saccf733a80': "Forgemaster'ın orada yaptığı akış düzeltmelerini kaldır; sonraki önizleme gereken yerlerde yenilerini önerir.",
+    'se4203c5490': 'Sayfası yer değiştiren {0} akış düzeltmesi kaldırıldı.',
+    's2bdbe3b12f': 'Son önizlemeden',
+    's6293794095': 'Önizleme son değişikliklerinizden önce yapıldı: bunlar artık düzelmiş ya da değişmiş olabilir. Yeniden denetlemek için önizlemeyi güncelleyin.',
+    's14f2ec4d9a': '(Birlikte ayarlanır; böylece düzeltme başka bir soruna yol açmaz.)',
+    's4ca248ccb3': 'Bu düzeltme başka bir şeyin de gözden geçirilmesini gerektirebilir: {0}',
     'sfd5d53537b': 'Büyük ilk harf kullanma',
     's95aaa82e67': 'Ön kapak resmi artık yok.',
     'sd0f35e347b': 'Arka kapak resmi artık yok.',
@@ -2849,6 +2855,7 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    'seb3557c3c9': 'Forgemaster, sayfası yer değiştiren {0} akış düzeltmesini kaldırdı.',
     's043df058cb': 'İç kenar boşluğu basılı sayfada {0} inç; {1} sayfalık tutkallı bir kitabın yaklaşık {2} inçe ihtiyacı var.',
     'sa2af1cdd9f': 'İç kenar boşluğu basılı sayfada {0} inç; {1} sayfalık dikişli bir kitabın yaklaşık {2} inçe ihtiyacı var.',
     's4a1062226c': 'Üst kenar boşluğu basılı sayfada {0} inç.',

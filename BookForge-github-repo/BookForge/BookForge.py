@@ -753,7 +753,7 @@ class BookEditor:
         group(bar2, "Insert")
         tool(bar2, "Section break", self.insert_break, "scene", text=True)
         tool(bar2, "Line break", self.insert_linebreak, "linebreak", text=True)
-        # (2.6.0) a flow fix: the print PDF starts a new page before the paragraph
+        # (2.5.0) a flow fix: the print PDF starts a new page before the paragraph
         tool(bar2, "New page before", self.toggle_page_before, "newpage", text=True,
              tip="Start a new page before this paragraph (the print PDF; Word and e-books too)")
         proj = ttk.Frame(bar2, style=S("Card.TFrame"))       # (one item on the right, so it stays there)
@@ -858,7 +858,7 @@ class BookEditor:
             t.tag_configure(f"in|{n}", lmargin1=24 * n, lmargin2=24 * n)
         for v in self.SPACES[1:]:
             t.tag_configure(f"sp|{v}", spacing1=int(v))
-        t.tag_configure("pb|1", spacing1=14, relief="groove", borderwidth=1)    # (2.6.0) a new page before it
+        t.tag_configure("pb|1", spacing1=14, relief="groove", borderwidth=1)    # (2.5.0) a new page before it
         for tg in ("al|left", "al|center", "al|right", "al|justify"):
             t.tag_raise(tg)
         import tkinter.font as tkfont
@@ -2145,7 +2145,7 @@ class BookEditor:
         self._after_format(f"{lines[0]}.0", f"{lines[-1]}.end+1c")
 
     def toggle_page_before(self):
-        """(2.6.0) Start a new page before this paragraph (or not any more): the print PDF breaks the page there,
+        """(2.5.0) Start a new page before this paragraph (or not any more): the print PDF breaks the page there,
         unless the paragraph is at the top of a page already."""
         if self.sec is not None or self.cur_obj is None:
             self._status("A new page before a paragraph is for the chapters' text.")
@@ -2926,11 +2926,11 @@ class PreviewWindow:
         w.protocol("WM_DELETE_WINDOW", self.close)
         outer = ttk.Frame(w, padding=(10, 8, 10, 2), style="Paper.TFrame")
         outer.pack(fill="x")
-        top = ttk.Frame(outer, style="Paper.TFrame")      # (2.6.0: the row inside the padding, laid out by split_flow)
+        top = ttk.Frame(outer, style="Paper.TFrame")      # (2.5.0: the row inside the padding, laid out by split_flow)
         top.pack(fill="x")
         self.modes = ttk.Frame(top, style="Paper.TFrame")
         self.zoom = tk.StringVar(value=self.ZOOMS[0])
-        zw = shell.chars_for([T(n) for n in self.ZOOMS], 11, 30)   # (2.6.0) its longest choice (was 11 letters)
+        zw = shell.chars_for([T(n) for n in self.ZOOMS], 11, 30)   # (2.5.0) its longest choice (was 11 letters)
         z = ttk.Combobox(top, state="readonly", width=zw, style=app.S("TCombobox"))
         z.bind("<<ComboboxSelected>>", lambda e: self.render())
         z._bf_choices = bf_i18n.Choices(z, self.zoom, self.ZOOMS)
@@ -2940,7 +2940,7 @@ class PreviewWindow:
         self.spread = tk.BooleanVar(value=bool(_prefs_of(app).get("preview_spread")))
         self.spread_btn = ttk.Checkbutton(top, text="Two pages side by side", variable=self.spread,
                                           style="Paper.TCheckbutton", command=self._spread_changed)
-        # (2.6.0) the views on the left, Two pages side by side and Zoom on the right, when they fit on one row; in a
+        # (2.5.0) the views on the left, Two pages side by side and Zoom on the right, when they fit on one row; in a
         # narrower window or a longer language the right ones go on a second row (the tick box was cut off)
         self._top_lay = shell.split_flow(top, [self.modes], [self.spread_btn, zl, z], gap=6, row_gap=4,
                                          first_gap=16)
@@ -2961,17 +2961,17 @@ class PreviewWindow:
         bot = ttk.Frame(w, padding=(10, 8), style="Paper.TFrame")
         bot.pack(side="bottom", fill="x")
         self.info = ttk.Label(bot, style="PaperHint.TLabel", wraplength=420, justify="left")
-        # (2.6.0) the note has a row of its own above the buttons (with Edit this page... and Check this book... the
+        # (2.5.0) the note has a row of its own above the buttons (with Edit this page... and Check this book... the
         # buttons left it a narrow column), and the buttons go on to a second row, right-aligned, when the window is
         # too narrow for them
         acts = ttk.Frame(bot, style="Paper.TFrame")
         acts.pack(side="bottom", fill="x", pady=(6, 0))
         sc = shell.scaling(app)
-        # (2.6.0) Forgemaster's button only with the whole BookForge window behind it (the packaged-app check opens
+        # (2.5.0) Forgemaster's button only with the whole BookForge window behind it (the packaged-app check opens
         # the Preview window on a plain Tk window)
         forge = getattr(app, "forgemaster", None) if hasattr(type(app), "forgemaster") else None
         btns = [ttk.Button(acts, text="Check this book...", style="Header.TButton", command=forge)] if forge else []
-        btns += [ttk.Button(acts, text="Edit this page...", style="Header.TButton",      # (2.6.0) Single pages
+        btns += [ttk.Button(acts, text="Edit this page...", style="Header.TButton",      # (2.5.0) Single pages
                             command=self.edit_page),
                 ttk.Button(acts, text="\u270E  Edit this chapter", style="Header.TButton",
                            command=self.edit_here),
@@ -3093,7 +3093,7 @@ class PreviewWindow:
         self._relay_top()
 
     def _relay_top(self):
-        """(2.6.0) The top row laid out again once the views' buttons changed (their width)."""
+        """(2.5.0) The top row laid out again once the views' buttons changed (their width)."""
         lay = self.__dict__.get("_top_lay")
         if lay is not None:
             try:
@@ -3277,7 +3277,7 @@ class PreviewWindow:
         self.app.edit_chapter(cid)
 
     def edit_page(self):
-        """(2.6.0) The page designer's Single pages tab on the page shown (the left one of two side by side)."""
+        """(2.5.0) The page designer's Single pages tab on the page shown (the left one of two side by side)."""
         page = self.i + 1 if self.mode == "pages" else 1
         if self._spreads():
             page = next((k + 1 for k in self._pair(self.i) if k is not None), page)
@@ -4766,7 +4766,7 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
     # header when it is on, the page number wherever it prints
     body_page = kind == "body"
     ch = chs[0] if chs else None
-    pdes = bf_design.page_designs(book) if book is not None else None       # (2.6.0) designed odd / even pages
+    pdes = bf_design.page_designs(book) if book is not None else None       # (2.5.0) designed odd / even pages
     cdes = bf_design.chapter_design(book) if book is not None and s.get("chapter_start") != "Continuous" else None
     if body_page:
         y = top
@@ -4774,7 +4774,7 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
             rh = ch.display() if ch is not None else T("Chapter title")      # (a right-hand page: the chapter)
             _bt((left + right) / 2, y0 + m["margin_top"] * 0.45, text=rh[:70], anchor="center", fill=ink,
                 font=font(fsize * 0.85, "i"), width=tw, justify="center")
-    elif cdes is not None:                   # (2.6.0) a designed chapter page: its text starts at its line
+    elif cdes is not None:                   # (2.5.0) a designed chapter page: its text starts at its line
         y = y0 + bf_design.num(cdes.get("text_top"), 0, 1, bf_design.TEXT_TOP_STANDARD) * h
     else:
         y = top + float(s.get("chapter_sink") or 0) * 72 * k + 24 * k
@@ -4860,13 +4860,13 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
         if y + lead > num_lines_bottom:
             break
     pos = s.get("pn_position") or "Bottom center"
-    if cdes is not None and not body_page:   # (2.6.0) the chapter design's items, with the chapter's words
+    if cdes is not None and not body_page:   # (2.5.0) the chapter design's items, with the chapter's words
         title = ch.title if ch is not None else T("Chapter title")
         _sketch_design(c, _bt, font, cdes, None, x0, y0, w, h, k, ink, "1", title[:70], book,
                        {"chapter_label": (ch.label if ch is not None else "") or "", "chapter_title": title,
                         "chapter_subtitle": "", "chapter_number": "1"})
         return
-    if pdes is not None:                     # (2.6.0) the odd page design's items, sketched where they print
+    if pdes is not None:                     # (2.5.0) the odd page design's items, sketched where they print
         _sketch_design(c, _bt, font, pdes[0], set() if body_page else {"openers"}, x0, y0, w, h, k, ink,
                        "3" if body_page else "1", (ch.display() if ch is not None else T("Chapter title"))[:70], book)
         return
@@ -4889,7 +4889,7 @@ def draw_sample_page(c, app, s, kind, x0, y0, w, h, pw, ph):
 
 
 def _sketch_design(c, _bt, font, design, kinds, x0, y0, w, h, k, ink, number, chapter, book, more=None):
-    """(2.6.0) A page design's items on the sample page sketch: the number and text boxes as words where they print
+    """(2.5.0) A page design's items on the sample page sketch: the number and text boxes as words where they print
     (in proportion: k = pixels per point), lines and boxes as lines, pictures as grey boxes. Preview book shows the
     exact page."""
     fields = dict(bf_design.fields_of(book), chapter=chapter, part="", page=number, **(more or {}))
@@ -5280,7 +5280,7 @@ class App(tk.Tk):
         self.unsaved = False          # edits not yet saved in a project file
         self._preview_target = None   # chapter to show when the next preview opens
         self.autofilled = {}          # title/author values BookForge filled in itself from a source
-        self.forge_yours = set()      # (2.6.0) the settings you changed yourself: Forgemaster leaves them as they are
+        self.forge_yours = set()      # (2.5.0) the settings you changed yourself: Forgemaster leaves them as they are
         self._forge_quiet = False     # (set while BookForge or Forgemaster changes a setting itself)
         self.toc_labels = {}          # chapter -> page number on the contents page, from the last preview/build
         self.contents_win = None      # the "Edit contents" window while it is open
@@ -5325,7 +5325,7 @@ class App(tk.Tk):
                 v = tk.StringVar(value=d)
             self.vars[key] = v
             v.trace_add("write", lambda *a: self._setting_changed())
-            v.trace_add("write", lambda *a, k=key: self._forge_touch(k))      # (2.6.0) Forgemaster's locks
+            v.trace_add("write", lambda *a, k=key: self._forge_touch(k))      # (2.5.0) Forgemaster's locks
         return self.vars[key]
 
     def S(self, name):
@@ -5632,7 +5632,7 @@ class App(tk.Tk):
             except ValueError as e:
                 return f"{e}\n\n(Print & Export → Book cover)"
         designed = self.book is not None and bf_design.page_designs(self.book) is not None
-        if s.get("pn_position") == bf_folio.CUSTOM and not designed:   # (BF-003; 2.6.0: not with page designs)
+        if s.get("pn_position") == bf_folio.CUSTOM and not designed:   # (BF-003; 2.5.0: not with page designs)
             vals, problem, _W, _H, _m, inside = self.custom_position_state(s)
             if problem:
                 return f"{problem}\n\n(Page Design → Page numbers & headers)"
@@ -5662,7 +5662,7 @@ class App(tk.Tk):
         self.texts[key] = t
         t.bind("<KeyRelease>", lambda e: self._setting_changed(), add="+")
         t.bind("<KeyRelease>", lambda e, k=key: self._forge_touch(k) if e.char or e.keysym in ("BackSpace", "Delete")
-               else None, add="+")                                           # (2.6.0) Forgemaster's locks
+               else None, add="+")                                           # (2.5.0) Forgemaster's locks
         return f
 
     @staticmethod
@@ -5957,7 +5957,7 @@ class App(tk.Tk):
         f.add_separator()
         f.add_command(label="Preview book", command=self.preview_book, accelerator="Ctrl+P")
         f.add_command(label="▶  Generate printing files", command=self.build, accelerator="Ctrl+G")
-        f.add_command(label="Forgemaster: check and finish the book...", command=self.forgemaster)   # (2.6.0)
+        f.add_command(label="Forgemaster: check and finish the book...", command=self.forgemaster)   # (2.5.0)
         self.bind_all("<Control-p>", lambda e: self.preview_book())
         self.bind_all("<Control-g>", lambda e: self.build())
         self.bind_all("<F1>", self._f1)
@@ -9382,7 +9382,7 @@ class App(tk.Tk):
         self.apply(settings)
         self._mode_changed()
         self.book, self.edited, self.unsaved = book, True, False
-        self.forge_yours = set((getattr(book, "forge", None) or {}).get("yours") or [])     # (2.6.0)
+        self.forge_yours = set((getattr(book, "forge", None) or {}).get("yours") or [])     # (2.5.0)
         self._cover_thumb("front")
         self._cover_thumb("back")
         self.book_sig = self.source_sig(self.collect())
@@ -9809,7 +9809,7 @@ class App(tk.Tk):
 
     # ------------------------------------------------------------ 5. Page Design
     # the Page Design step's sections, in order: key, title, icon
-    LAY_SECTIONS = (("designs", N_("Page designs"), "columns"),       # (2.6.0, GitHub issue #11)
+    LAY_SECTIONS = (("designs", N_("Page designs"), "columns"),       # (2.5.0, GitHub issue #11)
                     ("size", N_("Book size & pages"), "book"), ("margins", N_("Margins & spacing"), "ruler"),
                     ("fonts", N_("Fonts & typography"), "type"), ("chapters", N_("Chapter styling"), "layers"),
                     ("numbers", N_("Page numbers & headers"), "hash"),
@@ -9844,7 +9844,7 @@ class App(tk.Tk):
         nav.bind("<Configure>", lambda e: self._flow_chips(nav, list(self.lay_nav.values()), e.width), add="+")
         self._flow_chips(nav, list(self.lay_nav.values()), int(900 * s))
 
-        # ---- (2.6.0, GitHub issue #11) page designs: the book's odd and even pages laid out in the page designer
+        # ---- (2.5.0, GitHub issue #11) page designs: the book's odd and even pages laid out in the page designer
         pdg = self.group(t, "Page designs", icon="columns", row=0, column=0, columnspan=2,
                          desc="Lay out the page each chapter starts on and the book's odd and even pages once "
                               "each - the page number anywhere, the chapter's title, words, pictures and lines - and "
@@ -9942,7 +9942,7 @@ class App(tk.Tk):
                          "typography). Section breaks are the gaps between scenes inside a chapter (*** or a blank "
                          "line in the text). Alignment and position of chapter titles: Title alignment & position.",
                   pady=(6, 0))
-        # (2.6.0) chapters starting on designed pages: said here (the words still come from these settings)
+        # (2.5.0) chapters starting on designed pages: said here (the words still come from these settings)
         self.ch_designed_note = ttk.Label(c, text=T(
             "Chapters start on designed pages (Page designs): the page designer places their number line, title, "
             "sub-heading and ornament. The number line and title case here still give their words; the sizes, the "
@@ -9971,7 +9971,7 @@ class App(tk.Tk):
         self.hint(n, 11, "Running headers: a small line at the top of the pages - the book's title on left-hand "
                          "pages, the chapter's title on right-hand pages (not on chapter openings or blank pages).",
                   pady=(4, 0))
-        # (2.6.0) with designed odd and even pages, the page designer sets these (greyed, and said so)
+        # (2.5.0) with designed odd and even pages, the page designer sets these (greyed, and said so)
         self.pn_designed_widgets = [pos_cb, style_cb] + [w for r in (7, 8, 9, 10) for w in n.grid_slaves(row=r)] + \
             [self.pn_custom_box]
         self.pn_hide_openers_check = n.grid_slaves(row=7)[0]
@@ -10008,7 +10008,7 @@ class App(tk.Tk):
         self.spin(tg, 2, "Book title size (pt)", "tp_title_size", 0, 144, 1, "0 = auto")
         self.combo(tg, 3, "Chapter title alignment", "ch_align", TITLE_ALIGNS, width=14)
         self.spin(tg, 4, "Drop chapter start down (in)", "chapter_sink", 0, 4, 0.25, "0 = top")
-        self.ch_designed_widgets = list(tg.grid_slaves(row=4))     # (2.6.0: a chapter page design places it)
+        self.ch_designed_widgets = list(tg.grid_slaves(row=4))     # (2.5.0: a chapter page design places it)
         self.combo(tg, 5, "Part title alignment", "part_align", TITLE_ALIGNS, width=14)
         self.spin(tg, 6, "Part title position", "part_pos", 0, 90, 5, "%")
         self.spin(tg, 7, "Part title size (pt)", "part_size", 0, 144, 1, "0 = auto")
@@ -10059,7 +10059,7 @@ class App(tk.Tk):
                   pady=(0, 6))
         pb = ttk.Frame(x, style=self.S("Card.TFrame"))
         pb.grid(row=7, column=0, columnspan=2, sticky="we", padx=6)
-        # (2.6.0) on two rows when the card is narrower than the two buttons (a longer language, a smaller screen)
+        # (2.5.0) on two rows when the card is narrower than the two buttons (a longer language, a smaller screen)
         shell.flow(pb, [ttk.Button(pb, text="Save typography preset...", command=self.save_typography_preset,
                                    style=self.S("TButton"), image=shell.icon("save", int(14 * s), C["text.muted"]),
                                    compound="left"),
@@ -10187,7 +10187,7 @@ class App(tk.Tk):
 
     def _refresh_layout_tags(self):
         s = self.collect()
-        self._page_design_rows()           # (2.6.0: Continuous mode, the page size and margins change what they say)
+        self._page_design_rows()           # (2.5.0: Continuous mode, the page size and margins change what they say)
         problem = None
         try:
             w, h = page_size_inches(s)
@@ -11546,7 +11546,7 @@ class App(tk.Tk):
                             compound="left", image=shell.icon("save", int(14 * s), C["text.muted"])),
                  ttk.Button(bar, text="Generate printing files", style="Tool.TButton", command=self.build,
                             compound="left", image=shell.icon("printer", int(14 * s), C["text.muted"])),
-                 # (2.6.0) Forgemaster: check the whole book and fix what it finds
+                 # (2.5.0) Forgemaster: check the whole book and fix what it finds
                  ttk.Button(bar, text="Forgemaster", style="Tool.TButton", command=self.forgemaster,
                             compound="left", image=shell.icon("sparkle", int(14 * s), C["text.muted"]))]
         self.home_cont_flow = shell.flow(bar, [self.home_cont_btn] + tools, gap=int(8 * s), row_gap=int(8 * s),
@@ -11672,7 +11672,7 @@ class App(tk.Tk):
             except Exception:
                 pass
             ex = self.__dict__.get("exact") or {}
-            if ex.get("flow") and not getattr(self.book, "fixed_pdf", ""):     # (2.6.0) Book flow, last preview
+            if ex.get("flow") and not getattr(self.book, "fixed_pdf", ""):     # (2.5.0) Book flow, last preview
                 checks = [c for c in bf_flow.report(ex["flow"], ex.get("snap") or st, bf_ui_flow.flow_prefs(self))
                           if not c["info"]]
                 rows.append(("Book flow", T("{0} flow check(s)").format(len(checks)) if checks else
@@ -11856,16 +11856,16 @@ class App(tk.Tk):
                     pass
             snap = getattr(self, "_preview_snapshot", None) or self.collect()
             was = self.__dict__.get("exact") or {}
-            if was.get("flow"):                    # (2.6.0) Book flow: the preview before, for "since"
+            if was.get("flow"):                    # (2.5.0) Book flow: the preview before, for "since"
                 self.flow_prev = {"rec": was["flow"], "snap": was.get("snap")}
             self.exact = {"pdf": pdf, "pages": res.get("pages", 0), "key": self._preview_key(snap),
                           "rev": getattr(self, "_preview_rev", None), "img": {}, "idx": {},
                           "chapter_pages": list(res.get("chapter_pages", [])), "snap": dict(snap),
                           "flow": res.get("flow"),
-                          # (2.6.0) Single pages: each page's anchor, what each change did, what each design printed
+                          # (2.5.0) Single pages: each page's anchor, what each change did, what each design printed
                           "anchors": dict(res.get("anchors") or {}), "changes": dict(res.get("changes") or {}),
                           "page_info": dict(res.get("page_info") or {}),
-                          # (2.6.0) Forgemaster: the contents page's numbers and fit, the empty pages
+                          # (2.5.0) Forgemaster: the contents page's numbers and fit, the empty pages
                           "toc_labels": dict(res.get("toc_labels") or {}), "contents_fit": res.get("contents_fit"),
                           "empty_pages": list(res.get("empty_pages") or [])}
             self._last_pages = res.get("pages", 0)
@@ -12234,7 +12234,7 @@ class App(tk.Tk):
     DESIGN_NAMES = {"title": N_("Design the title page..."), "contents": N_("Design the contents page...")}
 
     def design_page(self, key, tab="odd", page=None):
-        """The page designer for the title page, the contents page or (2.6.0) the book's odd / even pages (one at a
+        """The page designer for the title page, the contents page or (2.5.0) the book's odd / even pages (one at a
         time; tab: the page designs' tab to show; page: the Single pages tab's page)."""
         if self.book is None:
             messagebox.showinfo("Page designer", "Pick a source first (Import Book): the designer shows your book's "
@@ -12271,7 +12271,7 @@ class App(tk.Tk):
         self.unsaved = True
         self._refresh_front_page()
 
-    # ------------------------------------------------------------ (2.6.0, GitHub issue #11) odd and even page designs
+    # ------------------------------------------------------------ (2.5.0, GitHub issue #11) odd and even page designs
     def set_page_designs(self, odd, even, margins=None, chapter=None, changes=None):
         """The odd and even page designs from the designer (odd["use"]: the pages are designed), the chapter title
         page design (its "use": chapters start on designed pages), the margins when their text area was changed
@@ -12299,7 +12299,7 @@ class App(tk.Tk):
         self._flow_refresh()
 
     def set_page_before(self, chapter, index, on):
-        """(2.6.0) Start a new page before paragraph `index` of `chapter` (a flow fix from the page designer's
+        """(2.5.0) Start a new page before paragraph `index` of `chapter` (a flow fix from the page designer's
         Single pages tab), or not any more. The Book Editor's text is kept, and shows the change."""
         if self.book is None or chapter is None or not (0 <= index < len(chapter.blocks)):
             return False
@@ -12313,7 +12313,7 @@ class App(tk.Tk):
             ed.select(ed.cur)                      # (shown again with the change)
         return True
 
-    # ------------------------------------------------------------ (2.6.0) Forgemaster
+    # ------------------------------------------------------------ (2.5.0) Forgemaster
     def forgemaster(self):
         """The Forgemaster window (one at a time); the first time for a book, what it does and doesn't do."""
         fw = self.__dict__.get("forge_win")
@@ -12373,7 +12373,7 @@ class App(tk.Tk):
         else:
             st = bf_ui_forge.forge_state(self)
             st["words"] = sorted(set(st.get("words") or []) | words)
-            self.unsaved = True
+            bf_ui_forge.keep_unsaved(self)              # (the pages are as they were: the preview stays current)
 
     def forge_go_word(self, chapter_no, word):
         """Go there (spelling): the chapter in the Book Editor, the word selected."""
@@ -12400,7 +12400,7 @@ class App(tk.Tk):
         """Make Forgemaster's changes the way they are made here: a setting through its own box (not locked), a
         flow fix as a single page's change (the page designer's own record). Returns (made, read the source again?):
         made = [{"kind", "key", "before", "after", "data"}]."""
-        made, reread, pages = [], False, []
+        made, reread, pages, drop = [], False, [], []
         self._forge_quiet = True
         try:
             for c in changes:
@@ -12418,14 +12418,20 @@ class App(tk.Tk):
                     made.append({"kind": "setting", "key": c.key, "before": cur, "after": c.after})
                 elif c.kind == "page":
                     pages.append(c)
+                elif c.kind == "unpage":          # (2.5.0) Forgemaster's own flow fixes whose page moved
+                    drop.extend((c.data or {}).get("ids") or [])
                 elif c.kind == "reread":
                     reread = True
         finally:
             self._forge_quiet = False
         dw = self.__dict__.get("design_win")
-        if pages and self.book is not None and not (dw is not None and dw.alive()):
+        if (pages or drop) and self.book is not None and not (dw is not None and dw.alive()):
             have = bf_design.changes_of(self.book)
+            gone = [x["id"] for x in have if x.get("id") in drop and bf_forge.own_flow_fix(x)]
+            have = [x for x in have if x.get("id") not in gone]
             self.set_page_designs(None, None, changes=have + [copy.deepcopy(c.data) for c in pages])
+            if gone:
+                made.append({"kind": "unpage", "key": "flow", "data": {"ids": gone}})
             made += [{"kind": "page", "key": c.key, "data": copy.deepcopy(c.data)} for c in pages]
         if reread:
             made.append({"kind": "reread", "key": "source"})
@@ -12577,7 +12583,7 @@ class App(tk.Tk):
                     pass
         self.after(ms, gone)
 
-    # ------------------------------------------------------------ (2.6.0) Book flow
+    # ------------------------------------------------------------ (2.5.0) Book flow
     def book_flow(self):
         """The Book flow window (one at a time)."""
         fw = self.__dict__.get("flow_win")
@@ -12621,7 +12627,7 @@ class App(tk.Tk):
             except tk.TclError:
                 pass
         sl = self.__dict__.get("single_line")
-        if sl is not None:                         # (2.6.0) Single pages
+        if sl is not None:                         # (2.5.0) Single pages
             changes = bf_design.changes_of(self.book) if self.book is not None else []
             status = ex.get("changes") or {}
             look = sum(1 for c in changes if (status.get(c["id"]) or {}).get("state") in ("side", "lost"))
@@ -12665,7 +12671,7 @@ class App(tk.Tk):
         self.pdes_var, self.pdes_note = self.pdes_vars["pages"], self.pdes_notes["pages"]
         thumbs = ttk.Frame(g, style=self.S("Card.TFrame"))
         thumbs.grid(row=4, column=0, columnspan=2, sticky="w", padx=6, pady=(10, 0))
-        # (2.6.0) Book flow: the book in numbers and its checks, from the last preview
+        # (2.5.0) Book flow: the book in numbers and its checks, from the last preview
         fl = ttk.Frame(g, style=self.S("Card.TFrame"))
         fl.grid(row=5, column=0, columnspan=2, sticky="we", padx=6, pady=(12, 0))
         fl.columnconfigure(0, weight=1)
@@ -12676,8 +12682,8 @@ class App(tk.Tk):
         fb.grid(row=0, column=1, sticky="e", padx=(10, 0))
         ttk.Button(fb, text="Book flow...", style=self.S("TButton"), command=self.book_flow).pack(side="left")
         ttk.Button(fb, text="Forgemaster...", style=self.S("TButton"), command=self.forgemaster).pack(
-            side="left", padx=(6, 0))                                        # (2.6.0) fixes what Book flow finds
-        # (2.6.0) Single pages: how many pages have changes of their own, and the way through the book
+            side="left", padx=(6, 0))                                        # (2.5.0) fixes what Book flow finds
+        # (2.5.0) Single pages: how many pages have changes of their own, and the way through the book
         self.single_line = ttk.Label(fl, style=self.S("CardHint.TLabel"), justify="left", wraplength=int(300 * s))
         self.single_line.grid(row=1, column=0, sticky="we", pady=(8, 0))
         self.wrap_to_width(self.single_line)
@@ -12897,7 +12903,7 @@ class App(tk.Tk):
 
     def _design_rows(self):
         book = self.book
-        self._page_design_rows()                   # (2.6.0)
+        self._page_design_rows()                   # (2.5.0)
         for key, v in self.__dict__.get("design_vars", {}).items():
             des = bf_design.in_use(book, key) if book is not None else None
             v.set("designed" if des is not None else "auto")
@@ -13441,7 +13447,7 @@ class App(tk.Tk):
                 "New book", "Start a new book? Your changes to the current book (chapters, text, front and back "
                             "pages) will be lost if you haven't saved them as a project."):
             return
-        self._forge_quiet = True                   # (2.6.0: BookForge clears them, not you)
+        self._forge_quiet = True                   # (2.5.0: BookForge clears them, not you)
         try:
             for k in BOOK_KEYS:
                 if k in self.texts:
@@ -15030,7 +15036,7 @@ class App(tk.Tk):
                     bf_matter.carry_over(self.book, item[1])      # title page, dedication, end pages... stay
                     if self.book is not None and getattr(self.book, "forge", None) and not getattr(item[1], "forge",
                                                                                                     None):
-                        item[1].forge = self.book.forge          # (2.6.0) Forgemaster's record stays too
+                        item[1].forge = self.book.forge          # (2.5.0) Forgemaster's record stays too
                     self.book, self.book_sig = item[1], item[2]
                     self.edited = False
                     self.unsaved = False
@@ -15045,7 +15051,7 @@ class App(tk.Tk):
                         cur = self.var(k).get().strip()
                         new = (getattr(self.book, k) or "").strip()
                         if not cur or cur == self.autofilled.get(k):
-                            self._forge_quiet = True          # (2.6.0: filled in by BookForge, not locked)
+                            self._forge_quiet = True          # (2.5.0: filled in by BookForge, not locked)
                             try:
                                 self.var(k).set(new)
                             finally:
@@ -15079,10 +15085,10 @@ class App(tk.Tk):
                     self.toc_labels = res.get("toc_labels", {})
                     self._refresh_contents_win()
                     self._capture_exact(res)                 # (the side panels show these pages)
-                    self._flow_refresh()                     # (2.6.0) Book flow: what this preview found
+                    self._flow_refresh()                     # (2.5.0) Book flow: what this preview found
                     dw = self.__dict__.get("design_win")
                     if dw is not None and dw.alive() and dw.key == "pages":
-                        dw.preview_done()                    # (2.6.0) Single pages: the new pages
+                        dw.preview_done()                    # (2.5.0) Single pages: the new pages
                     self._stop(f"Preview ready: {res['pages']} pages. Nothing has been saved yet.", kind="ok")
                     self._panels_soon()
                     panel_only, self._panel_only = getattr(self, "_panel_only", False), False
@@ -15102,7 +15108,7 @@ class App(tk.Tk):
                     self._preview_view = None
                     target, self._preview_target = self._preview_target, None
                     page = dict(res.get("chapter_pages", [])).get(target) if target else None
-                    page = self.__dict__.pop("_preview_goto", None) or page      # (2.6.0: Book flow's Go to page)
+                    page = self.__dict__.pop("_preview_goto", None) or page      # (2.5.0: Book flow's Go to page)
                     if page:
                         self.preview_win.mode = "pages"
                         self.preview_win._mode_buttons()

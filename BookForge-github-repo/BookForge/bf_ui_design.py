@@ -1,7 +1,7 @@
 """The page designer (BookForge 2.2.0): lay out the title page or the contents page freely - text boxes, pictures,
 lines, boxes and (contents) the list of entries or single entries - on a picture of the real page.
 
-(2.6.0, GitHub issue #11) "pages": the book's odd and even pages, one design each (tabs), drawn over a page of the
+(2.5.0, GitHub issue #11) "pages": the book's odd and even pages, one design each (tabs), drawn over a page of the
 book's own text: the page number as an item, words with {chapter} {part} {page}, "Shows on" and Layer for each item,
 and the text area (the book's margins, mirrored on even pages for the binding) as a box whose edges can be dragged.
 
@@ -11,7 +11,7 @@ Done gives it to the book (App.set_design), Cancel leaves the book as it was.
 
     App.design_page("title" | "contents" | "pages")   opens it (one designer at a time)
 
-(2.6.0) The Single pages tab shows the book's real pages from the last preview, one at a time, without their design
+(2.5.0) The Single pages tab shows the book's real pages from the last preview, one at a time, without their design
 (bf_design.bare_page), with the design drawn over them as items to change: a change is for this page only (kept in
 book.designs["changes"], found again by the page's words - see bf_design), for every page of its kind (the design
 itself) or for the odd or even pages of its chapter. The changed pages are listed with what the last preview did
@@ -55,7 +55,7 @@ TITLES["pages"] = (N_("Design the book's pages"),
                       "page once: the page number anywhere, the chapter's title, words, pictures, lines and boxes. "
                       "Every page of the book uses its design. The dashed box is the text area: drag its edges to "
                       "change the margins. Single pages: go through the book's real pages and change any one."))
-# (2.6.0) the page designs' tabs (their designs: book.designs["chapter" | "page_odd" | "page_even"]), and the choices
+# (2.5.0) the page designs' tabs (their designs: book.designs["chapter" | "page_odd" | "page_even"]), and the choices
 # of their items
 PAGE_TABS = (("chapter", N_("Chapter title page")), ("odd", N_("Odd pages")), ("even", N_("Even pages")))
 DESIGN_KEYS = {"chapter": "chapter", "odd": "page_odd", "even": "page_even"}
@@ -70,7 +70,7 @@ SHOW_ON_NAMES = [("title", N_("The title page")), ("front", N_("Pages before the
 MARGIN_NAMES = (("margin_top", N_("Top")), ("margin_bottom", N_("Bottom")), ("margin_inner", N_("Inside (spine)")),
                 ("margin_outer", N_("Outside")))
 SAMPLE_PAGE = {"odd": 13, "even": 12, "chapter": 7}    # the page whose number the designer shows
-SINGLE = "single"                                       # (2.6.0) the Single pages tab
+SINGLE = "single"                                       # (2.5.0) the Single pages tab
 SCOPE_NAMES = [("page", N_("This page only")), ("side", N_("Every page of its kind")),
                ("chapter", N_("The pages of this chapter on this side"))]
 SHOW_ONLY_NAMES = [("all", N_("All pages")), ("changed", N_("Pages with their own changes")),
@@ -83,7 +83,7 @@ UNDO_MAX = 80
 flow = shell.flow          # (2.3.1: rows of buttons that wrap instead of being cut off)
 
 
-foot_row = shell.split_flow     # (2.6.0) the bottom row: tick box and buttons, wrapping (bf_ui_shell)
+foot_row = shell.split_flow     # (2.5.0) the bottom row: tick box and buttons, wrapping (bf_ui_shell)
 
 
 class PageDesigner:
@@ -99,7 +99,7 @@ class PageDesigner:
         self.orig_margins = self.margins
         self.tab = tab if key == "pages" else None
         fresh = False
-        if key == "pages":                    # (2.6.0) the chapter page, odd and even page designs, each on its tab
+        if key == "pages":                    # (2.5.0) the chapter page, odd and even page designs, each on its tab
             self.orig = {k: bd.clone(bd.get(app.book, DESIGN_KEYS[k])) for k, _n in PAGE_TABS}
             self._tab_sel = {}
             self.sample_paras = self._sample_paras()
@@ -116,7 +116,7 @@ class PageDesigner:
             self.sides["even"].pop("use", None)
             self.design = self.sides["odd" if self.tab == SINGLE else self.tab]
             self.start = {k: bd.clone(v) for k, v in self.sides.items()}       # (what each tab started with)
-            # (2.6.0) Single pages: the book's page changes (a copy), the page shown and what it started as
+            # (2.5.0) Single pages: the book's page changes (a copy), the page shown and what it started as
             self.changes = bd.clone(bd.changes_of(app.book))
             self.orig_changes = bd.clone(self.changes)
             self.sp_page, self.sp_base, self.sp_start, self.sp_look = page, None, None, "odd"
@@ -142,7 +142,7 @@ class PageDesigner:
         self.photo = None
         self.fonts = self._fonts()
         import bf_folio
-        self.folio = bf_folio.Folio(st, app.book)        # (2.6.0) the page numbers as the book writes them
+        self.folio = bf_folio.Folio(st, app.book)        # (2.5.0) the page numbers as the book writes them
         if fresh:
             self.grow_all()
         self.entries = bd.entries_for(app.book, st) if key == "contents" else []
@@ -180,11 +180,11 @@ class PageDesigner:
             v = (self.settings.get(k) or "").strip()
             if v:
                 f[k] = v
-        if self.key == "pages" and self.tab == SINGLE:            # (2.6.0) the page's own words, as printed
+        if self.key == "pages" and self.tab == SINGLE:            # (2.5.0) the page's own words, as printed
             info = self._sp_info(self.__dict__.get("_sp_for") or self.sp_page)
             f.update({k: v for k, v in ((info or {}).get("fields") or {}).items()})
             return f
-        if self.key == "pages" and "folio" in self.__dict__:    # (2.6.0) the sample page's own words
+        if self.key == "pages" and "folio" in self.__dict__:    # (2.5.0) the sample page's own words
             ch, part = self._sample_heads()
             f.update(chapter=ch, part=part, page=self.folio.text(SAMPLE_PAGE[self.tab]))
             if self.tab == "chapter":
@@ -195,13 +195,13 @@ class PageDesigner:
         c = {"fonts": self.fonts, "fields": self.fields(), "log": lambda m: None,
              "entries": self.entries, "labels": self.labels}
         c["layout"] = bd.layouts(self.design, self.entries, self.W, self.H, self.fonts)
-        if self.key == "pages" and self.tab == SINGLE:        # (2.6.0) the page as printed: its own number
+        if self.key == "pages" and self.tab == SINGLE:        # (2.5.0) the page as printed: its own number
             info = self._sp_info(self.__dict__.get("_sp_for") or self.sp_page) or {}
             num = info.get("number")
             c["number"] = (num[0], tuple(num[1]) if num[1] else None) if num else None
             c["folio"] = self.folio
             return c
-        if self.key == "pages":               # (2.6.0) a page of the book: its number, chapter and text
+        if self.key == "pages":               # (2.5.0) a page of the book: its number, chapter and text
             n = SAMPLE_PAGE[self.tab]
             label = self.folio.text(n)
             ch, part = self._sample_heads()
@@ -214,7 +214,7 @@ class PageDesigner:
         return c
 
     def text_area(self):
-        """(2.6.0) The text area on the tab's page, in points from the top left: (left, top, right, bottom). The
+        """(2.5.0) The text area on the tab's page, in points from the top left: (left, top, right, bottom). The
         margins are the book's; on an even (left-hand) page the inside margin is on the right."""
         mi, mo, mt, mb = self.margins
         left = mo if self.even_page() else mi
@@ -227,7 +227,7 @@ class PageDesigner:
         return left, top, self.W - right, self.H - mb
 
     def _sample_paras(self):
-        """(2.6.0) The words of the book's first chapter with text (plain), enough for a page."""
+        """(2.5.0) The words of the book's first chapter with text (plain), enough for a page."""
         out, n = [], 0
         for ch in (self.app.book.active() if hasattr(self.app.book, "active") else []):
             for b in ch.blocks:
@@ -240,13 +240,13 @@ class PageDesigner:
         return out or [T("Your book's text goes here.")] * 3
 
     def _auto_designs(self, st):
-        """(2.6.0) Start from my current settings, for each tab (the margins as they are in the window)."""
+        """(2.5.0) Start from my current settings, for each tab (the margins as they are in the window)."""
         odd, even = bd.auto_sides(self.app.book, st, self.W, self.H)
         chapter = bd.auto_chapter(self.app.book, st, self.W, self.H, self.fonts, self._chapter_words())
         return {"chapter": chapter, "odd": odd, "even": even}
 
     def _chapter_words(self):
-        """(2.6.0) The words of the book's first chapter as its title page prints them (number line, title in the
+        """(2.5.0) The words of the book's first chapter as its title page prints them (number line, title in the
         chosen case, sub-heading lines) - the designer's sample chapter."""
         import bf_pdf
         st = self.settings
@@ -267,7 +267,7 @@ class PageDesigner:
                 "chapter_number": "1"}
 
     def _sample_heads(self):
-        """(2.6.0) {chapter} and {part} on the designer's page: the first chapter's title and its part."""
+        """(2.5.0) {chapter} and {part} on the designer's page: the first chapter's title and its part."""
         part, chapter = "", ""
         for ch in (self.app.book.active() if hasattr(self.app.book, "active") else []):
             if ch.level == 0:
@@ -289,13 +289,13 @@ class PageDesigner:
                 "space": bd.num(st.get("para_space"), 0, 72, 0.0)}
 
     def look(self):
-        """(2.6.0) Which design's page is shown: "odd", "even" or "chapter" (on the Single pages tab: its page's)."""
+        """(2.5.0) Which design's page is shown: "odd", "even" or "chapter" (on the Single pages tab: its page's)."""
         if self.tab != SINGLE:
             return self.tab
         return self.sp_look
 
     def even_page(self):
-        """(2.6.0) Is the page shown a left-hand (even) page (its inside margin on the right)?"""
+        """(2.5.0) Is the page shown a left-hand (even) page (its inside margin on the right)?"""
         if self.tab == SINGLE:
             return bool(self.sp_page) and self.sp_page % 2 == 0
         return self.tab == "even"
@@ -311,11 +311,11 @@ class PageDesigner:
         return self.design != self.orig
 
     def _state(self):
-        """What undo keeps: the design (2.6.0: the page designs, the margins and the tab shown)."""
+        """What undo keeps: the design (2.5.0: the page designs, the margins and the tab shown)."""
         if self.key == "pages":
             st = {"sides": {k: bd.clone(v) for k, v in self.sides.items()}, "margins": self.margins,
                   "tab": self.tab, "changes": bd.clone(self.changes)}
-            if self.tab == SINGLE:            # (2.6.0) the page shown and its design as changed so far
+            if self.tab == SINGLE:            # (2.5.0) the page shown and its design as changed so far
                 st.update(page=self.sp_page, design=bd.clone(self.design), start=bd.clone(self.sp_start),
                           base=bd.clone(self.sp_base), look=self.sp_look)
             return st
@@ -372,12 +372,12 @@ class PageDesigner:
 
     @staticmethod
     def _use_key(tab):
-        """(2.6.0) Whose "use" a tab's Automatic / Designed choice is: the odd design's for the odd AND even pages
+        """(2.5.0) Whose "use" a tab's Automatic / Designed choice is: the odd design's for the odd AND even pages
         (and on the Single pages tab, which changes pages of those designs)."""
         return "chapter" if tab == "chapter" else "odd"
 
     def _use_value(self):
-        """The Automatic / Designed choice (2.6.0: of the tab shown)."""
+        """The Automatic / Designed choice (2.5.0: of the tab shown)."""
         return bool((self.sides[self._use_key(self.tab)] if self.key == "pages" else self.design).get("use"))
 
     def _use_text(self):
@@ -425,7 +425,7 @@ class PageDesigner:
         flow(bar, buttons + [(self.undo_btn, self.redo_btn)], gap=int(6 * s), row_gap=int(6 * s),
              before={self.undo_btn: int(14 * s)})
 
-        # (2.6.0) the tick box (and Save design... / Use a saved design...) on the left and Cancel / Done on the right
+        # (2.5.0) the tick box (and Save design... / Use a saved design...) on the left and Cancel / Done on the right
         # when they fit on one row; in a narrower window or a longer language they go on to more rows instead of
         # being cut off (Cancel and Use a saved design... were)
         foot = tk.Frame(self.win, background=C["bg.surface"])
@@ -434,7 +434,7 @@ class PageDesigner:
         self.use_check = ttk.Checkbutton(foot, text=self._use_text(), variable=self.use_var,
                                          style=app.S("Card.TCheckbutton"), command=self._use_changed)
         left_ = [self.use_check]
-        if self.key == "pages":               # (2.6.0) the same look in another book
+        if self.key == "pages":               # (2.5.0) the same look in another book
             small_f = shell.button_style(app, "secondary", C["bg.surface"], small=True)
             left_ += [ttk.Button(foot, text="Save design...", style=small_f, command=self.save_design_file),
                       ttk.Button(foot, text="Use a saved design...", style=small_f, command=self.use_design_file)]
@@ -482,7 +482,7 @@ class PageDesigner:
         self.page_lab.pack(side="left", padx=int(8 * s))
         self.next_btn = ttk.Button(pager, text="›", width=3, style=small, command=lambda: self.go_page(1))
         self.next_btn.pack(side="left")
-        if self.key == "pages":               # (2.6.0: one page each; the sample is a page of the book's text)
+        if self.key == "pages":               # (2.5.0: one page each; the sample is a page of the book's text)
             self.page_lab.configure(text="")
             pager.pack_forget()
             self._sp_build(left, small)       # (the Single pages tab's way through the book, under the page)
@@ -517,7 +517,7 @@ class PageDesigner:
         win.update_idletasks()
         want_w = self.pw_px + 2 * self.pad + int((340 + 3 * 16 + 30) * self.s)   # (the page, the panel, the gaps)
         nav = self.__dict__.get("sp_nav")
-        if nav is not None:                   # (2.6.0) Single pages' row under the page: its widest part fits
+        if nav is not None:                   # (2.5.0) Single pages' row under the page: its widest part fits
             try:
                 need = max((c.winfo_reqwidth() for c in nav.winfo_children()), default=0)
                 want_w = max(want_w, need + int(16 * self.s) + int((340 + 3 * 16 + 30) * self.s))
@@ -618,7 +618,7 @@ class PageDesigner:
         if cw < 60 or ch < 60:
             return
         self._cv_size = (cw, ch)
-        two = self._sp_two_on()               # (2.6.0) Single pages: the facing page beside it
+        two = self._sp_two_on()               # (2.5.0) Single pages: the facing page beside it
         across = 2 * self.W + self.SP_GAP / max(self.k, 1e-6) if two else self.W
         k = min((cw - 2 * self.pad) / across, (ch - 2 * self.pad) / self.H)
         k = max(k, 120 / self.H)
@@ -637,7 +637,7 @@ class PageDesigner:
             return
         self.render_soon(60)
 
-    SP_GAP = 6                                # (2.6.0) pixels between two facing pages
+    SP_GAP = 6                                # (2.5.0) pixels between two facing pages
 
     def _sp_two_on(self):
         v = self.__dict__.get("sp_two")
@@ -726,7 +726,7 @@ class PageDesigner:
             if not self.labels:
                 notes.append(T("Page numbers show after the first preview (Preview book); the book always prints "
                                "the right ones."))
-        if self.key == "pages" and self.tab == SINGLE:      # (2.6.0) the page shown
+        if self.key == "pages" and self.tab == SINGLE:      # (2.5.0) the page shown
             if self._sp_ex() is None:
                 notes.append(T("Preview the book first (Preview book): Single pages shows the book's real pages."))
             elif not self._sp_fresh():
@@ -737,7 +737,7 @@ class PageDesigner:
                                "to change the page)."))
             elif self._sp_ex() is not None and self.sp_base is None:
                 notes.append(T("This page has nothing of the page designs, so nothing on it can be changed here."))
-        if self.key == "pages":              # (2.6.0)
+        if self.key == "pages":              # (2.5.0)
             if it is not None and it.get("kind") == "number" and self.number_in_text(it):
                 notes.append(T("The number is inside the text area: {0}.").format(
                     T(dict(TEXT_MODE_NAMES).get(it.get("text_mode"), TEXT_MODE_NAMES[0][1])).lower()))
@@ -784,7 +784,7 @@ class PageDesigner:
         return (px - self.ox) / max(1, self.pw_px), (py - self.oy) / max(1, self.ph_px)
 
     def shown_items(self):
-        if self.key == "pages" and self.tab == SINGLE:      # (2.6.0) the items that print on this page
+        if self.key == "pages" and self.tab == SINGLE:      # (2.5.0) the items that print on this page
             kinds = (self._sp_info(self.sp_page) or {}).get("kinds")
             return [it for it in self.design["items"] if kinds is None or bd.shows_here(it, set(kinds))]
         return [it for it in self.design["items"] if not (self.page_i and it.get("first_only"))]
@@ -792,7 +792,7 @@ class PageDesigner:
     def draw_overlay(self):
         C, cv = th.C, self.cv
         cv.delete("ov")
-        if self.key == "pages":               # (2.6.0) the text area: its edges are the margins (dragged)
+        if self.key == "pages":               # (2.5.0) the text area: its edges are the margins (dragged)
             left, top, right, bottom = self.text_area()
             x0, y0 = self.to_px(left / self.W, top / self.H)
             x1, y1 = self.to_px(right / self.W, bottom / self.H)
@@ -929,7 +929,7 @@ class PageDesigner:
             pass
 
     def area_handles(self):
-        """(2.6.0) The text area's edge handles on the canvas: {"left" | "right" | "top" | "bottom": (x, y)} (the
+        """(2.5.0) The text area's edge handles on the canvas: {"left" | "right" | "top" | "bottom": (x, y)} (the
         chapter page: "top" only, its "Text starts here" line)."""
         if self.tab == SINGLE:                # (the margins are the book's: changed on the other tabs)
             return {}
@@ -942,7 +942,7 @@ class PageDesigner:
                 "bottom": ((x0 + x1) / 2, y1)}
 
     def area_edge(self, px, py):
-        """(2.6.0) The text area's edge under a point (on its line, a few pixels either side), or None."""
+        """(2.5.0) The text area's edge under a point (on its line, a few pixels either side), or None."""
         if self.key != "pages" or self.tab == SINGLE:
             return None
         tol = max(5, int(6 * self.s))
@@ -964,12 +964,12 @@ class PageDesigner:
         return None
 
     def margin_of(self, edge):
-        """(2.6.0) Which margin a text area edge is on this tab: the inside margin is on the right of an even page."""
+        """(2.5.0) Which margin a text area edge is on this tab: the inside margin is on the right of an even page."""
         even = self.even_page()
         return {"left": 1 if even else 0, "right": 0 if even else 1, "top": 2, "bottom": 3}[edge]
 
     def set_margin(self, i, pts):
-        """(2.6.0) One margin (0 inside, 1 outside, 2 top, 3 bottom) in points, kept where the book can be made:
+        """(2.5.0) One margin (0 inside, 1 outside, 2 top, 3 bottom) in points, kept where the book can be made:
         at least 0.2 in, and a text area of at least 1.5 x 2 in."""
         m = list(self.margins)
         other = m[1 - i] if i < 2 else m[5 - i]
@@ -982,7 +982,7 @@ class PageDesigner:
 
     def _press(self, e):
         self.cv.focus_set()
-        if self._sp_two_on():                 # (2.6.0) a click on the facing page goes to it
+        if self._sp_two_on():                 # (2.5.0) a click on the facing page goes to it
             fx, fy = self.to_frac(e.x, e.y)
             if (fx < 0 or fx > 1) and 0 <= fy <= 1:
                 q = self.sp_page - 1 if self.sp_page % 2 else self.sp_page + 1
@@ -990,14 +990,14 @@ class PageDesigner:
                     self.sp_go(q)
                 return
         ident, handle = self.hit(e.x, e.y)
-        # (2.6.0) the text area's edge, unless the pointer is on the chosen item's handle or on an item smaller
+        # (2.5.0) the text area's edge, unless the pointer is on the chosen item's handle or on an item smaller
         # than a quarter of the page (the number sits close to the edge; a picture over the page doesn't count)
         edge = self.area_edge(e.x, e.y) if handle is None else None
         if edge is not None and ident is not None:
             o = self.item(ident)
             if abs(bd.num(o.get("w"), -2, 3, 0) * bd.num(o.get("h"), -2, 3, 0)) < 0.25:
                 edge = None
-        if edge is not None:                  # (2.6.0) dragging the text area's edge: a margin
+        if edge is not None:                  # (2.5.0) dragging the text area's edge: a margin
             if self.sel is not None:
                 self.select(None)
             self._drag = {"area": edge, "before": self._state(), "moved": False, "x0": e.x, "y0": e.y}
@@ -1014,7 +1014,7 @@ class PageDesigner:
 
     def _motion(self, e):
         dr = self._drag
-        if dr and dr.get("area"):            # (2.6.0) a text area edge: the margin follows the pointer
+        if dr and dr.get("area"):            # (2.5.0) a text area edge: the margin follows the pointer
             if not dr["moved"] and abs(e.x - dr["x0"]) + abs(e.y - dr["y0"]) < 3:
                 return
             dr["moved"] = True
@@ -1095,7 +1095,7 @@ class PageDesigner:
         """The lines a box snaps to (fractions of the page): the page's edges, margins and middle first, then
         (2.4.0) the edges and middles of the other items on the page, so boxes line up with each other."""
         mi, mo, mt, mb = self.margins
-        if self.even_page():                  # (2.6.0) a left-hand page: the inside margin is on the right
+        if self.even_page():                  # (2.5.0) a left-hand page: the inside margin is on the right
             mi, mo = mo, mi
         gx = [(0.0, N_("Page edge")), (mi / self.W, N_("Margin")), (0.5, N_("Centre")), (1 - mo / self.W, N_("Margin")),
               (1.0, N_("Page edge"))]
@@ -1218,7 +1218,7 @@ class PageDesigner:
                              h=0.45, fit="fit"))
 
     def set_tab(self, tab):
-        """(2.6.0) Show another tab's design (the selection on each tab is kept)."""
+        """(2.5.0) Show another tab's design (the selection on each tab is kept)."""
         if self.key != "pages" or tab == self.tab or (tab not in self.sides and tab != SINGLE):
             return
         self._tab_sel[self.tab] = self.sel
@@ -1233,7 +1233,7 @@ class PageDesigner:
         self.use_var.set(self._use_value())
         try:
             self.use_check.configure(text=T(self._use_text()))
-            self._foot_lay()                  # (2.6.0) its words changed: the row laid out again
+            self._foot_lay()                  # (2.5.0) its words changed: the row laid out again
         except (tk.TclError, AttributeError):
             pass
         self.sel = self._tab_sel.get(tab) if self.item(self._tab_sel.get(tab)) is not None else None
@@ -1257,7 +1257,7 @@ class PageDesigner:
             except (tk.TclError, AttributeError):
                 pass
         nav = self.__dict__.get("sp_nav")
-        if nav is not None:                   # (2.6.0) the Single pages tab's way through the book
+        if nav is not None:                   # (2.5.0) the Single pages tab's way through the book
             try:
                 if self.tab == SINGLE:
                     nav.pack(fill="x", pady=(int(6 * self.s), 0))
@@ -1269,7 +1269,7 @@ class PageDesigner:
                 pass
 
     def add_number(self):
-        """(2.6.0) The page number on this tab (one each: chosen if it has one), in the automatic look, at the
+        """(2.5.0) The page number on this tab (one each: chosen if it has one), in the automatic look, at the
         bottom of the page, centred under the text area."""
         have = next((it for it in self.design["items"] if it.get("kind") == "number"), None)
         if have is not None:
@@ -1284,7 +1284,7 @@ class PageDesigner:
                              y=(self.H - mb / 2 - h / 2) / self.H, h=h / self.H, text_mode="around"))
 
     def copy_odd(self, mirror=True):
-        """(2.6.0) The even page as a copy of the odd page: mirrored (left and right swapped, for a left-hand page)
+        """(2.5.0) The even page as a copy of the odd page: mirrored (left and right swapped, for a left-hand page)
         or as it is."""
         if self.tab != "even":
             return
@@ -1381,7 +1381,7 @@ class PageDesigner:
             return
         self.snapshot()
         use = self.design.get("use", True)
-        if self.key == "pages":               # (2.6.0) what the settings print now
+        if self.key == "pages":               # (2.5.0) what the settings print now
             st = dict(self.settings, **{k: self.margins[i] / inch for i, k in enumerate(
                 ("margin_inner", "margin_outer", "margin_top", "margin_bottom"))})
             new = self._auto_designs(st)[self.tab]
@@ -1413,7 +1413,7 @@ class PageDesigner:
         self.snapshot()
         (self.sides[self._use_key(self.tab)] if self.key == "pages" else self.design)["use"] = \
             bool(self.use_var.get())
-        if self.key == "pages" and self.tab == SINGLE:       # (2.6.0) the page shown prints with them now (or not)
+        if self.key == "pages" and self.tab == SINGLE:       # (2.5.0) the page shown prints with them now (or not)
             self._sp_enter(self.sp_page or 1, commit=False)
             self.render()
         self.update_msg()
@@ -1433,11 +1433,11 @@ class PageDesigner:
         box.columnconfigure(1, weight=1)
         self._r = 0
         self.margin_vars = {}
-        if it is None and self.key == "pages" and self.tab == SINGLE:      # (2.6.0) the page, the changed pages
+        if it is None and self.key == "pages" and self.tab == SINGLE:      # (2.5.0) the page, the changed pages
             self._single_props(box)
             self._finish(box)
             return
-        if it is None and self.key == "pages":          # (2.6.0) the tab's page: its background, the text area
+        if it is None and self.key == "pages":          # (2.5.0) the tab's page: its background, the text area
             self._page_props(box)
             self._finish(box)
             return
@@ -1458,7 +1458,7 @@ class PageDesigner:
             return
         kind = it.get("kind")
         self._head(box, T(KIND_NAMES.get(kind, kind)))
-        if kind == "number":                            # (2.6.0) the page number
+        if kind == "number":                            # (2.5.0) the page number
             self._number_props(box, it)
         elif kind == "text":
             self._text(box, it)
@@ -1483,7 +1483,7 @@ class PageDesigner:
         elif kind == "line":
             self._color(box, "Colour", it, "color")
             self._num(box, it, "Width (pt)", "width", 0.1, 72, 0.25)
-            if self.key == "pages":            # (2.6.0) the chapter ornament's diamond
+            if self.key == "pages":            # (2.5.0) the chapter ornament's diamond
                 self._bools(box, it, [("A diamond in its middle (a flat line)", "diamond")])
         elif kind == "box":
             self._color(box, "Outline colour", it, "color", allow_none=True)
@@ -1540,7 +1540,7 @@ class PageDesigner:
     def _finish(self, box):
         self.props._fit()
 
-    # -- (2.6.0) the page designs' panels
+    # -- (2.5.0) the page designs' panels
     def _page_props(self, box):
         C, s = th.C, self.s
         self._head(box, T(dict(PAGE_TABS)[self.tab]))
@@ -1595,7 +1595,7 @@ class PageDesigner:
                           "headers prints them now, to change from there."))
 
     def _chapter_props(self, box):
-        """(2.6.0) The Chapter title page tab's page: where its text starts, mirrored on even pages, start again."""
+        """(2.5.0) The Chapter title page tab's page: where its text starts, mirrored on even pages, start again."""
         C, s = th.C, self.s
         self._hint(box, T("Every chapter's first page is printed with this design: its number line, title and "
                           "sub-heading go in the boxes with {chapter_label}, {chapter_title} and {chapter_subtitle}. "
@@ -1671,7 +1671,7 @@ class PageDesigner:
                               "below the number instead."))
 
     def number_in_text(self, it):
-        """(2.6.0) Does the number's box reach into the text area?"""
+        """(2.5.0) Does the number's box reach into the text area?"""
         left, top, right, bottom = self.text_area()
         x, y, w, h = bd.box(it, self.W, self.H)
         x0, x1 = min(x, x + w), max(x, x + w)
@@ -1838,7 +1838,7 @@ class PageDesigner:
         names = [T(n) if translate else n for _v, n in pairs]
         cur = next((i for i, (val, _n) in enumerate(pairs) if val == it.get(key)), 0)
         v = tk.StringVar(value=names[cur] if names else "")
-        try:                    # (2.6.0) a few choices too long for a dropdown in the panel: one under the other
+        try:                    # (2.5.0) a few choices too long for a dropdown in the panel: one under the other
             f = tkfont.nametofont("TkDefaultFont")
             long_ = len(names) <= 4 and max((f.measure(n) for n in names), default=0) > int(290 * self.s)
         except tk.TclError:
@@ -2090,7 +2090,7 @@ class PageDesigner:
         self.show_props()
         self.render()
 
-    # ------------------------------------------------------------ (2.6.0) the Single pages tab
+    # ------------------------------------------------------------ (2.5.0) the Single pages tab
     def _sp_build(self, left, small):
         """The way through the book under the page: ‹ Page [n] of N ›, Show only, Update the pages, and the strip of
         the book's pages (a click goes to a page). Shown on the Single pages tab only (_draw_tabs)."""
@@ -2110,7 +2110,7 @@ class PageDesigner:
             side="left", padx=(int(4 * s), 0))
         names = [T(n) for _k, n in SHOW_ONLY_NAMES]
         self.sp_filter_var = tk.StringVar(value=names[[k for k, _n in SHOW_ONLY_NAMES].index(self.sp_filter)])
-        chars = shell.chars_for(names, 26, 70)     # (2.6.0) as wide as its longest choice, in every language
+        chars = shell.chars_for(names, 26, 70)     # (2.5.0) as wide as its longest choice, in every language
         cb = ttk.Combobox(nav, textvariable=self.sp_filter_var, values=names, state="readonly", width=chars,
                           style=self.app.S("TCombobox"))
         cb.bind("<<ComboboxSelected>>", lambda e: self._sp_filter_changed())
@@ -2410,7 +2410,7 @@ class PageDesigner:
         self.app.panel_preview()
 
     def _give_to_book(self):
-        """(2.6.0) What this window has done so far, given to the book (as Done does), the window staying open."""
+        """(2.5.0) What this window has done so far, given to the book (as Done does), the window staying open."""
         margins = None
         if self.margins != self.orig_margins:
             margins = {k: round(self.margins[i] / inch, 3) for i, k in enumerate(
@@ -2816,7 +2816,7 @@ class PageDesigner:
             nb = ttk.Button(r, text="Start a new page before a paragraph...", style=small,
                             command=self.sp_page_before)
             nb.pack(side="left", fill="x", expand=True)
-            self.app.wrap_button(nb)          # (2.6.0: on two lines when a language needs more than the panel)
+            self.app.wrap_button(nb)          # (2.5.0: on two lines when a language needs more than the panel)
             self._hint(box, T("A flow fix moves where the next pages break, by a line at most: the typesetter's way "
                               "to take a short last page away or to level two facing pages. The next preview "
                               "finds every changed page again by its words."))
@@ -2843,7 +2843,7 @@ class PageDesigner:
             btns.append(ttk.Button(r, text="Remove", style=small, command=lambda c=c: self.sp_remove(c)))
             flow(r, btns, gap=int(6 * s), row_gap=int(4 * s))
 
-    # ------------------------------------------------------------ (2.6.0) design files
+    # ------------------------------------------------------------ (2.5.0) design files
     def save_design_file(self, path=None):
         """Save design...: the chapter title page, odd and even page designs (their pictures inside) and the
         margins, as a .bfdesign file to use the same look in another book."""
@@ -2914,7 +2914,7 @@ class PageDesigner:
 
     # ------------------------------------------------------------ closing
     def done(self):
-        if self.key == "pages":               # (2.6.0) both designs, and the margins when they were changed
+        if self.key == "pages":               # (2.5.0) both designs, and the margins when they were changed
             if self.tab == SINGLE:
                 self._sp_commit()
             margins = None

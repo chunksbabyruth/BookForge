@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from bs4 import BeautifulSoup, NavigableString, Tag, Comment
 
 APP_NAME = "BookForge"
-APP_VERSION = "2.6.0"
+APP_VERSION = "2.5.0"
 BUILD_DATE = "2026-12-15"     # shown next to the version so different builds can be told apart
 APP_AUTHOR = "ChunksBabyRuth"
 
@@ -309,7 +309,7 @@ class Block:
     img_place: str = ""  # pictures: "" in the text | "page" on a page of its own | "full" whole page, edge to edge
     note: str = ""       # a footnote's text (Word and PDF sources; its mark, e.g. "1"): the print PDF puts it at the
     #                      foot of the page (Phase 9); everywhere else it follows its paragraph, as before
-    page_before: bool = False   # (2.6.0) "Start a new page before this paragraph" (Book Editor, Single pages): the
+    page_before: bool = False   # (2.5.0) "Start a new page before this paragraph" (Book Editor, Single pages): the
     #                             print PDF starts a new page here unless the page is still empty
 
 
@@ -364,7 +364,7 @@ class Book:
     # (2.2.0) Designed title page and contents page (bf_design): {"title": design, "contents": design}. Empty = the
     # automatic pages, as before. Saved in projects with the book (pictures inside), never in settings or presets.
     designs: dict = field(default_factory=dict)
-    # (2.6.0) Forgemaster's record for this book (bf_ui_forge.forge_state): the settings you set yourself (locked),
+    # (2.5.0) Forgemaster's record for this book (bf_ui_forge.forge_state): the settings you set yourself (locked),
     # the items left as they are, its last report and what Undo puts back. Empty = never used (not saved then).
     forge: dict = field(default_factory=dict)
 

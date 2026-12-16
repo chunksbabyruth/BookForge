@@ -1,5 +1,5 @@
-"""The text flows around a designed page number, or goes through it (2.6.0, GitHub issue #11; plain Python - run:
-python tests/test_designed_number_wrap_260.py).
+"""The text flows around a designed page number, or goes through it (2.5.0, GitHub issue #11; plain Python - run:
+python tests/test_designed_number_wrap_250.py).
 
 A page design's number (odd pages, even pages, chapter title pages) whose box reaches into the text area: with "The
 text flows around it" (the standard) the text runs beside it on its wider side and full width above and below it,

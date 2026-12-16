@@ -1,4 +1,4 @@
-"""Chapter title page designs (2.6.0, GitHub issue #11; plain Python - run: python tests/test_chapter_designs_260.py).
+"""Chapter title page designs (2.5.0, GitHub issue #11; plain Python - run: python tests/test_chapter_designs_250.py).
 
 The page each chapter starts on (New page / Right-hand page, a chapter with a number line or a title) can have a
 design of its own (book.designs["chapter"]): boxes with {chapter_label} {chapter_title} {chapter_subtitle}

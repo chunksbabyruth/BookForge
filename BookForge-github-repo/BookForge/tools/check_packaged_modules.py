@@ -21,7 +21,7 @@ REQUIRED = [
     "bf_help",
     # your own colours: the Custom appearance and the Customize colours window (2.1.0)
     "bf_colors", "bf_ui_colors", "bf_design", "bf_ui_design",
-    # (2.6.0) Book flow, Forgemaster and its spelling check
+    # (2.5.0) Book flow, Forgemaster and its spelling check
     "bf_flow", "bf_ui_flow", "bf_forge", "bf_ui_forge", "bf_spell",
     # the interface languages (2.0)
     "locales", "locales.en", "locales.zh_Hans", "locales.es", "locales.hi", "locales.pt", "locales.bn",
@@ -99,7 +99,7 @@ def main():
 
 
 def data_file(exe, toc_names, rel):
-    """(2.6.0) A data file added with --add-data: inside a --onefile executable, or in the folder next to it
+    """(2.5.0) A data file added with --add-data: inside a --onefile executable, or in the folder next to it
     (--onedir; on macOS in the app's Resources / Frameworks)."""
     if rel in [n.replace("\\", "/") for n in toc_names]:
         return True

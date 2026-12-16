@@ -3,6 +3,12 @@
 META = {"language": 'Português (Brasil)', "tag": 'pt', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'saccf733a80': 'Remover os ajustes de fluxo que o Forgemaster fez ali; a próxima visualização sugere outros onde forem necessários.',
+    'se4203c5490': '{0} ajuste(s) de fluxo cuja página mudou de lugar foram removidos.',
+    's2bdbe3b12f': 'Da última visualização',
+    's6293794095': 'A visualização foi feita antes das suas últimas alterações: estes itens podem já estar corrigidos, ou ter mudado. Atualize a visualização para verificá-los de novo.',
+    's14f2ec4d9a': '(Ajustados juntos, para que a correção não cause outro problema.)',
+    's4ca248ccb3': 'Esta correção também pode fazer outra coisa precisar de atenção: {0}',
     'sfd5d53537b': 'Sem capitular',
     's95aaa82e67': 'A imagem da capa da frente não está mais lá.',
     'sd0f35e347b': 'A imagem da capa do verso não está mais lá.',
@@ -2849,6 +2855,7 @@ STRINGS = {
 }
 
 TEMPLATES = {
+    'seb3557c3c9': 'O Forgemaster removeu {0} ajuste(s) de fluxo cuja página mudou de lugar.',
     's043df058cb': 'A margem interna tem {0} pol. na página impressa; um livro colado de {1} páginas precisa de cerca de {2} pol.',
     'sa2af1cdd9f': 'A margem interna tem {0} pol. na página impressa; um livro costurado de {1} páginas precisa de cerca de {2} pol.',
     's4a1062226c': 'A margem superior tem {0} pol. na página impressa.',

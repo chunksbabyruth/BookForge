@@ -1,4 +1,4 @@
-"""The page designer's Single pages tab (2.6.0, GitHub issue #11; run: python tests/test_ui_single_pages_260.py - needs
+"""The page designer's Single pages tab (2.5.0, GitHub issue #11; run: python tests/test_ui_single_pages_250.py - needs
 a display, skips without one).
 
 Checked: before a preview the tab asks for one; after it, it shows the book's real pages (the page from the last

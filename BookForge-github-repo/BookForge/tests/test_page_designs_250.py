@@ -1,4 +1,4 @@
-"""Odd and even page designs (2.6.0, GitHub issue #11; plain Python - run: python tests/test_page_designs_260.py).
+"""Odd and even page designs (2.5.0, GitHub issue #11; plain Python - run: python tests/test_page_designs_250.py).
 
 Every odd page and every even page of the book can have its own design (book.designs["page_odd"] /
 ["page_even"]): the page number as an item of its own anywhere on the page, text boxes with {chapter} {part} {page}
@@ -472,7 +472,7 @@ check(pv is not None and page_words(pv) == page_words(pp), "the preview is the p
 # ---------------------------------------------------------------- projects
 print("== projects ==")
 proj = os.path.join(TMP, "p.bookforge")
-bf_edit.save_project(proj, dbk, s, "2.6.0")
+bf_edit.save_project(proj, dbk, s, "2.5.0")
 import json                                                            # noqa: E402
 data = json.load(open(proj, encoding="utf-8"))
 b2, s2 = bf_edit.load_project(proj)
@@ -481,7 +481,7 @@ check(data["bookforge_project"] == 3 and bd.page_designs(b2) is not None
       "a project with page designs is saved as format 3 and opens with its designs")
 check(page_words(build(s2, b2)[0]) == page_words(pp), "the opened project prints the same pages")
 plain_b = load(s)
-bf_edit.save_project(proj, plain_b, s, "2.6.0")
+bf_edit.save_project(proj, plain_b, s, "2.5.0")
 check(json.load(open(proj, encoding="utf-8"))["bookforge_project"] == 1, "a project without designs: format 1, as before")
 data["bookforge_project"] = 4
 json.dump(data, open(proj, "w", encoding="utf-8"))

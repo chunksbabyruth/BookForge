@@ -1,4 +1,4 @@
-"""The page designs in the window (2.6.0, GitHub issue #11; run: python tests/test_ui_page_designs_260.py - needs a
+"""The page designs in the window (2.5.0, GitHub issue #11; run: python tests/test_ui_page_designs_250.py - needs a
 display, skips without one).
 
 Checked: Page Design's "Page designs" section (Automatic / Designed, the designer's button, the line about the

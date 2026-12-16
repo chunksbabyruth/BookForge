@@ -12,7 +12,7 @@ designed title page and contents page (bf_design, new and recorded from then on;
 bf_export); and the automatic contents page's own look (bf_core, bf_pdf). In 2.3.0 (2026-12-07/08): "Chapter Mix"
 in Title Case (bf_pdf) and words fitted to a designed text box (bf_design). In 2.3.1 (2026-12-08): the version
 number only (bf_core) - the fixes change only the window. In 2.4.0 (2026-12-09): the version
-number only (bf_core) - the 2.4.0 changes are all in the window. In 2.6.0 (2026-12-14/15, GitHub issue #11 and Forgemaster): the page
+number only (bf_core) - the 2.4.0 changes are all in the window. In 2.5.0 (2026-12-14/15, GitHub issue #11 and Forgemaster): the page
 designs, single pages, flow fixes and Book flow (bf_core, bf_design, bf_edit, bf_pdf, bf_build, bf_folio), and
 Forgemaster's record in projects and its flow fixes on any book (bf_core, bf_edit, bf_pdf, bf_build); the version.
 Run: python tests/test_ui_freeze.py"""

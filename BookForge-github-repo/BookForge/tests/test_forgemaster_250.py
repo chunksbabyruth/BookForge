@@ -1,4 +1,4 @@
-"""Forgemaster's checks, fixes and plans (2.6.0; run: python tests/test_forgemaster_260.py).
+"""Forgemaster's checks, fixes and plans (2.5.0; run: python tests/test_forgemaster_250.py).
 
 Checked:
 - every setting has a line in its coverage (a check, Finish my book, Make it fit, or why it is left as you set it),
@@ -13,6 +13,10 @@ Checked:
 - a flow fix on a designed book: a chapter's last page with a line or two - the page before runs those lines long,
   and the short page is gone when the book is made again (the real engine);
 - the print checklist and the printing notes' lines.
+- (2.5.0, Robert's report) no fix makes another check find something new without saying so: a fix sets what it
+  needs with it (7 pt text on a Letter page: the spacing too), never a setting you set yourself; no empty page when a
+  chapter's last paragraph ends within its space after of the bottom (with or without a flow fix); Forgemaster's own
+  flow fixes whose page moved can be removed by its fix, anything of yours can't.
 """
 import copy
 import os
@@ -211,8 +215,11 @@ for want, kw in cases + [("sig_thick", None)]:
             continue
         total += 1
         ks = {c.key for c in it.changes if c.kind == "setting"}
-        if not ks <= set(fm.CHECK_KEYS[it.check]):
-            bad_keys.append((it.id, sorted(ks - set(fm.CHECK_KEYS[it.check]))))
+        # (the settings set with it so it doesn't cause another problem - it.also - are other checks' fixes)
+        if not ks - set(it.also) <= set(fm.CHECK_KEYS[it.check]):
+            bad_keys.append((it.id, sorted(ks - set(it.also) - set(fm.CHECK_KEYS[it.check]))))
+        if not set(it.also) <= {k for v in fm.CHECK_KEYS.values() for k in v}:
+            bad_keys.append((it.id, "also", sorted(it.also)))
         if ks & NEVER:
             bad_never.append(it.id)
         if any(c.kind == "reread" for c in it.changes):
@@ -227,6 +234,45 @@ every = items(settings(margin_inner=0.2, margin_top=0.1, body_size=6, line_spaci
                        dedication="x " * 400, fmt_impose=True, sig_sheets=12, fold_side="Outside"), gb)
 check(all(not ({c.key for c in i.changes if c.kind == "setting"} & NEVER) for i in every),
       f"all {len(every)} items of a book with many problems: no fix touches the words")
+
+# ---------------------------------------------------------------- (Robert, 2026-12-15) a fix causing another problem
+print("== a fix doesn't cause another problem ==")
+LEVEL_OF = {"must", "should", "could"}
+caused, tried, warned = [], 0, 0
+for want, kw in cases:
+    if kw is None or kw == "one chapter":
+        continue
+    s = settings(**kw)
+    bk = BIG.get(want) or book_of()
+    found = {i.id for i in items(s, bk) if i.level in LEVEL_OF}
+    for it in items(s, bk):
+        if it.id != want or not it.fixable() or any(c.kind == "reread" for c in it.changes):
+            continue
+        tried += 1
+        new = {i.id for i in items(fixed(s, it), bk) if i.level in LEVEL_OF} - found - {"spelling"}
+        if new and not it.risk:
+            caused.append((it.id, sorted(new)))
+        warned += bool(it.risk)
+check(tried >= 15, f"{tried} fixes tried on their own")
+check(not caused, f"no fix makes another check find something new without saying so ({caused})")
+# the case Robert met: 7 pt text on a Letter page - 10 pt made the lines too long, and the spacing too tight
+s = settings(page_size="Letter (8.5 x 11 in)", margin_inner=1.16, margin_outer=0.75, margin_top=0.78,
+             margin_bottom=0.75, body_size=7.0, line_spacing=1.0)
+it = next((i for i in items(s) if i.id == "body_small"), None)
+check(it is not None and it.fixable(), "7 pt text on a Letter page: found, with a fix")
+if it is not None:
+    got = {c.key: c.after for c in it.changes if c.kind == "setting"}
+    before = {i.id for i in items(s) if i.level in LEVEL_OF}
+    after = {i.id for i in items(fixed(s, it)) if i.level in LEVEL_OF}
+    check(len(got) > 1 and it.also, f"...its fix sets more than the text size ({got}, also {it.also})")
+    check(not after - before, f"...and with it made, nothing new is found ({sorted(after - before)})")
+    check("body_small" not in after, "...and the text isn't too small any more")
+    plain = next(i for i in fm.check(fm.Context(s, book_of()), look_ahead=False) if i.id == "body_small")
+    check([c.key for c in plain.changes] == ["body_size"], "without look-ahead the fix is the text size alone")
+    locked = next(i for i in items(s, locked=("line_spacing",)) if i.id == "body_small")
+    check("line_spacing" not in {c.key for c in locked.changes}, "a setting you set yourself isn't set with it")
+same = [[(i.id, [(c.key, c.after) for c in i.changes]) for i in items(s)] for _ in range(2)]
+check(same[0] == same[1], "the same settings give the same fixes")
 
 # ---------------------------------------------------------------- locks
 print("== locks ==")
@@ -358,12 +404,56 @@ if found is not None:
     check(res2["pages"] < res["pages"] and not [i for i in fm.check(fm.Context(s, book, dict(res2, fresh=True)))
                                                 if i.id == found.id],
           f"made again without designs, the short page is gone ({res['pages']} -> {res2['pages']} pages)")
-    check(bd.project_format(book) == 3, "a project with a flow fix says it needs 2.6.0")
+    check(bd.project_format(book) == 3, "a project with a flow fix says it needs 2.5.0")
     out = tempfile.mkdtemp(dir=TMP)
     _f, made, _n = run_build(copy.deepcopy(book), dict(s, out_dir=out), lambda m: None)
     pp = next(m for m in made if m.endswith("Print.pdf"))
     with pdfplumber.open(pp) as pdf:
         check(len(pdf.pages) == res2["pages"], "Generate printing files makes the same pages as the preview")
+# ---------------------------------------------------------------- (Robert, 2026-12-15) an empty page after a fix
+print("== no empty page at a chapter's end ==")
+# A chapter's last paragraph ending within its space after (6 pt) of the text area's bottom: the space ran past the
+# bottom, and the chapter's page break came after an empty page (2.4.0 did it too; Forgemaster then said "Must fix:
+# 1 page(s) have nothing on them", also right after a flow fix made a page a line or two longer).
+empties, tried = [], 0
+for extra in range(526, 566, 3):
+    book = book_of(n_ch=3, paras=6)
+    book.chapters[0].blocks.append(para(extra))
+    s = settings(chapter_start="New page", toc=False, title_page=False)
+    res = build_preview(copy.deepcopy(book), dict(s), log=lambda m: None)
+    tried += 1
+    if [i for i in fm.check(fm.Context(s, book, dict(res, fresh=True))) if i.id == "empty_pages"]:
+        empties.append(extra)
+    for it in [i for i in fm.check(fm.Context(s, book, dict(res, fresh=True))) if i.id.startswith("short_last:")
+               and i.changes][:1]:
+        b2 = copy.deepcopy(book)
+        b2.designs = {"changes": [copy.deepcopy(it.changes[0].data)]}
+        r2 = build_preview(copy.deepcopy(b2), dict(s), log=lambda m: None)
+        if [i for i in fm.check(fm.Context(s, b2, dict(r2, fresh=True))) if i.id == "empty_pages"]:
+            empties.append((extra, "after the flow fix"))
+check(tried >= 10 and not empties, f"{tried} chapter lengths: no empty page, with or without a flow fix ({empties})")
+fn = bf_pdf.FootnoteFlush()
+check(fn.wrap(300, -1.95) == (0, -1.95) and fn.wrap(300, 40) == (0, 0),
+      "nothing to print: it fits, also when the space after went past the bottom")
+
+# ---------------------------------------------------------------- Forgemaster's own flow fixes whose page moved
+print("== flow fixes whose page moved ==")
+own = {"id": "a1", "scope": "page", "anchor": {"kind": "words", "key": "x"}, "items": {}, "added": [], "bg": None,
+       "nothing": False, "lines": 1, "spread_lines": 0, "by": "forgemaster"}
+yours = dict(own, id="b2", by=None, items={"num": {"x": 0.1}})
+for chg, mine in (([own], True), ([own, yours], False), ([dict(own, added=[{"kind": "text"}])], False)):
+    bk = book_of()
+    bk.designs = {"changes": copy.deepcopy(chg)}
+    last = {"fresh": True, "changes": {c["id"]: {"state": "lost"} for c in chg}}
+    got = [i for i in fm.check(fm.Context(settings(), bk, last)) if i.id == "page_changes"]
+    check(got and bool(got[0].changes) == mine and (not mine or (got[0].changes[0].kind == "unpage" and
+                                                                 got[0].changes[0].data["ids"] == ["a1"])),
+          f"{len(chg)} unused change(s), {'all Forgemaster' + chr(39) + 's own: a fix removes them' if mine else 'not all its own: no fix (you say where they go)'}")
+check(fm.own_flow_fix(own) and not fm.own_flow_fix(yours) and not fm.own_flow_fix(dict(own, bg="#fff")),
+      "only a flow fix Forgemaster made, with nothing of yours on it, is its own")
+nl = fm.notes_lines(fm.report([], [{"kind": "unpage", "key": "flow", "data": {"ids": ["a1", "c3"]}}], []))
+check(any("removed 2 flow fix(es)" in x for x in nl), "the printing notes say how many it removed")
+
 # the anchors a preview works out never change the pages
 plain_book = book_of(n_ch=4, paras=9)
 s = settings(chapter_start="Right-hand page")

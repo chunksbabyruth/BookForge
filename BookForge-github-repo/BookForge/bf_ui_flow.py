@@ -1,4 +1,4 @@
-"""The Book flow window (BookForge 2.6.0, GitHub issue #11): plan how the book flows and find the pages worth fixing.
+"""The Book flow window (BookForge 2.5.0, GitHub issue #11): plan how the book flows and find the pages worth fixing.
 
 What the last preview found (bf_flow): the book in numbers (pages, the printing sheets, signatures, the blank pages
 that finish the last sheet, the spine) and what changed since the preview before; a strip of every page in spreads,
@@ -15,7 +15,7 @@ from tkinter import ttk
 import bf_flow
 import bf_theme as th
 import bf_ui_shell as shell
-from bf_ui_forge import buttons_row, place, wrapping      # (2.6.0) windows that fit every language and screen
+from bf_ui_forge import buttons_row, place, wrapping      # (2.5.0) windows that fit every language and screen
 from bf_i18n import N_, T
 
 TITLE = (N_("Book flow"),
@@ -103,7 +103,7 @@ class BookFlowWindow:
         self.win.protocol("WM_DELETE_WINDOW", self.close)
         self.photo = None
         self.build()
-        place(app, self.win, 980, 700)            # (2.6.0) never bigger than the screen
+        place(app, self.win, 980, 700)            # (2.5.0) never bigger than the screen
         self.refresh()
 
     def alive(self):
@@ -133,7 +133,7 @@ class BookFlowWindow:
         self.numbers = tk.Label(top, background=C["bg.surface"], foreground=C["text.primary"], font=shell.ui(12, True),
                                 anchor="w", justify="left")
         self.numbers.pack(fill="x")
-        wrapping(app, self.numbers, 600)          # (2.6.0) the lines wrap at the room they really have
+        wrapping(app, self.numbers, 600)          # (2.5.0) the lines wrap at the room they really have
         self.since = tk.Label(top, background=C["bg.surface"], foreground=C["text.muted"], font=shell.ui(11),
                               anchor="w", justify="left")
         self.since.pack(fill="x", pady=(int(2 * s), int(8 * s)))
@@ -208,7 +208,7 @@ class BookFlowWindow:
                     self.app, "secondary", C["bg.surface"], small=True),
                     command=lambda p=c["pages"][0]: self.app.go_to_preview_page(p)).grid(
                     row=0, column=2, rowspan=2, sticky="e", padx=(int(8 * s), 0))
-                if designed and not c["info"]:   # (2.6.0) fixed on the page: the page designer's Single pages
+                if designed and not c["info"]:   # (2.5.0) fixed on the page: the page designer's Single pages
                     ttk.Button(row, text=T("Fix it in Single pages..."), style=shell.button_style(
                         self.app, "secondary", C["bg.surface"], small=True),
                         command=lambda p=c["pages"][0]: self.app.design_page("pages", "single", page=p)).grid(
@@ -300,7 +300,7 @@ class BookFlowWindow:
             self.refresh()
         ttk.Button(d, text="Done", style=shell.button_style(app, "primary", C["bg.surface"]), command=save).grid(
             row=len(bf_flow.CHECKS), column=0, columnspan=3, sticky="e", padx=int(12 * s), pady=int(12 * s))
-        try:                       # (2.6.0) placed where all of it is on the screen (it could open below its edge)
+        try:                       # (2.5.0) placed where all of it is on the screen (it could open below its edge)
             d.update_idletasks()
             sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
             w, h = d.winfo_reqwidth(), d.winfo_reqheight()

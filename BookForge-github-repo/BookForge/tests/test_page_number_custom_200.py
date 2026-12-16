@@ -221,7 +221,7 @@ try:
     build(s)
     check(False, "a position inside the text area is refused unless allowed")
 except ValueError as e:
-    # (2.6.0: the message names the choice that replaced the "Allow it inside the text area" tick)
+    # (2.5.0: the message names the choice that replaced the "Allow it inside the text area" tick)
     check("inside the text area" in str(e) and "When the number is inside the text area" in str(e),
           "a position inside the text area is refused unless allowed (plain message)")
 s["pn_custom_over_text"] = True

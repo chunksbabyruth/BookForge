@@ -89,27 +89,27 @@ what is still open. Please report anything else through GitHub Issues.
   may show "Windows protected your PC" for an unsigned program.
 - The interface uses the computer's own fonts (Segoe UI on Windows); BookForge doesn't install fonts for its own
   window.
-- (2.6.0) Page designs, single-page changes and flow fixes are for the print PDF, its preview and the printing
+- (2.5.0) Page designs, single-page changes and flow fixes are for the print PDF, its preview and the printing
   sheets. The Word document gets the odd and even designs' page numbers and margin words as its headers and
   footers; the e-book, web page and text file have no fixed pages.
-- (2.6.0) A single page's change is found again by the page's words: when a reflow moves those words to the other
+- (2.5.0) A single page's change is found again by the page's words: when a reflow moves those words to the other
   side, or to the middle of a page, the change isn't used until you choose Apply mirrored / Apply as it is /
   Attach to page or Remove (Single pages lists it, and so do the printing notes). A page with only a picture is
   found as the nth page after the page with words before it.
-- (2.6.0) A flow fix makes a page's text area a line or two longer or shorter; how many of those lines are filled
+- (2.5.0) A flow fix makes a page's text area a line or two longer or shorter; how many of those lines are filled
   is decided by the paragraphs' widow and orphan rules, as on any page.
-- (2.6.0) Book flow and Single pages show what the last preview found: after a change, preview again (Update the
+- (2.5.0) Book flow and Single pages show what the last preview found: after a change, preview again (Update the
   pages) to see it.
-- (2.6.0) A project with page designs, single-page changes or a new page before a paragraph is saved as project
+- (2.5.0) A project with page designs, single-page changes or a new page before a paragraph is saved as project
   format 3: BookForge 2.4 and older say it was made by a newer version.
-- (2.6.0) Forgemaster follows BookForge's own rules of thumb (margins, line length, type size, signatures...),
+- (2.5.0) Forgemaster follows BookForge's own rules of thumb (margins, line length, type size, signatures...),
   not a printer's or a publisher's house style: a fix can change a setting you had a reason for. Settings you
   changed yourself are locked, but settings you left as they were are fair game, so try it on a copy first, and
   Undo the last run puts back what a run changed. Its page checks use the last preview: preview again after a
   change.
-- (2.6.0) Forgemaster's spelling check is for English books only and knows about 260,000 words: names, invented
+- (2.5.0) Forgemaster's spelling check is for English books only and knows about 260,000 words: names, invented
   words, old spellings and dialect are listed too (mark them right), and words that are wrongly used but spelled
   right (their/there) aren't found. Words starting with a capital letter aren't checked. It never changes the text.
-- (2.6.0) A flow fix on a book without page designs is kept by its page's words like one with designs; when a
+- (2.5.0) A flow fix on a book without page designs is kept by its page's words like one with designs; when a
   reflow leaves no page starting with those words, it isn't used (the printing notes say so) and Forgemaster can
   make it again.

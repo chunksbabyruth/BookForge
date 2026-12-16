@@ -272,7 +272,7 @@ def control(key):
     """The window's control for a setting (a check box, a list, a number box or a text box)."""
     if key == "hyph_words":
         return app.texts["hyph_words"]
-    if key in ("pn_custom_over_text", "pn_custom_wrap"):     # (2.6.0) one choice for both (see use())
+    if key in ("pn_custom_over_text", "pn_custom_wrap"):     # (2.5.0) one choice for both (see use())
         return app.pn_inside_radios[0]
     name = str(app.var(key))
     for w in widgets(app.pages[LAY]):
@@ -295,7 +295,7 @@ def control(key):
 def use(key, value):
     """Set a setting as a person would, with its own control."""
     if key in ("pn_custom_over_text", "pn_custom_wrap"):
-        # (2.6.0, issue #11) the two settings are one choice in the window, "When the number is inside the text
+        # (2.5.0, issue #11) the two settings are one choice in the window, "When the number is inside the text
         # area": a person picks the answer that gives the value asked for (flows around keeps the other setting as
         # it was, as the two ticks did)
         over = bool(app.var("pn_custom_over_text").get())
@@ -720,7 +720,7 @@ D2 = {"Layout step": "Page Design step",
       "(Print & Export step, Cover.)": "(Print & Export → Book cover)",
       "(Print & Export step, Page placement.)": "(Print & Export → Advanced output settings → Page placement)",
       "(Print & Export step, Marks.)": "(Print & Export → Advanced output settings → Folding and cutting marks)",
-      # 2.6.0, GitHub issue #11 (Robert, 2026-12-14): the two ticks for a custom number inside the text area became
+      # 2.5.0, GitHub issue #11 (Robert, 2026-12-14): the two ticks for a custom number inside the text area became
       # one choice, "When the number is inside the text area", so the refusal names that choice
       "The custom page-number position is inside the text area, so the numbers would print over the text (BookForge "
       "doesn't move the text out of their way). Move it into a margin, or tick \u201cAllow it inside the text "
@@ -831,13 +831,13 @@ def by_key(inv):
 
 
 ob, nb = by_key(old_inv["controls"]), by_key(new_inv)
-# 2.6.0, GitHub issue #11 (Robert, 2026-12-14): the two tick boxes for a custom number inside the text area are one
-# choice of three answers now, kept in the same two settings (tests/test_number_choice_260.py checks both ways)
-CHOICE_260 = {("TCheckbutton", "pn_custom_over_text"), ("TCheckbutton", "pn_custom_wrap")}
-check(CHOICE_260 <= set(ob) and not (CHOICE_260 & set(nb)) and len(app.pn_inside_radios) == 3 and
+# 2.5.0, GitHub issue #11 (Robert, 2026-12-14): the two tick boxes for a custom number inside the text area are one
+# choice of three answers now, kept in the same two settings (tests/test_number_choice_250.py checks both ways)
+CHOICE_250 = {("TCheckbutton", "pn_custom_over_text"), ("TCheckbutton", "pn_custom_wrap")}
+check(CHOICE_250 <= set(ob) and not (CHOICE_250 & set(nb)) and len(app.pn_inside_radios) == 3 and
       all(inside(r, page) for r in app.pn_inside_radios),
       "2.0.0's two tick boxes for a number inside the text are the one three-answer choice on the Page Design step")
-ob = {k: v for k, v in ob.items() if k not in CHOICE_260}
+ob = {k: v for k, v in ob.items() if k not in CHOICE_250}
 check(set(ob) == set(nb), f"the same {len(ob)} kinds of control for the same settings as 2.0.0 "
                           f"(differing: {sorted(set(ob) ^ set(nb), key=str)[:4]})")
 drop = [k for k in ob if k[0] == "TCombobox"]
@@ -855,7 +855,7 @@ check(all(app.collect().get(k) == DEFAULT[k] for k in KEYS) and DEFAULT == want[
 
 # the sections, in order; the row of section buttons
 titles = [str(c.title_lab.cget("text")) for c in (app.lay_cards[k] for k, _t, _i in BF.App.LAY_SECTIONS)]
-# (2.6.0, GitHub issue #11: "Page designs" first - the book's odd and even pages laid out in the page designer)
+# (2.5.0, GitHub issue #11: "Page designs" first - the book's odd and even pages laid out in the page designer)
 check(titles == [BF.T(t) for t in ("Page designs", "Book size & pages", "Margins & spacing", "Fonts & typography",
                                    "Chapter styling", "Page numbers & headers", "Hyphenation & line breaks",
                                    "Title alignment & position", "Additional settings")],
