@@ -532,6 +532,7 @@ jobs:
           **Forgemaster** (Home, the File menu, Page Design, and the Preview window's Check this book...)
           - Forgemaster checks the whole book with BookForge's own rules: 49 checks across the book details, chapters, page design, pictures, printing and binding, the pages of the last preview, and the spelling of English books. Each thing it finds says why it matters and where it is (**Go there** opens the step and outlines the setting).
           - Fix things one at a time, or **Run Forgemaster** to fix everything it can, preview and check again (up to three times), then read a report of what it changed and what it left, and why. **Undo the last run** puts the settings back.
+          - A fix sets what it needs along with it, so fixing one thing doesn't cause another: a bigger type size gets more line spacing too, for example. It never touches a setting you set yourself, and if something can't be avoided, the fix tells you what may need a look. After you change something, the page checks from the last preview stay in the list, greyed, until you update the preview, and a fix made with an up-to-date preview updates it for you.
           - **Your settings are yours.** Anything you changed yourself is locked: Forgemaster gives advice about it but won't change it unless you choose **Unlock and fix**. It never changes the words of your book, your page designs, your single-page changes, your edited contents or your own pages.
           - The first time you use it on a book, it explains what it does and offers to save a copy of your project first. It can change settings you were happy with, so try it on a copy, or a new book, before using it on one you've set up carefully.
           - **Finish my book...** sets the book up from four answers (what kind of book, how it's bound, how it's printed, and on what paper) and shows every setting it would change before you use them.
@@ -542,14 +543,17 @@ jobs:
           **Also new**
           - For a page number inside the text area, "the text flows around it" or "goes through it" is now one clear choice in Page Design → Page numbers & headers.
 
+          **Fixed**
+          - When a chapter's last paragraph ended just above the bottom of a page, an empty page could appear before the next chapter (2.4 did this too). It doesn't any more.
+
           **Good to know**
           - A project with page designs, single-page changes or a new page before a paragraph is saved in a newer project format: BookForge 2.4 and older say it was made by a newer version.
 
           **Checked**
           - Every change has its own tests (12 new test files), and the full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux.
           - Every new window and dialog was gone through in all 11 interface languages on a 1366 x 768 and a 1440 x 900 screen: no words cut off, nothing running out of its box or off the screen, buttons going onto a second row when a language needs the room.
-          - Automatic books print exactly as in 2.4: 183 comparison books, made with 2.4 and 2.5, have the same pages.
-          - The 754 new or reworded texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
+          - Automatic books print exactly as in 2.4, apart from the empty-page fix above: 183 comparison books, made with 2.4 and 2.5, have the same pages.
+          - The 769 new or reworded texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
 
           **What's new in 2.4** (Home knows your book, bigger previews): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.4
 

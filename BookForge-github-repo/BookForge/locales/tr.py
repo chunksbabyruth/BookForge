@@ -3,6 +3,7 @@
 META = {"language": 'Türkçe', "tag": 'tr', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'se673628b69': "- Bir düzeltme, başka bir soruna yol açmamak için gerekeni de ayarlar (daha büyük yazı ve daha fazla satır aralığı gibi), ama sizin ayarladığınız bir ayara asla dokunmaz; bunu hiçbir şey önleyemiyorsa düzeltme neyin gözden geçirilmesi gerekebileceğini söyler. Bir değişiklikten sonra son önizlemenin sayfa denetimleri, önizleme yeniden yapılana kadar listede gri olarak kalır (Önizlemeyi güncelle); güncel bir önizlemeyle yapılan Düzelt onu yeniden yapar. Forgemaster'ın yeri değişen sayfalarda yaptığı akış düzeltmeleri kendi Düzelt'iyle kaldırılabilir; sonraki önizleme yenilerini önerir.",
     'saccf733a80': "Forgemaster'ın orada yaptığı akış düzeltmelerini kaldır; sonraki önizleme gereken yerlerde yenilerini önerir.",
     'se4203c5490': 'Sayfası yer değiştiren {0} akış düzeltmesi kaldırıldı.',
     's2bdbe3b12f': 'Son önizlemeden',

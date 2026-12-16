@@ -3,6 +3,7 @@
 META = {"language": 'Español', "tag": 'es', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'se673628b69': '- Una corrección ajusta también lo que necesita para no causar otro problema (un tamaño de letra mayor y más interlineado, por ejemplo), pero nunca un ajuste que usted fijó; cuando nada puede evitarlo, la corrección dice qué puede necesitar un vistazo. Tras un cambio, las revisiones de las páginas de la última vista previa siguen en la lista, en gris, hasta que se vuelve a hacer la vista previa (Actualizar vista previa); una corrección hecha con la vista previa al día la vuelve a hacer. Los ajustes de flujo que Forgemaster hizo en páginas que se movieron se pueden quitar con su Corregir, y la siguiente vista previa sugiere otros.',
     'saccf733a80': 'Quitar los ajustes de flujo que Forgemaster hizo allí; la próxima vista previa sugiere otros donde hagan falta.',
     'se4203c5490': 'Se quitaron {0} ajuste(s) de flujo cuya página se movió.',
     's2bdbe3b12f': 'De la última vista previa',

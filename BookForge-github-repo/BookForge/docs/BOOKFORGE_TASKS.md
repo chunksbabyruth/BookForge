@@ -1414,3 +1414,29 @@ answers them.
         the Book Editor), Right in this book / in all my books; advice only, never changes the text.
       - Tests: tests/test_forgemaster_250.py, tests/test_ui_forgemaster_250.py. Texts in the 10 languages
         (machine-drafted). Help topic Forgemaster; README, KNOWN_ISSUES, COMMUNITY_FEATURE_BACKLOG.
+- [x] Robert's report on the published build (2026-12-15): "when fixing a issue all issues disapear and also some
+      issues getting fixed cause other issues". Reproduced (tests run the Fix button item after item on a book set up
+      with problems) and fixed:
+      - All the page checks went from the list after any Fix, Leave as it is or Check it again: a fix makes the
+        preview out of date, and Leave as it is / Check it again / the run's report / words marked right / the
+        disclaimer's tick counted as an edit of the book (book_rev), which also marked the preview out of date. Now
+        Forgemaster's own record doesn't count as an edit (bf_ui_forge.keep_unsaved); after a real change the page
+        checks are listed from the last preview, greyed, with Update preview (no Fix: they may be fixed already);
+        and a Fix made with an up-to-date preview makes the preview again, then checks again.
+      - A fix causing another problem (10 pt text on a Letter page made the lines too long, and the spacing too
+        tight; a smaller page made them too short): bf_forge.follow_on tries each fix on a copy of the settings and
+        makes the fixes of what it would cause with it (never a locked setting), up to three rounds; the row lists
+        every change and says they are set together; when nothing prevents it, the row says what may need a look.
+        Run Forgemaster: of two fixes setting one setting differently, the more important is made and the other is
+        checked again next round (before, both were left).
+      - "Must fix: 1 page(s) have nothing on them" after a flow fix: an engine bug 2.4.0 had too - a chapter whose
+        last paragraph ended within its space after (6 pt) of the text area's bottom left an empty page before the
+        next chapter (bf_pdf.FootnoteFlush found no room even for nothing). FootnoteFlush now always fits when it
+        has nothing to print; the 183 comparison books are unchanged.
+      - A page size or type size fix left Forgemaster's own flow fixes on pages that moved ("2 single-page
+        change(s) aren't used"): when they are all its own (only lines long or short, nothing of yours on them),
+        that item's Fix removes them and the next preview suggests new ones where needed.
+      - Tests: tests/test_forgemaster_250.py (no fix causes something new without saying so, the Letter case, no
+        empty page in 14 chapter lengths with and without a flow fix, the unused flow fixes), tests/
+        test_ui_forgemaster_250.py (the page checks stay listed, greyed after a change, the preview made again
+        after a Fix, two fixes for one setting in a run). 8 new texts and the Help paragraph in the 10 languages.

@@ -3,6 +3,7 @@
 META = {"language": 'Tiếng Việt', "tag": 'vi', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'se673628b69': '- Một bản sửa cũng đặt luôn những gì cần để không gây ra vấn đề khác (chữ lớn hơn và giãn dòng nhiều hơn, chẳng hạn), nhưng không bao giờ đổi một thiết lập bạn tự đặt; khi không gì tránh được, bản sửa cho biết chỗ nào có thể cần xem lại. Sau một thay đổi, các kiểm tra trang của bản xem trước gần nhất vẫn nằm trong danh sách, màu xám, cho đến khi bản xem trước được làm lại (Cập nhật bản xem trước); Sửa khi bản xem trước đang cập nhật sẽ làm lại nó. Các sửa dòng chảy Forgemaster đã làm trên những trang đã dời chỗ có thể được gỡ bằng nút Sửa của nó, và bản xem trước tiếp theo sẽ gợi ý sửa mới.',
     'saccf733a80': 'Gỡ các sửa dòng chảy Forgemaster đã làm ở đó; bản xem trước tiếp theo sẽ gợi ý sửa mới ở chỗ cần.',
     'se4203c5490': 'Đã gỡ {0} sửa dòng chảy có trang đã dời chỗ.',
     's2bdbe3b12f': 'Từ bản xem trước gần nhất',

@@ -426,6 +426,14 @@ FORGEMASTER
   pages, uneven spreads, blank pages...) use the last preview. A short last
   page is fixed by running the page before it a line or two long (a flow fix,
   with or without page designs; with them, Single pages lists it).
+- A fix sets what it needs with it, so it doesn't cause another problem
+  (a bigger type size and more line spacing, say), but never a setting you
+  set yourself; when nothing can prevent it, the fix says what may need a
+  look. After a change, the page checks of the last preview stay listed,
+  greyed, until the preview is made again (Update preview); a Fix made with
+  an up-to-date preview makes it again. Flow fixes Forgemaster made on pages
+  that moved can be removed by its Fix, and the next preview suggests new
+  ones.
 - Forgemaster changes settings only. It never changes the words of the book
   or anything you made: page designs, single-page changes, Edit contents and
   the Book Editor's changes. A setting you change yourself is locked: it is

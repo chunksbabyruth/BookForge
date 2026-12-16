@@ -3,6 +3,7 @@
 META = {"language": 'Português (Brasil)', "tag": 'pt', "status": "machine translation, needs native review", "reviewed": False}
 
 STRINGS = {
+    'se673628b69': '- Uma correção ajusta também o que precisa para não causar outro problema (um tamanho de letra maior e mais entrelinha, por exemplo), mas nunca um ajuste que você definiu; quando nada pode evitar, a correção diz o que pode precisar de atenção. Depois de uma mudança, as verificações das páginas da última visualização continuam na lista, em cinza, até a visualização ser feita de novo (Atualizar visualização); uma correção feita com a visualização em dia a faz de novo. Os ajustes de fluxo que o Forgemaster fez em páginas que mudaram de lugar podem ser removidos pelo seu Corrigir, e a próxima visualização sugere outros.',
     'saccf733a80': 'Remover os ajustes de fluxo que o Forgemaster fez ali; a próxima visualização sugere outros onde forem necessários.',
     'se4203c5490': '{0} ajuste(s) de fluxo cuja página mudou de lugar foram removidos.',
     's2bdbe3b12f': 'Da última visualização',
