@@ -224,12 +224,23 @@ check(rp is not None, "the report is shown")
 if rp is not None:
     rp.destroy()
 
+def wait_window(limit=180):
+    """Until the window's preview is made (a Fix with an up-to-date preview makes it again: 2.5.0)."""
+    end = time.time() + limit
+    pump(app, 0.4)
+    while time.time() < end and (app.busy or "Making the preview" in fw.status.cget("text")):
+        app.update()
+        time.sleep(0.05)
+    pump(app, 0.8)
+
+
 # ---------------------------------------------------------------- Unlock and fix
 gut = next((i for i in fw.items if i.id == "gutter"), None)
 check(gut is not None and gut.locked, "the gutter item is still there, locked")
 if gut is not None:
     fw.unlock_fix(gut)
     pump(app, 0.5)
+    wait_window()          # (the preview was up to date: the Fix makes it again - a slower computer is still at it)
     check(app.var("margin_inner").get() >= 0.5 and "margin_inner" not in app.forge_yours,
           "Unlock and fix changes it (after asking)")
 
@@ -238,8 +249,9 @@ print("== a flow fix on a designed book ==")
 num = bf_design.new_item("number", size=10.0, x=0.4, y=0.925, w=0.2, h=0.05, text_mode="through_top")
 app.set_page_designs({"use": True, "bg": "", "items": [dict(num, id="numodd")]},
                      {"bg": "", "items": [dict(num, id="numeven")]})
+wait_window()
 fw.update_preview(then=lambda ok: None)
-wait_idle(app, 120)
+wait_window(240)
 ctx = app.forge_context()
 fix = None
 if ctx.fresh():
@@ -266,14 +278,6 @@ def page_ids():
     with_p = {i.id for i in bf_forge.check(c, look_ahead=False)}
     c2 = bf_forge.Context(c.s, c.book, dict(c.last, fresh=False), c.locked, c.binding, c.flow_prefs, c.spell_ok)
     return with_p - {i.id for i in bf_forge.check(c2, look_ahead=False)}
-
-
-def wait_window(limit=180):
-    end = time.time() + limit
-    while time.time() < end and (app.busy or "Making the preview" in fw.status.cget("text")):
-        app.update()
-        time.sleep(0.05)
-    pump(app, 0.8)
 
 
 app.var("chapter_start").set("Right-hand page")
