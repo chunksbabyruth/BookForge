@@ -281,7 +281,9 @@ class ForgeWindow:
         head.grid(row=0, column=1, sticky="we")
         wrapping(app, head)
         what = T(it.why)
-        if it.changes and it.also:
+        if stale:                             # (no Fix until the preview is made again: what it found, and why)
+            pass
+        elif it.changes and it.also:
             # (2.5.0) the fix sets more than its own setting, so it doesn't cause another problem: every change listed
             what += "  " + T("Fix:") + " " + "; ".join(
                 T(bf_forge.label(c.key)) + ": " + T(bf_forge.shown(c.before)) + " → " + T(bf_forge.shown(c.after))
@@ -291,7 +293,7 @@ class ForgeWindow:
             what += "  " + T("Fix:") + " " + T(it.fix)
         elif it.advice:
             what += "  " + T(it.advice)
-        if it.changes and it.risk:
+        if it.changes and it.risk and not stale:
             what += "  " + T("This fix may also make something else need a look: {0}").format(
                 " ".join(T(x) for x in it.risk))
         where = (self.app.forge_where(it.keys[0]) if it.keys else None) or (T(it.where) if it.where else "")
