@@ -57,7 +57,7 @@
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
   "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_pdf.py": "f9700308287050522b5fe31fbdfe0f200cfa541ce480b54084be06af22a3343f",
+  "bf_pdf.py": "53bc2272e0ca485597a54b8f8b591d16e795eba0edd3946aa4e75242a32f87df",
   "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
   "bf_pictures.py": "6a0aed72383f4f1424bcd04f1e9a377aec182a3267e05d139e9c346d14cd9f10",
   "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
@@ -76,7 +76,7 @@
   "bf_keepfmt.py": "7fbb6bb46243d708818bad41c0923bc693cf334227993bb419c7aefd2fe94e29",
   "bf_matter.py": "a8095fc375084def22a8e6c44353d31fcd2f08033bc7e11a8b76c9c428c51d62",
   "bf_ocr.py": "db095a263fa5e863e304fa0071262c5e9ccb596b8a75bda37db2a50d212d182a",
-  "bf_pdf.py": "6af7982732f621331ddf48726bc9a89daaab2d5aadbdee38a1b19914b0171724",
+  "bf_pdf.py": "d21806300d123e48b4c2712338c53338b7bd1464ceae22ae62db9e880edb2c16",
   "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
   "bf_pictures.py": "b3de2b1f306fd0c8e32ac5ad82c40fa90396ba12003c2c984373a89b6751ee50",
   "bf_script.py": "8065e05dbd0ee383aca48f25d041ffabbb4e415c527fc873e0635776ffdcfdc6",
@@ -170,6 +170,9 @@
   "2026-12-15 Forgemaster improvements (Robert asked: Tier 3, change the engine): flow fixes work on books without page designs - bf_pdf.build_pdf uses the single pages' changes that only make a page a line or two longer or shorter (flow_changes), for their words' page on either side (_sides_matter), and works out each page's anchor for them and for a preview (bf_build.build_preview sets s['_anchors']; anchors never move a letter: tested); the printing note for a flow fix no longer used. bf_edit: Forgemaster's record goes with the project's settings ('_forge'), and Block.page_before is left out of projects while unset, so projects are written as 2.5 wrote them. Without flow fixes the pages are typeset exactly as before.": [
    "bf_build.py",
    "bf_edit.py",
+   "bf_pdf.py"
+  ],
+  "2026-12-15 (Robert: 'run full bug check and regression fix all bugs'): bf_pdf.FootnoteFlush fits when there is nothing to print, also when the space after a chapter's last paragraph went past the text area's bottom - before, that left an empty page before the next chapter (2.4.0 did it too: a chapter ending within its paragraph spacing of the bottom; Forgemaster: 'Must fix: 1 page(s) have nothing on them', also right after a flow fix). Books that didn't hit it are unchanged (the compare sets).": [
    "bf_pdf.py"
   ]
  }
