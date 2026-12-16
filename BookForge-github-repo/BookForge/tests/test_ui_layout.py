@@ -25,6 +25,9 @@ a poem, long words, emoji, Greek and Chinese letters; and a Word file with footn
 - fonts for missing characters, every emoji choice, both footnote places;
 - a typography preset saved and applied; a project saved and opened again.
 
+(2.5.0) Five cases had an empty page in 2.0.0 - a chapter's last paragraph ending within its space after of the
+bottom - which 2.5.0 no longer prints: they are compared with tests/fixtures_ui/layout_changes_2.5.0.json.
+
 Then the new screen's own checks: every setting's control is on the step with 2.0.0's kinds, choices (in order),
 number ranges and steps (compared with tests/fixtures_ui/layout_controls_2.0.0.json) and defaults; the eight
 sections in order, Guided / Advanced, the section buttons; the size tiles, Custom's boxes, every size's exact
@@ -737,6 +740,15 @@ for case in want.values():
                                  y[2].replace("\n\n(Details saved", "\n\nNothing was made: the files in the "
                                               "folder weren't changed.\n\n(Details saved")] + y[3:]
                         if y[:2] == ["showerror", "Problem"] and len(y) > 2 else y for y in case["said"]]
+# 2.5.0 (Robert, 2026-12-15): no empty page when a chapter's last paragraph ends within its space after of the bottom
+# - 2.0.0 printed one there in these cases; their pages are 2.0.0's without those empty pages (see the file's _why)
+CHANGES = json.load(open(os.path.join(HERE, "fixtures_ui", "layout_changes_2.5.0.json"), encoding="utf-8"))["cases"]
+for name, ch in CHANGES.items():
+    old_pdf = (want.get(name) or {}).get("pdf") or {}
+    check(old_pdf.get("pages", 0) - len(ch["removed_empty_pages"]) == ch["pdf"]["pages"],
+          f"{name}: 2.0.0's {old_pdf.get('pages')} pages without its empty pages {ch['removed_empty_pages']} are "
+          f"2.5.0's {ch['pdf']['pages']}")
+    want[name]["pdf"] = ch["pdf"]
 check(set(want) == set(RESULTS), f"the same {len(want)} cases ({sorted(set(want) ^ set(RESULTS))[:4]})")
 WANT_FONTS = json.load(open(PDF_FONTS, encoding="utf-8")) if os.path.exists(PDF_FONTS) else {}
 for name in sorted(want):

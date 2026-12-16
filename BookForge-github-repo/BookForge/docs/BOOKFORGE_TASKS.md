@@ -1431,8 +1431,10 @@ answers them.
         checked again next round (before, both were left).
       - "Must fix: 1 page(s) have nothing on them" after a flow fix: an engine bug 2.4.0 had too - a chapter whose
         last paragraph ended within its space after (6 pt) of the text area's bottom left an empty page before the
-        next chapter (bf_pdf.FootnoteFlush found no room even for nothing). FootnoteFlush now always fits when it
-        has nothing to print; the 183 comparison books are unchanged.
+        next chapter, and after the last one (bf_pdf.FootnoteFlush found no room even for nothing). FootnoteFlush
+        now always fits when it has nothing to print. The 183 comparison books are unchanged; 5 of tests/
+        test_ui_layout.py's 149 cases had such empty pages in 2.0.0-2.4.0 (2.4.0 and 2.5.0 compared: the same text
+        without them) and are compared with tests/fixtures_ui/layout_changes_2.5.0.json.
       - A page size or type size fix left Forgemaster's own flow fixes on pages that moved ("2 single-page
         change(s) aren't used"): when they are all its own (only lines long or short, nothing of yours on them),
         that item's Fix removes them and the next preview suggests new ones where needed.

@@ -263,22 +263,29 @@ check(all(v.get("state") == "on" for v in st.values()), f"previewed again: all u
 check("PAGE EIGHT" in " ".join(all_words(app.exact["pdf"], 9)), "the text added on page 8 is on page 9 now (mirrored)")
 
 # ---------------------------------------------------------------- every page of its kind; this chapter's pages
-app.design_page("pages", SINGLE, page=16)
+# (2.5.0: the pages from the book's own count - with the empty-page fix the book has fewer pages than when this was
+# written, and pages 20 and 21 were past its end)
+n_now = app.exact["pages"]
+e2 = n_now if n_now % 2 == 0 else n_now - 1          # the last even page
+e1 = e2 - 2                                          # an even page before it
+other = e2 + 1 if e2 + 1 <= n_now else e2 - 1        # any other page (to leave e2)
+app.design_page("pages", SINGLE, page=e1)
 pump(app, 1.2)
 dw = app.design_win
 even_before = bd.clone(dw.sides["even"])
 dw.sp_scope = "side"
 num = next(it for it in dw.design["items"] if it.get("kind") == "number")
 num["size"] = 15.0
-dw.sp_go(20)
+dw.sp_go(e2)
 pump(app, 0.5)
 en = next(it for it in dw.sides["even"]["items"] if it.get("kind") == "number")
-check(en["size"] == 15.0 and dw.sides["even"] != even_before and not [c for c in dw.changes if c["was"]["page"] == 16],
-      "Every even page: the change goes into the even page design (not a page change)")
+check(dw.sp_page == e2 and en["size"] == 15.0 and dw.sides["even"] != even_before and
+      not [c for c in dw.changes if c["was"]["page"] == e1],
+      f"Every even page: the change goes into the even page design (not a page change; pages {e1}, {e2})")
 dw.sp_scope = "chapter"
 dw.add_text()
 dw.item().update(text="CHAPTER WIDE", y=0.01, h=0.04, size=9.0)       # (in the top margin, clear of the text)
-dw.sp_go(21)
+dw.sp_go(other)
 cw = [c for c in dw.changes if c.get("scope") == "chapter"]
 check(len(cw) == 1 and cw[0]["anchor"]["side"] == "even" and cw[0]["anchor"]["uid"],
       "The even pages of this chapter: one chapter-wide change")

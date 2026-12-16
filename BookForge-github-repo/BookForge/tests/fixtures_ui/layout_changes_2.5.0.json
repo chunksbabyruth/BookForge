@@ -1,0 +1,179 @@
+{
+ "_why": "2.5.0 (Robert, 2026-12-15: 'run full bug check and regression fix all bugs'): a chapter whose last paragraph ended within its space after of the text area's bottom left an empty page before the next chapter, and after the last one (bf_pdf.FootnoteFlush found no room even for nothing). 2.0.0 to 2.4.0 printed those empty pages; 2.5.0 doesn't. Checked with 2.4.0 and 2.5.0 on these cases: the 2.4.0 pages without its empty pages (removed_empty_pages, 2.4.0's page numbers) are 2.5.0's pages, the same text apart from the page numbers. Every other case is still exactly 2.0.0's.",
+ "cases": {
+  "body_size_10.5": {
+   "pdf": {
+    "drawing": "54dcba79d824c6e28650515eb075abb3",
+    "first": [
+     "TheSaltRoadThisBookBelongsTo1",
+     "CONTENTS3PartOne:TheCoast4Chapter1:Harbour6Chapter2:Lamp7Chapter3:Stor",
+     "PartOne:TheCoast3",
+     "Chapter1:Harbour“Andlampstormfromseagullstheanincomprehensibilityweath",
+     "Anincomprehensibilityweatherresponsibilitiesnightkeepertheandlampstorm",
+     "Chapter2:LampCamethewhilecriedboatsextraordinarilyofkeptofwatchwalkedh"
+    ],
+    "looks": [
+     "894dd0c206e2",
+     "976dbf4c4184",
+     "a79f2da1606c",
+     "905430e9ffd7",
+     "7e5fd4bd72ca",
+     "0dfeb6a1f98b",
+     "60d8d738de0f",
+     "4ef536c5d279"
+    ],
+    "pages": 10,
+    "sizes": [
+     [
+      612.0,
+      792.0
+     ]
+    ],
+    "text": "3358409a6316f9d8ec2a06f3572e9eea"
+   },
+   "removed_empty_pages": [
+    7,
+    12
+   ]
+  },
+  "margins_0.2_0.2_0.2_0.2": {
+   "pdf": {
+    "drawing": "4fbb7f839b7af68826c4f33ce853ffbd",
+    "first": [
+     "TheSaltRoadThisBookBelongsTo1",
+     "CONTENTS3PartOne:TheCoast4Chapter1:Harbour6Chapter2:Lamp8Chapter3:Stor",
+     "PartOne:TheCoast3",
+     "Chapter1:Harbour“Andlampstormfromseagullstheanincomprehensibilityweath",
+     "Anincomprehensibilityweatherresponsibilitiesnightkeepertheandlampstorm",
+     "Chapter2:LampCamethewhilecriedboatsextraordinarilyofkeptofwatchwalkedh"
+    ],
+    "looks": [
+     "832cd9533ae7",
+     "f32c27c6edd6",
+     "e998404d1f83",
+     "be3d6c114594",
+     "c8fc06e90e1b",
+     "93af9c19aa00",
+     "9784b30ddef5",
+     "9ab16a3eacaa"
+    ],
+    "pages": 13,
+    "sizes": [
+     [
+      612.0,
+      792.0
+     ]
+    ],
+    "text": "209a89d398a011b05da9b3b13eb59e2f"
+   },
+   "removed_empty_pages": [
+    12
+   ]
+  },
+  "size_5_06_x_7_81_in": {
+   "pdf": {
+    "drawing": "9b88fea502e2fd0dda120853149890c0",
+    "first": [
+     "TheSaltRoadThisBookBelongsTo1",
+     "CONTENTS3PartOne:TheCoast4Chapter1:Harbour9Chapter2:Lamp13Chapter3:Sto",
+     "PartOne:TheCoast3",
+     "Chapter1:Harbour“Andlampstormfromseagullstheanincomprehensibilityweath",
+     "theanincomprehensibilityweatherre-sponsibilitiesnightkeepertheandlamps",
+     "thealongwalleverytheingreytheoverandcharacteristicthethethe.TheHarbour"
+    ],
+    "looks": [
+     "bd96a55b6ec5",
+     "df394dd326cb",
+     "51bce170fc3b",
+     "44f683ba9498",
+     "d871a51c2316",
+     "3178fca9491e",
+     "dafef0b3311b",
+     "2d7f56c6631e"
+    ],
+    "pages": 25,
+    "sizes": [
+     [
+      364.32,
+      562.32
+     ]
+    ],
+    "text": "e3efaa703f9fc031b7134bcc93ec9625"
+   },
+   "removed_empty_pages": [
+    13,
+    27
+   ]
+  },
+  "size_a6_105_x_148_mm": {
+   "pdf": {
+    "drawing": "4a4a71b71c7f0619290aa45f20569cac",
+    "first": [
+     "TheSaltRoadThisBookBelongsTo1",
+     "CONTENTS3PartOne:TheCoast4Chapter1:Harbour14Chapter2:Lamp23Chapter3:St",
+     "PartOne:TheCoast3",
+     "Chapter1:Harbour“Andlampstormfromseagullstheanincompre-hensibilityweat",
+     "boatsextraordinarilyofkeptofwatchwalkedharbourcountedbeforecamethewhil",
+     "incomprehensibilityweatherresponsibilitiesnightkeepertheandlampstormfr"
+    ],
+    "looks": [
+     "83e60e2a8d3d",
+     "8767016c0ce4",
+     "c241e9df2c1d",
+     "2abad8ad8ce4",
+     "14f715e8d079",
+     "3526d145bdfe",
+     "b5168833627b",
+     "5f4a1dc34b56"
+    ],
+    "pages": 50,
+    "sizes": [
+     [
+      297.64,
+      419.53
+     ]
+    ],
+    "text": "39a3d220348ce438ae19753d04b5119d"
+   },
+   "removed_empty_pages": [
+    23,
+    52
+   ]
+  },
+  "size_large_crown_octavo_b_format_129_x_198_mm": {
+   "pdf": {
+    "drawing": "529b75f1a1a57a3193bdc29959135898",
+    "first": [
+     "TheSaltRoadThisBookBelongsTo1",
+     "CONTENTS3PartOne:TheCoast4Chapter1:Harbour9Chapter2:Lamp13Chapter3:Sto",
+     "PartOne:TheCoast3",
+     "Chapter1:Harbour“Andlampstormfromseagullstheanincomprehensibilityweath",
+     "theanincomprehensibilityweatherre-sponsibilitiesnightkeepertheandlamps",
+     "thealongwalleverytheingreytheoverandcharacteristicthethethe.TheHarbour"
+    ],
+    "looks": [
+     "471372186838",
+     "9249a0679a08",
+     "73ba9381dc1a",
+     "e981c207d44b",
+     "ea10cbb7b8b1",
+     "ad7bf97fed5d",
+     "6633664b087f",
+     "27293dc7ff5f"
+    ],
+    "pages": 25,
+    "sizes": [
+     [
+      365.67,
+      561.26
+     ]
+    ],
+    "text": "e204d21756b5e1775c51cb15f336b486"
+   },
+   "removed_empty_pages": [
+    13,
+    27
+   ]
+  }
+ }
+}
