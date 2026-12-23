@@ -31,7 +31,9 @@ os.environ.setdefault("BOOKFORGE_NO_UPDATE_CHECK", "1")
 from bf_i18n import msg_id, help_blocks      # noqa: E402
 
 UI_FILES = ("BookForge.py", "bf_placement.py", "bf_theme.py", "bf_ui_shell.py", "bf_help.py", "bf_ui_colors.py",
-            "bf_ui_design.py", "bf_ui_flow.py", "bf_ui_forge.py", "bf_ui_pictures.py")
+            "bf_ui_design.py", "bf_ui_flow.py", "bf_ui_forge.py", "bf_ui_pictures.py",
+            "bf_ui_exp.py", "bf_ui_exp_chap.py", "bf_ui_exp_check.py", "bf_ui_exp_design.py", "bf_ui_exp_edit.py",
+            "bf_ui_exp_looks.py", "bf_ui_exp_print.py", "bf_ui_live.py")
 HELPERS = {"lab": [2], "group": [1], "check": [2], "entry": [2], "combo": [2], "spin": [2, 7],
            "_blank_pages_row": [3, 4],
            # the redesigned window (2026-11-18): label-above fields, hints, cards, tags and tiles
@@ -69,7 +71,7 @@ NOT_UI_CALLS = {"compile", "match", "search", "sub", "split", "findall", "findit
                 "rowconfigure", "geometry", "iconbitmap", "iconphoto", "Image", "new", "truetype", "save",
                 "listdir", "walk", "isdir", "isfile", "dirname", "basename", "splitext", "abspath", "expanduser",
                 "environ", "print", "append_text", "insert_markup"}
-TK_NOISE = re.compile(r"^[a-z]{2}\|\{|^(insert|end|sel)\b|\.end$|line(end|start)|^\w+_\{\d+\}(_\w+)?$|OFL\.txt|^\{\d+\}\.\w+$")
+TK_NOISE = re.compile(r"^note\{0\}$|^::bf_|display lines$|^[a-z]{2}\|\{|^(insert|end|sel)\b|\.end$|line(end|start)|^\w+_\{\d+\}(_\w+)?$|OFL\.txt|^\{\d+\}\.\w+$")
 # a sentence or label written in the windows' code: a capital letter (or a quote / icon), then at least two words
 SENTENCE = re.compile(r"^[\s\u2190-\u27bf\u201c\"(]*([A-Z]|\d+ [a-z])[^\n]*?[a-z]{2,}[^\w]+\w")
 CODEISH = re.compile(r"[<>{}\[\]=]|\.T[A-Z]|\\[a-z]|^\s*[-\w.]+$|%\(|\b(def|self|lambda|return)\b")
@@ -81,7 +83,12 @@ SKIP = {"BookForge", "OK", "\u2014", "TkDefaultFont", "tk::mac::Quit", "scan", "
         "READ ME - printing notes.txt", "Signature files",      # (file names and a setting's start: never shown)
         # (UI Phase 10) the starts of help paragraphs the Help window finds its topics by (bf_help.TOPICS): never shown
         "READING SCANNED PDFS", "COVER PAPER", "PRESETS", "AUTHOR'S NOTES", "GUIDED OR ADVANCED", "PREVIEW BOOK",
-        "TEXT IS KEPT WORD FOR WORD"}
+        "TEXT IS KEPT WORD FOR WORD", "PICTURES", "THE EXPERIMENTAL LAYOUT",
+        # (3.0) font names, folder names, key names and Tk words in the Experimental layout's code: never shown
+        "Nimbus Roman", "FreeSerif", "Liberation Sans", "Nimbus Sans", "Helvetica", "Liberation Mono", "Nimbus Mono PS", "Courier",
+        "Source Serif 4", "IM Fell English", "Cormorant Garamond", "Playfair Display", "Crimson Pro", "Escape", "Tab", "experimental",
+        "exp", "i", "BookForge styles ", "BookForge compare ", "BookForge live ", "BookForge printer test", "BookForge printer test ",
+        "BookForge printer test.pdf"}
 # settings whose dropdown choices come from these lists
 CHOICE_LISTS = (("bf_core", ("PAGE_SIZES", "PAPERS", "PDF_MODES")), ("bf_impose", (
     "LAYOUT_NAMES", "SHEETS", "SIG_FORMATS", "SOURCE_ROT", "SEWING_WHERE", "FOLD_SIDES", "UNITS", "UNIT_CHOICES")),

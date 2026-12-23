@@ -2,6 +2,7 @@
 the place of everything printed on it - so the window can show the real page and tell what is under the mouse.
 
 No window code here. Live runs in a thread of its own; the newest request wins (an older one still being made is stopped)."""
+import atexit
 import dataclasses
 import os
 import queue
@@ -162,6 +163,8 @@ class Live:
     def __init__(self):
         self.q, self.out = queue.Queue(), queue.Queue()
         self.folder = tempfile.mkdtemp(prefix="BookForge live ")
+        self._tidy = lambda f=self.folder: shutil.rmtree(f, ignore_errors=True)
+        atexit.register(self._tidy)          # (BookForge closed while a page was being made)
         self.asked = self.done = 0
         self.closed = False
         self.thread = threading.Thread(target=self._work, daemon=True)
@@ -204,6 +207,7 @@ class Live:
                 got = e
             self.out.put((n, got))
         shutil.rmtree(self.folder, ignore_errors=True)
+        atexit.unregister(self._tidy)
 
     def close(self):
         self.closed = True

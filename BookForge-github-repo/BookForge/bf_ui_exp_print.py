@@ -229,7 +229,7 @@ class PrinterCheck:
         self.up = tk.StringVar(value="")
         r = tk.Frame(f, background=C["bg.surface"])
         r.pack(anchor="w")
-        for text, val in (("Up", "up"), ("Down (upside down)", "down")):
+        for text, val in ((N_("Up"), "up"), (N_("Down (upside down)"), "down")):
             ttk.Radiobutton(r, text=text, value=val, variable=self.up, style="src.Card.TRadiobutton").pack(side="left",
                                                                                                          padx=(0, int(16 * s)))
         step("3. Hold side 1 up to a light. Where does the cross from the back fall on the scale? (Millimetres. Leave 0 if it is in "
@@ -239,8 +239,8 @@ class PrinterCheck:
         self.x, self.y = tk.StringVar(value="0"), tk.StringVar(value="0")
         self.xw, self.yw = tk.StringVar(value="right"), tk.StringVar(value="up")
         old = app._ui_prefs().get("printer") or {}
-        for var, way, vals, key in ((self.x, self.xw, (("to the right", "right"), ("to the left", "left")), "right"),
-                                    (self.y, self.yw, (("up", "up"), ("down", "down")), "up")):
+        for var, way, vals, key in ((self.x, self.xw, ((N_("to the right"), "right"), (N_("to the left"), "left")), "right"),
+                                    (self.y, self.yw, ((N_("Up"), "up"), (N_("Down"), "down")), "up")):
             q = old.get(key) or 0
             var.set(f"{abs(q):g}")
             if q < 0:
@@ -299,7 +299,7 @@ class PrinterCheck:
         self.owner.fit_printer()
         self.owner.refresh()
         self.w.destroy()
-        self.app._say(T("Your printer is set up. The test sheet can be printed again to check it."), "ok")
+        self.app._say(T("Your printer is set up. The test sheet can be printed again to check it."), kind="ok")
         return True
 
     def forget(self):

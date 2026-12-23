@@ -17,8 +17,8 @@ from dataclasses import dataclass, field
 from bs4 import BeautifulSoup, NavigableString, Tag, Comment
 
 APP_NAME = "BookForge"
-APP_VERSION = "2.5.0"
-BUILD_DATE = "2026-12-15"     # shown next to the version so different builds can be told apart
+APP_VERSION = "3.0.0"
+BUILD_DATE = "2026-12-23"     # shown next to the version so different builds can be told apart
 APP_AUTHOR = "ChunksBabyRuth"
 
 # --------------------------------------------------------------------------

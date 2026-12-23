@@ -72,6 +72,7 @@ class LivePage(tk.Frame):
         cv.bind("<Double-Button-1>", self._double)
         cv.bind("<Prior>", lambda e: self.step(-1))
         cv.bind("<Next>", lambda e: self.step(1))
+        cv.bind("<Return>", self._start_here)
         for ev in ("<Button-3>",) + (("<Button-2>", "<Control-Button-1>") if sys.platform == "darwin" else ()):
             cv.bind(ev, self._menu)
         self.bind("<Destroy>", lambda e: self._gone(e))
@@ -101,8 +102,8 @@ class LivePage(tk.Frame):
         except Exception as e:                                       # noqa: BLE001  (a setting half typed: the reason is said)
             self._say(str(e), True)
             return
-        if j is None:
-            self._empty()
+        if j is None or isinstance(j, str):
+            self._empty(j)
             return
         self.asked_at = time.time()
         self._say(T("Making the page..."))
@@ -135,6 +136,8 @@ class LivePage(tk.Frame):
         self._show_hover(None)
         if old is None or old.job["uid"] != got.job["uid"]:
             self.at = got.first
+            if self.view == "fit":                 # (a chapter opens at its first page, not at the title page before it)
+                self.at = next((q[0] for q in got.places if q[5] == "title"), got.first)
             self.cv.yview_moveto(0)
         self.at = max(got.first, min(self.at, got.n))
         self._say("")
@@ -142,7 +145,7 @@ class LivePage(tk.Frame):
         for fn in self.after_new:
             fn()
 
-    def _empty(self):
+    def _empty(self, why=None):
         if self.pages is not None:
             self.pages.close()
         self.pages, self.cache, self.rects, self.hover = None, {}, {}, None
@@ -151,7 +154,7 @@ class LivePage(tk.Frame):
         self.where.configure(text="")
         self.cv.create_text(max(80, self.cv.winfo_width() // 2), max(40, self.cv.winfo_height() // 3), width=int(320 * self.s),
                             justify="center", fill=th.C["text.muted"], font=(th.UI, 11), tags="empty",
-                            text=T("Your book's real pages show here once a book is imported."))
+                            text=why or T("Your book's real pages show here once a book is imported."))
 
     # ---- drawing
     def _resized(self):
@@ -468,6 +471,19 @@ class LivePage(tk.Frame):
             return
         if got is not None and self.on_pick is not None:
             self.on_pick(got[0], got)
+
+    def _start_here(self, e=None):
+        """Enter, with the keyboard on the page: as a click on the first thing in view."""
+        pg, top = self.pages, self.cv.canvasy(0)
+        if pg is None:
+            return "break"
+        for q in sorted((q for q in pg.places if q[0] in self.rects), key=lambda q: (q[0], -q[2] - q[4])):
+            b = self.box(q)
+            if b[1] >= top and self.on_pick is not None and (self.view == "fit" or q[6] is not None):
+                got = (self.kind(q), q, q[0], q[1] + 1, pg.size[1] - q[2] - q[4] + 1)
+                self.on_pick(got[0], got)
+                break
+        return "break"
 
     def _double(self, e):
         got = self.hit(*self._xy(e))

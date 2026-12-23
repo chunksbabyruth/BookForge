@@ -7,15 +7,12 @@ import bf_colors
 from bf_i18n import N_
 
 LOOKS = [("", N_("Dark, Light or your own colours"), None, 1.0, {}),
-         ("paper", N_("Paper and ink"), "light", 1.0, dict(
-             app_bg="#EADFC6", surface="#FBF4E3", raised="#F3E9D2", selected="#E7D3A8", text="#2C2118", text2="#66533E",
-             action="#7C2D2A", gold="#8A5A12", border="#CDBB95", page="#FFFAEE")),
-         ("grimoire", N_("Midnight Grimoire"), "dark", 1.0, dict(
-             app_bg="#0C0A18", surface="#17132A", raised="#211B3A", selected="#3A2C62", text="#F1EBFF", text2="#B9AEDA",
-             action="#D9B65C", gold="#E9CB85", border="#41376A", page="#FBF1DC")),
-         ("clear", N_("Big and clear"), "light", 1.22, dict(
-             app_bg="#FFFFFF", surface="#FFFFFF", raised="#F2F4F7", selected="#CFE3FF", text="#000000", text2="#2F3740",
-             action="#0B4FA8", gold="#7A4A00", border="#7B8794", page="#FFFFFF"))]
+         ("paper", N_("Paper and ink"), "light", 1.0, {"app_bg": "#EADFC6", "surface": "#FBF4E3", "raised": "#F3E9D2", "selected": "#E7D3A8", "text": "#2C2118", "text2": "#66533E",
+             "action": "#7C2D2A", "gold": "#8A5A12", "border": "#CDBB95", "page": "#FFFAEE"}),
+         ("grimoire", N_("Midnight Grimoire"), "dark", 1.0, {"app_bg": "#0C0A18", "surface": "#17132A", "raised": "#211B3A", "selected": "#3A2C62", "text": "#F1EBFF", "text2": "#B9AEDA",
+             "action": "#D9B65C", "gold": "#E9CB85", "border": "#41376A", "page": "#FBF1DC"}),
+         ("clear", N_("Big and clear"), "light", 1.22, {"app_bg": "#FFFFFF", "surface": "#FFFFFF", "raised": "#F2F4F7", "selected": "#CFE3FF", "text": "#000000", "text2": "#2F3740",
+             "action": "#0B4FA8", "gold": "#7A4A00", "border": "#7B8794", "page": "#FFFFFF"})]
 BY_KEY = {x[0]: x for x in LOOKS}
 
 

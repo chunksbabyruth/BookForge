@@ -356,6 +356,33 @@ PERFECT BINDING
   around the glued spine, clamp, and leave overnight.
 - Trim the three open edges with a guillotine or a sharp blade + straightedge.
 
+PICTURES
+- Right-click a picture in Book Editor, or double-click it, for its settings:
+  how it sits on the page, its size, words on it, and its edges and looks
+  (fades, soft, rounded or oval edges, a line, paler, black and white, white
+  becomes paper). The window shows your own page with it as you change it.
+- A picture can be in the text, with the text beside it or following its own
+  shape, half a page, a page of its own, to the edges, across two pages, at
+  the top of a chapter, facing it or at its end, a small decoration, a frame
+  round every page, behind the text or in front of it. Word, e-books and web
+  pages get the nearest they can do.
+
+THE EXPERIMENTAL LAYOUT
+- Settings & storage > Layout changes between the Experimental layout and
+  Legacy, the layout of 2.5, whenever you like. Your books, settings and
+  projects are the same in both. Please report anything broken or confusing
+  on BookForge's GitHub Issues page.
+- Page Design shows your real pages: click the title, the words, the page
+  number or a margin to get its settings, or pick a style from the pictures.
+  In Book Editor click a paragraph and type on the page itself; drag a
+  picture to move it, or drag one from the tray beside the page. The page
+  shows the chapter you are in; its numbers come from the last preview.
+- Type what you want to change in the box at the top (Ctrl+K) to go straight
+  to it. The button beside it counts what Forgemaster finds; click it to see
+  each fix before you keep it. Print & Export starts with three questions, can
+  check your printer with one test sheet, and can add a printed folding and
+  binding guide to the book's folder.
+
 PAGE DESIGNS, SINGLE PAGES AND BOOK FLOW
 - Page designs (Page Design → Page designs): choose Designed for "Odd and
   even pages" or "Chapter title pages" and open the page designer. Its tabs
@@ -6891,7 +6918,7 @@ class App(tk.Tk):
             return out
         if where in ("lay", "out"):
             cards, _nav, secs = self._sec_parts(where)
-            every = where == "lay" and self.__dict__.get("exp_design") is not None      # (3.0: put aside, still listed)
+            every = where == "lay" and self.__dict__.get("_exp")             # (3.0: put aside, still listed)
             return [("s:" + k, t, ic, cards[k]) for k, t, ic in secs if k in cards and (every or shown(cards[k]))]
         found = self.__dict__.get("_page_cards", {}).get(where, [])
         side = {t for w, t, *_r in found if w == "side"}          # (previews and summaries: the side column's)
@@ -6980,9 +7007,6 @@ class App(tk.Tk):
             return
         self.__dict__.setdefault("_side_chosen", {})[where] = key
         self._side_mark(key)
-        if where == "lay" and self.__dict__.get("exp_design") is not None:      # (3.0, Experimental: that section alone)
-            self.exp_design.section(key[2:])
-            return
         if where in ("lay", "out"):                 # (the same as the page's own row of section buttons)
             self._sec_goto(where, key[2:])
             return
@@ -10145,6 +10169,9 @@ class App(tk.Tk):
 
     def _sec_goto(self, step, key):
         """A section button: open the section and bring it to the top of the page."""
+        if step == "lay" and self.__dict__.get("exp_design") is not None and self.__dict__.get("_exp"):
+            self.exp_design.section(key)                     # (3.0, the Experimental layout: that section alone)
+            return
         cards, _nav, _secs = self._sec_parts(step)
         card = cards.get(key)
         if card is None:
@@ -12523,6 +12550,8 @@ class App(tk.Tk):
             p = getattr(p, "master", None)
         if page_i is not None and page_i != getattr(self, "cur_page", None):
             self.shelf.select(page_i)
+        if page_i is not None and th.TABS[page_i][0] == "lay" and self.__dict__.get("_exp"):
+            self.exp_design.reveal(w)              # (3.0: its section may be put aside)
         self.lift()
 
         def show():

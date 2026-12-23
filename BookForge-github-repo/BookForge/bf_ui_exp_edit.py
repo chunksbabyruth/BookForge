@@ -385,6 +385,7 @@ def toolbar(view):
     v.configure(command=lambda: pop(v, lambda m: views(view, m)))
     view.tray_btn = tool("image", lambda: view.tray.toggle(), "Pictures in this book", side="right")
     tool("search", ed.find_window, "Find & replace (Ctrl+F)", side="right")
+    view.lay = ed._flow(bar, s)                    # (a narrow window: on two rows - none is cut off)
 
 
 def _set(b, text):

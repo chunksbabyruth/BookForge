@@ -170,8 +170,10 @@ class DesignPage:
     def job(self):
         app = self.app
         book = app.book
-        if book is None or getattr(book, "fixed_pdf", ""):
+        if book is None:
             return None
+        if getattr(book, "fixed_pdf", ""):
+            return T("This PDF's pages are printed as they are, so BookForge adds nothing to them.")
         if not app._commit_editor():
             return None
         ch = self.shown_chapter()
@@ -281,6 +283,12 @@ class DesignPage:
             if not self.lp.winfo_exists():
                 return
             app = self.app
+            mode = app.experience.get()
+            if mode != self.__dict__.get("mode", mode):              # (Guided hides what is under "More", Advanced shows it)
+                self.open_more = mode == "advanced"
+                if not self.focus:
+                    self.show(None)
+            self.mode = mode
             if app.cur_page == self.n and not app._home_shown:
                 ctx = (id(app.book), app.__dict__.get("_set_n", 0), id(app.__dict__.get("exact")), app.__dict__.get("book_rev", 0),
                        getattr(app.book, "designs", None) is not None and repr(sorted(app.book.designs)))
@@ -389,7 +397,7 @@ class Styles:
             j = self.d.job()
         except Exception:                                         # noqa: BLE001  (a setting half typed)
             return
-        if j is None:
+        if j is None or isinstance(j, str):
             return
         s = j["s"]
         sig = (id(app.book), j["uid"], s["page_size"], s["custom_w"], s["custom_h"]) + tuple(s[f"margin_{m}"] for m in
@@ -458,7 +466,7 @@ class Styles:
             app.var(k).set(v)
         self.undo_btn.grid()
         self.refresh_soon()
-        app._say(T("Style: {0}. Every setting it changed can still be changed.").format(T(name)), "ok")
+        app._say(T("Style: {0}. Every setting it changed can still be changed.").format(T(name)), kind="ok")
 
     def undo(self):
         if self.before:
@@ -476,7 +484,7 @@ def both(job, new):
     except Exception as e:                                        # noqa: BLE001  (a setting half typed: said in the window)
         why = str(e)
         return (lambda folder, size: why), (lambda folder, size: why)
-    if j is None:
+    if j is None or isinstance(j, str):
         return None, None
     j = dict(j, start=None)
 

@@ -136,7 +136,7 @@ class Health:
 
     def toggle(self):
         if self.app.book is None:
-            self.app._say(T("Read a book first (Import Book): then BookForge can check it."), "info")
+            self.app._say(T("Read a book first (Import Book): then BookForge can check it."), kind="info")
             return None
         if self.win is not None and self.win.alive():
             self.win.close()
@@ -163,7 +163,7 @@ class Health:
             self.go(it)
             return None
         if app.busy:
-            app._say(T("BookForge is busy: try again when it has finished."), "warn")
+            app._say(T("BookForge is busy: try again when it has finished."), kind="warn")
             return None
         if app._ui_prefs().get("compare_off"):
             self.apply(it)
@@ -229,7 +229,7 @@ class Health:
             app.forge_reread()
         elif made and fresh:
             app.panel_preview()
-        app._say(T("Fixed: {0}").format(T(it.what)) if made else T("Nothing was changed."), "ok" if made else "info")
+        app._say(T("Fixed: {0}").format(T(it.what)) if made else T("Nothing was changed."), kind="ok" if made else "info")
         return made
 
 
