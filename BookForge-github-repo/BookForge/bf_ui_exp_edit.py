@@ -247,7 +247,7 @@ class EditorPage:
                                                                hasattr(bf_pictures, "clean_look") else look))
                     return True
             new = block
-            if place == "beside":
+            if place in ("beside", "shape"):
                 new = dataclasses.replace(block, look=dict(block.look or {}, side=spot["side"]))
             return self.put(new, spot["before"], frm=ln)
         return self.put(dataclasses.replace(what), spot["before"])

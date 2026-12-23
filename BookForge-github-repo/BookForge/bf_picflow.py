@@ -20,7 +20,7 @@ import bf_pictures
 from bf_pictures import look, natural_box
 
 GAP = 12                       # points kept free between a placed picture and the text
-FLOATING = ("half", "beside", "spread", "front", "behind")       # placed by BookDoc while the pages are made
+FLOATING = ("half", "beside", "shape", "spread", "front", "behind")       # placed by BookDoc while the pages are made
 NOT_BESIDE = ("scene", "sub", "label", "plabel", "ctitle", "part", "csub", "gsub")     # these never go beside a picture
 
 
@@ -238,7 +238,7 @@ def plain(b, fw, fh, W, H):
     w, h = natural_box(b, iw, ih, fw, fh, W, H)
     k = min(1.0, fw / w, (fh - GAP * 2) / h)
     img = Image(io.BytesIO(bf_pictures.finish(b, max(w, h) * k / 72)), width=w * k, height=h * k)
-    side = look(b, "side") if b.img_place == "beside" else b.align
+    side = look(b, "side") if b.img_place in ("beside", "shape") else b.align
     img.hAlign = {"left": "LEFT", "right": "RIGHT"}.get(side, "CENTER")
     from bf_pdf import Gap
     return [Spacer(1, 6), img, Gap(1, 8)]
@@ -329,7 +329,7 @@ def place(doc, flowables):
         doc.bf.setdefault("pics_" + f.kind, {}).setdefault(p, []).append((f.kind, b))
         doc.bf["content"][p] = True
         return True
-    if doc.zone_fn is not None and f.kind in ("beside", "half"):       # (the text already flows around the numbers)
+    if doc.zone_fn is not None and f.kind in ("beside", "shape", "half"):       # (the text already flows around the numbers)
         flowables[k:k + 1] = plain(b, *doc.pic_area, *doc.pagesize)
         return True
     waiting = doc.bf.setdefault("pics_wait", [])
@@ -407,6 +407,12 @@ def place(doc, flowables):
     if not took:
         flowables[k:k + 1] = plain(b, fr._aW, doc.pic_area[1], *doc.pagesize)
         return True
+    if f.kind == "shape":
+        got = round_shape(doc, b, took, w, h, side, gap)
+        if got is not None:
+            flowables[k:j] = got + kept
+            doc.bf.setdefault("beside", []).append(p)
+            return False
     img = Image(io.BytesIO(bf_pictures.finish(b, max(w, h) / 72)), width=w, height=h)
     if doc.places is not None:
         from bf_pdf import noted
@@ -418,6 +424,119 @@ def place(doc, flowables):
     return False
 
 
+class ShapeText(Flowable):
+    """(3.0) A picture with the words beside it set line by line along its own shape. lines: [(paragraph of one line, x, y from
+    the top, width)], worked out by round_shape."""
+
+    def __init__(self, b, w, h, right, lines, height, lead):
+        Flowable.__init__(self)
+        self.b, self.w, self.h, self.right, self.lines, self.height, self.lead = b, w, h, right, lines, height, lead
+
+    def wrap(self, aw, ah):
+        self.aw = aw
+        return aw, self.height
+
+    def drawOn(self, canv, x, y, _sW=0):
+        doc, p = canv._doctemplate, canv.getPageNumber()
+        top = y + self.height
+        px = x + self.aw - self.w if self.right else x
+        py = top - self.lead * 0.2 - self.h
+        canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(self.b, max(self.w, self.h) / 72))), px, py, self.w, self.h,
+                       mask="auto")
+        band(doc, p, (px, py, self.w, self.h), self.b)
+        for q, lx, ly, lw in self.lines:
+            h = q.wrap(lw, 1e6)[1]
+            q.drawOn(canv, x + lx, top - ly - h)
+
+
+def round_shape(doc, b, took, w, h, side, gap):
+    """The paragraphs `took` set round the picture's shape: [ShapeText, what goes on below it], or None (writing that is set
+    another way - Chinese, Japanese, right to left, lines of different heights -: beside its box instead)."""
+    from bf_pdf import BookParagraph, _break_word
+    from copy import deepcopy
+    fr = doc.frame
+    aw, right, up = fr._aW, side == "right", doc.pic_lead * 0.2
+    rows = 80
+    shape = bf_pictures.outline(b, rows)
+    if not any(shape):
+        return None
+
+    def free(y0, y1):
+        """(x, width) of the line between these heights (from the top)."""
+        a, z = int((y0 - up - gap * 0.5) / h * rows), int((y1 - up + gap * 0.5) / h * rows) + 1
+        seen = [r for r in shape[max(0, a):max(0, min(rows, z))] if r]
+        if y0 >= up + h + gap * 0.5 or not seen:
+            return 0.0, aw
+        if right:
+            x = aw - w + w * min(r[0] for r in seen) - gap
+            return 0.0, max(x, 0.0)
+        x = w * max(r[1] for r in seen) + gap
+        return x, max(0.0, aw - x)
+    lines, y, below, after = [], 0.0, [], 0.0
+    end = up + h + gap * 0.5
+    for g in took:
+        if below or y >= end:
+            below.append(g)
+            continue
+        if not isinstance(g, Paragraph):
+            after = max(after, g.height)
+            continue
+        st = g.style
+        if st.wordWrap in ("CJK", "RTL", "LTR") or getattr(g, "autoLeading", getattr(st, "autoLeading", "")) not in ("", "off", None) \
+                or g.bulletText:
+            return None
+        if lines:
+            y += max(after, g.getSpaceBefore() or 0)
+        lead = st.leading
+        n = max(1, int((end - y) / lead) + 1)
+        spots = [free(y + i * lead, y + (i + 1) * lead) for i in range(n)]
+        least = 60.0
+        if min(z[1] for z in spots) - st.leftIndent - st.rightIndent < least:
+            return None                                          # (hardly a word fits there: beside its box)
+        widths = [z[1] - st.leftIndent - st.rightIndent - (st.firstLineIndent if not i else 0) for i, z in enumerate(spots)]
+        widths.append(aw - st.leftIndent - st.rightIndent)
+        bl = g.breakLines(widths)
+        func = g._get_split_blParaFunc()
+        total = len(bl.lines)
+        flat = {}
+
+        def one(a, z, rest=False):
+            """Lines a to z as a paragraph of their own (rest: the ones that go on below the picture)."""
+            key = (not a, rest)
+            if key not in flat:
+                s2 = deepcopy(st)
+                s2.spaceBefore, s2.spaceAfter = 0, st.spaceAfter if rest else 0
+                s2.firstLineIndent = st.firstLineIndent if not a else 0
+                flat[key] = s2
+            frags = func(bl, a, z)
+            if frags and _break_word(frags[0]):
+                frags = frags[1:]
+            q = BookParagraph(None, flat[key], bulletText=None, frags=frags)
+            if not rest:
+                q.allowWidows = q.allowOrphans = 1
+            if z < total:
+                ln = bl.lines[z - 1]
+                q._JustifyLast = not getattr(ln, "lineBreak", False)
+            if g._bf_at is not None:
+                q._bf_at = g._bf_at
+            return q
+        used = min(total, n)
+        for i in range(used):
+            q = one(i, i + 1)
+            x, wide = spots[i]
+            lines.append((q, x, y, wide + 0.01))
+            y += lead
+        after = g.getSpaceAfter() or 0
+        if total > used:
+            below.append(one(used, total, True))
+            after = 0.0
+    if not lines:
+        return None
+    block = ShapeText(b, w, h, right, lines, max(up + h, y), doc.pic_lead)
+    block.spaceAfter = after                                     # (0: the last paragraph goes on below)
+    return [block] + below
+
+
 def room_for(doc, b, above):
     """(does it go on this page here, width, height, room it takes) for a half page or a picture beside text."""
     fr = doc.frame
@@ -426,8 +545,8 @@ def room_for(doc, b, above):
     iw, ih = pixels(b)
     w, h = natural_box(b, iw, ih, fw, fh, W, H)
     left = fr._y - fr._y1p - above
-    if b.img_place == "beside":
-        need = h + doc.pic_lead * 0.2 + 3
+    if b.img_place in ("beside", "shape"):
+        need = h + doc.pic_lead * (0.2 if b.img_place == "beside" else 1.2) + 3
         return (fr._atTop and not above) or need <= left, w, h, need
     if look(b, "edge"):
         h = H / 2

@@ -1643,6 +1643,18 @@ class BookDoc(BaseDocTemplate):
             self._zone_dropped_prev = getattr(self, "_zone_dropped_now", set())
             self._zone_hidden_now, self._zone_dropped_now = set(), set()
 
+    def _peekNextFrame(self):
+        """(3.0) The next page's frame as it will be. One a picture or a footnote took room from still has that until its next
+        page begins (even from the pass before): what is kept together was then put on this page in one pass and on the
+        next page in the other, and the contents' page numbers never settled."""
+        f = BaseDocTemplate._peekNextFrame(self)
+        g = getattr(f, "_bf_fn_geom", None)
+        if self.pics_on and g is not None:
+            import copy as _copy
+            f = _copy.copy(f)
+            f._y1, f._height = g
+        return f
+
     def handle_pageBegin(self):
         # Odd (right-hand) pages use the "odd" frame, even pages the "even" one, so the inside margin is
         # always on the spine side. (ReportLab's autoNextPageTemplate alone kept each template for two

@@ -207,6 +207,32 @@ for side, odd_left in (("outside", False), ("inside", True)):
         good = good and left == (odd_left if q % 2 else not odd_left)
     check(good, f"beside the text, {side}: the right side on left and right-hand pages")
 
+# the text round a picture's own shape (a triangle: the lines get shorter down the page)
+tri = Image.new("RGBA", (400, 400), (0, 0, 0, 0))
+ImageDraw.Draw(tri).polygon([(200, 5), (395, 395), (5, 395)], fill=(150, 80, 60, 255))
+buf = io.BytesIO()
+tri.save(buf, "PNG")
+rows = bf_pictures.outline(img("shape", buf.getvalue()), 20)
+check(rows[1][1] - rows[1][0] < 0.2 and rows[18][1] - rows[18][0] > 0.85, "a see-through picture's outline is found")
+white = Image.new("RGB", (400, 400), "white")
+ImageDraw.Draw(white).polygon([(200, 5), (395, 395), (5, 395)], fill=(150, 80, 60))
+buf2 = io.BytesIO()
+white.save(buf2, "PNG")
+rows2 = bf_pictures.outline(img("shape", buf2.getvalue()), 20)
+check(all(abs(a[0] - b[0]) < 0.03 and abs(a[1] - b[1]) < 0.03 for a, b in zip(rows, rows2)), "and a picture on white the same")
+for side in ("left", "right"):
+    b2, s2 = book(1, 14, 90)
+    places = []
+    b2.chapters[0].blocks.insert(1, img("shape", buf.getvalue(), side=side, img_width=45))
+    bf_pdf.build_pdf(b2, dict(s2, _places=places), os.path.join(TMP, "shape.pdf"), log=lambda *a: None)
+    pic_ = next(x for x in places if x[5][0] == "pic")
+    beside = sorted({(round(x[2], 1), round(x[1], 1), round(x[3], 1)) for x in places if x[5][0] == "text" and x[0] == pic_[0] and
+                     x[4] < 40 and pic_[2] - 1 <= x[2] + x[4] / 2 <= pic_[2] + pic_[4]}, reverse=True)
+    ends = [(x + w if side == "right" else x) for _y, x, w in beside]
+    good = len(beside) >= 4 and (all(a >= b - 0.5 for a, b in zip(ends[1:], ends[2:])) and ends[1] - ends[-1] > 20 if side == "right" else
+                                 all(a <= b + 0.5 for a, b in zip(ends[1:], ends[2:])) and ends[-1] - ends[1] > 20)
+    check(good, f"round its shape, {side}: each line ends where the triangle is ({[round(e) for e in ends]})")
+
 # ---------------------------------------------------------------- the looks
 print("== edges and looks ==")
 
@@ -269,7 +295,7 @@ check('"look"' not in open(p1, encoding="utf-8").read(), "a project without them
 # ---------------------------------------------------------------- random books
 n = int(os.environ.get("PICTURE_BOOKS") or 60)
 print(f"== {n} random books ==")
-KINDS = ["beside", "half", "spread", "opening", "facing", "tail", "ornament", "behind", "front", "page", "full", ""]
+KINDS = ["beside", "shape", "half", "spread", "opening", "facing", "tail", "ornament", "behind", "front", "page", "full", ""]
 trouble = []
 for seed in range(n):
     r = random.Random(seed)
@@ -289,6 +315,7 @@ for seed in range(n):
             kw = {"half": dict(at=r.choice(["top", "bottom"]), edge=r.random() < .5),
                   "beside": dict(side=r.choice(["left", "right", "outside", "inside"])),
                   "facing": dict(edge=r.random() < .5),
+                  "shape": dict(side=r.choice(["left", "right", "outside", "inside"]), oval=r.random() < .6),
                   "front": dict(x=float(r.randint(0, 70)), y=float(r.randint(0, 80)), w=float(r.randint(5, 60)))}.get(place, {})
             c.blocks.insert(r.randint(0, len(c.blocks)), img(place, pic(*size, seed=k), img_width=r.choice([0, 0, 30, 60, 100]),
                                                              align=r.choice(["", "left", "right"]), **kw))

@@ -166,7 +166,7 @@ def picture_label(b):
     bits = [b.image_name or T("picture")]
     import bf_pictures
     kind = getattr(b, "img_place", "")
-    if getattr(b, "img_width", 0) and kind in ("", "page", "beside", "tail", "ornament"):
+    if getattr(b, "img_width", 0) and kind in ("", "page", "beside", "shape", "tail", "ornament"):
         bits.append(T(f"{int(b.img_width)}% wide"))
     place = {"page": "on its own page", "full": "full page, edge to edge"}.get(getattr(b, "img_place", ""))
     if place:

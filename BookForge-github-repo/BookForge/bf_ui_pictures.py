@@ -31,6 +31,8 @@ ABOUT = {
     "": N_("Where it stands in the text, on lines of its own."),
     "beside": N_("The text goes on beside it. On a page without room for it, the text runs on and the picture waits for "
                  "the next page."),
+    "shape": N_("As beside it, but the words follow the picture's own outline. For a picture with a see-through or white "
+                "background, or with an oval edge (Edges and looks)."),
     "half": N_("The top or the bottom half of a page, with the text on the other half."),
     "page": N_("Alone on a page, inside the margins."),
     "full": N_("Alone on a page, to the edges. The edges may be trimmed; home printers leave a thin white border."),
@@ -54,9 +56,9 @@ WORDS_AT = [("top", N_("Top")), ("middle", N_("Middle")), ("bottom", N_("Bottom"
 BACKS = [("", N_("Nothing")), ("dark", N_("A dark band")), ("light", N_("A light band"))]
 # what a type starts with (taken off again when another type is chosen, unless it was changed)
 STARTS = {"opening": {"fade": "bottom", "fade_len": 45}, "behind": {"pale": 70}}
-SIZED = ("", "page", "beside", "tail", "ornament")             # types with a size of their own (% of the text width)
+SIZED = ("", "page", "beside", "shape", "tail", "ornament")             # types with a size of their own (% of the text width)
 ALIGNED = ("", "page", "half", "tail", "ornament")
-AUTO = {"beside": 40, "tail": 35, "ornament": 20}              # what "Automatic" is, for the types where it is a width
+AUTO = {"beside": 40, "shape": 40, "tail": 35, "ornament": 20}              # what "Automatic" is, for the types where it is a width
 
 
 def type_drawing(kind, w, h, scale=1.0):
@@ -129,6 +131,12 @@ def type_drawing(kind, w, h, scale=1.0):
         lines(p, 0.1, 0.25)
         lines(p, 0.3, 0.6, 0, 0.45)
         box(p, 0.52, 0.3, 0.86, 0.6)
+        lines(p, 0.7)
+    elif kind == "shape":
+        lines(p, 0.1, 0.25)
+        for i, y in enumerate((0.3, 0.375, 0.45, 0.525, 0.6)):
+            lines(p, y, y + 0.05, 0, (0.52, 0.42, 0.38, 0.42, 0.52)[i])
+        d.ellipse([p[0] + pw * 0.46, p[1] + ph * 0.28, p[0] + pw * 0.88, p[1] + ph * 0.63], fill=pic)
         lines(p, 0.7)
     elif kind == "behind":
         box(p, 0.18, 0.28, 0.82, 0.72)
@@ -494,7 +502,7 @@ class PictureWindow:
             cb.grid(row=r, column=1, sticky="w", pady=int(3 * s), padx=(int(10 * s), 0))
             self.align.trace_add("write", lambda *_a: self.changed())
             r += 1
-        if k == "beside":
+        if k in ("beside", "shape"):
             self._choice(g, r, "Side", "side", SIDES)
             self._number(g, r + 1, "Room between it and the text", "gap", 1, "pt")
         elif k == "half":

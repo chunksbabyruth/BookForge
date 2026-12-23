@@ -463,14 +463,27 @@ def reflowed(book):
     return new
 
 
+def shape_css(b, side):
+    """(3.0) A picture's shape for the text beside it (browsers and some reading apps use it; the others its box)."""
+    from bf_pictures import outline
+    rows = outline(b, 24)
+    pts = [(100.0 * (r[0] if side == "right" else r[1]), 100.0 * (i + 0.5) / len(rows)) for i, r in enumerate(rows) if r]
+    if len(pts) < 2:
+        return ""
+    edge = 100 if side == "right" else 0
+    pts = [(edge, pts[0][1])] + pts + [(edge, pts[-1][1])]
+    return ";shape-margin:.6em;shape-outside:polygon(" + ",".join(f"{x:.0f}% {y:.0f}%" for x, y in pts) + ")"
+
+
 def new_place_html(b, src):
     """(3.0) A picture of one of the new types, for e-books and web pages."""
     from bf_pictures import look
     place, pct = b.img_place, int(b.img_width or 0)
     al = b.align if b.align in ("left", "right") else "center"
-    if place == "beside":
+    if place in ("beside", "shape"):
         side = "right" if look(b, "side") in ("right", "outside") else "left"
         gap = "margin:.2em 0 .6em 1em" if side == "right" else "margin:.2em 1em .6em 0"
+        gap += shape_css(b, side) if place == "shape" else ""
         return (f'<p class="img" style="float:{side};width:{min(70, max(10, pct or 40))}%;{gap};text-indent:0">'
                 f'<img src="{src}" alt="" style="width:100%" /></p>')
     if place in ("spread", "facing"):
@@ -919,9 +932,10 @@ def new_place_docx(d, b, tw, th, pw, ph, new_page=False):
     from bf_pictures import look, size
     place, pct = b.img_place, int(b.img_width or 0)
     iw, ih = size(b.image) or (1, 1)
-    share = {"beside": min(70, max(10, pct or 40)), "tail": pct or 35, "ornament": pct or 20}.get(place, 100)
+    share = {"beside": min(70, max(10, pct or 40)), "shape": min(70, max(10, pct or 40)), "tail": pct or 35, "ornament": pct or 20}.get(place, 100)
     w, top = tw * share / 100, {"half": 0.5, "opening": 0.5, "tail": 0.5, "ornament": 0.3}.get(place, 0.93)
-    floats = place in ("beside", "behind", "front")
+    along = place in ("beside", "shape")
+    floats = along or place in ("behind", "front")
     if place in ("behind", "front"):
         w = pw * look(b, "w") / 100
     elif w * ih / iw > th * top:
@@ -945,7 +959,7 @@ def new_place_docx(d, b, tw, th, pw, ph, new_page=False):
     pf.space_before = pf.space_after = Pt(0)
     pf.line_spacing = Pt(1)
     inline = shape._inline
-    gap = int(Pt(look(b, "gap"))) if place == "beside" else 0
+    gap = int(Pt(look(b, "gap"))) if along else 0
     side = "right" if look(b, "side") in ("right", "outside") else "left"
     an = OxmlElement("wp:anchor")
     for k, v in (("distT", "0"), ("distB", str(int(Pt(4)) if gap else 0)), ("distL", str(gap)), ("distR", str(gap)),
@@ -957,9 +971,9 @@ def new_place_docx(d, b, tw, th, pw, ph, new_page=False):
     sp.set("y", "0")
     an.append(sp)
     for tag, base, child, value in (
-            ("wp:positionH", "margin", "wp:align", side) if place == "beside" else
+            ("wp:positionH", "margin", "wp:align", side) if along else
             ("wp:positionH", "page", "wp:posOffset", str(int(Emu(Inches(pw * look(b, "x") / 100))))),
-            ("wp:positionV", "paragraph", "wp:posOffset", "0") if place == "beside" else
+            ("wp:positionV", "paragraph", "wp:posOffset", "0") if along else
             ("wp:positionV", "page", "wp:posOffset", str(int(Emu(Inches(ph * look(b, "y") / 100)))))):
         el = OxmlElement(tag)
         el.set("relativeFrom", base)
@@ -973,9 +987,21 @@ def new_place_docx(d, b, tw, th, pw, ph, new_page=False):
     for k in ("l", "t", "r", "b"):
         ef.set(k, "0")
     an.append(ef)
-    wrap = OxmlElement("wp:wrapSquare" if place == "beside" else "wp:wrapNone")
-    if place == "beside":
+    wrap = OxmlElement("wp:wrapTight" if place == "shape" else "wp:wrapSquare" if along else "wp:wrapNone")
+    if along:
         wrap.set("wrapText", "bothSides")
+    if place == "shape":                                      # (Word sets the words along this outline)
+        from bf_pictures import outline
+        rows = [(i, r) for i, r in enumerate(outline(b, 24)) if r] or [(0, (0.0, 1.0)), (23, (0.0, 1.0))]
+        pts = [(r[0], (i + 0.5) / 24) for i, r in rows] + [(r[1], (i + 0.5) / 24) for i, r in reversed(rows)]
+        poly = OxmlElement("wp:wrapPolygon")
+        poly.set("edited", "0")
+        for n, (x, y) in enumerate(pts + pts[:1]):
+            pt = OxmlElement("wp:start" if not n else "wp:lineTo")
+            pt.set("x", str(round(x * 21600)))
+            pt.set("y", str(round(y * 21600)))
+            poly.append(pt)
+        wrap.append(poly)
     an.append(wrap)
     for tag in ("wp:docPr", "wp:cNvGraphicFramePr", "a:graphic"):
         if qn(tag) in parts:

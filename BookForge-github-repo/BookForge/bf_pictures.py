@@ -21,6 +21,7 @@ ALIGNS = [("left", "Left"), ("center", "Centre"), ("right", "Right")]
 TYPES = [
     ("", "In the text"),
     ("beside", "Text beside it"),
+    ("shape", "Text round its shape"),
     ("half", "Half page"),
     ("page", "On a page of its own"),
     ("full", "Full page, edge to edge"),
@@ -43,7 +44,7 @@ SECTION_TYPES = ("", "page", "full")                         # what the front an
 # shorter side the edges fade over), corner (% of the shorter side the corners are rounded by), oval, line "thin" /
 # "medium" / "thick" and line_color, pale (% paler), bw, clear (white becomes paper). The types' own: at "top" /
 # "bottom" (half), edge (half, facing: to the page's edges), side "left" / "right" / "outside" / "inside" and gap in
-# points (beside), fold in inches (spread), height as % of the page (opening), x / y / w as % of the page (behind,
+# points (beside, shape), fold in inches (spread), height as % of the page (opening), x / y / w as % of the page (behind,
 # front), every (ornament: also prints as every section break), art, inset in inches and scope "book" / "chapter"
 # (frame), words with words_at, words_size, words_color and words_back (words printed on the picture).
 FADES = [("", "None"), ("bottom", "Bottom"), ("top", "Top"), ("both", "Top and bottom")]
@@ -77,7 +78,7 @@ def look(b, key):
 
 def clean_look(d, place=""):
     """Only what is set and different from the default, for the type it is for: what a book keeps (None: nothing)."""
-    own = {"half": ("at", "edge"), "facing": ("edge",), "beside": ("side", "gap"), "spread": ("fold",),
+    own = {"half": ("at", "edge"), "facing": ("edge",), "beside": ("side", "gap"), "shape": ("side", "gap"), "spread": ("fold",),
            "opening": ("height",), "behind": ("x", "y", "w"), "front": ("x", "y", "w"), "ornament": ("every",),
            "frame": ("art", "inset", "scope")}.get(place, ())
     keep = set(EFFECTS) | {"fade_len", "line_color"} | set(own)
@@ -367,6 +368,36 @@ def finish(b, inches=None):
     return _finished(hashlib.sha1(data).hexdigest(), _Data(data), items, cap)
 
 
+@functools.lru_cache(maxsize=24)
+def _outline(digest, data, rows):
+    Image, _ = _pil()
+    im = Image.open(io.BytesIO(data.data))
+    im = im.convert("RGBA")
+    k = 240 / max(im.size)
+    if k < 1:
+        im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BILINEAR)
+    a = im.getchannel("A")
+    if a.getextrema()[0] < 40:
+        ink = a.point(lambda v: 255 if v > 40 else 0)                      # (what can be seen of it)
+    else:
+        lum = im.convert("RGB").convert("L")
+        ink = lum.point(lambda v: 255 if v < 238 else 0)                   # (nearly white: it prints as paper)
+    W, H = im.size
+    out = []
+    for r in range(rows):
+        y0 = int(r * H / rows)
+        box = ink.crop((0, y0, W, max(y0 + 1, int((r + 1) * H / rows)))).getbbox()
+        out.append(None if box is None else (box[0] / W, box[2] / W))
+    return tuple(out)
+
+
+def outline(b, rows=60):
+    """(3.0) A picture's own shape: for each of `rows` strips from the top, (left, right) of what can be seen of it as parts of
+    its width, or None. See-through and nearly white edges are not part of it."""
+    data = finish(b)
+    return _outline(hashlib.sha1(data).hexdigest(), _Data(data), rows)
+
+
 def frame_art(kind, w, h, color="#333333"):
     """(3.0) One of BookForge's own page frames as lines to draw in a w x h box: [("line", x0, y0, x1, y1, width) |
     ("arc", x0, y0, x1, y1, start, extent, width)], 0,0 = bottom left. All sizes in points."""
@@ -440,7 +471,7 @@ def natural_box(b, iw, ih, fw, fh, pw, ph, unit=72, gutter=0.0):
     if place == "frame":
         d = 2 * look(b, "inset") * unit
         return max(1.0, pw - d), max(1.0, ph - d)
-    if place == "beside":
+    if place in ("beside", "shape"):
         w = fw * min(70, max(10, pct or 40)) / 100
         return inside(w, fh * 0.85)
     if place == "tail":
