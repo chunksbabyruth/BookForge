@@ -46,7 +46,7 @@
  },
  "files": {
   "bf_build.py": "e70faa4699c83ecaccb776957fd3243a65354ccc82def7e8b7c2692bc3a36f7e",
-  "bf_core.py": "c7c9ee3643d1a65e5fe33a52edbd3067840300e1c2ef5311ee67b1851c3f9d39",
+  "bf_core.py": "5cc2cd22b7b74d82e2c31a5569ab4972b38f54b7b3747ce85ece046a9e86207b",
   "bf_design.py": "03c5dbf21bd0e5171d4887cecb958cf3a6dd529291a4ea4b67271b92e817250b",
   "bf_edit.py": "61773788902672a80fde271e34e1568dbb0f68fd7bb26149ee304ccd6eb4f3fd",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
@@ -56,12 +56,12 @@
   "bf_impose.py": "6e6655bfc6dec9460b09a95f6e440c51d69bb15fe4970295172b0e255e8182db",
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
   "bf_kit.py": "9774b60caab88802f5d01e390e01b166a62dcbd8af7577a85f764f9f99244607",
-  "bf_live.py": "11db6b327c66951066478b45c5d4fee5647e802ebbda3e85068bb9d38a27b64b",
+  "bf_live.py": "4470453dff787c21dfe2140ca6e231b995b74bace83eb109df643772f4903f96",
   "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_pdf.py": "2dc1f764598df1a9d1c472981d49123be7fadd35a1f533db0ccc67b3d6f09ee5",
+  "bf_pdf.py": "42b8e0473d9ac3d9010eedd3853dd5afe2256285e2234baefc52bb5cea254ea1",
   "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
-  "bf_picflow.py": "7623488bba086f4c679569054b38f4b6da7889b68abdd66033b803a458a9ebce",
+  "bf_picflow.py": "767b4f26e093d4bf258b55ff2e03ca999ebdf146c7a39ce9f1ff4ef4bfd53bea",
   "bf_pictures.py": "697ab0f1db1e0af7594a9cc3ab92fc3c6807717f205cb20b1a888331a9f7454c",
   "bf_script.py": "01f4d2f5c0d2a4e8cdfc75e5ecf2435f2de627a904a63175437def4aefe46724",
   "bf_update.py": "6d94c8766e29946715e159fa935c3e1c895cc8226a9403f589ba520763dc3d64"
@@ -78,12 +78,12 @@
   "bf_impose.py": "76af972fff0e949c7b9b95aa7b7ba062a28c5ef1290bb6913adfab1d8f262397",
   "bf_keepfmt.py": "7fbb6bb46243d708818bad41c0923bc693cf334227993bb419c7aefd2fe94e29",
   "bf_kit.py": "c1442495dae048279b8852d66e4dfc5890915645de16364c1c4b1609079a4cd4",
-  "bf_live.py": "eca46ba016ec76166d5bf0d1c9cf85ba16d5c2622a4fa23402a716fef84c9b53",
+  "bf_live.py": "8796cb4431d1bfbcaf9586b27c602a88d3c96bd868859564dc5bfaaa710be383",
   "bf_matter.py": "a8095fc375084def22a8e6c44353d31fcd2f08033bc7e11a8b76c9c428c51d62",
   "bf_ocr.py": "db095a263fa5e863e304fa0071262c5e9ccb596b8a75bda37db2a50d212d182a",
-  "bf_pdf.py": "3349d8f6a46d4ad97081a94308305e270de7e2cf808a151a62e075c652385b84",
+  "bf_pdf.py": "445d687278f2fa54edb8e9c51f4a7b22997754c1002c83f52215690585d7dc7c",
   "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
-  "bf_picflow.py": "656f29032cfb88f69cb3ff448bb6d0ead62823a33e88f056493f20d034006684",
+  "bf_picflow.py": "ef726b6df21f5c4b2b79a422052333eaa34bb73d8c8e9b923fd51078678c6f88",
   "bf_pictures.py": "58bb0d393c032ccdf389b36683f9ab1ec6fbe80fb7643925c9aaf2f97e8e7577",
   "bf_script.py": "8065e05dbd0ee383aca48f25d041ffabbb4e415c527fc873e0635776ffdcfdc6",
   "bf_update.py": "803f6fbd4b6cea00477489955309440cd5dcae1f66de75a88b872a4ba7eb5ace"
@@ -193,6 +193,12 @@
    "bf_pdf.py",
    "bf_picflow.py",
    "bf_pictures.py"
+  ],
+  "2026-12-23 3.0.1 (Robert's report on the published 3.0.0: 'doesnt look like i can drag anything around', 'some of the picture changes and settings they just froze'): every picture notes its place for the live page, also one printed in the text because its type can't be used, one across two pages and a frame (bf_picflow), with its type (bf_live); 'Top of the chapter' in the first chapter of a book whose chapters run on is at the top of its page (bf_pdf; the live page of a later chapter knows it isn't the first: bf_live); pages made only for the screen leave out ReportLab's ASCII 85 step (bf_pdf, bf_live); the version (bf_core). Books without a new picture type are the same as 3.0.0 made them, byte for byte (compare sets).": [
+   "bf_core.py",
+   "bf_live.py",
+   "bf_pdf.py",
+   "bf_picflow.py"
   ]
  }
 }
