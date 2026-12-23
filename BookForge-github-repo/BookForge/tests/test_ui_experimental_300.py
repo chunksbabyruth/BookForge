@@ -44,13 +44,20 @@ messagebox.askyesno = lambda *a, **kw: True
 messagebox.askyesnocancel = lambda *a, **kw: True
 
 
+import faulthandler  # noqa: E402
+
+faulthandler.dump_traceback_later(1800, exit=True)     # (stuck on some computer: say where, and fail, not run for hours)
+
+
 def check(ok, what):
-    print(("PASS  " if ok else "FAIL  ") + what)
+    print(("PASS  " if ok else "FAIL  ") + what, flush=True)
     if not ok:
         fails.append(what)
 
 
 import tkinter as tk  # noqa: E402
+
+tk.Menu.tk_popup = lambda self, x, y, entry="": None    # (on Windows and the Mac an open menu waits for a click: it is read, not opened)
 from PIL import Image, ImageDraw  # noqa: E402
 import BookForge as BF  # noqa: E402
 import bf_edit  # noqa: E402

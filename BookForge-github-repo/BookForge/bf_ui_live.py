@@ -315,6 +315,10 @@ class LivePage(tk.Frame):
             if self.at not in self.rects:
                 self.draw()
             return
+        if self.at not in self.rects or not str(self.cv.cget("scrollregion")):
+            self.draw()
+            if self.at not in self.rects:                        # (not on the screen yet: drawn, from this page, when it is)
+                return
         total = float(str(self.cv.cget("scrollregion")).split()[3])
         top = self.rects[self.at][1] + (y or 0) * self.scale - (int(10 * self.s) if y is None else self.cv.winfo_height() * 0.35)
         self.cv.yview_moveto(max(0.0, top / total))

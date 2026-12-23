@@ -5416,6 +5416,25 @@ class App(tk.Tk):
                         wraplength=int(150 * shell.scaling(self)))
         lab.pack(side="left", fill="x", expand=True, padx=padx)
         self.wrap_to_width(lab)
+        gone = []
+
+        def room(e=None):              # (3.0: not even room for its longest word: the control alone, not a cut-off word)
+            try:
+                width = e.width if e is not None else f.winfo_width()
+                fnt = shell.measured_font(lab, font=ttk.Style(lab).lookup(str(lab.cget("style")), "font"))
+                word = max(fnt.measure(w) for w in str(lab.cget("text")).split() or [""])
+                if gone and width <= gone[0] + word:           # (it doesn't come and go for what its going changed)
+                    return
+                others = sum(w.winfo_reqwidth() for w in f.pack_slaves() if w is not lab)
+                fits = width - others - 2 * padx >= word
+                if fits and gone:
+                    lab.pack(side="left", fill="x", expand=True, padx=padx)
+                elif not fits and not gone:
+                    lab.pack_forget()
+                gone[:] = [] if fits else [width]
+            except (tk.TclError, AttributeError):
+                pass
+        f.bind("<Configure>", room, add="+")
         return lab
 
     def entry(self, p, r, text, key, width=40, term=None):
@@ -5685,6 +5704,23 @@ class App(tk.Tk):
         return f
 
     @staticmethod
+    def settled_wrap(label, cur, w):
+        """(3.0) The width a label should wrap to now: w, unless it keeps going to and fro at one window width. Labels
+        side by side can make each other's columns wider and narrower in turn without end (a narrow window and a
+        language's long words, or another computer's font), which keeps the window busy: after a few turns the label
+        stays at the narrowest width it had, which always fits, until the window's width changes or it has been quiet."""
+        now, tw = time.monotonic(), label.winfo_toplevel().winfo_width()
+        st = label.__dict__.get("_bf_turns")
+        if st is None or st["tw"] != tw or now - st["t"] > 4:
+            st = label._bf_turns = {"tw": tw, "up": None, "turns": 0, "low": w}
+        st["t"], st["low"] = now, min(st["low"], w, cur or w)
+        up = w > cur
+        if st["up"] is not None and up != st["up"]:
+            st["turns"] += 1
+        st["up"] = up
+        return st["low"] if st["turns"] > 4 else w
+
+    @staticmethod
     def wrap_to_width(label):
         """Let a hint/message label wrap to the width its column really gets (narrow windows included)."""
         def fit(e=None):
@@ -5702,13 +5738,9 @@ class App(tk.Tk):
             # wrapping, which always fits.
             if w > cur and getattr(label, "_bf_last_wrap", None) == w:
                 return
-            # (3.0) the same with three or more labels, which come back to a width after a few others: a width had in
-            # the last seconds isn't gone back up to (a narrow window with a language's long words: it never stopped)
-            now = time.monotonic()
-            had = label._bf_wraps = [x for x in getattr(label, "_bf_wraps", ()) if now - x[0] < 3][-12:]
-            if w > cur and any(x[1] == w for x in had):
+            w = App.settled_wrap(label, cur, w)
+            if w == cur:
                 return
-            had.append((now, cur))
             label._bf_last_wrap = cur
             label.configure(wraplength=w)
         label.bind("<Configure>", fit, add="+")
@@ -5869,17 +5901,17 @@ class App(tk.Tk):
             if hl is not None:
                 hl.grid(row=0, column=1, sticky="se", padx=(6, 0), pady=(0, 5))
 
-                def room(e, lab=lab, hl=hl):       # (3.0: no room for both: the field's name, not the note)
+                def room(e=None, lab=lab, hl=hl):  # (3.0: no room for both: the field's name, not the note)
                     gone = hl.__dict__.setdefault("_bf_gone", [])
                     try:
-                        note = hl.winfo_reqwidth()
-                        if gone and e.width <= gone[0] + note:       # (taking the note away can make the field itself
+                        note, width = hl.winfo_reqwidth(), e.width if e is not None else f.winfo_width()
+                        if gone and width <= gone[0] + note:       # (taking the note away can make the field itself
                             return                                   # narrower or wider: it doesn't come and go for that)
                         fnt = shell.measured_font(lab, font=ttk.Style(lab).lookup(str(lab.cget("style")), "font"))
                         word = max(fnt.measure(w) for w in str(lab.cget("text")).split() or [""])
-                        gone[:] = [] if e.width - note - 10 >= word else [e.width]
+                        gone[:] = [] if width - note - 10 >= word else [width]
                         hl.grid_remove() if gone else hl.grid()
-                    except tk.TclError:
+                    except (tk.TclError, AttributeError):
                         pass
                 f.bind("<Configure>", room, add="+")
             return f
@@ -5891,12 +5923,15 @@ class App(tk.Tk):
         if hl is not None:
             hl.grid(row=0, column=2, sticky="se", padx=(6, 0), pady=(0, 5))
 
-        def fit(e, lab=lab, btn=btn, hl=hl):
-            room = max(60, e.width - btn.winfo_reqwidth() - (hl.winfo_reqwidth() + 6 if hl is not None else 0) - 12)
+        def fit(e=None, lab=lab, btn=btn, hl=hl):
             try:
-                if int(str(lab.cget("wraplength")) or 0) != room:
+                width = e.width if e is not None else f.winfo_width()
+                room = max(60, width - btn.winfo_reqwidth() - (hl.winfo_reqwidth() + 6 if hl is not None else 0) - 12)
+                cur = int(str(lab.cget("wraplength")) or 0)
+                room = App.settled_wrap(lab, cur, room) if room != cur else cur
+                if room != cur:
                     lab.configure(wraplength=room)
-            except (tk.TclError, ValueError):
+            except (tk.TclError, ValueError, AttributeError):
                 pass
         f.bind("<Configure>", fit, add="+")
         bf_help.attach(f, term, btn)
@@ -12757,21 +12792,26 @@ class App(tk.Tk):
         fl = ttk.Frame(g, style=self.S("Card.TFrame"))
         fl.grid(row=5, column=0, columnspan=2, sticky="we", padx=6, pady=(12, 0))
         fl.columnconfigure(0, weight=1)
+        under = apart                                             # (3.0: a narrower column: the buttons under the words)
         self.flow_line = ttk.Label(fl, style=self.S("CardHint.TLabel"), justify="left", wraplength=int(300 * s))
-        self.flow_line.grid(row=0, column=0, sticky="we")
+        self.flow_line.grid(row=0, column=0, columnspan=1 + under, sticky="we")
         self.wrap_to_width(self.flow_line)
         fb = ttk.Frame(fl, style=self.S("Card.TFrame"))
-        fb.grid(row=0, column=1, sticky="e", padx=(10, 0))
+        if under:
+            fb.grid(row=1, column=0, sticky="we", pady=(6, 0))
+        else:
+            fb.grid(row=0, column=1, sticky="e", padx=(10, 0))
         ttk.Button(fb, text="Book flow...", style=self.S("TButton"), command=self.book_flow).pack(side="left")
         ttk.Button(fb, text="Forgemaster...", style=self.S("TButton"), command=self.forgemaster).pack(
             side="left", padx=(6, 0))                                        # (2.5.0) fixes what Book flow finds
         # (2.5.0) Single pages: how many pages have changes of their own, and the way through the book
         self.single_line = ttk.Label(fl, style=self.S("CardHint.TLabel"), justify="left", wraplength=int(300 * s))
-        self.single_line.grid(row=1, column=0, sticky="we", pady=(8, 0))
+        self.single_line.grid(row=2 if under else 1, column=0, columnspan=1 + under, sticky="we", pady=(8, 0))
         self.wrap_to_width(self.single_line)
         ttk.Button(fl, text="Go through the pages...", style=self.S("TButton"),
                    command=lambda: self.design_page("pages", bf_ui_design.SINGLE)).grid(
-            row=1, column=1, sticky="e", padx=(10, 0), pady=(8, 0))
+            row=3 if under else 1, column=0 if under else 1, sticky="w" if under else "e",
+            padx=0 if under else (10, 0), pady=(6 if under else 8, 0))
         self.after_idle(self._flow_refresh)
         self.pdes_thumbs = {}
         for i, (tab, name) in enumerate((("chapter", N_("Chapter title page")), ("odd", N_("Odd pages")),

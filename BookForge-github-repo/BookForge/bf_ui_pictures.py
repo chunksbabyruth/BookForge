@@ -440,7 +440,8 @@ class PictureWindow:
             self.look[key] = bool(var.get())
             self.changed()
         cb = ttk.Checkbutton(parent, text=text, variable=var, style=self.S("Card.TCheckbutton"), command=ticked)
-        cb.grid(row=r, column=0, columnspan=2, sticky="w", pady=int(3 * self.s))
+        cb.grid(row=r, column=0, columnspan=2, sticky="we", pady=int(3 * self.s))
+        self.ed.app.wrap_button(cb)                              # (long words go on another line)
         self.vars[key] = var
         return cb
 
