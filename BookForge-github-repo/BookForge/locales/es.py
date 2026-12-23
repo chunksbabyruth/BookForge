@@ -3111,6 +3111,18 @@ STRINGS = {
     'sa30fd676b4': 'Movida en el texto. Este tipo ocupa la siguiente página en la que cabe, así que puede verse igual.',
     's3fe730e415': 'Suéltela sobre una página para moverla.',
     's1afc10426f': 'Sus capítulos van seguidos (Continuo), así que se imprime en el texto.',
+    'sad04e2859a': 'BookForge empezó este libro con los ajustes de página que recordaba de la última vez. Dejan al texto solo una pequeña parte de la página.',
+    's50414f806d': 'Los márgenes ahora: {0} pulg. interior, {1} pulg. exterior, {2} pulg. arriba, {3} pulg. abajo.',
+    'sa37dc1d633': 'Los márgenes estándar: {0} pulg. interior, {1} pulg. exterior, {2} pulg. arriba, {3} pulg. abajo.',
+    's5672eab2e0': 'El texto también vuelve a su tamaño, de {0} pt a {1} pt.',
+    's5bd6979520': 'Los márgenes propios de los pliegos de impresión reducen cada página al {0} % de su tamaño, así que también se ponen a 0.',
+    's42c82631db': '¿Usar la página estándar para este libro?',
+    's41e465a783': 'Sus ajustes de página',
+    's240c23182f': 'La página estándar está puesta. Diseño de página la cambia cuando quiera.',
+    'se9c5f7e14f': 'Casi toda la página queda vacía, y con un margen mucho más ancho el texto queda a un lado.',
+    'sc0b7760537': 'La letra se imprime mucho más pequeña de lo que eligió.',
+    's9c61b334e0': 'Poner a 0 los márgenes de los pliegos. Los márgenes del libro quedan como están.',
+    's392d6dcb0d': 'Los pliegos de impresión reducen mucho las páginas, así que unos márgenes más anchos dejarían solo un bloque estrecho de texto. Elija un tamaño de página más pequeño, un papel más grande u otra disposición.',
 }
 
 TEMPLATES = {
@@ -3646,4 +3658,7 @@ TEMPLATES = {
     's1909a3e784': '{0} x {1} píxeles.',
     's0d61a12c22': 'Nota: no se pudieron hacer la guía de plegado y la hoja de prueba ({0}). Los archivos del libro no se ven afectados.',
     'sa6a954c9ee': 'Los reversos se mueven {0} mm de lado y {1} mm arriba o abajo, según lo que midió con Comprobar mi impresora.',
+    'sf945b31316': 'Los márgenes dejan un bloque de texto de solo {0} × {1} pulg. en una página de {2} × {3} pulg.',
+    's3190ed8bf8': 'Poner los márgenes en {0} pulg. interior, {1} pulg. exterior, {2} pulg. arriba y {3} pulg. abajo.',
+    'sce1312a4c9': 'Los márgenes propios de los pliegos de impresión reducen las páginas al {0} % de su tamaño (sin ellos: {1} %).',
 }

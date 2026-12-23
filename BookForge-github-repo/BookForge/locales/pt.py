@@ -3111,6 +3111,18 @@ STRINGS = {
     'sa30fd676b4': 'Movida no texto. Este tipo ocupa a próxima página em que couber, então pode parecer igual.',
     's3fe730e415': 'Solte-a sobre uma página para movê-la.',
     's1afc10426f': 'Seus capítulos seguem sem quebra (Contínuo), então ela é impressa no texto.',
+    'sad04e2859a': 'O BookForge começou este livro com as configurações de página lembradas da última vez. Elas deixam para o texto só uma pequena parte da página.',
+    's50414f806d': 'As margens agora: {0} pol. interna, {1} pol. externa, {2} pol. em cima, {3} pol. embaixo.',
+    'sa37dc1d633': 'As margens padrão: {0} pol. interna, {1} pol. externa, {2} pol. em cima, {3} pol. embaixo.',
+    's5672eab2e0': 'O texto também volta ao tamanho padrão, de {0} pt para {1} pt.',
+    's5bd6979520': 'As margens próprias das folhas de impressão reduzem cada página a {0} % do tamanho dela, então também passam a 0.',
+    's42c82631db': 'Usar a página padrão para este livro?',
+    's41e465a783': 'Suas configurações de página',
+    's240c23182f': 'A página padrão está definida. Design da página a altera quando você quiser.',
+    'se9c5f7e14f': 'Quase toda a página fica vazia e, com uma margem muito mais larga, o texto fica para um lado.',
+    'sc0b7760537': 'A letra é impressa bem menor do que você escolheu.',
+    's9c61b334e0': 'Definir as margens das folhas como 0. As margens do livro ficam como estão.',
+    's392d6dcb0d': 'As folhas de impressão reduzem muito as páginas, então margens mais largas deixariam só um bloco estreito de texto. Escolha um tamanho de página menor, um papel maior ou outro layout.',
 }
 
 TEMPLATES = {
@@ -3646,4 +3658,7 @@ TEMPLATES = {
     's1909a3e784': '{0} x {1} pixels.',
     's0d61a12c22': 'Nota: não foi possível fazer o guia de dobra e a folha de teste ({0}). Os arquivos do livro não foram afetados.',
     'sa6a954c9ee': 'Os versos são movidos {0} mm para o lado e {1} mm para cima ou para baixo, conforme o que você mediu com Verificar minha impressora.',
+    'sf945b31316': 'As margens deixam um bloco de texto de apenas {0} × {1} pol. em uma página de {2} × {3} pol.',
+    's3190ed8bf8': 'Definir as margens em {0} pol. interna, {1} pol. externa, {2} pol. em cima e {3} pol. embaixo.',
+    'sce1312a4c9': 'As margens próprias das folhas de impressão reduzem as páginas a {0} % do tamanho delas (sem elas: {1} %).',
 }

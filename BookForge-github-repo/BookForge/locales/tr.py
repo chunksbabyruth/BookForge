@@ -3111,6 +3111,18 @@ STRINGS = {
     'sa30fd676b4': 'Metin içinde taşındı. Bu tür sığdığı sonraki sayfayı alır, bu yüzden aynı görünebilir.',
     's3fe730e415': 'Taşımak için bir sayfanın üzerine bırakın.',
     's1afc10426f': 'Bölümleriniz ara vermeden sürüyor (Kesintisiz), bu yüzden metnin içinde basılır.',
+    'sad04e2859a': 'BookForge bu kitaba geçen seferden hatırladığı sayfa ayarlarıyla başladı. Bu ayarlar metne sayfanın yalnızca küçük bir bölümünü bırakıyor.',
+    's50414f806d': 'Şimdiki kenar boşlukları: iç {0} inç, dış {1} inç, üst {2} inç, alt {3} inç.',
+    'sa37dc1d633': 'Standart kenar boşlukları: iç {0} inç, dış {1} inç, üst {2} inç, alt {3} inç.',
+    's5672eab2e0': 'Metin de {0} pt boyutundan {1} pt boyutuna geri alınır.',
+    's5bd6979520': 'Baskı kâğıtlarının kendi kenar boşlukları her sayfayı boyutunun %{0} kadarına küçültüyor, bu yüzden onlar da 0 yapılır.',
+    's42c82631db': 'Bu kitap için standart sayfa kullanılsın mı?',
+    's41e465a783': 'Sayfa ayarlarınız',
+    's240c23182f': "Standart sayfa ayarlandı. Sayfa Tasarımı'nda istediğiniz zaman değiştirebilirsiniz.",
+    'se9c5f7e14f': 'Sayfanın çoğu boş kalır; bir kenar boşluğu çok daha geniş olunca metin bir yana kayar.',
+    'sc0b7760537': 'Yazı, seçtiğinizden çok daha küçük basılır.',
+    's9c61b334e0': 'Kâğıtların kenar boşluklarını 0 yap. Kitabın kendi kenar boşlukları olduğu gibi kalır.',
+    's392d6dcb0d': 'Baskı kâğıtları sayfaları çok küçültüyor; daha geniş kenar boşlukları yalnızca dar bir metin bloğu bırakırdı. Bunun yerine daha küçük bir kitap sayfası boyutu, daha büyük kâğıt veya başka bir düzen seçin.',
 }
 
 TEMPLATES = {
@@ -3646,4 +3658,7 @@ TEMPLATES = {
     's1909a3e784': '{0} x {1} piksel.',
     's0d61a12c22': 'Not: katlama kılavuzu ve deneme sayfası yapılamadı ({0}). Kitabın kendi dosyaları etkilenmedi.',
     'sa6a954c9ee': 'Arka yüzler, Yazıcımı kontrol et ile ölçtüğünüz gibi {0} mm yana ve {1} mm yukarı veya aşağı kaydırıldı.',
+    'sf945b31316': 'Kenar boşlukları {2} × {3} inçlik sayfada yalnızca {0} × {1} inçlik bir metin bloğu bırakıyor.',
+    's3190ed8bf8': 'Kenar boşluklarını iç {0} inç, dış {1} inç, üst {2} inç ve alt {3} inç yap.',
+    'sce1312a4c9': 'Baskı kâğıtlarının kendi kenar boşlukları sayfaları boyutlarının %{0} kadarına küçültüyor (onlar olmadan: %{1}).',
 }

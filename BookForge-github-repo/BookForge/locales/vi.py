@@ -3111,6 +3111,18 @@ STRINGS = {
     'sa30fd676b4': 'Đã dời trong văn bản. Kiểu này nằm ở trang kế tiếp vừa chỗ, nên có thể trông vẫn như cũ.',
     's3fe730e415': 'Hãy thả lên một trang để dời hình.',
     's1afc10426f': 'Các chương của bạn nối liền nhau (Liên tục), nên hình được in trong văn bản.',
+    'sad04e2859a': 'BookForge bắt đầu cuốn sách này bằng cài đặt trang đã nhớ từ lần trước. Chúng chỉ chừa cho văn bản một phần nhỏ của trang.',
+    's50414f806d': 'Lề hiện tại: trong {0} inch, ngoài {1} inch, trên {2} inch, dưới {3} inch.',
+    'sa37dc1d633': 'Lề chuẩn: trong {0} inch, ngoài {1} inch, trên {2} inch, dưới {3} inch.',
+    's5672eab2e0': 'Cỡ chữ cũng được đặt lại, từ {0} pt thành {1} pt.',
+    's5bd6979520': 'Lề riêng của tờ in thu nhỏ mỗi trang còn {0} % kích thước, nên chúng cũng được đặt về 0.',
+    's42c82631db': 'Dùng trang chuẩn cho cuốn sách này?',
+    's41e465a783': 'Cài đặt trang của bạn',
+    's240c23182f': 'Đã đặt trang chuẩn. Bạn có thể đổi bất cứ lúc nào trong Thiết kế trang.',
+    'se9c5f7e14f': 'Phần lớn trang bị bỏ trống, và khi một lề rộng hơn nhiều thì văn bản bị lệch sang một bên.',
+    'sc0b7760537': 'Chữ in ra nhỏ hơn nhiều so với cỡ bạn chọn.',
+    's9c61b334e0': 'Đặt lề của tờ in về 0. Lề của chính cuốn sách giữ nguyên.',
+    's392d6dcb0d': 'Các tờ in thu nhỏ trang rất nhiều, nên lề rộng hơn sẽ chỉ chừa một khối văn bản hẹp. Hãy chọn khổ trang sách nhỏ hơn, giấy lớn hơn hoặc một bố cục khác.',
 }
 
 TEMPLATES = {
@@ -3646,4 +3658,7 @@ TEMPLATES = {
     's1909a3e784': '{0} x {1} điểm ảnh.',
     's0d61a12c22': 'Lưu ý: không tạo được bản hướng dẫn gấp và tờ in thử ({0}). Các tệp của sách không bị ảnh hưởng.',
     'sa6a954c9ee': 'Mặt sau được dời {0} mm sang ngang và {1} mm lên hoặc xuống, theo số đo của bạn trong Kiểm tra máy in của tôi.',
+    'sf945b31316': 'Lề chỉ chừa một khối văn bản {0} × {1} inch trên trang {2} × {3} inch.',
+    's3190ed8bf8': 'Đặt lề trong {0} inch, ngoài {1} inch, trên {2} inch và dưới {3} inch.',
+    'sce1312a4c9': 'Lề riêng của tờ in thu nhỏ trang còn {0} % kích thước (không có chúng: {1} %).',
 }

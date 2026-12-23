@@ -1461,3 +1461,13 @@ answers them.
         (2) a big photo held the window up to 2 s for each change: pages made only for the screen leave out ReportLab's
         ASCII 85 step (bf_pdf._PdfConfig). The files you get are byte for byte as in 3.0.0.
       - Tests: tests/test_pictures_301.py. 8 texts in the 10 languages (machine-drafted).
+- [x] "The books kinda looked different in the last update ... off center & off to the right". His remembered settings: margins
+      3.4 in inside, 1.87 in outside / top / bottom, 9 pt text; paper Legal and a sheet margin (Advanced output settings, Top) of
+      400 pt. The sheet margin prints the pages at 27 %; Forgemaster made the book's margins big enough on paper at that size
+      (0.5 / 0.268 = 1.87, 0.91 / 0.268 = 3.4) and the type smaller to fit the lines; every later book started with them.
+      - bf_forge: such a margin is advice only when it would leave the text less than 55 % of the page; two checks more: the
+        sheets' own margins that shrink the pages (sheet_margins), margins that leave less than half of the page (text_block).
+      - A new book with remembered margins like those: asked once whether to use the standard page (App._page_as_remembered).
+      - The mouse wheel no longer changes a number box or a dropdown it passes over (Tk's own behaviour; every version so far):
+        it scrolls the page.
+      - Tests: tests/test_page_301.py. 15 texts in the 10 languages (machine-drafted).

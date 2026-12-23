@@ -510,13 +510,15 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v3.0.1 — pictures you can always pick up, and two freezes fixed**
+          **BookForge v3.0.1 — pictures you can always pick up, centered pages, and two freezes fixed**
 
-          A fix for 3.0. In Book Editor (Experimental layout) some pictures couldn't be clicked, dragged or opened, and BookForge could stop responding. Please update if you use pictures.
+          A fix for 3.0. In Book Editor (Experimental layout) some pictures couldn't be clicked, dragged or opened, and BookForge could stop responding. Some books also started with very wide margins, off to one side. Please update.
 
           **Fixed**
           - **Pictures that were dead on the page.** BookForge lost track of where some pictures were, so clicking, dragging, double-clicking and right-clicking did nothing. It happened with "Top of the chapter" in a book whose chapters run on (Continuous), "Text beside it" and "Text round its shape" with no text after them, a picture across two pages, and a frame round the pages. All 14 types can be clicked and opened now.
           - **"Top of the chapter" in a Continuous book** now really is at the top, for the book's first chapter. Later chapters don't start on a new page, so there it prints in the text, and the picture's settings say so where you choose the type.
+          - **Books that started off center.** Forgemaster could set very wide margins (over 3 inches) and small text when the printing sheets shrank the pages a lot, and BookForge then used them for every new book. Forgemaster no longer does that, and it now finds and fixes both problems. If your remembered margins are like that, BookForge asks once whether to use the standard page.
+          - **The mouse wheel changed settings.** Scrolling past a number box or a dropdown turned its value up or down: margins, fonts, paper sizes. Now it only scrolls the page.
           - **A freeze** that could stop BookForge for good after closing a picture's settings.
           - **Short freezes with big photos.** With a 24-megapixel photo each change held the window for up to 2 seconds. It no longer does, and the sample shows about three times sooner.
           - **The strip of pictures** at the side went out of date after Undo, or after adding or removing a picture, and clicking a picture there did nothing.
