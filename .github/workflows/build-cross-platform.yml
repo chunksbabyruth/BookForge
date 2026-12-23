@@ -510,45 +510,37 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v3.0 — pictures your way, and a new layout to try**
+          **BookForge v3.0.1 — pictures you can always pick up, and two freezes fixed**
 
-          BookForge 3.0 answers GitHub issue #12 (thanks, Loylem): pictures can now sit in your book in 14 ways, with a window that shows your own page while you choose. It also has a new, easier **Experimental** layout to try. The window you know from 2.5 is still there as **Legacy**, and it has all the new picture choices too.
-
-          **Pictures** (both layouts: right-click or double-click a picture in Book Editor)
-          - **Where it sits:** in the text, text beside it, text round its own shape, half a page, a page of its own, full page to the edges, across two pages, at the top of the chapter, facing the chapter, at the end of the chapter, a small decoration, a frame on every page, behind the text, or in front of the text.
-          - **How it looks:** size, words printed on the picture, faded, soft, rounded or oval edges, a line round it, paler, black and white, and white turned into the paper's colour.
-          - The Picture window shows **your own page** with the picture on it as you change it.
-          - The Word document, e-book and web page get the nearest they can do.
-
-          **The Experimental layout** (Settings & storage → Layout)
-          - **Your real page is in the middle.** In Page Design, click the title, the words, the page number or a margin and its settings open beside the page. In Book Editor, click a paragraph and type on the page itself, drag a picture to move it, or drag one in from the tray.
-          - **A search box** (Ctrl+K) finds any setting or step and takes you to it.
-          - **Styles from pictures:** six looks, each shown on your own book's page, with a before and after you can switch off.
-          - **Home is a bookshelf** of the books you've saved. Chapters can be shown as cards.
-          - **Check the book** counts what Forgemaster finds, pins it to the page, and shows each fix before you keep it. If something is worth a look, BookForge tells you before it makes the printing files, and you can always make them anyway.
-          - **Print & Export starts with three questions** (your printer, your paper, your binding) and sets the rest.
-          - **Print kit:** a printed guide to folding and binding this book goes in the folder with your files, with a printer test sheet.
-          - **Check my printer:** one test sheet shows which way your printer turns the page and how far off the backs are, and BookForge moves the backs to match.
-          - **Looks:** Paper and ink, Midnight Grimoire, and Big and clear, besides dark, light and your own colours.
-
-          **Swap whenever you like**
-          - BookForge asks once, the first time you open 3.0, which layout you want. After that, change it in Settings & storage → Layout as often as you like, without restarting. Your books, settings and projects are the same in both, and both make the same PDFs.
-          - The Experimental layout is an experiment. If something is broken, confusing or missing, please say so on the Issues page.
+          A fix for 3.0. In Book Editor (Experimental layout) some pictures couldn't be clicked, dragged or opened, and BookForge could stop responding. Please update if you use pictures.
 
           **Fixed**
-          - Changing between dark and light, or the interface language, cleared Book Editor's Undo history and closed the Preview window. Both are kept now.
+          - **Pictures that were dead on the page.** BookForge lost track of where some pictures were, so clicking, dragging, double-clicking and right-clicking did nothing. It happened with "Top of the chapter" in a book whose chapters run on (Continuous), "Text beside it" and "Text round its shape" with no text after them, a picture across two pages, and a frame round the pages. All 14 types can be clicked and opened now.
+          - **"Top of the chapter" in a Continuous book** now really is at the top, for the book's first chapter. Later chapters don't start on a new page, so there it prints in the text, and the picture's settings say so where you choose the type.
+          - **A freeze** that could stop BookForge for good after closing a picture's settings.
+          - **Short freezes with big photos.** With a 24-megapixel photo each change held the window for up to 2 seconds. It no longer does, and the sample shows about three times sooner.
+          - **The strip of pictures** at the side went out of date after Undo, or after adding or removing a picture, and clicking a picture there did nothing.
+
+          **Better**
+          - **You see the picture move:** it goes along under the mouse, with a line where it will land.
+          - **Where you let it go counts:** left, middle or right in the text, the side the words flow round, the top or bottom half of a page. Behind or in front of the text it stays exactly where you put it.
+          - Dragging a picture that has a place of its own (top or end of the chapter, the page before it) into the text prints it there.
+          - **BookForge says what a drag did,** or why nothing changed. Undo puts it back, and Escape drops the drag.
+          - The pages go on scrolling while you hold a picture at the edge.
+          - In the strip at the side, a double-click opens a picture's settings and a right-click its menu.
+          - A picture behind the text: click once for the picture, and again to type in the words on it.
 
           **Good to know**
-          - A project that uses one of the new picture types is saved in a newer project format: BookForge 2.5 and older say it was made by a newer version. Other projects still open in 2.5.
-          - A page number placed inside the text area, together with a picture on a page of its own straight after another one, can leave a page with only the number on it (2.5 did this too). Putting the page number in a margin avoids it.
+          - Pictures are dragged in Book Editor. A picture in the text goes between two paragraphs; only pictures behind or in front of the text can go anywhere.
+          - A frame goes round the pages, so it can't be dragged. Double-click it for its settings.
 
           **Checked**
-          - The full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux, with new tests for the pictures and for the new layout.
-          - Books that don't use the new picture types print exactly as in 2.5: 160 comparison books are the same, byte for byte.
-          - Dragging and typing on the page were tested by the program itself, not yet by hand on many different Windows and Mac computers. Check my printer was tested with drawn sheets, not on real printers.
-          - The new texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
+          - The full test suite on Windows, macOS (Apple Silicon and Intel) and Linux, with a new test for every picture type.
+          - Every picture type dragged with the real mouse pointer on Windows and Linux.
+          - Books without the new picture types print exactly as in 3.0: the comparison books are the same, byte for byte.
+          - The few new texts are translated into the 10 other languages (machine-drafted).
 
-          **What's new in 2.5** (page designs, Forgemaster): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.5
+          **What's new in 3.0** (14 ways to place a picture, the Experimental layout): https://github.com/chunksbabyruth/BookForge/releases/tag/V3.0
 
           **Downloads**
 
