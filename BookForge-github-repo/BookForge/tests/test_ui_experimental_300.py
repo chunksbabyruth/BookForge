@@ -474,13 +474,22 @@ b = dlp.box(title)
 dclick((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
 check(D.focus == ("chapters", "titles") and app.lay_cards["chapters"].winfo_ismapped() and not app.lay_cards["fonts"].winfo_ismapped(),
       "clicking the chapter title opens its settings, and only those")
-x0, y0 = dlp.rects[title[0]]
+
+
+def page_now():
+    """Where the page is now (settings that need more room make it a little smaller)."""
+    pump(0.3)
+    return dlp.rects[title[0]] + (dlp.scale,)
+
+
 pw, ph = dlp.pages.size
-k = dlp.scale
+x0, y0, k = page_now()
 dclick(x0 + pw * k / 2, y0 + (ph - 28) * k)
 check(D.focus == ("numbers",), "the page number: page numbers")
+x0, y0, k = page_now()
 dclick(x0 + 24 * k, y0 + ph * k / 2)
 check(D.focus == ("margins",), "a margin: margins")
+page_now()
 q = next(q for q in dlp.pages.on_page(title[0]) if q[5] == "text")
 b = dlp.box(q)
 dclick((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
