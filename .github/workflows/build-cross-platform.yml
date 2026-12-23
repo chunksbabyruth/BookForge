@@ -510,52 +510,45 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v2.5 — design your book's pages, and Forgemaster**
+          **BookForge v3.0 — pictures your way, and a new layout to try**
 
-          BookForge 2.5 answers GitHub issue #11 (thanks, Duke-Archibald): design every odd page, every even page and every chapter title page once, and the whole book uses them, with the page number wherever you want it and the text flowing around it or going through it. Any single page can still be changed on its own, Book flow helps you plan how the book falls on its pages and sheets, and **Forgemaster** checks the whole book and fixes what it finds. Books left on Automatic print exactly as in 2.4.
+          BookForge 3.0 answers GitHub issue #12 (thanks, Loylem): pictures can now sit in your book in 14 ways, with a window that shows your own page while you choose. It also has a new, easier **Experimental** layout to try. The window you know from 2.5 is still there as **Legacy**, and it has all the new picture choices too.
 
-          **Page designs** (Page Design → Page designs)
-          - Choose **Designed** and the page designer gets three tabs, **Chapter title page**, **Odd pages** and **Even pages**, each showing a real page of your book. Lay each one out once and every page of that kind uses it.
-          - The **page number** is an item you place anywhere, in its own font and size, with words before and after it and a line above it if you like. Put it inside the text and the text **flows around it** or **goes through it** (your choice).
-          - Text boxes with {chapter}, {part} and {page}, running headers, pictures, lines, boxes and a background colour, each in front of the text or behind it and on the kinds of page you choose. The chapter title page has the chapter's number line, title and sub-heading in boxes of their own, and "Text starts here" marks where the chapter's text begins. The text area is the margins, mirrored on even pages.
-          - **Save design...** / **Use a saved design...** keep the three designs (with their pictures and, if you want, the margins) in a .bfdesign file for another book.
-          - The Word document gets the odd and even designs as its headers and footers.
+          **Pictures** (both layouts: right-click or double-click a picture in Book Editor)
+          - **Where it sits:** in the text, text beside it, text round its own shape, half a page, a page of its own, full page to the edges, across two pages, at the top of the chapter, facing the chapter, at the end of the chapter, a small decoration, a frame on every page, behind the text, or in front of the text.
+          - **How it looks:** size, words printed on the picture, faded, soft, rounded or oval edges, a line round it, paler, black and white, and white turned into the paper's colour.
+          - The Picture window shows **your own page** with the picture on it as you change it.
+          - The Word document, e-book and web page get the nearest they can do.
 
-          **Single pages**
-          - Go through the book's real pages and change any one of them, the odd or even pages of one chapter, or every page of its kind.
-          - A change is remembered by the page's words, not its number, so it follows its page when the book reflows. If the page moves to the other side or disappears, the change is listed (in Single pages and in the printing notes) and never printed on the wrong page.
+          **The Experimental layout** (Settings & storage → Layout)
+          - **Your real page is in the middle.** In Page Design, click the title, the words, the page number or a margin and its settings open beside the page. In Book Editor, click a paragraph and type on the page itself, drag a picture to move it, or drag one in from the tray.
+          - **A search box** (Ctrl+K) finds any setting or step and takes you to it.
+          - **Styles from pictures:** six looks, each shown on your own book's page, with a before and after you can switch off.
+          - **Home is a bookshelf** of the books you've saved. Chapters can be shown as cards.
+          - **Check the book** counts what Forgemaster finds, pins it to the page, and shows each fix before you keep it. If something is worth a look, BookForge tells you before it makes the printing files, and you can always make them anyway.
+          - **Print & Export starts with three questions** (your printer, your paper, your binding) and sets the rest.
+          - **Print kit:** a printed guide to folding and binding this book goes in the folder with your files, with a printer test sheet.
+          - **Check my printer:** one test sheet shows which way your printer turns the page and how far off the backs are, and BookForge moves the backs to match.
+          - **Looks:** Paper and ink, Midnight Grimoire, and Big and clear, besides dark, light and your own colours.
 
-          **Book flow and flow fixes**
-          - **Book flow** shows the book in numbers: pages, sheets, signatures, the blank pages that finish the last sheet, and the spine. Its 13 checks point at the pages worth a look, such as a chapter whose last page has only a line or two, facing pages whose text ends at different heights, or a page number over a picture.
-          - **Flow fixes** run a page or a spread one or two lines long or short, or start a new page before a paragraph (also in the Book Editor: New page before).
-
-          **Forgemaster** (Home, the File menu, Page Design, and the Preview window's Check this book...)
-          - Forgemaster checks the whole book with BookForge's own rules: 49 checks across the book details, chapters, page design, pictures, printing and binding, the pages of the last preview, and the spelling of English books. Each thing it finds says why it matters and where it is (**Go there** opens the step and outlines the setting).
-          - Fix things one at a time, or **Run Forgemaster** to fix everything it can, preview and check again (up to three times), then read a report of what it changed and what it left, and why. **Undo the last run** puts the settings back.
-          - A fix sets what it needs along with it, so fixing one thing doesn't cause another: a bigger type size gets more line spacing too, for example. It never touches a setting you set yourself, and if something can't be avoided, the fix tells you what may need a look. After you change something, the page checks from the last preview stay in the list, greyed, until you update the preview, and a fix made with an up-to-date preview updates it for you.
-          - **Your settings are yours.** Anything you changed yourself is locked: Forgemaster gives advice about it but won't change it unless you choose **Unlock and fix**. It never changes the words of your book, your page designs, your single-page changes, your edited contents or your own pages.
-          - The first time you use it on a book, it explains what it does and offers to save a copy of your project first. It can change settings you were happy with, so try it on a copy, or a new book, before using it on one you've set up carefully.
-          - **Finish my book...** sets the book up from four answers (what kind of book, how it's bound, how it's printed, and on what paper) and shows every setting it would change before you use them.
-          - **Make it fit...** aims for a page count, a number of signatures, a spine width, or a last sheet with no blank pages, by trying small changes to the type size, line spacing, margins and chapter starts on real previews. If the goal can't be reached, it shows the closest try.
-          - **Print checklist** says how to print, fold and sew this book (copy it or save it as text). **Spelling...** lists the English words that aren't in BookForge's word list of about 260,000 words, with where each one is: correct a typo in the Book Editor, or mark a word right for this book or for all your books. Nothing is changed for you.
-          - No AI and nothing sent anywhere: it works offline, and the same book always gets the same result. What it left, and why, goes in the printing notes.
-
-          **Also new**
-          - For a page number inside the text area, "the text flows around it" or "goes through it" is now one clear choice in Page Design → Page numbers & headers.
+          **Swap whenever you like**
+          - BookForge asks once, the first time you open 3.0, which layout you want. After that, change it in Settings & storage → Layout as often as you like, without restarting. Your books, settings and projects are the same in both, and both make the same PDFs.
+          - The Experimental layout is an experiment. If something is broken, confusing or missing, please say so on the Issues page.
 
           **Fixed**
-          - When a chapter's last paragraph ended just above the bottom of a page, an empty page could appear before the next chapter (2.4 did this too). It doesn't any more.
+          - Changing between dark and light, or the interface language, cleared Book Editor's Undo history and closed the Preview window. Both are kept now.
 
           **Good to know**
-          - A project with page designs, single-page changes or a new page before a paragraph is saved in a newer project format: BookForge 2.4 and older say it was made by a newer version.
+          - A project that uses one of the new picture types is saved in a newer project format: BookForge 2.5 and older say it was made by a newer version. Other projects still open in 2.5.
+          - A page number placed inside the text area, together with a picture on a page of its own straight after another one, can leave a page with only the number on it (2.5 did this too). Putting the page number in a margin avoids it.
 
           **Checked**
-          - Every change has its own tests (12 new test files), and the full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux.
-          - Every new window and dialog was gone through in all 11 interface languages on a 1366 x 768 and a 1440 x 900 screen: no words cut off, nothing running out of its box or off the screen, buttons going onto a second row when a language needs the room.
-          - Automatic books print exactly as in 2.4, apart from the empty-page fix above: 183 comparison books, made with 2.4 and 2.5, have the same pages.
-          - The 769 new or reworded texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
+          - The full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux, with new tests for the pictures and for the new layout.
+          - Books that don't use the new picture types print exactly as in 2.5: 160 comparison books are the same, byte for byte.
+          - Dragging and typing on the page were tested by the program itself, not yet by hand on many different Windows and Mac computers. Check my printer was tested with drawn sheets, not on real printers.
+          - The new texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
 
-          **What's new in 2.4** (Home knows your book, bigger previews): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.4
+          **What's new in 2.5** (page designs, Forgemaster): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.5
 
           **Downloads**
 

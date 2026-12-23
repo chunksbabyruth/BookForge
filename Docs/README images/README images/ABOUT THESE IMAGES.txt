@@ -1,4 +1,4 @@
-BOOKFORGE - README IMAGES (screenshots and example output: 2026-12-07, BookForge 2.1.0 and 2.2.0)
+BOOKFORGE - README IMAGES (screenshots and example output: 2026-12-07, BookForge 2.1.0 and 2.2.0; 16 to 18: 2026-12-23, 3.0.0)
 
 Every picture here was made by BookForge itself: screenshots of the real window, and pages and sheets
 rendered from the real PDFs it made. Nothing was drawn by hand except the labels around them.
@@ -30,6 +30,9 @@ SCREENSHOTS (BookForge 2.1.0, dark mode, the default; the same in light mode in 
                                       cover picture across the top, text boxes, a line, the chosen box's settings
 - 15-page-designer-contents.png       (dark only, 2.2.0) the page designer: a designed contents page with its
                                       contents list (entries, leader dots and page numbers filled in)
+- 16-experimental-page-design.png     (dark only, 3.0.0) Page Design in the Experimental layout
+- 17-experimental-book-editor.png     (dark only, 3.0.0) Book Editor in the Experimental layout: typing on the page
+- 18-picture-window.png               (dark only, 3.0.0) the Picture window: 14 ways to place a picture
 (captured on Linux; on Windows the window has the same layout)
 
 EXAMPLE OUTPUT (rendered from the PDFs BookForge 2.1.0 made for the example book, 5.5 x 8.5 in pages)
