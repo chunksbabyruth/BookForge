@@ -583,6 +583,7 @@ class BookEditor:
         self.toc_rows, self.toc_auto = [], []
         self.loading, self.dirty, self.title_dirty = False, False, False
         self.images, self.fontcache, self.undo_stack, self.redo_stack = {}, {}, [], []
+        self.kept_undo = None              # (3.0) from the window this one takes the place of (undo_kept)
         self.thumbs = {}          # small pictures shown in the text (kept so Tk doesn't drop them)
         self.last_snap = 0.0
         S = app.S
@@ -1239,6 +1240,7 @@ class BookEditor:
         self.undo_stack, self.redo_stack = [], []
         self._load(bf_edit.blocks_to_paras(self.cur_obj.blocks))
         self.loaded = self.cur_obj
+        self._take_undo(self.cur_obj)
         self.loading = True
         self.title_var.set(self.cur_obj.title)
         self.loading = False
@@ -1260,6 +1262,7 @@ class BookEditor:
         self.cur, self.cur_obj, self.sec = None, None, key
         self.undo_stack, self.redo_stack = [], []
         self._load_section()
+        self._take_undo(key)
         self.loading = True
         self.title_var.set(self.app.section_heading(key))
         self.loading = False
@@ -1945,6 +1948,21 @@ class BookEditor:
         self.space_var.set(next((x[3:] for x in line if x.startswith("sp|")), "0"))
 
     # ------------------------------------------------------------ undo / redo (covers formatting too)
+    def undo_kept(self):
+        """(3.0) What Undo and Redo can bring back, for the editor of the window that takes this one's place."""
+        what = self.sec if self.sec is not None else self.cur_obj
+        if self.kept_undo is not None and self.kept_undo[0] is what and self.loaded is not self.cur_obj:
+            return self.kept_undo                    # (made again before this editor was shown)
+        if what is None or not (self.undo_stack or self.redo_stack):
+            return None
+        return what, self.undo_stack, self.redo_stack
+
+    def _take_undo(self, what):
+        """(3.0) The chapter or page Undo was kept for shows again: it goes on from there."""
+        kept, self.kept_undo = self.kept_undo, None
+        if kept is not None and kept[0] is what:
+            self.undo_stack, self.redo_stack = kept[1], kept[2]
+
     def _state(self):
         return (self.read(), self.txt.index("insert"))
 
@@ -3063,7 +3081,7 @@ class PreviewWindow:
         import time
         # (each part translated on its own: the line is made of several whole texts - BF-002)
         parts = [T(f"\u201c{result['title']}\u201d typeset with your current settings at "
-                   f"{time.strftime('%H:%M')} \u2014 exactly as the printing files will be. Nothing has been saved yet.")]
+                   f"{result.setdefault('made_at', time.strftime('%H:%M'))} \u2014 exactly as the printing files will be. Nothing has been saved yet.")]
         if self.sheets:
             parts.append(T("Printing sheets show how pages are arranged and folded."))
         if result.get("empty_pages"):
@@ -3323,6 +3341,25 @@ class PreviewWindow:
             pass
         if getattr(self.app, "preview_win", None) is self:
             self.app.preview_win = None
+
+    def hand_over(self):
+        """(3.0) The main window is being made again (dark / light, language): close this window but keep the preview
+        it shows, and where it was, for the one that takes its place (take_over)."""
+        got = {"result": self.result, "mode": self.mode, "i": self.i, "zoom": self.zoom.get(),
+               "geometry": self.w.winfo_geometry(), "state": self.w.wm_state()}
+        self.result = None                    # (so its files stay)
+        self.close()
+        return got
+
+    def take_over(self, got):
+        self.zoom.set(got["zoom"])
+        if got["state"] == "normal":
+            self.w.geometry(got["geometry"])
+        elif got["state"] == "iconic":
+            self.w.iconify()
+        if got["mode"] != self.mode:
+            self.set_mode(got["mode"])
+        self.go(got["i"])
 
 
 class ContentsEditor:
@@ -12965,10 +13002,11 @@ class App(tk.Tk):
         """Rebuild the whole window (dark / light, interface language), keeping everything the user has entered."""
         if self.busy:
             return
-        if getattr(self, "preview_win", None) is not None:
-            self.preview_win.close()
+        pw = getattr(self, "preview_win", None)
+        kept_preview = pw.hand_over() if pw is not None and pw.alive() else None    # (3.0) it opens again below
         self._close_placement()
         self._commit_editor()
+        kept_undo = self.editor.undo_kept() if getattr(self, "editor", None) is not None else None     # (3.0)
         editing = getattr(getattr(self, "editor", None), "cur_obj", None)
         editing_sec = getattr(getattr(self, "editor", None), "sec", None)
         state = self.collect()
@@ -12986,6 +13024,7 @@ class App(tk.Tk):
         for w in list(self.children.values()):
             if w not in keep:                 # (the Customize colours window and the page designer stay open)
                 w.destroy()
+        self._drop_old_window()
         th.apply(self)
         self.font_combos = []
         self._menu()
@@ -13000,6 +13039,7 @@ class App(tk.Tk):
                 if self.ctree.exists(str(i)):
                     self.ctree.selection_add(str(i))
         self.editor.cur_obj, self.editor.sec = editing, editing_sec
+        self.editor.kept_undo = kept_undo   # (3.0) Undo goes on where it was when that chapter shows again
         self.sync_matter_ui()
         self.shelf.select(tab)
         if home:
@@ -13017,6 +13057,18 @@ class App(tk.Tk):
             cw.refresh()                    # (in the new colours)
         if dw is not None and dw.alive():
             dw.refresh()                    # (the design being made is kept)
+        if kept_preview is not None:        # (3.0) the preview opens again, at the page it showed
+            self.preview_win = PreviewWindow(self, kept_preview["result"])
+            self.preview_win.take_over(kept_preview)
+            self._check_preview_current()
+
+    @staticmethod
+    def _drop_old_window():
+        """(3.0) The window made before is gone: let go of its variables now, here. Tk's variables tell the window
+        they are gone, and that is only quick from the window's own thread; left for later, they were let go while
+        the next preview was being made (in its own thread), which held the preview up."""
+        import gc
+        gc.collect()
 
     # ------------------------------------------------------------ settings & storage
     def _open_folder(self, path):
