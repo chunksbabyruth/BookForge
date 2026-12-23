@@ -31,7 +31,7 @@ os.environ.setdefault("BOOKFORGE_NO_UPDATE_CHECK", "1")
 from bf_i18n import msg_id, help_blocks      # noqa: E402
 
 UI_FILES = ("BookForge.py", "bf_placement.py", "bf_theme.py", "bf_ui_shell.py", "bf_help.py", "bf_ui_colors.py",
-            "bf_ui_design.py", "bf_ui_flow.py", "bf_ui_forge.py")
+            "bf_ui_design.py", "bf_ui_flow.py", "bf_ui_forge.py", "bf_ui_pictures.py")
 HELPERS = {"lab": [2], "group": [1], "check": [2], "entry": [2], "combo": [2], "spin": [2, 7],
            "_blank_pages_row": [3, 4],
            # the redesigned window (2026-11-18): label-above fields, hints, cards, tags and tiles
@@ -87,7 +87,7 @@ CHOICE_LISTS = (("bf_core", ("PAGE_SIZES", "PAPERS", "PDF_MODES")), ("bf_impose"
     "LAYOUT_NAMES", "SHEETS", "SIG_FORMATS", "SOURCE_ROT", "SEWING_WHERE", "FOLD_SIDES", "UNITS", "UNIT_CHOICES")),
     ("bf_pdf", ("HYPH_LANGS", "TOC_SPACING", "TOC_LEADERS", "TOC_NUM_POS", "TOC_SAME_ENTRIES")), ("bf_emoji", ("EMOJI_MODES",)), ("bf_folio", ("NUMERALS", "POSITIONS",
                                                                                            "STYLES")),
-    ("bf_matter", ("SECTIONS",)), ("bf_edit", ("STYLES", "MATTER_STYLES")), ("bf_pictures", ("ALIGNS", "PLACES")),
+    ("bf_matter", ("SECTIONS",)), ("bf_edit", ("STYLES", "MATTER_STYLES")), ("bf_pictures", ("ALIGNS", "PLACES", "TYPES", "FADES", "FRAMES")),
     ("bf_impose", ("SCALINGS", "POSITIONS", "UNIT_WORDS")))
 
 

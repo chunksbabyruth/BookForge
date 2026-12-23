@@ -843,6 +843,8 @@ class BookEditor:
                                      self._clip_record(), self.after_edit())[2], add="+")
         self.clip = None
         t.bind("<Double-1>", self._double_click, add="+")
+        for ev in ("<Button-3>",) + (("<Button-2>", "<Control-Button-1>") if sys.platform == "darwin" else ()):
+            t.bind(ev, self._right_click, add="+")     # (3.0) a picture's menu
         muted = th.MUTED
         t.tag_configure("f_u", underline=True)
         t.tag_configure("f_s", overstrike=True)
@@ -2667,141 +2669,58 @@ class BookEditor:
             self._status("Click a picture first (or use Insert picture...).")
             return
         key, block = found
-
-        def where():
-            """The picture's line now (text may have moved while the window was open), or None."""
-            idx = self._pic_index(key)
-            return int(idx.split(".")[0]) if idx is not None else None
-        app = self.app
-        S = lambda n: f"edit.{n}"                            # noqa: E731  (the Edit step's colours)
-        w = tk.Toplevel(t)
-        w.title("Picture")
-        w.configure(background=th.CARD)
-        w.transient(t.winfo_toplevel())
-        w.resizable(False, False)
-        fr = ttk.Frame(w, padding=14, style=S("Card.TFrame"))
-        fr.pack(fill="both", expand=True)
-        state = {"block": block}
-        thumb = ttk.Label(fr, style=S("Card.TLabel"))
-        thumb.grid(row=0, column=0, rowspan=8, sticky="n", padx=(0, 14))
-        info = ttk.Label(fr, style=S("CardHint.TLabel"), wraplength=330, justify="left")
-
-        def show_thumb():
-            im = bf_pictures.thumbnail(state["block"].image, 240, 240)
-            if im is not None:
-                thumb.image = tk_photo(im)
-                thumb.configure(image=thumb.image)
-        show_thumb()
-        auto = tk.BooleanVar(value=not block.img_width)
-        width = tk.IntVar(value=int(block.img_width or 60))
-        place = tk.StringVar(value=bf_pictures.PLACE_NAMES.get(block.img_place, bf_pictures.PLACES[0][1]))
-        align = tk.StringVar(value=dict(bf_pictures.ALIGNS).get(block.align or "center", "Centre"))
-        ttk.Label(fr, text="Size", style=S("Card.TLabel")).grid(row=0, column=1, sticky="w")
-        sz = ttk.Frame(fr, style=S("Card.TFrame"))
-        sz.grid(row=1, column=1, sticky="w", pady=(0, 6))
-        ttk.Checkbutton(sz, text="Automatic", variable=auto, style=S("Card.TCheckbutton"),
-                        command=lambda: upd()).pack(side="left")
-        sp = ttk.Spinbox(sz, from_=5, to=100, increment=5, textvariable=width, width=5, style=S("TSpinbox"),
-                         command=lambda: upd())
-        sp.pack(side="left", padx=(10, 4))
-        sp.bind("<KeyRelease>", lambda e: upd())
-        ttk.Label(sz, text="% of the text width (the shape is always kept)", style=S("CardHint.TLabel")).pack(
-            side="left")
-        ttk.Label(fr, text="Alignment", style=S("Card.TLabel")).grid(row=2, column=1, sticky="w")
-        acb = ttk.Combobox(fr, state="readonly", width=12, style=S("TCombobox"))
-        acb._bf_choices = bf_i18n.Choices(acb, align, [n for _k, n in bf_pictures.ALIGNS])
-        acb.grid(row=3, column=1, sticky="w", pady=(0, 6))
-        ttk.Label(fr, text="Placement", style=S("Card.TLabel")).grid(row=4, column=1, sticky="w")
-        pl = ttk.Frame(fr, style=S("Card.TFrame"))
-        pl.grid(row=5, column=1, sticky="w", pady=(0, 6))
-        for _k, name in bf_pictures.PLACES:
-            ttk.Radiobutton(pl, text=name, value=name, variable=place, style=S("Card.TRadiobutton"),
-                            command=lambda: upd()).pack(anchor="w")
-        info.grid(row=6, column=1, sticky="w", pady=(4, 8))
-
-        def upd():
-            full = place.get() == bf_pictures.PLACE_NAMES["full"]
-            sp.configure(state="disabled" if auto.get() or full else "normal")
-            px = bf_pictures.size(state["block"].image) or (0, 0)
+        import bf_ui_pictures                         # (3.0) the window of both interface layouts
+        old = self.__dict__.get("picture_win")
+        if old is not None:
             try:
-                pct = max(5, min(100, int(width.get())))
-            except (tk.TclError, ValueError):
-                pct = 60
-            txt = f"{px[0]} x {px[1]} pixels."
-            try:
-                from bf_export import trim_size
-                s = app.collect()
-                pw, ph = page_size_inches(s)
-                fw = pw - float(s["margin_inner"]) - float(s["margin_outer"])
-                fh = ph - float(s["margin_top"]) - float(s["margin_bottom"])
-                scale = trim_size(s)[0] / pw                    # pages are shrunk to fit the sheet when imposed
-                code = next(k for k, n in bf_pictures.PLACES if n == place.get())
-                k = bf_pictures.picture_scale(px[0], px[1], 0 if auto.get() else pct, code, fw, fh, pw, ph, unit=1)
-                inches = (pw if full else px[0] * k) * scale
-                dpi = 1 / (k * scale)
-                txt += f" Printed about {inches:.1f} in wide ({dpi:.0f} dpi)."
-                if dpi < 150:
-                    txt += " It may look soft in print; a larger picture would be sharper."
-            except Exception:
+                old.destroy()                         # (one at a time)
+            except tk.TclError:
                 pass
-            if full:
-                txt += " Full-page pictures fill the page and may be trimmed at the edges; home printers " \
-                       "leave a thin white border."
-            info.configure(text=txt)
-        upd()
+        self.picture_ui = bf_ui_pictures.PictureWindow(self, key, block)
+        self.picture_win = self.picture_ui.w
 
-        def replace():
-            p = filedialog.askopenfilename(title="Replace picture", filetypes=bf_pictures.PICTURE_FILES, parent=w)
-            if not p:
-                return
-            try:
-                data, name = bf_pictures.read_picture(p)
-            except ValueError as e:
-                messagebox.showerror("Replace picture", f"That picture can't be used: {e}.", parent=w)
-                return
-            state["block"] = dataclasses.replace(state["block"], image=data, image_name=name)
-            show_thumb()
-            upd()
+    def picture_line_of(self, key):
+        """The line of the picture now (the text may have moved while its window was open), or None."""
+        idx = self._pic_index(key)
+        return int(idx.split(".")[0]) if idx is not None else None
 
-        def remove():
-            w.destroy()
-            ln = where()
-            if ln is None:
-                return
-            self._snap(force=True)
-            last = not t.compare(f"{ln}.end", "<", "end-1c")
-            t.delete(f"{ln - 1}.end" if last and ln > 1 else f"{ln}.0", f"{ln}.end" if last else f"{ln}.end+1c")
-            self._after_format(f"{max(1, ln - 1)}.0", f"{max(1, ln - 1)}.end+1c")
-            self._status("Picture removed (Undo brings it back).")
+    def change_picture(self, key, new):
+        """Give the picture new settings, or another file (Undo takes it back). False: it isn't in the text now."""
+        t = self.txt
+        ln = self.picture_line_of(key)
+        if ln is None:
+            return False
+        self._snap(force=True)
+        for tg in t.tag_names(f"{ln}.end"):
+            if tg.startswith("al|"):
+                t.tag_remove(tg, f"{ln}.0", f"{ln}.end+1c")
+        if new.align in ("left", "right"):
+            t.tag_add(f"al|{new.align}", f"{ln}.0", f"{ln}.end+1c")
+        self._set_picture(ln, key, new)
+        return True
 
-        def ok():
-            try:
-                pct = max(5, min(100, int(width.get())))
-            except (tk.TclError, ValueError):
-                pct = 60
-            code = next(k for k, n in bf_pictures.PLACES if n == place.get())
-            al = next(k for k, n in bf_pictures.ALIGNS if n == align.get())
-            new = dataclasses.replace(state["block"], img_width=0 if auto.get() else pct, img_place=code)
-            w.destroy()
-            ln = where()
-            if ln is None:
-                self._status("That picture isn't in the text any more, so nothing was changed.")
-                return
-            self._snap(force=True)
-            for tg in t.tag_names(f"{ln}.end"):
-                if tg.startswith("al|"):
-                    t.tag_remove(tg, f"{ln}.0", f"{ln}.end+1c")
-            if al != "center":
-                t.tag_add(f"al|{al}", f"{ln}.0", f"{ln}.end+1c")
-            self._set_picture(ln, key, dataclasses.replace(new, align=al if al != "center" else ""))
-        bt = ttk.Frame(fr, style=S("Card.TFrame"))
-        bt.grid(row=7, column=1, sticky="e")
-        ttk.Button(bt, text="Replace picture...", style=S("TButton"), command=replace).pack(side="left", padx=2)
-        ttk.Button(bt, text="Remove picture", style=S("TButton"), command=remove).pack(side="left", padx=(2, 14))
-        ttk.Button(bt, text="Cancel", style=S("TButton"), command=w.destroy).pack(side="left", padx=2)
-        ttk.Button(bt, text="OK", style=S("TButton"), command=ok).pack(side="left", padx=2)
-        w.bind("<Escape>", lambda e: w.destroy())
-        self.picture_win = w
+    def remove_picture(self, key):
+        t = self.txt
+        ln = self.picture_line_of(key)
+        if ln is None:
+            return
+        self._snap(force=True)
+        last = not t.compare(f"{ln}.end", "<", "end-1c")
+        t.delete(f"{ln - 1}.end" if last and ln > 1 else f"{ln}.0", f"{ln}.end" if last else f"{ln}.end+1c")
+        self._after_format(f"{max(1, ln - 1)}.0", f"{max(1, ln - 1)}.end+1c")
+        self._status("Picture removed (Undo brings it back).")
+
+    def _right_click(self, e):
+        """(3.0) A right click on a picture: its menu (the line under the pointer, on the picture or its words)."""
+        t = self.txt
+        idx = t.index(f"@{e.x},{e.y}")
+        ln = int(idx.split(".")[0])
+        if not self._picture_line(ln):
+            return None
+        t.mark_set("insert", f"{ln}.0")
+        import bf_ui_pictures
+        bf_ui_pictures.picture_menu(self, ln, e)
+        return "break"
 
     # ------------------------------------------------------------ find & replace
     def find_window(self):

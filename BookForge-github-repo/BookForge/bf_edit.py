@@ -164,11 +164,15 @@ def picture_label(b):
     """How a picture shows in the editor's text, e.g. "[picture: map.png · 60% wide · on its own page]"."""
     T = bf_i18n.T                          # (in the interface language - BF-002; made the same way each time)
     bits = [b.image_name or T("picture")]
-    if getattr(b, "img_width", 0) and getattr(b, "img_place", "") != "full":
+    import bf_pictures
+    kind = getattr(b, "img_place", "")
+    if getattr(b, "img_width", 0) and kind in ("", "page", "beside", "tail", "ornament"):
         bits.append(T(f"{int(b.img_width)}% wide"))
     place = {"page": "on its own page", "full": "full page, edge to edge"}.get(getattr(b, "img_place", ""))
     if place:
         bits.append(T(place))
+    elif kind in bf_pictures.NEW_TYPES:          # (3.0)
+        bits.append(T(bf_pictures.TYPE_NAMES[kind]))
     return T("[picture: {0}]").replace("{0}", " · ".join(bits))
 
 
