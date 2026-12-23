@@ -130,10 +130,11 @@ class LivePage(tk.Frame):
         self._say(text)
 
     def _say(self, text, bad=False):
-        if not bad and self.told is not None and time.time() < self.told[1]:
+        told = not bad and self.told is not None and time.time() < self.told[1]
+        if told:
             text = self.told[0]
         try:
-            self.say.configure(text=text, foreground=th.C["text.warm"] if bad else th.C["text.muted"])
+            self.say.configure(text=text, foreground=th.C["text.warm" if bad else "text.primary" if told else "text.muted"])
         except tk.TclError:
             pass
 
