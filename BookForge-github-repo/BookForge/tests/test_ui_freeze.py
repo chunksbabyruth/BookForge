@@ -15,6 +15,9 @@ number only (bf_core) - the fixes change only the window. In 2.4.0 (2026-12-09):
 number only (bf_core) - the 2.4.0 changes are all in the window. In 2.5.0 (2026-12-14/15, GitHub issue #11 and Forgemaster): the page
 designs, single pages, flow fixes and Book flow (bf_core, bf_design, bf_edit, bf_pdf, bf_build, bf_folio), and
 Forgemaster's record in projects and its flow fixes on any book (bf_core, bf_edit, bf_pdf, bf_build); the version.
+In 3.0.0 (2026-12-23, GitHub issue #12, the plan Robert approved): the picture types and looks (bf_pictures, bf_picflow,
+bf_pdf, bf_export, bf_design, bf_edit), the open chapter's live pages (bf_live, bf_pdf) and the print kit (bf_kit,
+bf_build, bf_impose); bf_picflow, bf_live and bf_kit are new and recorded from then on.
 Run: python tests/test_ui_freeze.py"""
 import ast
 import hashlib

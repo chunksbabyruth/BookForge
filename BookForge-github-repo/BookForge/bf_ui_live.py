@@ -257,7 +257,8 @@ class LivePage(tk.Frame):
             a = mid[-1] if self.view == "flow" else min(self.rects)
             b = a if self.view == "flow" else max(self.rects)
             f = pg.first - 1
-            self.where.configure(text=T(f"Page {a - f} of {pg.n - f}") if a == b else T(f"Pages {a - f}-{b - f} of {pg.n - f}"))
+            self.where.configure(text=T("Page {0} of {1}").format(a - f, pg.n - f) if a == b else
+                                 T("Pages {0}-{1} of {2}").format(a - f, b - f, pg.n - f))
             if self.view == "flow":
                 self.at = a
         self.prev.state(["!disabled"] if min(self.rects, default=1) > pg.first or (self.view == "flow" and self.at > pg.first)

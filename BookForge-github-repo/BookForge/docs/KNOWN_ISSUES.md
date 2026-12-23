@@ -1,6 +1,6 @@
-**BookForge 2.4.0 — known issues and what still needs checking**
+**BookForge 3.0.0 — known issues and what still needs checking**
 
-Updated 2026-12-09, for the 2.4.0 release. Problems that were found and fixed are in the changelog; this list is
+Updated 2026-12-23, for the 3.0.0 release. Problems that were found and fixed are in the changelog; this list is
 what is still open. Please report anything else through GitHub Issues.
 
 
@@ -49,6 +49,15 @@ what is still open. Please report anything else through GitHub Issues.
   (2.4.0) were checked on Linux and by the tests on GitHub's machines; dragging with a real mouse on Windows and
   macOS still needs a check.
 
+- The Experimental layout (3.0.0) was checked on Linux at 1024 x 700, 1366 x 768 and 1920 x 1080 and by the tests:
+  typing on the page, dragging a picture on the page or out of the tray, right-click menus and the bookshelf
+  still need a check with a real mouse and keyboard on Windows and macOS, and at Windows' 125 % - 175 % scaling.
+  If anything is wrong there, Settings & storage > Layout > Legacy is the layout of 2.5.
+- Check my printer (3.0.0) was checked with drawn test sheets, not on a real printer: please say what printer you
+  have if the fronts and backs don't line up after it.
+- Pictures with text round their own shape, over two pages or behind the text (3.0.0): the Word document, e-book
+  and web page were checked by reading the files back and in LibreOffice, not in Microsoft Word or on e-readers.
+
 **Open decisions**
 - On a fresh install the window starts in **Advanced** mode (as BookForge always did). Starting new users in
   Guided mode is waiting for a decision.
@@ -89,6 +98,16 @@ what is still open. Please report anything else through GitHub Issues.
   may show "Windows protected your PC" for an unsigned program.
 - The interface uses the computer's own fonts (Segoe UI on Windows); BookForge doesn't install fonts for its own
   window.
+- (3.0.0) A page number placed inside the text area (not in a margin), with a picture that needs its own page right
+  after another picture on its own page, can leave a page with only the number on it. 2.5.0 does the same. Putting
+  the page number in a margin avoids it; Forgemaster and Check the book report the empty page.
+- (3.0.0) A picture across two pages has to start on a left page: when it falls on a right page, the text after it
+  fills that page first, so the picture can come a page later than where it was put.
+- (3.0.0) The page beside or under your text in Book Editor and Page Design is the open chapter, typeset by the same
+  code as the PDF. Its page numbers come from the last preview, so after a big change earlier in the book they are
+  right again once the preview is updated.
+- (3.0.0) A project that uses a new picture type is saved so that BookForge 2.5 and older say it was made by a newer
+  version. Projects without one open in 2.5 as before.
 - (2.5.0) Page designs, single-page changes and flow fixes are for the print PDF, its preview and the printing
   sheets. The Word document gets the odd and even designs' page numbers and margin words as its headers and
   footers; the e-book, web page and text file have no fixed pages.

@@ -673,6 +673,48 @@ check(L.look(app) == "clear", "and back in the new layout the look is there agai
 L.set_look(app, "")
 check(L.look(app) == "" and app.dark is True, "taken off: dark again, as before")
 pump(0.3)
+
+print("== 14. No words cut off in a small window, in the languages with long words")
+
+
+def cut_off(w, out):
+    """Labels and buttons with less room than their words need, or past the window's edge (not the status line,
+    which ends in the middle of a long message in every version)."""
+    right = app.winfo_rootx() + app.winfo_width()
+    for c in w.winfo_children():
+        if not c.winfo_ismapped():
+            continue
+        if c.winfo_class() in ("TLabel", "TButton", "TCheckbutton", "TRadiobutton") and str(c.cget("text")).strip():
+            t = str(c.cget("text"))
+            if c.winfo_reqwidth() > c.winfo_width() + 4 or c.winfo_rootx() + c.winfo_width() > right + 4:
+                if t != str(app.status.cget("text")):
+                    out.append((t[:40], c.winfo_reqwidth(), c.winfo_width()))
+        cut_off(c, out)
+    return out
+
+
+size_was = app.geometry()
+app.geometry("1024x700+0+0")
+for lang in ("ru", "vi", "ja", "en"):
+    app.set_ui_language(lang)
+    idle()
+    pump(0.6)
+    bad = {}
+    for n, k in enumerate(["home"] + TABS):
+        app.show_home() if k == "home" else step(k)
+        pump(0.5)
+        for x in cut_off(app, []):
+            bad.setdefault(k, []).append(x)
+    step("lay")
+    for k, _name, _i in app.LAY_SECTIONS:
+        app.exp_design.section(k)
+        pump(0.3)
+        for x in cut_off(app, []):
+            bad.setdefault("lay: " + k, []).append(x)
+    app.exp_design.show(None)
+    check(not bad, f"{lang}: every step and every Page Design section at 1024 x 700 {bad}")
+app.geometry(size_was)
+pump(0.3)
 check(not errs, f"no error in the window {errs[:3]}")
 app.destroy()
 print(f"\n{len(fails)} failure(s)")

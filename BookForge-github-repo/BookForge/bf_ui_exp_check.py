@@ -107,7 +107,7 @@ class Health:
         elif n:
             text, ic = (T("1 thing to look at") if n == 1 else T("{0} things to look at").format(n)), "info"
         else:
-            text, ic = T("Nothing needs fixing"), "check"
+            text, ic = T("Nothing needs fixing."), "check"
         try:
             self.tag.set_text(text, ic)
         except TypeError:

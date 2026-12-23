@@ -1,8 +1,11 @@
-# BookForge UI design guide (2.0.0)
+# BookForge UI design guide (3.0.0)
 
 How BookForge's window is built, so new screens and controls look and behave like the rest. The interface was
 redesigned for 2.0.0 from the "Secret Garden" reference pictures (16 screens, dark and light). The engine
 (reading, typesetting, imposition, exports, projects) is separate and is not touched by interface work.
+
+Since 3.0.0 the window has two layouts of the same steps and settings: **Legacy** (the window of 2.5, `BookForge.py`)
+and **Experimental** (`bf_ui_exp*.py`, which rearranges and adds to the same screens). See "Two layouts" below.
 
 ## Where things live
 
@@ -16,6 +19,9 @@ redesigned for 2.0.0 from the "Secret Garden" reference pictures (16 screens, da
 | `bf_ui_shell.py` | The window's drawn pieces: line icons, rounded cards (`Panel`, `Card`), `Tag`, `Switch`, `Pill`, the steps bar (`Stepper`), tool tips (`Tip`), the sidebar list (`NavList`), the Book Editor's page list (`PageList`), segmented buttons, `ScrollColumn`, `StagePage` (a scrolling step page), `ChoiceTile`; also `text_search` (a Tk text search that is safe with emoji), `has_focus`, and (2.2.0) `measured_font` (a font made once that keeps the widths it measured - use it for text measured on every redraw), and (2.3.1) `flow` (buttons side by side that go on to another row when there's no room, instead of being cut off; a tuple stays together). In BookForge.py, `App.wrap_to_width` wraps a label at its column's width and (2.3.1) `App.wrap_button` does the same for a tick box, choice or button (line breaks put in its words when they don't fit, once the layout has settled and when its step or card is shown - bf_ui_shell.refit_wrapped_soon; never a ttk style per widget: configuring a style redraws the whole window, which made changing the colours or the language twice as slow): every text a translation can make longer should wrap or flow - test it in all 11 languages (tests/test_fixes_231.py). |
 | `bf_help.py` | The bookbinding terms (`TERMS`), the **?** pop-ups, F1, the drawings made from the engine's own rules, keyboard shortcuts and the Help window. |
 | `bf_i18n.py`, `locales/` | Interface languages. Every shown text goes through `T()`; `tools/i18n_extract.py` lists them in `locales/en.py`. |
+| `bf_live.py`, `bf_ui_live.py` | (3.0) The open chapter's real pages while you work: `bf_live` typesets them on a thread of its own (the newest request wins) and says where each part is on the page; `LivePage` shows them, picks what is clicked and lets pictures be dragged; `OnPage` puts the editor's own text box over a paragraph, so typing on the page is typing in Book Editor. |
+| `bf_ui_pictures.py` | (3.0) The Picture window (a picture's type, size, words, edges and looks, with its page) and the right-click menu, in both layouts. |
+| `bf_ui_exp.py` and `bf_ui_exp_*.py` | (3.0) The Experimental layout: the frame, search (Ctrl+K), bookshelf and first-launch message (`bf_ui_exp`), Book Editor's page and tray (`_edit`), Page Design's click-a-part page, styles and before / after (`_design`), chapter cards (`_chap`), the three questions and Check my printer (`_print`), Check the book (`_check`) and the looks (`_looks`). |
 | `BookForge.py` (`App`) | The screens themselves. Every control is bound to a setting with `App.var(key)`, the same setting key as in projects, presets and `settings.json`. |
 
 ## Colours
@@ -90,6 +96,15 @@ Each step is a `StagePage`:
 
 Previews say what they are: *Sample* is drawn from the settings; after Preview book the side column shows the
 exact printed page, and *Out of date* when a setting changed since.
+
+## Two layouts
+
+- `bf_ui_exp.layout(app)` is "experimental" or "legacy" (kept in `ui.json`); `set_layout` redraws the window with the
+  book, its changes and the open step kept. Nothing about a layout is saved in a project.
+- Every setting is made once, in `BookForge.py`, and is reachable in both layouts: the Experimental layout moves the
+  same controls and never has a second copy with a rule of its own. `tests/test_ui_experimental_300.py` checks that
+  every control of 2.5 is there and that the files a book makes are the same, byte for byte, in both.
+- In `BookForge.py` the layout is only asked about with `self._exp`; what is new lives in the `bf_ui_exp*` files.
 
 ## Guided and Advanced
 

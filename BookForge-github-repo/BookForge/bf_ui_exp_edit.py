@@ -380,11 +380,11 @@ def toolbar(view):
     i.configure(command=lambda: pop(i, lambda m: inserts(ed, m)))
     tool("undo", ed.undo, "Undo (Ctrl+Z)")
     tool("redo", ed.redo, "Redo (Ctrl+Y)")
+    tool("search", ed.find_window, "Find & replace (Ctrl+F)", side="right")       # (left to right, at the right-hand edge)
+    view.tray_btn = tool("image", lambda: view.tray.toggle(), "Pictures in this book", side="right")
     v = view.view_btn = mbutton(text="View")
     v.pack_configure(side="right", padx=(4, 0))
     v.configure(command=lambda: pop(v, lambda m: views(view, m)))
-    view.tray_btn = tool("image", lambda: view.tray.toggle(), "Pictures in this book", side="right")
-    tool("search", ed.find_window, "Find & replace (Ctrl+F)", side="right")
     view.lay = ed._flow(bar, s)                    # (a narrow window: on two rows - none is cut off)
 
 

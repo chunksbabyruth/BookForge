@@ -635,10 +635,16 @@ class Shelf:
         focus = shell.has_focus(cv)
         cv.create_rectangle(x, y, x + w, y + h, dash=(5, 4), outline=C["accent.primary"], width=2 if focus and self.focus == 0 else 1)
         img = shell.icon("plus", int(26 * s), C["accent.primary"])
-        cv.create_image(x + w / 2, y + h * 0.33, image=img)
-        cv.create_text(x + w / 2, y + h * 0.5, text=T("Drop a book file here, or click to choose one") if self.app.dnd else
+        icon = cv.create_image(x + w / 2, y + h * 0.33, image=img)
+        words = cv.create_text(x + w / 2, y + h * 0.5, text=T("Drop a book file here, or click to choose one") if self.app.dnd else
                        T("Click to choose a book file"), width=w - 12 * s, justify="center", anchor="n", font=(th.UI, 9),
                        fill=C["text.primary"])
+        for up, size in ((0.32, 9), (0.32, 8), (0.28, 7)):           # (longer words in another language: higher, then smaller)
+            if cv.bbox(words)[3] <= y + h - 5 * s:
+                break
+            cv.coords(icon, x + w / 2, y + h * up / 2)
+            cv.coords(words, x + w / 2, y + h * up)
+            cv.itemconfigure(words, font=(th.UI, size))
         self.boxes.append((x, y, x + w, y + h, None))
         x += w + gap
         for i, p in enumerate(self.paths()):

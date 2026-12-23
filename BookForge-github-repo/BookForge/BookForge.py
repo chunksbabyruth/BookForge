@@ -2125,9 +2125,11 @@ class BookEditor:
             y = 0
             for r_ in rows:
                 h = max(w.winfo_reqheight() for w, _x, _ww, _r in r_)
+                ends = [x_ + ww for _w, x_, ww, right in r_ if right]        # (3.0: several on the right keep together)
+                push = max(0, W - max(ends)) if ends else 0
                 for w, x_, ww, right in r_:
                     if right and r_ is rows[-1]:
-                        x_ = max(x_, W - ww)
+                        x_ += push
                     w.place(x=x_, y=y + (h - w.winfo_reqheight()) // 2)
                 y += h + gap
             height = max(1, y - gap)
@@ -5859,6 +5861,15 @@ class App(tk.Tk):
             self.wrap_to_width(lab)         # (a long label wraps in a narrow window; the fields stay in line)
             if hl is not None:
                 hl.grid(row=0, column=1, sticky="se", padx=(6, 0), pady=(0, 5))
+
+                def room(e, lab=lab, hl=hl):                # (3.0: no room for both: the field's name, not the note)
+                    try:
+                        fnt = shell.measured_font(lab, font=ttk.Style(lab).lookup(str(lab.cget("style")), "font"))
+                        word = max(fnt.measure(w) for w in str(lab.cget("text")).split() or [""])
+                        hl.grid() if e.width - hl.winfo_reqwidth() - 10 >= word else hl.grid_remove()
+                    except tk.TclError:
+                        pass
+                f.bind("<Configure>", room, add="+")
             return f
         # with a "?": label, "?" right after it, the hint at the right; the label wraps to the room left
         f.columnconfigure(2, weight=1)
@@ -7480,7 +7491,7 @@ class App(tk.Tk):
                 n = len([c for c in self.book.chapters if c.include and c.level == 1])
                 bits.append(T("1 chapter") if n == 1 else T(f"{n} chapters"))
             if getattr(self, "_last_pages", 0) and self.book is not None:
-                bits.append(T(f"{self._last_pages} pages"))
+                bits.append(T("{0} pages").format(self._last_pages))
             bits.append(size_txt)
             room = getattr(self, "_proj_short", 0)
             t_, sub_ = (title or T("Untitled book"))[:60], " · ".join(bits)
@@ -9951,9 +9962,14 @@ class App(tk.Tk):
         cbx = ttk.Frame(f, style=self.S("Card.TFrame"))
         cbx.grid(row=3, column=0, columnspan=3, sticky="we")
         self.check(cbx, 0, "Bold titles and headings", "heading_bold", span=1)
-        self.check(cbx, 0, "Indent the first paragraph of each chapter", "first_para_indent", c=1, span=1)
+        under = bf_ui_exp.layout(self) == "experimental"         # (3.0: a narrower column: one under the other)
+        if under:
+            cbx.columnconfigure(0, weight=1)
+        self.check(cbx, int(under), "Indent the first paragraph of each chapter", "first_para_indent",
+                   c=int(not under), span=1)
         self.font_count = ttk.Label(f, text="Looking for fonts...", style=self.S("CardHint.TLabel"))
-        self.font_count.grid(row=4, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        self.font_count.grid(row=4, column=0, columnspan=3, sticky="we", pady=(6, 0))
+        self.wrap_to_width(self.font_count)
 
         # ---- 4. chapter styling
         c = self.group(t, "Chapter styling", icon="layers", row=4, column=0, columnspan=2, advanced=True)
@@ -10027,10 +10043,11 @@ class App(tk.Tk):
         self.hint(h, 3, "Hyphenation splits long words at the end of a line (by the rules of the language "
                         "chosen), so justified lines have smaller gaps between words. Off: words are never split.",
                   pady=(4, 2))
-        ttk.Label(h, text="Your hyphenation dictionary  (one word per line; hyphens show where it may break, "
-                          "e.g. Ka-la-din.  A word with no hyphens is never split.)",
-                  style=self.S("CardHint.TLabel"), wraplength=420).grid(row=4, column=0, columnspan=2, sticky="w",
-                                                                         padx=6, pady=(6, 2))
+        hd = ttk.Label(h, text="Your hyphenation dictionary  (one word per line; hyphens show where it may break, "
+                               "e.g. Ka-la-din.  A word with no hyphens is never split.)",
+                       style=self.S("CardHint.TLabel"), wraplength=420)
+        hd.grid(row=4, column=0, columnspan=2, sticky="we", padx=6, pady=(6, 2))
+        self.wrap_to_width(hd)
         self.textbox(h, "hyph_words", height=4, width=40).grid(row=5, column=0, columnspan=2, sticky="nsew",
                                                                 padx=6)
 
@@ -11536,12 +11553,12 @@ class App(tk.Tk):
         self.hint(g, 0, "A short walkthrough from your file to the printing files, and a guide to folding, sewing "
                         "and gluing.")
         fb = ttk.Frame(g, style="src.Card.TFrame")
-        fb.grid(row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
-        ttk.Button(fb, text="Start the walkthrough", style="Tool.TButton", image=shell.icon("sparkle", int(14 * s),
-                   C["accent.primary"]), compound="left", command=lambda: self.start_walkthrough(restart=False)).pack(
-            side="left", padx=(0, 8))
-        ttk.Button(fb, text="Open beginner guide", style="Tool.TButton", image=shell.icon("help", int(14 * s),
-                   C["text.muted"]), compound="left", command=self.show_help).pack(side="left")
+        fb.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        g1 = ttk.Button(fb, text="Start the walkthrough", style="Tool.TButton", image=shell.icon("sparkle", int(14 * s),
+                   C["accent.primary"]), compound="left", command=lambda: self.start_walkthrough(restart=False))
+        g2 = ttk.Button(fb, text="Open beginner guide", style="Tool.TButton", image=shell.icon("help", int(14 * s),
+                        C["text.muted"]), compound="left", command=self.show_help)
+        shell.flow(fb, [g1, g2], gap=8, row_gap=6)               # (3.0: on two rows when its words are longer)
         g = self.group(t, "Recent projects", icon="folder", row=2, column=1, padx=(0, 14))
         self.home_recent = g
         g = self.group(t, "Supported formats", icon="file", row=2, column=2)
@@ -12701,10 +12718,13 @@ class App(tk.Tk):
         self.pdes_vars, self.pdes_notes = {}, {}
         for r, (which, text, tab) in enumerate((("chapter", N_("Chapter title pages:"), "chapter"),
                                                 ("pages", N_("Odd and even pages:"), "odd"))):
-            ttk.Label(g, text=T(text), style=self.S("Card.TLabel")).grid(row=2 * r, column=0, sticky="w",
-                                                                         padx=(6, 10), pady=(8 if r else 0, 0))
+            apart = bf_ui_exp.layout(self) == "experimental"     # (3.0: a narrower column: the name in the same flow)
             top = ttk.Frame(g, style=self.S("Card.TFrame"))
-            top.grid(row=2 * r, column=1, sticky="we", pady=(8 if r else 0, 0))
+            top.grid(row=2 * r, column=0 if apart else 1, columnspan=1 + apart, sticky="we", padx=(6 * apart, 0),
+                     pady=(8 if r else 0, 0))
+            lab = ttk.Label(top if apart else g, text=T(text), style=self.S("Card.TLabel"))
+            if not apart:
+                lab.grid(row=2 * r, column=0, sticky="w", padx=(6, 10), pady=(8 if r else 0, 0))
             v = tk.StringVar(value="auto")
             self.pdes_vars[which] = v
             radios = tuple(ttk.Radiobutton(top, text=label, value=val, variable=v, style=self.S("Card.TRadiobutton"),
@@ -12713,7 +12733,7 @@ class App(tk.Tk):
             btn = ttk.Button(top, text="Open the page designer...", style=self.S("TButton"),
                              image=shell.icon("edit", int(14 * s), th.C["text.muted"]), compound="left",
                              command=lambda k=tab: self.design_page("pages", k))
-            shell.flow(top, [radios, btn], gap=14, row_gap=int(6 * s))
+            shell.flow(top, [lab, *radios, btn] if apart else [radios, btn], gap=14, row_gap=int(6 * s))
             note = ttk.Label(g, style=self.S("CardHint.TLabel"), justify="left", wraplength=int(300 * s))
             note.grid(row=2 * r + 1, column=0, columnspan=2, sticky="we", padx=6, pady=(4, 0))
             self.wrap_to_width(note)

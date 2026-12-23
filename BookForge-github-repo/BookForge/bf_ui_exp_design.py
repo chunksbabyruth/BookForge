@@ -74,15 +74,38 @@ class DesignPage:
         self.lp = bf_ui_live.LivePage(app, box.body, self.job, view="fit", on_pick=self.pick, on_menu=self.menu, on_open=self.open)
         self.lp.grid(row=0, column=0, sticky="nsew")
         small = shell.button_style(app, "secondary", C["bg.surface_alt"], small=True)
-        self.ch_btn = ttk.Button(self.lp.bar, style=small, command=self.chapters_menu, compound="right",
+        self.low = tk.Frame(box.body, background=self.lp.bar.cget("background"), height=1)
+        self.low.grid(row=1, column=0, sticky="we")              # (a narrow page: the chapter goes here, under the arrows)
+        self.ch_btn = ttk.Button(box.body, style=small, command=self.chapters_menu, compound="right",
                                  image=shell.icon("down", int(11 * s), C["text.muted"]))
-        self.ch_btn.pack(side="left", padx=(int(10 * s), 0))
+        self.ch_btn.pack(in_=self.lp.bar, side="left", padx=(int(10 * s), 0))
+        self.ch_name = ""
+        self.lp.bar.bind("<Configure>", lambda e: self._name_chapter(), add="+")
         self._cards()
         self._tick()
 
+    def _name_chapter(self):
+        """The open chapter's name on its button, as much of it as there is room for."""
+        bar, s = self.lp.bar, self.s
+        others = sum(w.winfo_reqwidth() + int(14 * s) for w in bar.pack_slaves() if w is not self.ch_btn)
+        room = bar.winfo_width() - others - int(54 * s) if bar.winfo_width() > 1 else int(180 * s)
+        under = room < int(70 * s)
+        if under != self.__dict__.get("ch_under", False):
+            self.ch_under = under
+            self.ch_btn.pack_forget()
+            self.low.configure(height=1)                         # (an emptied frame keeps its height otherwise)
+            self.ch_btn.pack(in_=self.low if under else bar, side="left", padx=(int((8 if under else 10) * s), 0),
+                             pady=(0, int(6 * s)) if under else 0)
+        if under:
+            room = bar.winfo_width() - int(74 * s)
+        self.ch_btn.lift()
+        _set(self.ch_btn, shell.fit_text(self.app, self.ch_name, shell.ui(11), max(int(40 * s), min(int(180 * s), room))))
+
     def _widths(self, bw):
         page = self.page
-        w = int(max(380 * self.s, min(470 * self.s, bw * 0.4)))
+        w = int(max(394 * self.s, min(470 * self.s, bw * 0.4)))
+        if self.__dict__.get("focus") and self.__dict__.get("need", 0) > w:     # (settings with longer words get more room: the page less)
+            w = int(max(w, min(self.need + 26 * self.s, bw - max(262 * self.s, bw * 0.36))))
         if self.__dict__.get("_w") != w:
             self._w = w
             page.body.columnconfigure(2, minsize=w)
@@ -135,7 +158,7 @@ class DesignPage:
             w.grid_remove() if keys else w.grid()
         self.back.grid() if keys else self.back.grid_remove()
         if keys:
-            self.what.configure(text=T(what) if what else "")
+            self.what.configure(text="")
         else:
             self.more_btn.configure(text=T("Fewer settings") + "  ⌃" if self.open_more else T("More settings") + "  ⌄")
             self.lp.pick(None)
@@ -146,7 +169,18 @@ class DesignPage:
                     card.set_open(True)
             else:
                 card.grid_remove()
+        self.need = 0
+        self.page._layout()
         self.app.update_idletasks()
+        if keys:
+            for _again in range(2):                              # (words that were wrapped ask for more once there's room)
+                self.need = max(self.need, self.page.inner.winfo_reqwidth())
+                self.page._layout()
+                self.app.update_idletasks()
+            what = T(what) if what else ""                       # (as much of the name as there's room for)
+            room = self.page.canvas.winfo_width() - sum(w.winfo_reqwidth() for w in self.back.pack_slaves() if w is not self.what)
+            self.what.configure(text=shell.fit_text(self.app, what, ttk.Style(self.app).lookup("Section.Head.TLabel", "font"),
+                                                    room - int(24 * self.s)))
         self.page._fit()
         self.page.canvas.yview_moveto(0.0)
 
@@ -185,7 +219,8 @@ class DesignPage:
         if problem:
             raise ValueError(problem.splitlines()[0])
         first = next((c for c in book.chapters if c.include), None)
-        _set(self.ch_btn, shell.fit_text(app, ch.title or ch.label or "-", shell.ui(11), int(180 * self.s)))
+        self.ch_name = ch.title or ch.label or "-"
+        self._name_chapter()
         j = bf_live.job(book, s, n, front=ch is first, start=None if ch is first else bf_ui_exp_edit.start_of(app, ch))
         if ch is first:                                          # (the first chapter: with the title page before it)
             from bf_core import apply_info
@@ -373,8 +408,13 @@ class Styles:
                                    C["bg.page_edge"], width=2 if on else 1)
             else:
                 c.create_rectangle(w * 0.15, 4, w * 0.85, h - 4, outline=C["accent.primary"] if hot else C["border.strong"], dash=(3, 3))
-            c.create_text(w / 2, h + 8 * s, text=T(name), font=(th.UI, 9, "bold" if on else "normal"),
-                          fill=C["accent.primary"] if on else C["text.primary"])
+            t = c.create_text(w / 2, h + 8 * s, text=T(name), font=(th.UI, 9, "bold" if on else "normal"),
+                              fill=C["accent.primary"] if on else C["text.primary"])
+            for size in (8, 7):                                      # (a longer name in another language: all of it, smaller)
+                x0, _y0, x1, _y1 = c.bbox(t)
+                if x1 - x0 <= w:
+                    break
+                c.itemconfigure(t, font=(th.UI, size, "bold" if on else "normal"))
         except tk.TclError:
             pass
 
