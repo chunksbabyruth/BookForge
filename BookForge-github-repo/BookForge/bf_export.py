@@ -1,4 +1,5 @@
 """BookForge exporters: imposition, cover, EPUB, DOCX, HTML, TXT."""
+import copy
 import dataclasses
 import html
 import io
@@ -403,8 +404,88 @@ def front_art(book, s):
         return None
 
 
+def reflowed(book):
+    """(3.0, GitHub issue #12) The book as the formats without fixed pages (e-book, web page, Word) get it when it uses
+    the new picture types or looks: the nearest thing those formats can show. A picture's looks are made part of the
+    picture; words printed on it follow it; a picture at the top of a chapter, or facing it, comes before its heading
+    (Chapter._ahead: how many of its first blocks do); one at the end comes last; page frames are left out (these
+    formats have no pages); the picture chosen for every section break takes its place. A book without them is given
+    back as it is."""
+    from bf_pictures import EFFECTS, TYPES, WORDS_ON, finish, has_effects, look, new_kind
+    parts = [c.blocks for c in book.chapters] + [e.get("blocks") or [] for e in (getattr(book, "matter", None) or {}).values()
+                                                 if isinstance(e, dict)]
+    if not any(new_kind(b) for bl in parts for b in bl if b.kind == "image"):
+        return book
+    known = dict(TYPES)
+    every = next((b for c in book.active() for b in c.blocks if b.kind == "image" and b.image and
+                  b.img_place == "ornament" and look(b, "every")), None)
+
+    def one(b):
+        out = [b]
+        if b.kind != "image" or not b.image or not new_kind(b):
+            return out
+        try:
+            data = finish(b) if has_effects(b) else b.image
+        except Exception:
+            data = b.image
+        rest = {k: v for k, v in (b.look or {}).items() if k not in EFFECTS + ("fade_len", "line_color")}
+        out = [dataclasses.replace(b, image=data, look=rest or None,
+                                   img_place=b.img_place if b.img_place in known else "")]
+        words = str(look(b, "words") or "").strip()
+        if words and b.img_place in WORDS_ON:
+            out.append(bf_core.Block("para", text="<br/>".join(esc(x) for x in words.splitlines()), align="center"))
+        return out
+
+    def made(blocks, chapter):
+        facing, opening, mid, last = [], [], [], []
+        for b in blocks:
+            place = b.img_place if b.kind == "image" else None
+            if place == "frame":
+                continue
+            if b.kind == "scene" and every is not None and chapter:
+                mid += one(dataclasses.replace(every, look={k: v for k, v in every.look.items() if k != "every"} or None))
+            elif chapter and place in ("facing", "opening"):
+                (facing if place == "facing" else opening).extend(one(b))
+            elif chapter and place == "tail":
+                last += one(b)
+            else:
+                mid += one(b)
+        return facing + opening, facing + opening + mid + last
+    new = copy.copy(book)
+    new.chapters = []
+    for c in book.chapters:
+        ahead, blocks = made(c.blocks, True)
+        c2 = dataclasses.replace(c, blocks=blocks)
+        c2._ahead = len(ahead)
+        new.chapters.append(c2)
+    new.matter = {k: (dict(e, blocks=made(e["blocks"], False)[1]) if isinstance(e, dict) and e.get("blocks") else e)
+                  for k, e in (getattr(book, "matter", None) or {}).items()}
+    return new
+
+
+def new_place_html(b, src):
+    """(3.0) A picture of one of the new types, for e-books and web pages."""
+    from bf_pictures import look
+    place, pct = b.img_place, int(b.img_width or 0)
+    al = b.align if b.align in ("left", "right") else "center"
+    if place == "beside":
+        side = "right" if look(b, "side") in ("right", "outside") else "left"
+        gap = "margin:.2em 0 .6em 1em" if side == "right" else "margin:.2em 1em .6em 0"
+        return (f'<p class="img" style="float:{side};width:{min(70, max(10, pct or 40))}%;{gap};text-indent:0">'
+                f'<img src="{src}" alt="" style="width:100%" /></p>')
+    if place in ("spread", "facing"):
+        return (f'<p class="img" style="text-align:center;page-break-before:always;page-break-after:always">'
+                f'<img src="{src}" alt="" style="width:100%;max-height:95vh" /></p>')
+    width = {"half": 100, "opening": 100, "tail": pct or 35, "ornament": pct or 20,
+             "behind": look(b, "w"), "front": look(b, "w")}.get(place, pct or 60)
+    return (f'<p class="img" style="text-align:{al}">'
+            f'<img src="{src}" alt="" style="width:{min(100, max(3, round(width)))}%" /></p>')
+
+
 def picture_html(b, src):
     """A picture for EPUB / web pages, with the size, alignment and placement chosen in the editor."""
+    if b.img_place not in ("", "page", "full"):
+        return new_place_html(b, src)
     pcss, icss = [], []
     if b.align in ("left", "center", "right"):
         pcss.append(f"text-align:{b.align}")
@@ -605,6 +686,7 @@ def fic_html(fic, s):
 # EPUB 3
 # --------------------------------------------------------------------------
 def build_epub(book, s, out_path):
+    book = reflowed(book)
     uid = "urn:uuid:" + str(uuid.uuid4())
     lang = book.language or "en"
     heads = list(chapter_heads(book, s))
@@ -717,7 +799,9 @@ def build_epub(book, s, out_path):
         spine.append("front")
     for i, (ch, lbl, title) in enumerate(heads, 1):
         fn = f"ch{i:03d}.xhtml"
-        parts = []
+        parts, ahead = [], getattr(ch, "_ahead", 0)  # (3.0: pictures before the heading)
+        if ahead:
+            parts.append(blocks_html(ch.blocks[:ahead], imgmap, chapter_s(s)))
         wrap = ch.level == 0 or lbl or title         # part title block / chapter title block (the drop)
         if wrap:
             parts.append('<div class="part">' if ch.level == 0 else '<div class="chead">')
@@ -727,7 +811,7 @@ def build_epub(book, s, out_path):
             parts.append(f'<h{1 if ch.level == 0 else 2}>{esc(title)}</h{1 if ch.level == 0 else 2}>')
         if wrap:
             parts.append("</div>")
-        parts.append(blocks_html(ch.blocks, imgmap, chapter_s(s)))
+        parts.append(blocks_html(ch.blocks[ahead:], imgmap, chapter_s(s)))
         if i == len(heads) and s.get("the_end"):
             end_ed = edited(book, s, "the_end")
             parts.append(blocks_html(end_ed, imgmap, s) if end_ed is not None else
@@ -805,6 +889,8 @@ def add_docx_picture(d, b, s, pw, ph):
     from bf_pictures import size
     tw = pw - float(s["margin_inner"]) - float(s["margin_outer"])
     th = ph - float(s["margin_top"]) - float(s["margin_bottom"])
+    if b.img_place not in ("", "page", "full"):
+        return new_place_docx(d, b, tw, th, pw, ph)
     own = b.img_place in ("page", "full")
     if b.img_place == "full":
         w = tw
@@ -824,7 +910,81 @@ def add_docx_picture(d, b, s, pw, ph):
         d.add_page_break()
 
 
+def new_place_docx(d, b, tw, th, pw, ph, new_page=False):
+    """(3.0) A picture of one of the new types in the Word file. Beside the text, behind it and in front of it are
+    Word's own floating pictures; the others are pictures of that size on a line, or a page, of their own. new_page:
+    start a new page with it (a chapter's opening picture: its heading then follows on the same page)."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Emu, Inches, Pt
+    from bf_pictures import look, size
+    place, pct = b.img_place, int(b.img_width or 0)
+    iw, ih = size(b.image) or (1, 1)
+    share = {"beside": min(70, max(10, pct or 40)), "tail": pct or 35, "ornament": pct or 20}.get(place, 100)
+    w, top = tw * share / 100, {"half": 0.5, "opening": 0.5, "tail": 0.5, "ornament": 0.3}.get(place, 0.93)
+    floats = place in ("beside", "behind", "front")
+    if place in ("behind", "front"):
+        w = pw * look(b, "w") / 100
+    elif w * ih / iw > th * top:
+        w = th * top * iw / ih                                # (the same shape, on one page)
+    p = d.add_paragraph()
+    run = p.add_run()
+    shape = run.add_picture(io.BytesIO(b.image), width=Inches(w))
+    pf = p.paragraph_format
+    pf.first_line_indent = Inches(0)
+    if place in ("spread", "facing") or new_page:
+        pf.page_break_before = True
+    if not floats:
+        p.alignment = {"left": WD_ALIGN_PARAGRAPH.LEFT, "right": WD_ALIGN_PARAGRAPH.RIGHT}.get(
+            b.align, WD_ALIGN_PARAGRAPH.CENTER)
+        if place in ("spread",):
+            d.add_page_break()
+        return
+    # an inline picture made a floating one: the same picture, in a <wp:anchor> (in a paragraph as good as invisible)
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    pf.space_before = pf.space_after = Pt(0)
+    pf.line_spacing = Pt(1)
+    inline = shape._inline
+    gap = int(Pt(look(b, "gap"))) if place == "beside" else 0
+    side = "right" if look(b, "side") in ("right", "outside") else "left"
+    an = OxmlElement("wp:anchor")
+    for k, v in (("distT", "0"), ("distB", str(int(Pt(4)) if gap else 0)), ("distL", str(gap)), ("distR", str(gap)),
+                 ("simplePos", "0"), ("relativeHeight", "2"), ("behindDoc", "1" if place == "behind" else "0"),
+                 ("locked", "0"), ("layoutInCell", "1"), ("allowOverlap", "1")):
+        an.set(k, v)
+    sp = OxmlElement("wp:simplePos")
+    sp.set("x", "0")
+    sp.set("y", "0")
+    an.append(sp)
+    for tag, base, child, value in (
+            ("wp:positionH", "margin", "wp:align", side) if place == "beside" else
+            ("wp:positionH", "page", "wp:posOffset", str(int(Emu(Inches(pw * look(b, "x") / 100))))),
+            ("wp:positionV", "paragraph", "wp:posOffset", "0") if place == "beside" else
+            ("wp:positionV", "page", "wp:posOffset", str(int(Emu(Inches(ph * look(b, "y") / 100)))))):
+        el = OxmlElement(tag)
+        el.set("relativeFrom", base)
+        ch = OxmlElement(child)
+        ch.text = value
+        el.append(ch)
+        an.append(el)
+    parts = {c.tag: c for c in list(inline)}
+    an.append(parts[qn("wp:extent")])
+    ef = OxmlElement("wp:effectExtent")
+    for k in ("l", "t", "r", "b"):
+        ef.set(k, "0")
+    an.append(ef)
+    wrap = OxmlElement("wp:wrapSquare" if place == "beside" else "wp:wrapNone")
+    if place == "beside":
+        wrap.set("wrapText", "bothSides")
+    an.append(wrap)
+    for tag in ("wp:docPr", "wp:cNvGraphicFramePr", "a:graphic"):
+        if qn(tag) in parts:
+            an.append(parts[qn(tag)])
+    inline.getparent().replace(inline, an)
+
+
 def build_docx(book, s, out_path):
+    book = reflowed(book)
     import docx
     from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
     from docx.oxml import OxmlElement
@@ -1214,8 +1374,21 @@ def build_docx(book, s, out_path):
     lead_pt = line_pt(size)
     for i, (ch, lbl, title) in enumerate(heads):
         hstyle = "Heading 1" if (ch.level == 0 or not has_parts) else "Heading 2"
+        ahead = ch.blocks[:getattr(ch, "_ahead", 0)]   # (3.0) pictures before the heading: a page facing the chapter,
+        opened = False                                 # then its opening picture, the heading below it
+        for b in ahead:
+            if b.kind == "image" and b.image:
+                try:
+                    new_place_docx(d, b, pw - float(s["margin_inner"]) - float(s["margin_outer"]),
+                                   ph - float(s["margin_top"]) - float(s["margin_bottom"]), pw, ph,
+                                   new_page=b.img_place == "opening" and not opened)
+                    opened = opened or b.img_place == "opening"
+                except Exception:
+                    pass
+            else:
+                add_blocks([b])
         h = d.add_paragraph(style=hstyle)
-        h.paragraph_format.page_break_before = True
+        h.paragraph_format.page_break_before = not opened
         block = (line_pt(float(s["sub_size"])) if lbl else 0) + (line_pt(ts * (1.2 if ch.level == 0 else 1)) + 16
                                                                  if title else 0)
         if ch.level == 0:                              # a part: its title starts part_pos % down the page
@@ -1242,7 +1415,7 @@ def build_docx(book, s, out_path):
             bm_end = OxmlElement("w:bookmarkEnd")
             bm_end.set(qn("w:id"), str(i + 1))
             h._p.append(bm_end)
-        add_blocks(ch.blocks, notes=not bf_matter.collects_notes(s))   # (collected: at the end)
+        add_blocks(ch.blocks[len(ahead):], notes=not bf_matter.collects_notes(s))   # (collected: at the end)
         if i == len(heads) - 1 and s.get("the_end"):
             end_ed = edited(book, s, "the_end")
             if end_ed is not None:
@@ -1418,6 +1591,7 @@ def word_page_designs(d, sec, book, s, pdes, has_parts):
 # --------------------------------------------------------------------------
 def build_html(book, s, out_path):
     import base64
+    book = reflowed(book)
     heads = list(chapter_heads(book, s))
     imgmap = {}
     for ch in book.active():
@@ -1479,6 +1653,9 @@ def build_html(book, s, out_path):
         out.append('<div class="front">' + blocks_html(front, imgmap, s) + "</div>")
     for i, (ch, lbl, title) in enumerate(heads, 1):
         out.append(f'<hr id="c{i}">')
+        ahead = getattr(ch, "_ahead", 0)               # (3.0: pictures before the heading)
+        if ahead:
+            out.append(blocks_html(ch.blocks[:ahead], imgmap, chapter_s(s)))
         if lbl or title:                               # part title block / chapter title block, as in the EPUB
             out.append('<div class="part">' if ch.level == 0 else '<div class="chead">')
             if lbl:
@@ -1486,7 +1663,7 @@ def build_html(book, s, out_path):
             if title:
                 out.append(f"<h2>{esc(title)}</h2>")
             out.append("</div>")
-        out.append(blocks_html(ch.blocks, imgmap, chapter_s(s)))
+        out.append(blocks_html(ch.blocks[ahead:], imgmap, chapter_s(s)))
     if s.get("the_end"):
         end_ed = edited(book, s, "the_end")
         out.append(blocks_html(end_ed, imgmap, s) if end_ed is not None else

@@ -222,6 +222,12 @@ def format_limits(book, s):
                                 if bf_matter.is_edited(book, k) for b in (bf_matter.override(book, k) or [])):
         lines.append("The text file has no pictures: the pictures on the edited front/back pages are in the other "
                    "formats.")
+    import bf_pictures
+    if not getattr(book, "fixed_pdf", "") and (s.get("fmt_epub") or s.get("fmt_docx") or s.get("fmt_html")) and \
+            any(bf_pictures.new_kind(b) and b.img_place in bf_pictures.NEW_TYPES for c in book.active() for b in c.blocks):
+        lines.append("Pictures: the Word document, e-book and web page have no fixed pages, so half pages, pictures "
+                     "across two pages, pictures facing or opening a chapter and page frames are shown there as near to "
+                     "it as they can (page frames are left out).")                      # (3.0, GitHub issue #12)
     import bf_design
     pdes = bf_design.page_designs(book) if not getattr(book, "fixed_pdf", "") else None
     if pdes is not None:                 # (2.5.0) odd / even page designs
