@@ -76,6 +76,8 @@ import bf_design
 import bf_ui_colors
 import bf_ui_design
 import bf_ui_exp
+import bf_ui_exp_check
+import bf_ui_exp_print
 import bf_ui_flow
 import bf_forge
 import bf_ui_forge
@@ -10977,6 +10979,9 @@ class App(tk.Tk):
                              os.path.join(N["sigdir"], sig_glob + "%02d" % (sig + 1)))
         if s.get("fmt_cover"):
             names.append(base + N["fmt_cover"])
+        if self.__dict__.get("_exp") and any(s.get(k) for k in ("fmt_pdf", "fmt_impose", "fmt_cover")) and \
+                self._ui_prefs().get("kit", True):               # (3.0: the print kit)
+            names += list(bf_build.KIT_FILES)
         fixed = self.book is not None and getattr(self.book, "fixed_pdf", "")
         for key in ("fmt_epub", "fmt_docx", "fmt_html", "fmt_txt"):
             if s.get(key) and not fixed:
@@ -14990,6 +14995,8 @@ class App(tk.Tk):
                                   "fmt_html", "fmt_txt")):
             messagebox.showwarning("Nothing to make", "Tick at least one format on the Print & Export step.")
             return
+        if self.__dict__.get("_exp") and not bf_ui_exp_check.before_print(self):      # (3.0: a check before you print)
+            return
         approved = self._replace_check()        # (UI Phase 11: files of the same names there already? ask first)
         if approved is None:
             return
@@ -14999,6 +15006,7 @@ class App(tk.Tk):
             self.save_settings(os.path.join(app_dir(), "settings.json"))
         except Exception:
             pass
+        s = bf_ui_exp_print.extras(self, s)     # (3.0: the print kit, and a measured printer's backs)
         cached, sig = self._choose_book(s)
         keep = bf_matter.user_pages(self.book)
         if cached is not None and book_problem(cached):

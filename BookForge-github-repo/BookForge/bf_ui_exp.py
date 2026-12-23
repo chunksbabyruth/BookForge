@@ -81,9 +81,13 @@ def arrange(app):
         slim_heading(app, page)
     Shelf(app)
     import bf_ui_exp_design
+    import bf_ui_exp_check
     import bf_ui_exp_edit
+    import bf_ui_exp_print
     app.exp_editor = bf_ui_exp_edit.EditorPage(app)
     app.exp_design = bf_ui_exp_design.DesignPage(app)
+    app.exp_print = bf_ui_exp_print.Questions(app)
+    app.exp_check = bf_ui_exp_check.Health(app)
 
 
 def slim_heading(app, page):
@@ -169,7 +173,7 @@ def header(app):
 
 
 def open_health(app):
-    app.forgemaster()
+    app.exp_check.toggle()
 
 
 # ---------------------------------------------------------------- type what you want to change

@@ -616,6 +616,9 @@ def discard_build(staged):
     shutil.rmtree(staged["work"], ignore_errors=True)
 
 
+KIT_FILES = ("How to fold and bind it.pdf", "Printer test sheet.pdf")      # (3.0: the print kit)
+
+
 def _stage_in(book, s, log, progress, folder, work):
     """Make every requested file in work: (made, notes, outputs); outputs [(path, kind)] for check_outputs. Each
     step runs in build_step, so an error names it. The print PDF made only for imposing or the cover (print PDF not
@@ -811,6 +814,21 @@ def _stage_in(book, s, log, progress, folder, work):
             if key == "fmt_docx":
                 notes.append("Word document: when Word asks to update fields on opening, click Yes to "
                              "fill in the contents page numbers.")
+
+    if s.get("_kit") and pdf_path:                  # (3.0, the Experimental layout's print kit; never stops the book)
+        import bf_kit
+        try:
+            info_ = info if s["fmt_impose"] else {}
+            g = out_file(os.path.join(work, KIT_FILES[0]))
+            bf_kit.guide(book, s, info_, g, n_pages, spine=ci["spine"] if s["fmt_cover"] else None)
+            t = out_file(os.path.join(work, KIT_FILES[1]))
+            bf_kit.test_sheet(t, tuple(info_["sheet"]) if info_.get("sheet") else (792.0, 612.0))
+            for f in (g, t):
+                made.append(f)
+                outputs.append((f, "pdf"))
+            notes.append("Print kit: a printed guide to folding and binding this book, and a test sheet for your printer.")
+        except Exception as e:
+            log(f"Note: the folding guide and the test sheet couldn't be made ({e}). The book's own files are not affected.")
 
     for line in format_limits(book, s):
         log(line)

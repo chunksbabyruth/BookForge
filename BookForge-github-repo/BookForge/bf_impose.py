@@ -1438,6 +1438,11 @@ def impose(pdf_in, out_dir, base_name, s, log=print):
     info["guillotine"] = gplan
 
     # ---- assemble output files
+    shift = s.get("_back_shift")
+    if shift:
+        from pypdf import Transformation
+        notes.append(f"The back sides are moved {shift[0] * 25.4 / 72:+.1f} mm sideways and {shift[1] * 25.4 / 72:+.1f} mm up "
+                     "or down, as you measured with Check my printer.")
     rot_paper = 0          # "Rotate paper 90" now changes the layout itself (see above)
 
     def build(side_list, back_rotate):
@@ -1450,6 +1455,8 @@ def impose(pdf_in, out_dir, base_name, s, log=print):
                     _clip_source(src[si], clip)
                 pg.merge_transformed_page(src[si], tf)
             pg.merge_page(overlay.pages[idx])
+            if shift and not side["front"]:         # (3.0: a measured printer's backs moved to fall behind the fronts)
+                pg.add_transformation(Transformation().translate(*shift))
             r = rot_paper + (180 if (back_rotate and not side["front"]) else 0)
             if r:
                 pg.rotate(r % 360)

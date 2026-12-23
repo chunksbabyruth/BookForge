@@ -447,7 +447,8 @@ class Styles:
         if self.app._ui_prefs().get("compare_off") or self.app.book is None:
             self.use(new, name)
             return None
-        self.compare = Compare(self.app, self.d.job, new, name, lambda: self.use(new, name))
+        before, after = both(self.d.job, new)
+        self.compare = Compare(self.app, T(name), before, after, lambda: self.use(new, name), "Use this style", "Keep mine")
         return self.compare
 
     def use(self, new, name):
@@ -468,11 +469,35 @@ class Styles:
             self.refresh_soon()
 
 
-class Compare:
-    """Before and after (5E): your page now and with the change, side by side. "Don't show this again" is taken back in
-    Settings."""
+def both(job, new):
+    """The two pictures for Compare: the chapter's first page with the settings as they are, and with these."""
+    try:
+        j = job()
+    except Exception as e:                                        # noqa: BLE001  (a setting half typed: said in the window)
+        why = str(e)
+        return (lambda folder, size: why), (lambda folder, size: why)
+    if j is None:
+        return None, None
+    j = dict(j, start=None)
 
-    def __init__(self, app, job, new, name, use, title=None, question=None, keep="Use this style", cancel="Keep mine"):
+    def maker(jj):
+        def make(folder, size):
+            p = bf_live.make(jj, folder)
+            try:
+                at = next((x[0] for x in p.places if x[5] == "title"), p.first)
+                return p.picture(at, min(size[0] / p.size[0], size[1] / p.size[1]) * 0.96)
+            finally:
+                p.close()
+        return make
+    return maker(j), maker(dict(j, s=dict(j["s"], **new)))
+
+
+class Compare:
+    """Before and after (5E, 8D): the page now and with the change, side by side; nothing changes until you say so.
+    before, after: f(folder, (w, h)) -> a Pillow image or a sentence, called in a thread. "Don't show this again" is taken
+    back in Settings."""
+
+    def __init__(self, app, name, before, after, use, keep="Keep it", cancel="Don't change it", note=""):
         self.app, self.use = app, use
         s, C = shell.scaling(app), th.C
         w = self.w = tk.Toplevel(app)
@@ -480,7 +505,11 @@ class Compare:
         w.configure(background=C["bg.surface"])
         w.transient(app)
         self.size = (int(330 * s), int(440 * s))
-        ttk.Label(w, text=title or T(name), style="Dialog.Title.TLabel").pack(anchor="w", padx=int(20 * s), pady=(int(16 * s), 4))
+        tl = ttk.Label(w, text=name, style="Dialog.Title.TLabel", wraplength=2 * self.size[0], justify="left")
+        tl.pack(anchor="w", padx=int(20 * s), pady=(int(16 * s), 4))
+        if note:
+            ttk.Label(w, text=note, style="src.CardText.TLabel", wraplength=2 * self.size[0], justify="left").pack(
+                anchor="w", padx=int(20 * s), pady=(0, int(8 * s)))
         row = tk.Frame(w, background=C["bg.surface"])
         row.pack(padx=int(20 * s))
         self.cv = []
@@ -508,51 +537,52 @@ class Compare:
         w.geometry("+%d+%d" % (app.winfo_rootx() + max(0, (app.winfo_width() - w.winfo_reqwidth()) // 2),
                                app.winfo_rooty() + max(0, (app.winfo_height() - w.winfo_reqheight()) // 4)))
         self.keep_btn.focus_set()
-        self.q, self.ph = queue.Queue(), []
-        try:
-            j = job()
-        except Exception:                                         # noqa: BLE001
-            j = None
-        if j is not None:
-            import dataclasses
-            j = dict(j, start=None)
-            after = dict(j, s=dict(j["s"], **new))
+        self.q, self.ph, self.left = queue.Queue(), [], 2
+        from PIL import Image
+        self.first = Image.new("RGB", (1, 1))
+        self.stopped = threading.Event()
 
-            def work(q=self.q, size=self.size):
-                folder = tempfile.mkdtemp(prefix="BookForge compare ")
-                for i, jj in enumerate((j, after)):
-                    try:
-                        p = bf_live.make(jj, folder)
-                        at = next((x[0] for x in p.places if x[5] == "title"), p.first)
-                        k = min(size[0] / p.size[0], size[1] / p.size[1]) * 0.96
-                        q.put((i, p.picture(at, k)))
-                        p.close()
-                    except Exception as e:                        # noqa: BLE001
-                        q.put((i, str(e)))
-                shutil.rmtree(folder, ignore_errors=True)
-            threading.Thread(target=work, daemon=True).start()
-            self._poll()
+        def work(q=self.q, size=self.size, stopped=self.stopped):
+            folder = tempfile.mkdtemp(prefix="BookForge compare ")
+            for i, make in enumerate((before, after)):
+                try:
+                    got = "" if make is None or stopped.is_set() else make(folder, size)
+                except Exception as e:                            # noqa: BLE001
+                    got = str(e) or type(e).__name__
+                q.put((i, got))
+            shutil.rmtree(folder, ignore_errors=True)
+        threading.Thread(target=work, daemon=True).start()
+        self._poll()
 
     def _poll(self):
         from PIL import ImageTk
         try:
             while True:
                 i, got = self.q.get_nowait()
+                self.left -= 1
                 c = self.cv[i]
                 c.delete("all")
                 if isinstance(got, str):
-                    c.create_text(self.size[0] / 2, self.size[1] / 2, text=got, width=self.size[0] - 30, fill=th.C["text.warm"])
+                    c.create_text(self.size[0] / 2, self.size[1] / 2, text=got or T("There is no picture of this change."),
+                                  width=self.size[0] - 30, justify="center", fill=th.C["text.muted"], font=(th.UI, 10))
                 else:
+                    if i and got.size == self.first.size and got.tobytes() == self.first.tobytes():
+                        c.create_text(self.size[0] / 2, self.size[1] / 2, width=self.size[0] - 30, justify="center",
+                                      text=T("This page stays the same. The change is somewhere else in the book or its files."),
+                                      fill=th.C["text.muted"], font=(th.UI, 10))
+                        continue
+                    self.first = got if not i else self.first
                     self.ph.append(ImageTk.PhotoImage(bf_ui_live._tint(got, th.C["bg.page"]), master=c))
                     c.create_image(self.size[0] / 2, self.size[1] / 2, image=self.ph[-1])
         except queue.Empty:
             pass
         except tk.TclError:
             return
-        if len(self.ph) < 2:
+        if self.left > 0:
             self.w.after(80, self._poll)
 
     def done(self, use):
+        self.stopped.set()
         if self.off.get():
             self.app._ui_prefs()["compare_off"] = True
             self.app._save_ui_prefs()
