@@ -75,6 +75,7 @@ import bf_colors
 import bf_design
 import bf_ui_colors
 import bf_ui_design
+import bf_ui_exp
 import bf_ui_flow
 import bf_forge
 import bf_ui_forge
@@ -583,6 +584,7 @@ class BookEditor:
         self.toc_rows, self.toc_auto = [], []
         self.loading, self.dirty, self.title_dirty = False, False, False
         self.images, self.fontcache, self.undo_stack, self.redo_stack = {}, {}, [], []
+        self.live_k = None                 # (3.0) (pixels a point, the body size) while typing on the live page
         self.kept_undo = None              # (3.0) from the window this one takes the place of (undo_kept)
         self.thumbs = {}          # small pictures shown in the text (kept so Tk doesn't drop them)
         self.last_snap = 0.0
@@ -1580,7 +1582,11 @@ class BookEditor:
         by_line = {}
         for idx, key in self._pics():
             by_line.setdefault(int(idx.split(".")[0]), []).append((idx, key))
+        counted = 0
         for ln in range(1, last + 1):
+            for q in paras[counted:]:
+                q.line = ln - 1                 # (3.0: the line each paragraph is on, for the live page)
+            counted = len(paras)
             s, e = f"{ln}.0", f"{ln}.end"
             pics = by_line.get(ln)
             if pics:
@@ -1615,6 +1621,8 @@ class BookEditor:
             if not text and style not in ("scene",):
                 continue
             paras.append(self._para(style, runs, val, block))
+        for q in paras[counted:]:
+            q.line = last
         return paras
 
     def commit(self):
@@ -1867,6 +1875,10 @@ class BookEditor:
         fam = fam or self.app.var("font_family").get()
         fam = {"Times (built-in)": "Times New Roman", "Helvetica (built-in)": "Arial",
                "Courier (built-in)": "Courier New"}.get(fam, fam)
+        if self.live_k and fam.lower() not in self.families:      # (3.0, on the live page: the nearest letters there are)
+            near = {"Times New Roman": ("Nimbus Roman", "Liberation Serif", "FreeSerif", "Times"), "Arial": ("Liberation Sans",
+                    "Nimbus Sans", "Helvetica"), "Courier New": ("Liberation Mono", "Nimbus Mono PS", "Courier")}.get(fam, ())
+            return next((f for f in near if f.lower() in self.families), self.fallback)
         return fam if fam.lower() in self.families else self.fallback
 
     def _layout_fonts(self):
@@ -1904,6 +1916,10 @@ class BookEditor:
                 size = 12
             if "f_sup" in tags or "f_sub" in tags:
                 size *= 0.7
+            if self.live_k:                                # (3.0, typing on the live page: as big as on the page, in pixels)
+                k, body = self.live_k
+                own = next((x for x in tags if x.startswith("fs|") and not x.endswith("%")), None)
+                size = min(-4.0, -size * (1.0 if own else body / 12) * k)
             bold = "f_b" in tags or (style in ("head", "btitle") and heading_bold)
             italic = "f_i" in tags or style in ("subtitle", "anote", "image", "bsub", "plate", "ded")
             key = (self._tk_family(fam), int(round(size)), bold, italic)
@@ -5459,6 +5475,7 @@ class App(tk.Tk):
     def _setting_changed(self):
         """A setting was changed: when a preview is open, check (shortly, once typing stops) whether it still
         shows the book as it will print."""
+        self._set_n = self.__dict__.get("_set_n", 0) + 1       # (3.0: the live page is made again)
         self._toc_fit_soon()
         self._number_pictures_soon()
         self._custom_position_soon()
@@ -6698,6 +6715,10 @@ class App(tk.Tk):
         for page in self.pages + [self.home]:      # (the sidebar marks the section in view as a page scrolls)
             if page.key not in ("lay", "out") or page is self.home:
                 page.scroll_listeners = [self._side_spy_soon]
+        self._exp = False
+        if self._ui_prefs().get("layout") == "experimental":      # (3.0) the new layout rearranges the window made above;
+                                                                  # Legacy (the standard) is that window as it is
+            bf_ui_exp.arrange(self)
         self._guide_refresh()
         self.after(500, self._badges_now)
         self.bind_all("<MouseWheel>", self._wheel)
@@ -6885,9 +6906,17 @@ class App(tk.Tk):
         rows = [("home", N_("Home"), "home")]
         if where != "home":
             rows.append((where, th.TABS[self.cur_page][1], self.STAGE_INFO[where][2]))
+        guided = self.experience.get() != "advanced"
+        if self.__dict__.get("_exp"):       # (3.0: the Experimental layout has all the steps here)
+            rows, levels, active = bf_ui_exp.side_rows(self, where, secs)
+            nav.set_items(rows, levels, active=active)
+            nav.set_notes({i: N_("optional") for i, (k, _t, _i) in enumerate(rows)
+                           if guided and k in self.GUIDE and self.GUIDE[k][0] == "optional"})
+            self.after_idle(self._fit_side)
+            self._side_spy_soon()
+            return
         nav.set_items(rows + [(k, t, ic) for k, t, ic, _x in secs], [0] * len(rows) + [1] * len(secs),
                       active=len(rows) - 1)
-        guided = self.experience.get() != "advanced"
         nav.set_notes({1: N_("optional")} if where != "home" and guided and self.GUIDE[where][0] == "optional"
                       else {})
         self.after_idle(self._fit_side)
@@ -6899,6 +6928,9 @@ class App(tk.Tk):
         if not 0 <= i < len(nav.items):
             return
         key = nav.items[i][0]
+        if self.__dict__.get("_exp"):
+            if bf_ui_exp.pick_row(self, key):
+                return
         if key == "home":
             if self._side_where() == "home":
                 self._side_top()
@@ -7389,6 +7421,8 @@ class App(tk.Tk):
         except (tk.TclError, AttributeError):
             pass
         self._home_follow()
+        if self.__dict__.get("_exp"):
+            bf_ui_exp.header(self)
         try:
             title = self.var("title").get().strip() or (self.book.title if self.book is not None else "")
             size = self.var("page_size").get()
@@ -11689,6 +11723,9 @@ class App(tk.Tk):
 
     def _refresh_home(self):
         self._refresh_overview()
+        if self.__dict__.get("_exp") and self.__dict__.get("exp_shelf") is not None:
+            self.home_hero.grid_remove()               # (3.0: the bookshelf is in its place)
+            self.exp_shelf.refresh()
         g = getattr(self, "home_recent", None)
         if g is None:
             return
@@ -13223,6 +13260,30 @@ class App(tk.Tk):
             ttk.Label(fr, text=text, style=self.S("CardHint.TLabel"), wraplength=560, justify="left").grid(
                 row=r, column=0, columnspan=3, sticky="w")
 
+        # (3.0) the layout: swap whenever you like
+        lo = ttk.Frame(sc.inner, padding=(16, 16, 16, 0), style=self.S("Card.TFrame"))
+        lo.pack(fill="x", before=fr)
+        ttk.Label(lo, text="Layout", style=self.S("Card.TLabel"), font=th.semi(11)).grid(row=0, column=0, columnspan=2,
+                                                                                         sticky="w", pady=(0, 4))
+        lay_var = tk.StringVar(value=bf_ui_exp.layout(self))
+
+        def layout_chosen():
+            name = lay_var.get()
+            if name == bf_ui_exp.layout(self):
+                return
+            if self.busy:                           # (Settings stays open and says why nothing changed)
+                bf_ui_exp.set_layout(self, name, parent=w)
+                lay_var.set(bf_ui_exp.layout(self))
+                return
+            w.destroy()
+            if bf_ui_exp.set_layout(self, name):
+                self.after_idle(self.settings_window)
+        for i, (code, name) in enumerate(bf_ui_exp.LAYOUTS):
+            ttk.Radiobutton(lo, text=name, value=code, variable=lay_var, style=self.S("Card.TRadiobutton"),
+                            command=layout_chosen).grid(row=1, column=i, sticky="w", padx=(0, 14))
+        ttk.Label(lo, text="The Experimental layout is new and still being tried out. Both use the same books, settings and "
+                           "projects, and you can swap at any time without restarting.", style=self.S("CardHint.TLabel"),
+                  wraplength=560, justify="left").grid(row=2, column=0, columnspan=2, sticky="w", pady=(2, 0))
         head(0, "Appearance")
         apf = ttk.Frame(fr, style=self.S("Card.TFrame"))
         apf.grid(row=1, column=0, columnspan=3, sticky="we")
@@ -15373,7 +15434,9 @@ def main():
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
         except Exception:
             pass
-    App().mainloop()
+    app = App()
+    app.after(900, lambda: bf_ui_exp.first_launch(app))      # (3.0: the new layout is offered once)
+    app.mainloop()
 
 
 if __name__ == "__main__":

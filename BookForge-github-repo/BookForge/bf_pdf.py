@@ -5,6 +5,7 @@ import os
 import re
 import html
 import functools
+import threading
 import unicodedata
 
 from reportlab.lib.colors import black, HexColor
@@ -1040,6 +1041,8 @@ class PagePicture(Flowable):
         doc = canvas._doctemplate
         p = canvas.getPageNumber()
         img = ImageReader(io.BytesIO(self.data))
+        if getattr(self, "_bf_b", None) is not None:
+            note_place(canvas, x, y, self.aw, self.ah, ("pic", self._bf_b))
         canvas.saveState()
         if self.full:
             pw, ph = doc.pagesize
@@ -1105,8 +1108,9 @@ def picture_flowables(b, fw, fh):
     from bf_pictures import finish, look, picture_scale
     data = finish(b)                       # (an animated picture prints one frame that shows something; 3.0: its looks)
     if b.img_place in ("page", "full"):
-        return [PageForPicture(), PagePicture(data, b.img_width, b.align, full=b.img_place == "full",
-                                              words=b if look(b, "words") else None)]
+        pic = PagePicture(data, b.img_width, b.align, full=b.img_place == "full", words=b if look(b, "words") else None)
+        pic._bf_b = b
+        return [PageForPicture(), pic]
     if b.img_place:                        # (3.0: one of the new types where it can't be used)
         import bf_picflow
         return bf_picflow.plain(b, fw, fh, fw, fh)
@@ -1115,6 +1119,7 @@ def picture_flowables(b, fw, fh):
     k = picture_scale(iw, ih, int(b.img_width or 0), "", fw, fh, fw, fh)
     img = Image(io.BytesIO(data), width=iw * k, height=ih * k)
     img.hAlign = {"left": "LEFT", "right": "RIGHT"}.get(b.align, "CENTER")
+    img._bf_b = b                          # (3.0: for the live page)
     return [Spacer(1, 6), img, Gap(1, 8)]
 
 
@@ -1176,11 +1181,46 @@ def _empty_line(line):
     return True
 
 
+def note_place(canv, x, y, w, h, what):
+    """(3.0, the live page) Where something of the book was printed: (page, x, y, w, h, what), in points from the page's
+    lower left corner. Only for the window's live page (s["_places"], a list); a book is made exactly the same."""
+    places = getattr(canv._doctemplate, "places", None)
+    if places is not None:
+        x, y = canv.absolutePosition(x, y)
+        places.append((canv.getPageNumber(), x, y, w, h, what))
+
+
+class _At(tuple):
+    """What a paragraph is (note_place); ReportLab copies paragraphs beside a picture, and this must stay the same."""
+
+    def __deepcopy__(self, memo):
+        return self
+
+
+def noted(f, what):
+    """This part of the page notes its place when it is drawn."""
+    draw_on = f.drawOn
+
+    def drawOn(canv, x, y, _sW=0):
+        w, h = getattr(f, "drawWidth", 0) or getattr(f, "width", 0), getattr(f, "drawHeight", 0) or getattr(f, "height", 0)
+        a = {"LEFT": 0.0, "RIGHT": 1.0}.get(getattr(f, "hAlign", ""), 0.5)
+        note_place(canv, x + a * max(0.0, _sW), y, w, h, what)
+        draw_on(canv, x, y, _sW)
+    f.drawOn = drawOn
+    return f
+
+
 class BookParagraph(Paragraph):
     """The paragraphs of the book (bf_pdf P()). When ReportLab continues a paragraph on the next page after a line
     that ended with a line break (poems, chat logs, <br/>), it starts the rest with that line break, which printed
     an empty line at the top of the next page. BookParagraph leaves that line break out (the line it ended is on
     the page before)."""
+    _bf_at = None               # (3.0) what it is, for the live page: ("text", style, block, chapter); its parts too
+
+    def drawOn(self, canvas, x, y, _sW=0):
+        if self._bf_at is not None:
+            note_place(canvas, x, y, self.width, self.height, self._bf_at)
+        Paragraph.drawOn(self, canvas, x, y, _sW)
 
     def split(self, availWidth, availHeight):
         fr = getattr(self, "_frame", None)
@@ -1207,6 +1247,9 @@ class BookParagraph(Paragraph):
             rest.frags = rest.frags[1:]
             if hasattr(rest, "blPara"):
                 del rest.blPara
+        if self._bf_at is not None:
+            for p in parts:
+                p._bf_at = self._bf_at
         return parts
 
 
@@ -1256,6 +1299,8 @@ class LongParagraph(BookParagraph):
                 frags = frags[1:]            # (the line break that ended the line before: see BookParagraph)
             q = self.__class__(None, end_style if last else mid_style, bulletText=None, frags=frags)
             q._bf_width = self._bf_width
+            if self._bf_at is not None:
+                q._bf_at = self._bf_at
             q.allowOrphans = 1               # (a piece never starts the paragraph)
             if not last or self._bf_mid:
                 q._bf_mid, q.allowWidows = True, 1
@@ -1583,11 +1628,15 @@ class BookDoc(BaseDocTemplate):
         if chg:
             self.bf.setdefault("page_chg", {})[p] = chg
 
+    places, page_add = None, 0         # (3.0) the live page: a list for note_place; numbers on from the chapter before
+
     def beforeDocument(self):
         # Reset every pass; the body start is only trusted once reached in THIS pass.
         self._body_start_prev = getattr(self, "bf", {}).get("body_start")   # (BF-004: see zone_frames)
         self.bf = {"body_start": None, "opener": {}, "content": {}, "nonum": {}, "cur": "", "userblank": {}}
         self.folio.text_pages.clear()                # (numbers printed as text instead: this pass's pages only)
+        if self.places is not None:                  # (3.0, the live page: this pass's places only)
+            self.places.clear()
         self._anc_seen, self._anc_last, self._anc_after = {}, None, 0     # (2.5.0) Single pages, this pass
         if self.zone_fn is not None:                 # BF-004: what the last pass found decides this pass's zones
             self._zone_hidden_prev = getattr(self, "_zone_hidden_now", None)
@@ -1869,7 +1918,7 @@ class BookDoc(BaseDocTemplate):
         if v is None:
             return ""
         n, front = v
-        return roman(n).lower() if front else self.folio.text(n)
+        return roman(n).lower() if front else self.folio.text(n + self.page_add)
 
     def afterFlowable(self, f):
         if isinstance(f, Anchor):
@@ -2804,6 +2853,18 @@ def contents_pages(entries, styles, has_parts, width, first_h, h):
     return counts
 
 
+_ONE_AT_A_TIME = threading.RLock()        # (3.0) the live page, a picture's sample and a preview each have a thread: in turn
+
+
+def _in_turn(fn):
+    @functools.wraps(fn)
+    def run(*a, **k):
+        with _ONE_AT_A_TIME:
+            return fn(*a, **k)
+    return run
+
+
+@_in_turn
 def build_pdf(book, s, out_path, log=print, progress=None):
     """Typeset the book into out_path; returns the page count. progress: a Progress (the window's page
     count and Cancel), or None."""
@@ -2916,6 +2977,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
 
     inline_fonts = {}
     fmt_now = [None]                      # the block being typeset (its editor formatting)
+    places, now_uid = s.get("_places"), [None]       # (3.0) the live page: where everything is printed (note_place)
     styled = {}
 
     def fix_fonts(markup):
@@ -3015,6 +3077,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             para = cls(c.apply(esc(plain(markup)), style.fontSize), style, **kw)
         if cls is LongParagraph:
             para._bf_width = fw             # (pieces are only made at the text frame's width)
+        if places is not None:
+            para._bf_at = _At(("text", style.name, fmt_now[0], now_uid[0]))
         return para
 
     def scene_mark(b):
@@ -3385,7 +3449,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         started = True
 
     # ---- Chapters
-    chap_no = part_no = 0
+    chap_no, part_no = s.get("_counted") or (0, 0)       # (the live page of a later chapter: its real number)
     first = True
     cont = s["chapter_start"] == "Continuous"
     def settle(att, at):
@@ -3407,6 +3471,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         return [b for b in blocks if b.kind == "image" and b.image and b.img_place in places]
 
     for ci, ch in enumerate(chapters):
+        now_uid[0] = ch.uid
         fmt_now[0] = None              # titles never take the formatting of the last paragraph before them
         top_space, top_at = None, 0
         before, opening_pic, tails = [], None, []
@@ -3423,6 +3488,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 edge = bool(bf_pictures.look(b, "edge"))
                 story.append(PagePicture(bf_pictures.finish(b, max(W, H) / 72), 0, b.align, full=edge,
                                          words=b if bf_pictures.look(b, "words") else None))
+                story[-1]._bf_b = b
                 story.append(PageBreakIfNotEmpty())      # (not twice, with the text flowing around the numbers)
         elif first:
             if started:
@@ -3994,6 +4060,11 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                   topMargin=mt, bottomMargin=mb, title=book.title, author=book.author,
                   creator="BookForge by ChunksBabyRuth")
     doc.folio = folio
+    if places is not None:
+        doc.places, doc.page_add = places, int(s.get("_page_add") or 0)
+        for f in story:
+            if getattr(f, "_bf_b", None) is not None and not isinstance(f, PagePicture):
+                noted(f, ("pic", f._bf_b))
     if anchors_on:                               # (2.5.0) Single pages: every page's anchor, the changes found
         doc._anchors_on = True
         doc._sides_matter = designs_on           # (a flow fix alone is for its words' page, on either side)

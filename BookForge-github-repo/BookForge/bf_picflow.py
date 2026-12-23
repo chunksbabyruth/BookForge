@@ -138,7 +138,7 @@ class PlacedPicture(Flowable):
             box = (bx, y + self.room - self.h, self.w, self.h)
         draw_cropped(canv, self.b, iw, ih, *box)
         draw_words(canv, doc, self.b, *box)
-        band(doc, p, box)
+        band(doc, p, box, self.b)
 
 
 class OpeningPicture(Flowable):
@@ -183,7 +183,7 @@ class TailPicture(Flowable):
         w, h = self.w * self.k, self.h * self.k
         bx = {"left": x, "right": x + self.aw - w}.get(self.b.align, x + (self.aw - w) / 2)
         canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(self.b, max(w, h) / 72))), bx, y, w, h, mask="auto")
-        band(doc, p, (bx, y, w, h))
+        band(doc, p, (bx, y, w, h), self.b)
 
 
 class PicHere(Flowable):
@@ -212,9 +212,11 @@ class PicFlush(Flowable):
         pass
 
 
-def band(doc, p, box):
+def band(doc, p, box, b=None):
     """This page has a picture here (Book flow: "Number on a picture"; and the page isn't empty)."""
     x, y, w, h = box
+    if doc.places is not None and b is not None:         # (the live page)
+        doc.places.append((p, x, y, w, h, ("pic", b)))
     doc.bf["content"][p] = True
     doc.bf.setdefault("flow_pics", {}).setdefault(p, []).append((x, y, x + w, y + h, "picture"))
 
@@ -226,6 +228,7 @@ def ornament(b, fw, fh):
     img = Image(io.BytesIO(bf_pictures.finish(b, max(w, h) / 72)), width=w, height=h)
     img.hAlign = {"left": "LEFT", "right": "RIGHT"}.get(b.align, "CENTER")
     img.spaceBefore, img.spaceAfter = 9, 11
+    img._bf_b = b
     return img
 
 
@@ -362,7 +365,7 @@ def place(doc, flowables):
             iw, ih = pixels(b)
             draw_cropped(doc.canv, b, iw, ih, *box)
             draw_words(doc.canv, doc, b, *box)
-            band(doc, p, box)
+            band(doc, p, box, b)
             if edge:
                 doc.bf.setdefault("bottom_pic", {})[p] = True
         else:
@@ -405,6 +408,9 @@ def place(doc, flowables):
         flowables[k:k + 1] = plain(b, fr._aW, doc.pic_area[1], *doc.pagesize)
         return True
     img = Image(io.BytesIO(bf_pictures.finish(b, max(w, h) / 72)), width=w, height=h)
+    if doc.places is not None:
+        from bf_pdf import noted
+        noted(img, ("pic", b))
     flowables[k:j] = [ImageAndFlowables(img, took, imageSide=side, imageTopPadding=doc.pic_lead * 0.2,
                                         imageBottomPadding=2, imageLeftPadding=gap if side == "right" else 0,
                                         imageRightPadding=gap if side == "left" else 0)] + kept
@@ -449,9 +455,13 @@ def draw_layer(canv, doc, p, layer):
             h = H * look(b, "height") / 100
             draw_cropped(canv, b, iw, ih, 0, H - h, W, h)
             draw_words(canv, doc, b, 0, H - h, W, h)
+            if doc.places is not None:
+                doc.places.append((p, 0, H - h, W, h, ("pic", b)))
             continue
         x, top = W * look(b, "x") / 100, H - H * look(b, "y") / 100
         canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(b, max(w, h) / 72))), x, top - h, w, h, mask="auto")
+        if doc.places is not None:
+            doc.places.append((p, x, top - h, w, h, ("pic", b)))
         if kind == "front":
             pg = doc.bf.get("flow_pg", {}).get(p)
             if pg and x < pg[2] + pg[3] and x + w > pg[2] and top - h < pg[0] and top > pg[1] + 1:
