@@ -88,6 +88,17 @@ class Pages:
 
 def make(j, folder, stop=None):
     """Typeset a job. Returns Pages (raises what the page maker raises, bf_pdf.Cancelled when stop() says so)."""
+    import gc
+    on = gc.isenabled()
+    gc.disable()                          # (a fraction of a second: quicker, and the window's old variables aren't let go here)
+    try:
+        return _make(j, folder, stop)
+    finally:
+        if on:
+            gc.enable()
+
+
+def _make(j, folder, stop):
     import bf_pdf
     out = os.path.join(folder, "live.pdf")
     add, blank = 0, 0

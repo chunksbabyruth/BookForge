@@ -3279,7 +3279,10 @@ class PreviewWindow:
 
     def hand_over(self):
         """(3.0) The main window is being made again (dark / light, language): close this window but keep the preview
-        it shows, and where it was, for the one that takes its place (take_over)."""
+        it shows, and where it was, for the one that takes its place (take_over). None: it shows nothing any more."""
+        if self.result is None:
+            self.close()
+            return None
         got = {"result": self.result, "mode": self.mode, "i": self.i, "zoom": self.zoom.get(),
                "geometry": self.w.winfo_geometry(), "state": self.w.wm_state()}
         self.result = None                    # (so its files stay)
@@ -6882,7 +6885,8 @@ class App(tk.Tk):
             return out
         if where in ("lay", "out"):
             cards, _nav, secs = self._sec_parts(where)
-            return [("s:" + k, t, ic, cards[k]) for k, t, ic in secs if k in cards and shown(cards[k])]
+            every = where == "lay" and self.__dict__.get("exp_design") is not None      # (3.0: put aside, still listed)
+            return [("s:" + k, t, ic, cards[k]) for k, t, ic in secs if k in cards and (every or shown(cards[k]))]
         found = self.__dict__.get("_page_cards", {}).get(where, [])
         side = {t for w, t, *_r in found if w == "side"}          # (previews and summaries: the side column's)
         rows = []
@@ -6970,6 +6974,9 @@ class App(tk.Tk):
             return
         self.__dict__.setdefault("_side_chosen", {})[where] = key
         self._side_mark(key)
+        if where == "lay" and self.__dict__.get("exp_design") is not None:      # (3.0, Experimental: that section alone)
+            self.exp_design.section(key[2:])
+            return
         if where in ("lay", "out"):                 # (the same as the page's own row of section buttons)
             self._sec_goto(where, key[2:])
             return

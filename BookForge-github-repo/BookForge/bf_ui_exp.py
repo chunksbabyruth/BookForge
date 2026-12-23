@@ -80,8 +80,10 @@ def arrange(app):
     for page in app.pages + [app.home_page]:
         slim_heading(app, page)
     Shelf(app)
+    import bf_ui_exp_design
     import bf_ui_exp_edit
     app.exp_editor = bf_ui_exp_edit.EditorPage(app)
+    app.exp_design = bf_ui_exp_design.DesignPage(app)
 
 
 def slim_heading(app, page):
@@ -292,6 +294,8 @@ class Search:
                     elif hasattr(p, "toggle") and getattr(p, "is_open", True) is False:
                         p.toggle()
                     p = p.master
+                if th.TABS[i][0] == "lay":
+                    app.exp_design.reveal(w)
                 app.update_idletasks()
                 page = app.pages[i]
                 page._fit()

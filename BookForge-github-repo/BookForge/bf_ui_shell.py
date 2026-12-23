@@ -2010,6 +2010,9 @@ class StagePage(tk.Frame):
         s = scaling(self)
         bw = e.width if e is not None else self.body.winfo_width()
         self._body_w = bw
+        if self.__dict__.get("own_layout") is not None:      # (3.0: Page Design in the Experimental layout)
+            self.own_layout(bw)
+            return
         room = bw - self.side_base - int(self.SIDE_GAP * s)
         show = room >= int(self.CARDS_MIN * s)
         if show:

@@ -483,7 +483,7 @@ check(page_words(build(s2, b2)[0]) == page_words(pp), "the opened project prints
 plain_b = load(s)
 bf_edit.save_project(proj, plain_b, s, "2.5.0")
 check(json.load(open(proj, encoding="utf-8"))["bookforge_project"] == 1, "a project without designs: format 1, as before")
-data["bookforge_project"] = 4
+data["bookforge_project"] = bf_edit.PROJECT_FORMAT + 1        # (3.0: it was 4, which 3.0 itself writes now)
 json.dump(data, open(proj, "w", encoding="utf-8"))
 try:
     bf_edit.load_project(proj)
