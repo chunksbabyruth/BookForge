@@ -4,6 +4,7 @@ import io
 import os
 import re
 import html
+import functools
 import unicodedata
 
 from reportlab.lib.colors import black, HexColor
@@ -1021,8 +1022,9 @@ class PagePicture(Flowable):
     whole page edge to edge (no page number or running head is printed on that page).
     It takes the whole frame, so whatever follows starts on the next page."""
 
-    def __init__(self, data, pct=0, align="", full=False):
+    def __init__(self, data, pct=0, align="", full=False, words=None):
         Flowable.__init__(self)
+        self.words = words                     # (3.0) the picture's block, when words are printed on it
         self.data, self.pct, self.align, self.full = data, int(pct or 0), align or "center", full
         self.iw, self.ih = ImageReader(io.BytesIO(data)).getSize()
 
@@ -1063,6 +1065,9 @@ class PagePicture(Flowable):
             bx = {"left": x, "right": x + self.aw - bw}.get(self.align, x + (self.aw - bw) / 2)
             doc.bf.setdefault("plate", {})[p] = True
         canvas.drawImage(img, bx, by, bw, bh, mask="auto")
+        if self.words is not None:             # (3.0)
+            import bf_picflow
+            bf_picflow.draw_words(canvas, doc, self.words, *((0, 0) + doc.pagesize if self.full else (bx, by, bw, bh)))
         canvas.restoreState()
 
 
@@ -1097,10 +1102,14 @@ class PageForPicture(ActionFlowable):
 
 def picture_flowables(b, fw, fh):
     """The flowables for a picture block (see Block.img_width / img_place / align)."""
-    from bf_pictures import picture_scale, print_still
-    data = print_still(b.image)            # (an animated picture prints one frame that shows something)
+    from bf_pictures import finish, look, picture_scale
+    data = finish(b)                       # (an animated picture prints one frame that shows something; 3.0: its looks)
     if b.img_place in ("page", "full"):
-        return [PageForPicture(), PagePicture(data, b.img_width, b.align, full=b.img_place == "full")]
+        return [PageForPicture(), PagePicture(data, b.img_width, b.align, full=b.img_place == "full",
+                                              words=b if look(b, "words") else None)]
+    if b.img_place:                        # (3.0: one of the new types where it can't be used)
+        import bf_picflow
+        return bf_picflow.plain(b, fw, fh, fw, fh)
     ir = ImageReader(io.BytesIO(data))
     iw, ih = ir.getSize()
     k = picture_scale(iw, ih, int(b.img_width or 0), "", fw, fh, fw, fh)
@@ -1488,7 +1497,7 @@ def story_start(story, page, need=160, cap=80):
                 if isinstance(f, PageBreakIfNotEmpty) and not have[0]:
                     continue                    # (nothing on the page yet: it doesn't break)
                 raise Done(None)
-            if isinstance(f, PagePicture):
+            if isinstance(f, PagePicture) or f.__class__.__name__ == "SpreadHalf":
                 raise Done(None)
             if isinstance(f, Paragraph):
                 t = _para_text(f)
@@ -1522,6 +1531,9 @@ class BookDoc(BaseDocTemplate):
         BaseDocTemplate.__init__(self, filename, **kw)
         self.s, self.book = s, book
         self.beforeDocument()
+
+    pics_on = False                    # (3.0) the book uses the new picture types (bf_picflow): build_pdf sets these
+    pic_lead, pic_area, pic_frames, pic_words = 0.0, (0.0, 0.0), (), None
 
     zone_fn = None                     # BF-004: (doc, page) -> the page's frames, or None (build_pdf sets it)
 
@@ -1596,6 +1608,9 @@ class BookDoc(BaseDocTemplate):
                 f.zarea_bottom = f.__dict__.pop("_bf_lines_zab")
             f._geom()
         self._bf_lines_back = []
+        if self.pics_on:                            # (3.0) a picture that was waiting for a page like this one
+            import bf_picflow
+            bf_picflow.page_starts(self, self.page + 1, getattr(self, "_bf_story", None))
         if self._anchors_on:                        # (2.5.0) Single pages: the page's anchor and changes
             self._page_anchor(self.page + 1)
         if len(self.pageTemplates) == 2:
@@ -1799,6 +1814,10 @@ class BookDoc(BaseDocTemplate):
         BaseDocTemplate.handle_pageEnd(self)
 
     def handle_flowable(self, flowables):
+        if self.pics_on:                            # (3.0) pictures placed while the pages are made
+            import bf_picflow
+            if bf_picflow.place(self, flowables):
+                return
         fr = getattr(self, "frame", None)
         if self.zone_fn is None or not flowables or fr is None:
             return BaseDocTemplate.handle_flowable(self, flowables)
@@ -3377,10 +3396,35 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             att.extra = float(f.getSpaceBefore() or 0)
             break
 
+    # (3.0, GitHub issue #12) the picture types a chapter's pages are made around (see bf_picflow)
+    import bf_picflow
+    import bf_pictures
+    pics_on = bf_picflow.uses_types(chapters)
+    ornament = next((b for ch in chapters for b in ch.blocks if b.kind == "image" and b.image and
+                     b.img_place == "ornament" and bf_pictures.look(b, "every")), None) if pics_on else None
+
+    def of_type(blocks, *places):
+        return [b for b in blocks if b.kind == "image" and b.image and b.img_place in places]
+
     for ci, ch in enumerate(chapters):
         fmt_now[0] = None              # titles never take the formatting of the last paragraph before them
         top_space, top_at = None, 0
-        if first:
+        before, opening_pic, tails = [], None, []
+        if pics_on:
+            before = of_type(ch.blocks, "facing")
+            opening_pic = (of_type(ch.blocks, "opening") or [None])[-1] if not cont and ch.level != 0 else None
+            tails = of_type(ch.blocks, "tail")
+        if before:
+            # a full page before the chapter: on the left-hand page facing its first page
+            if story:
+                story.append(PageBreak())
+            for b in before:
+                story.append(DocIf("doc.page % 2 == 1", [Marker(mark_planned("facing")), PageBreak()]))
+                edge = bool(bf_pictures.look(b, "edge"))
+                story.append(PagePicture(bf_pictures.finish(b, max(W, H) / 72), 0, b.align, full=edge,
+                                         words=b if bf_pictures.look(b, "words") else None))
+                story.append(PageBreak())
+        elif first:
             if started:
                 new_page()
             elif recto and (n_front or started_art):
@@ -3455,8 +3499,14 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             story.append(anchor)
             first = False
             sink = None
+            if opening_pic is not None:              # (3.0) a picture at the top of the chapter's first page
+                high = H * bf_pictures.look(opening_pic, "height") / 100
+                fades = bf_pictures.look(opening_pic, "fade") in ("bottom", "both")
+                below = high * (1 - (bf_pictures.look(opening_pic, "fade_len") / 100 * 0.35 if fades else 0))
+                room = 0.0 if cpage else min(fh * 0.7, max(0.0, below - mt + (0 if fades else 14)))
+                story.append(bf_picflow.OpeningPicture(opening_pic, room))
             if not cpage:
-                if tl["sink"] > 0 and not cont:      # "Drop chapter start down": the title block starts lower
+                if tl["sink"] > 0 and not cont and opening_pic is None:      # "Drop chapter start down": the title block starts lower
                     sink = KeepTop(1, tl["sink"] * inch)
                     top_space = AtTopAgain(sink)
                     story.extend([sink, top_space])
@@ -3500,6 +3550,11 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         if top_space is not None:
             settle(top_space, top_at)
         prev_label, in_note = None, False
+        if pics_on:                    # (3.0: these are placed at the chapter's start and end)
+            put = {id(b) for b in before + tails + ([] if opening_pic is None else of_type(ch.blocks, "opening"))}
+            blocks = [b for b in blocks if id(b) not in put]
+            for b in of_type(ch.blocks, "frame"):
+                blocks = [x for x in blocks if x is not b]
         for b in blocks:
             fmt_now[0] = b
             if getattr(b, "page_before", False):         # (2.5.0) a new page before this paragraph
@@ -3584,11 +3639,26 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                     mark = b.text or "*&#160;&#160;*&#160;&#160;*"
                 else:
                     mark = esc(sb)
-                story.append(P(mark, st["scene"]))
+                art = None
+                if ornament is not None:             # (3.0) "Use it for every section break"
+                    try:
+                        art = bf_picflow.ornament(ornament, fw, fh)
+                    except Exception:
+                        log(f"A picture ({ornament.image_name or 'unnamed'}) couldn't be used and was left out.")
+                        ornament = None
+                story.append(P(mark, st["scene"]) if art is None else art)
                 fresh = True
             elif b.kind == "image" and b.image:
                 try:
-                    story.extend(picture_flowables(b, fw, fh))
+                    if b.img_place in bf_picflow.FLOATING:
+                        bf_pictures.finish(b)                # (a picture that can't be read is found out here)
+                        story.append(bf_picflow.PicHere(b))
+                    elif b.img_place == "ornament":
+                        story.append(bf_picflow.ornament(b, fw, fh))
+                    elif b.img_place == "opening":           # (Continuous mode, a part's page: in the text, as wide)
+                        story.extend(bf_picflow.plain(b, fw, fh, W, H))
+                    else:
+                        story.extend(picture_flowables(b, fw, fh))
                 except Exception:
                     log(f"A picture ({b.image_name or 'unnamed'}) couldn't be used and was left out.")
             elif b.kind in MATTER_STYLE or b.kind == "ded":      # a front-page style used in a chapter
@@ -3596,6 +3666,14 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 fmt_now[0] = b
         if not ch.blocks:
             story.append(Gap(1, 1))
+        for b in tails:                              # (3.0) a picture at the end of the chapter
+            try:
+                iw, ih = bf_picflow.pixels(b)
+                story.append(bf_picflow.TailPicture(b, *bf_pictures.natural_box(b, iw, ih, fw, fh, W, H)))
+            except Exception:
+                log(f"A picture ({b.image_name or 'unnamed'}) couldn't be used and was left out.")
+        if pics_on:
+            story.append(bf_picflow.PicFlush())
         if foot_notes and not cont:
             story.append(FootnoteFlush())
         if ch.level == 0 and cont:
@@ -3865,7 +3943,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         label = doc.page_label(p)
         pos = s["pn_position"]
         show = label and pos != "None" and not doc.bf["nonum"].get(p) and \
-            not (opener and s["pn_hide_openers"])
+            not (opener and s["pn_hide_openers"]) and \
+            not doc.bf.get("top_pic" if pos.startswith("Top") else "bottom_pic", {}).get(p)       # (3.0: a picture there)
         nsize = max(9.0, size * 0.8)
         if pn_wrap and label and pos != "None" and not show:
             doc._zone_hidden_now.add(p)          # (BF-004: no number on this page, so no zone there next pass)
@@ -3898,7 +3977,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                                             "or choose another position).")
         bs = doc.bf.get("body_start")
         if s["running_heads"] and not opener and not blank and bs and p >= bs and \
-                not doc.bf.get("plate", {}).get(p):
+                not doc.bf.get("plate", {}).get(p) and not doc.bf.get("top_pic", {}).get(p):
             head = book.title if not odd else (doc.bf.get("cur") or book.title)
             head = plain(head)
             if len(head) > 70:
@@ -3954,6 +4033,36 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     else:
         templates = [PageTemplate("odd", [odd_f], onPageEnd=auto_furniture, autoNextPageTemplate="even"),
                      PageTemplate("even", [even_f], onPageEnd=auto_furniture, autoNextPageTemplate="odd")]
+    if pics_on:                                  # (3.0) pictures behind and in front of the text, frames
+        doc.pics_on, doc.pic_lead, doc.pic_area = True, st["body"].leading, (fw, fh)
+        doc.pic_frames = [(ch.uid, b) for ch in chapters for b in of_type(ch.blocks, "frame")]
+
+        def under(canv, doc_, was):
+            if was is not None:
+                was(canv, doc_)
+            canv.doForm(f"bfpb{canv.getPageNumber()}")
+
+        def over(canv, doc_, was):
+            was(canv, doc_)
+            p = canv.getPageNumber()
+            bf_picflow.draw_layer(canv, doc_, p, "front")
+            canv.beginForm(f"bfpb{p}")               # (its pictures are known now; it printed under the page's text)
+            bf_picflow.draw_layer(canv, doc_, p, "behind")
+            canv.endForm()
+        for t_ in templates:
+            t_.onPage = functools.partial(under, was=behind_start if behind else None)
+            t_.onPageEnd = functools.partial(over, was=t_.onPageEnd)
+    pic_words = {}
+
+    def words_on(text, size_, color):
+        """(3.0) Words printed on a picture: in the book's title font, centred."""
+        key = f"picw{size_:g}{color}"
+        if key not in pic_words:
+            pic_words[key] = ParagraphStyle(key, fontName=HT, fontSize=size_, leading=size_ * 1.25, alignment=TA_CENTER,
+                                            textColor=HexColor(color))
+        m = "<br/>".join(esc(x) for x in text.splitlines())
+        return Paragraph(cov_for(HT).apply(m, size_), pic_words[key])
+    doc.pic_words = words_on
     doc.addPageTemplates(templates)
     if pn_wrap:                                  # BF-004: frames around the number on the pages that have one
         wrap_clear, wrap_min = bf_folio.wrap_settings(s)
@@ -4144,7 +4253,9 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     if fn_inline[1] and s.get("fn_place", FN_PLACES[0]) == FN_PLACES[0]:
         log(f"Footnotes: the text flows around the page numbers inside the text area, so the {fn_inline[1]} "
             "footnote(s) follow their paragraph.")
-    import bf_pictures
+    if pics_on:
+        for note, warn in bf_picflow.notes(doc, chapters):
+            log(("WARNING: " if warn else "") + note)
     moving = sum(1 for ch in chapters for b in ch.blocks if b.kind == "image" and b.image and
                  bf_pictures.is_animated(b.image))
     if moving:

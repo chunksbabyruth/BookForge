@@ -33,7 +33,7 @@ _OUT = {"b": "b", "i": "i", "u": "u", "s": "strike", "sup": "super", "sub": "sub
 BR = "\u21b5"                                             # a line break inside a paragraph (shown as the ↵ sign)
 # Project files: 1 = BookForge 1.x - 2.1; 2 = a project with a designed title or contents page (2.2.0), so an older
 # BookForge says to update instead of opening it without the design. A project without one is still written as 1.
-PROJECT_FORMAT = 3       # 3 (2.5.0): odd / even page designs; 2 (2.2.0): title / contents designs
+PROJECT_FORMAT = 4       # 4 (3.0): the new picture types and looks; 3 (2.5.0): odd / even page designs; 2 (2.2.0): title / contents designs
 
 
 # --------------------------------------------------------------------------- markup <-> runs
@@ -246,7 +246,7 @@ def _dec(o):
     return o
 
 
-NEW_UNSET = {"Block": {"page_before": False}}     # (fields added since 2.0, left out of projects while unset)
+NEW_UNSET = {"Block": {"page_before": False, "look": None}}     # (fields added since 2.0, left out of projects while unset)
 
 
 def _drop_unset(o):

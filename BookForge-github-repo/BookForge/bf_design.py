@@ -171,9 +171,15 @@ def used_any(book):
 
 
 def project_format(book):
-    """(2.5.0) The project file format a book needs: 3 with odd / even page designs (or 2.5.0's later page designs
+    """(2.5.0) The project file format a book needs: 4 with a picture that uses 3.0's types or looks, 3 with odd / even
+    page designs (or 2.5.0's later page designs
     and changes), 2 with only a title or contents design, 1 with none - so a BookForge too old to print the designs
     says the project is from a newer BookForge instead of opening it and printing automatic pages."""
+    import bf_pictures
+    kept = [ch.blocks for ch in getattr(book, "chapters", None) or []]
+    kept += [v.get("blocks") if isinstance(v, dict) else v for v in (getattr(book, "matter", None) or {}).values()]
+    if any(bf_pictures.new_kind(b) for bl in kept if isinstance(bl, list) for b in bl if hasattr(b, "img_place")):
+        return 4                                     # (3.0, GitHub issue #12)
     d = getattr(book, "designs", None)
     if not isinstance(d, dict):
         d = {}
