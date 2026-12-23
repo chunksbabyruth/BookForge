@@ -3461,4 +3461,5 @@ TEMPLATES = {
     's7b84f5ee27': 'Índice: diseñado; la lista sigue en {0} páginas con el mismo diseño.',
     'sec00deb4b3': 'Imágenes: {0} a doble página (páginas: {1}).',
     'see4c0ee826': 'ADVERTENCIA: una imagen delante del texto puede tapar palabras (páginas: {0}). Revise estas páginas en la vista previa.',
+    's1909a3e784': '{0} x {1} píxeles.',
 }

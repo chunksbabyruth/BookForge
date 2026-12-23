@@ -3461,4 +3461,5 @@ TEMPLATES = {
     's7b84f5ee27': 'İçindekiler: tasarlandı - liste aynı tasarımla {0} sayfada sürer.',
     'sec00deb4b3': 'Resimler: {0} tanesi iki sayfaya yayılıyor (sayfalar: {1}).',
     'see4c0ee826': 'UYARI: metnin önündeki bir resim kelimeleri kapatabilir (sayfalar: {0}). Bu sayfalara önizlemede bakın.',
+    's1909a3e784': '{0} x {1} piksel.',
 }

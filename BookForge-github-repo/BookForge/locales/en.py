@@ -2885,44 +2885,44 @@ STRINGS = {
     's732fe4e2ad': 'Replace picture...',  # bf_ui_pictures.py:166
     's2ebb22b3bc': 'Remove picture',  # bf_ui_pictures.py:168
     's527b77501f': 'Replace picture',  # bf_ui_pictures.py:198
-    'sb7152342a2': 'Size',  # bf_ui_pictures.py:474
-    's255bb0702a': '% of the text width (the shape is always kept)',  # bf_ui_pictures.py:484
-    's26528381ea': 'Side',  # bf_ui_pictures.py:498
-    's53e1d8ba07': 'Room between it and the text',  # bf_ui_pictures.py:499
-    's525f61b672': 'Where',  # bf_ui_pictures.py:501
-    'sd5ce755327': 'To the edges of the page (its own edges may be trimmed)',  # bf_ui_pictures.py:502
-    's2e807f736d': 'Room at the fold',  # bf_ui_pictures.py:506
-    's6e34ca1cdf': 'in on each page',  # bf_ui_pictures.py:506
-    's4397043ff1': "Glued pages (perfect binding) don't open flat, so the fold hides a strip of each page. Type how wide it is (try 0.2) and the picture goes on into it on both pages, so none of it is lost.",  # bf_ui_pictures.py:507
-    's043f863b36': '% of the page',  # bf_ui_pictures.py:512
-    'secfdfe76fb': 'Use it for every section break in the book',  # bf_ui_pictures.py:514
-    's91b0658329': 'Frame',  # bf_ui_pictures.py:516
-    's16b000f58e': "Distance from the page's edges",  # bf_ui_pictures.py:517
-    's4a78f88a3c': 'On the pages of',  # bf_ui_pictures.py:518
-    's8c94003da9': "Colour of BookForge's own frames",  # bf_ui_pictures.py:519
-    's58efd9f941': 'From the left',  # bf_ui_pictures.py:521
-    'sdb22155a88': 'From the top',  # bf_ui_pictures.py:522
-    'sb827b8e7ea': 'Or drag it on the sample.',  # bf_ui_pictures.py:524
-    'sa459afe5d3': 'Edges and looks',  # bf_ui_pictures.py:526
-    's360dadd976': 'Words on the picture',  # bf_ui_pictures.py:528
-    's71ea8fae70': 'Fades into the page',  # bf_ui_pictures.py:551
-    's1c0dea6953': 'Length of the fade',  # bf_ui_pictures.py:552
-    'sb65cebc99d': '% of its height',  # bf_ui_pictures.py:552
-    's9fac0374f5': 'Soft edges',  # bf_ui_pictures.py:553
-    's53b1745c3c': 'Rounded corners',  # bf_ui_pictures.py:554
-    'sa4db0b504a': 'Oval',  # bf_ui_pictures.py:555
-    's3b8f33df16': 'Line round it',  # bf_ui_pictures.py:556
-    'sb31edffdf5': 'Colour of the line',  # bf_ui_pictures.py:557
-    's1e7a0aea6f': 'Paler',  # bf_ui_pictures.py:558
-    'sc53e4987af': 'Black and white',  # bf_ui_pictures.py:559
-    'sa18b0db70d': 'White becomes paper (for drawings)',  # bf_ui_pictures.py:560
-    'sacaef82d56': 'Behind the words',  # bf_ui_pictures.py:576
-    's2c72c2d591': ' It may look soft in print; a larger picture would be sharper.',  # bf_ui_pictures.py:638
-    's0ad933bb1e': ' Your chapters run on (Continuous), so it prints in the text.',  # bf_ui_pictures.py:640
-    's25863f89ed': "No sample: that picture isn't in the text any more.",  # bf_ui_pictures.py:662
-    's67ee41ef8a': "The sample couldn't be made:",  # bf_ui_pictures.py:687
-    's6e05d20ce7': 'Making the sample...',  # bf_ui_pictures.py:701
-    's2d14b2867e': "That picture isn't in the text any more, so nothing was changed.",  # bf_ui_pictures.py:772
+    'sb7152342a2': 'Size',  # bf_ui_pictures.py:473
+    's255bb0702a': '% of the text width (the shape is always kept)',  # bf_ui_pictures.py:483
+    's26528381ea': 'Side',  # bf_ui_pictures.py:497
+    's53e1d8ba07': 'Room between it and the text',  # bf_ui_pictures.py:498
+    's525f61b672': 'Where',  # bf_ui_pictures.py:500
+    'sd5ce755327': 'To the edges of the page (its own edges may be trimmed)',  # bf_ui_pictures.py:501
+    's2e807f736d': 'Room at the fold',  # bf_ui_pictures.py:505
+    's6e34ca1cdf': 'in on each page',  # bf_ui_pictures.py:505
+    's4397043ff1': "Glued pages (perfect binding) don't open flat, so the fold hides a strip of each page. Type how wide it is (try 0.2) and the picture goes on into it on both pages, so none of it is lost.",  # bf_ui_pictures.py:506
+    's043f863b36': '% of the page',  # bf_ui_pictures.py:511
+    'secfdfe76fb': 'Use it for every section break in the book',  # bf_ui_pictures.py:513
+    's91b0658329': 'Frame',  # bf_ui_pictures.py:515
+    's16b000f58e': "Distance from the page's edges",  # bf_ui_pictures.py:516
+    's4a78f88a3c': 'On the pages of',  # bf_ui_pictures.py:517
+    's8c94003da9': "Colour of BookForge's own frames",  # bf_ui_pictures.py:518
+    's58efd9f941': 'From the left',  # bf_ui_pictures.py:520
+    'sdb22155a88': 'From the top',  # bf_ui_pictures.py:521
+    'sb827b8e7ea': 'Or drag it on the sample.',  # bf_ui_pictures.py:523
+    'sa459afe5d3': 'Edges and looks',  # bf_ui_pictures.py:525
+    's360dadd976': 'Words on the picture',  # bf_ui_pictures.py:527
+    's71ea8fae70': 'Fades into the page',  # bf_ui_pictures.py:562
+    's1c0dea6953': 'Length of the fade',  # bf_ui_pictures.py:563
+    'sb65cebc99d': '% of its height',  # bf_ui_pictures.py:563
+    's9fac0374f5': 'Soft edges',  # bf_ui_pictures.py:564
+    's53b1745c3c': 'Rounded corners',  # bf_ui_pictures.py:565
+    'sa4db0b504a': 'Oval',  # bf_ui_pictures.py:566
+    's3b8f33df16': 'Line round it',  # bf_ui_pictures.py:567
+    'sb31edffdf5': 'Colour of the line',  # bf_ui_pictures.py:568
+    's1e7a0aea6f': 'Paler',  # bf_ui_pictures.py:569
+    'sc53e4987af': 'Black and white',  # bf_ui_pictures.py:570
+    'sa18b0db70d': 'White becomes paper (for drawings)',  # bf_ui_pictures.py:571
+    'sacaef82d56': 'Behind the words',  # bf_ui_pictures.py:587
+    's2c72c2d591': ' It may look soft in print; a larger picture would be sharper.',  # bf_ui_pictures.py:649
+    's0ad933bb1e': ' Your chapters run on (Continuous), so it prints in the text.',  # bf_ui_pictures.py:651
+    's25863f89ed': "No sample: that picture isn't in the text any more.",  # bf_ui_pictures.py:673
+    's67ee41ef8a': "The sample couldn't be made:",  # bf_ui_pictures.py:698
+    's6e05d20ce7': 'Making the sample...',  # bf_ui_pictures.py:712
+    's2d14b2867e': "That picture isn't in the text any more, so nothing was changed.",  # bf_ui_pictures.py:783
     'se5265816c2': 'No BookForge releases have been published yet.',  # bf_update.py:80
     's6b8f5a5f47': 'GitHub is limiting how often it can be asked right now. Please try again in an hour, or look at the releases page.',  # bf_update.py:82
     's84e81fbe62': "A secure connection to GitHub couldn't be made (the computer's security certificates may be out of date).",  # bf_update.py:88
@@ -3459,6 +3459,7 @@ TEMPLATES = {
     'sdaf04695e9': 'Side {0} of {1} — {2}, first side — {3} × {4} pt — shown at {5} pixels per inch',  # bf_placement.py:558
     's30c0b9d8f0': 'Side {0} of {1} — {2}, second side — {3} × {4} pt — shown at {5} pixels per inch',  # bf_placement.py:561
     's2ed04da404': "The design couldn't be saved: {0}.",  # bf_ui_design.py:2864
-    'sac21fa6dae': ' Printed about {0} in wide ({1} dpi).',  # bf_ui_pictures.py:636
+    's1909a3e784': '{0} x {1} pixels.',  # bf_ui_pictures.py:635
+    'sac21fa6dae': ' Printed about {0} in wide ({1} dpi).',  # bf_ui_pictures.py:647
     'sf36cc10244': 'GitHub answered with an error ({0}). Please try again later.',  # bf_update.py:84
 }

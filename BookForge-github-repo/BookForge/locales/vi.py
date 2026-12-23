@@ -3461,4 +3461,5 @@ TEMPLATES = {
     's7b84f5ee27': 'Mục lục: tự thiết kế - danh sách kéo dài {0} trang với cùng thiết kế.',
     'sec00deb4b3': 'Hình: {0} hình trải hai trang (trang: {1}).',
     'see4c0ee826': 'CẢNH BÁO: một hình nằm trước văn bản có thể che chữ (trang: {0}). Hãy xem các trang này trong bản xem trước.',
+    's1909a3e784': '{0} x {1} điểm ảnh.',
 }

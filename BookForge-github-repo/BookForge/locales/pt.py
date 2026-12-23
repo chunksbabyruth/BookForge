@@ -3461,4 +3461,5 @@ TEMPLATES = {
     's7b84f5ee27': 'Sumário: desenhado — a lista continua em {0} páginas com o mesmo desenho.',
     'sec00deb4b3': 'Imagens: {0} em página dupla (páginas: {1}).',
     'see4c0ee826': 'AVISO: uma imagem na frente do texto pode cobrir palavras (páginas: {0}). Confira essas páginas na visualização.',
+    's1909a3e784': '{0} x {1} pixels.',
 }

@@ -311,7 +311,7 @@ class PictureWindow:
         self.q = queue.Queue()
         self.folder = tempfile.mkdtemp(prefix="bookforge-picture-")
         self.job = self.making = self.want = None
-        self.shots, self.vars = [], {}
+        self.shots, self.vars, self.kept = [], {}, []
         self.S = lambda n: f"edit.{n}"                                      # (the Book Editor's own styles)
         buttons_row(app, w, bg, [("Replace picture...", "secondary", self.replace),
                                  ("Remove picture", "secondary", self.remove), ("Cancel", "secondary", self.close),
@@ -319,7 +319,6 @@ class PictureWindow:
         body = tk.Frame(w, background=bg)
         body.pack(fill="both", expand=True, padx=int(16 * self.s), pady=(int(14 * self.s), 0))
         body.rowconfigure(0, weight=1)
-        body.columnconfigure(1, weight=1)
         body.columnconfigure(2, weight=1)
         self._types(body)
         self.mid = shell.ScrollColumn(body, bg=bg)
@@ -327,7 +326,7 @@ class PictureWindow:
         self.mid.canvas.configure(width=int(330 * self.s))
         self._sample(body)
         self._settings()
-        place(app, w, 1040, 640)
+        place(app, w, 1120, 660)
         w.protocol("WM_DELETE_WINDOW", self.close)
         w.bind("<Escape>", lambda e: self.close())
         w.bind("<MouseWheel>", self._wheel, add="+")
@@ -459,7 +458,8 @@ class PictureWindow:
         f = self.mid.inner
         for c in f.winfo_children():
             c.destroy()
-        self.vars = {}
+        self.kept.append((self.vars, self.__dict__.get("auto"), self.__dict__.get("width"), self.__dict__.get("align")))
+        self.vars = {}                       # (the last type's: let go of with the window, not while a sample is made)
         s, k = self.s, self.kind
         self.about = self._label(f, ABOUT[k], hint=True, row=0, column=0, sticky="we", pady=(0, int(8 * s)))
         wrapping(self.app, self.about, 300)
@@ -527,6 +527,17 @@ class PictureWindow:
         if k in bf_pictures.WORDS_ON:
             self._fold_out(f, 3, "Words on the picture", self._words, bool(str(self.look["words"]).strip()))
 
+        f.after_idle(self._wide_enough)
+
+    def _wide_enough(self):
+        """The middle column as wide as its settings need (longer names in some languages)."""
+        try:
+            self.mid.inner.update_idletasks()
+            self.mid.canvas.configure(width=max(int(330 * self.s), min(int(460 * self.s), max(
+                [0] + [c.winfo_reqwidth() for c in self.mid.inner.winfo_children() if c.winfo_class() != "TLabel"]) + 4)))
+        except tk.TclError:
+            pass
+
     def _fold_out(self, f, row, title, fill, is_open):
         """A section that opens with a click; what is in it is made the first time it opens."""
         sec = kit.Section(f, title, open=False)
@@ -541,6 +552,7 @@ class PictureWindow:
             if sec.is_open and not g.winfo_children():
                 fill(g)
                 bf_i18n.translate_tree(g)
+                g.after_idle(self._wide_enough)
         sec.toggle = toggle
         sec.header.configure(command=toggle)
         if is_open:
@@ -621,7 +633,7 @@ class PictureWindow:
     def _info(self):
         b = self.current()
         px = bf_pictures.size(b.image) or (0, 0)
-        txt = f"{px[0]} x {px[1]} pixels."
+        txt = T(f"{px[0]} x {px[1]} pixels.")
         try:
             from bf_export import trim_size
             s = self.app.collect()
@@ -633,11 +645,11 @@ class PictureWindow:
                 w, _h = bf_pictures.natural_box(b, px[0], px[1], fw, fh, pw, ph, unit=1)
                 dpi = px[0] / (w * scale)
                 shown = min(w, 2 * pw if self.kind == "spread" else pw) * scale
-                txt += f" Printed about {shown:.1f} in wide ({dpi:.0f} dpi)."
+                txt += T(f" Printed about {shown:.1f} in wide ({dpi:.0f} dpi).")
                 if dpi < 150:
-                    txt += " It may look soft in print; a larger picture would be sharper."
+                    txt += T(" It may look soft in print; a larger picture would be sharper.")
             if self.kind == "opening" and s.get("chapter_start") == "Continuous":
-                txt += " Your chapters run on (Continuous), so it prints in the text."
+                txt += T(" Your chapters run on (Continuous), so it prints in the text.")
         except Exception:                                       # (an estimate: never in the way of the settings)
             pass
         self.info.configure(text=txt)
