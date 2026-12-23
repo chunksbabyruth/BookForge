@@ -76,8 +76,13 @@ class Questions:
         self.kit = tk.BooleanVar(value=app._ui_prefs().get("kit", True))
         kf = ttk.Frame(g, style="out.Card.TFrame")
         kf.grid(row=7, column=0, sticky="we", pady=(int(12 * s), 0))
-        ttk.Checkbutton(kf, text="Make it a print kit: add a printed folding and binding guide and a printer test sheet to the "
-                                 "folder", variable=self.kit, command=self._kit, style="out.Card.TCheckbutton").pack(side="left")
+        kf.columnconfigure(1, weight=1)
+        ttk.Checkbutton(kf, variable=self.kit, command=self._kit, style="out.Card.TCheckbutton").grid(row=0, column=0, sticky="n")
+        kl = ttk.Label(kf, text="Make it a print kit: add a printed folding and binding guide and a printer test sheet to the folder",
+                       style="out.Card.TLabel", justify="left", cursor="hand2")
+        kl.grid(row=0, column=1, sticky="we")
+        app.wrap_to_width(kl)
+        kl.bind("<Button-1>", lambda e: (self.kit.set(not self.kit.get()), self._kit()))
         self.said = ttk.Label(g, style="out.CardHint.TLabel", justify="left")
         self.said.grid(row=8, column=0, sticky="we", pady=(int(6 * s), 0))
         app.wrap_to_width(self.said)

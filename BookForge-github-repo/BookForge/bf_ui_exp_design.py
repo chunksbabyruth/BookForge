@@ -313,16 +313,16 @@ class Styles:
         self.f.grid(row=0, column=0, columnspan=2, sticky="we")
         self.boxes, self.photos, self.q = {}, {}, queue.Queue()
         self.sig, self.job, self.busy, self.want = None, None, False, None
-        for i, (key, name, _set_) in enumerate(STYLES):
+        for key, name, _set_ in STYLES:
             c = tk.Canvas(self.f, width=int(116 * s), height=int(168 * s), background=th.C["bg.surface"], highlightthickness=0,
                           cursor="hand2", takefocus=1)
-            c.grid(row=i // 3, column=i % 3, padx=(0, int(8 * s)), pady=(0, int(8 * s)))
             c.bind("<Button-1>", lambda e, k=key: self.choose(k))
             c.bind("<Return>", lambda e, k=key: self.choose(k))
             for ev in ("<FocusIn>", "<FocusOut>", "<Enter>", "<Leave>"):
                 c.bind(ev, lambda e, k=key: self.draw(k, e))
             self.boxes[key] = (c, name)
             self.draw(key)
+        shell.flow(self.f, [c for c, _n in self.boxes.values()], gap=int(8 * s), row_gap=int(8 * s))
         self.undo_btn = ttk.Button(g, text="Put the style back as it was", style="Tool.TButton", command=self.undo)
         self.undo_btn.grid(row=1, column=0, sticky="w")
         self.undo_btn.grid_remove()

@@ -248,15 +248,15 @@ def guide(book, s, info, path, pages, spine=None, log=lambda *a: None):
     blocks = []
     for kind, head, lines in steps(s, info or {}, pages, spine):
         blocks.append(Block("head", text=html.escape(head)))
-        blocks.append(Block("image", image=png(kind), image_name=kind, img_width=30))
+        blocks.append(Block("image", image=png(kind), image_name=kind, img_width=22))
         blocks += [Block("item", text=html.escape(x), bullet="\u2022") for x in lines]
     ch = Chapter(title=T("How to fold and bind it"), blocks=blocks)
     b = Book(title=T("How to fold and bind it"), author="", chapters=[ch])
     a4 = str(s.get("sheet_size", "")).startswith("A") or str(s.get("sheet_unit", "")).startswith("mm")
     g = dict(DEFAULTS)
     g.update(page_size="Custom", custom_w=8.27 if a4 else 8.5, custom_h=11.69 if a4 else 11.0, margin_top=0.8, margin_bottom=0.8,
-             margin_inner=1.0, margin_outer=1.0, font_family="Literata", body_size=11.5, line_spacing=1.4, title_size=22.0,
-             sub_size=14.0, title_page=False, toc=False, bookplate="None", hyph_lang="Off", align="Left", pn_style="Plain",
+             margin_inner=1.0, margin_outer=1.0, font_family="Literata", body_size=11.0, line_spacing=1.35, title_size=20.0,
+             sub_size=13.0, title_page=False, toc=False, bookplate="None", hyph_lang="Off", align="Left", pn_style="Plain",
              first_para_indent=False, indent=0.0, title_case="As written", chapter_label="None", para_space=4.0)
     if (book.title or "").strip():
         blocks.insert(0, Block("para", text="<b>" + html.escape(book.title) + "</b>" + (

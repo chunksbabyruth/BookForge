@@ -77,6 +77,7 @@ import bf_ui_colors
 import bf_ui_design
 import bf_ui_exp
 import bf_ui_exp_check
+import bf_ui_exp_looks
 import bf_ui_exp_print
 import bf_ui_flow
 import bf_forge
@@ -5256,6 +5257,9 @@ class App(tk.Tk):
         self.design_win = None        # the page designer while it is open (2.2.0)
         if self.appearance()["mode"] == "custom":
             self.dark = self.appearance()["base"] == "dark"
+        if bf_ui_exp_looks.dark(self) is not None:        # (3.0)
+            self.dark = bf_ui_exp_looks.dark(self)
+        bf_ui_exp_looks.fit_scale(self)
         th.set_mode(self.dark, self._theme_colors())
         th.apply(self)
         self.k = "src"
@@ -12178,6 +12182,9 @@ class App(tk.Tk):
 
     def _theme_colors(self):
         """Every colour of the Custom appearance in use (None for Dark mode and Light mode)."""
+        own = bf_ui_exp_looks.colors(self)          # (3.0: a look of the Experimental layout)
+        if own is not None:
+            return own
         ap = self.appearance()
         return bf_colors.theme(ap["base"], ap["colors"][ap["base"]]) if ap["mode"] == "custom" else None
 
@@ -12197,6 +12204,7 @@ class App(tk.Tk):
             return False
         ap = self.appearance()
         base = base if base in bf_colors.BASES else ap["base"]
+        bf_ui_exp_looks.appearance_chosen(self, base == "dark" if mode == "custom" else mode == "dark")      # (3.0)
         self._store_appearance(mode, base)
         self._rebuild(dark=(base == "dark") if mode == "custom" else mode == "dark")
         return True
@@ -12985,6 +12993,7 @@ class App(tk.Tk):
         sel = self._sel()
         self.dark = dark
         self.var("dark_mode").set(self.dark)
+        bf_ui_exp_looks.fit_scale(self)
         th.set_mode(self.dark, self._theme_colors())
         cw = self.colors_win if self.colors_win is not None and self.colors_win.alive() else None
         dw = self.design_win if self.__dict__.get("design_win") is not None and self.design_win.alive() else None
@@ -13296,6 +13305,8 @@ class App(tk.Tk):
         ttk.Label(lo, text="The Experimental layout is new and still being tried out. Both use the same books, settings and "
                            "projects, and you can swap at any time without restarting.", style=self.S("CardHint.TLabel"),
                   wraplength=560, justify="left").grid(row=2, column=0, columnspan=2, sticky="w", pady=(2, 0))
+        if self.__dict__.get("_exp"):                 # (3.0) what only the Experimental layout has
+            bf_ui_exp.settings(self, w, lo)
         head(0, "Appearance")
         apf = ttk.Frame(fr, style=self.S("Card.TFrame"))
         apf.grid(row=1, column=0, columnspan=3, sticky="we")
@@ -14481,6 +14492,10 @@ class App(tk.Tk):
     def rename_ch(self):
         sel = self._sel()
         if not self.book or len(sel) != 1:
+            return
+        ec = self.__dict__.get("exp_cards") if self.__dict__.get("_exp") else None
+        if ec is not None and ec.f.winfo_manager():     # (3.0: typed on its card)
+            ec.rename()
             return
         ch = self.book.chapters[sel[0]]
         x, y, w, h = self.ctree.bbox(str(sel[0]), "title") or (0, 0, 0, 0)

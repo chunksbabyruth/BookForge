@@ -57,6 +57,7 @@ UI = "Segoe UI"                       # the interface font family; resolved for 
 UI_SEMI = ("Segoe UI Semibold", 10)
 DISPLAY = "Georgia"                   # serif for the BookForge name and display headings
 MONO = "Consolas"
+SCALED = False                        # (3.0) the window is drawn at another scale than it was started with
 _SEMI_FAMILY = "Segoe UI Semibold"    # (Windows); elsewhere the UI family in bold
 
 
@@ -75,6 +76,11 @@ def resolve_fonts(root):
         fams = []
     f = tokens.fonts(fams)
     UI, DISPLAY, MONO, _SEMI_FAMILY = f["ui"], f["display"], f["mono"], f["ui_semibold"]
+    if SCALED:
+        # (3.0, the "Big and clear" look) Tk keeps a font it has made for as long as anything used it, at the size it had
+        # then; the same family written in capitals is a new font to Tk, made at the new scale (names aren't case-sensitive)
+        UI, DISPLAY, MONO = UI.upper(), DISPLAY.upper(), MONO.upper()
+        _SEMI_FAMILY = _SEMI_FAMILY.upper() if _SEMI_FAMILY else _SEMI_FAMILY
     UI_SEMI = semi(10)
 
 

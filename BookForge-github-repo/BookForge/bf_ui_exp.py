@@ -45,10 +45,47 @@ def set_layout(app, name, parent=None):
         messagebox.showinfo("Layout", "BookForge is still working. The layout can be changed when it has finished.",
                             parent=parent or app)
         return False
+    import bf_ui_exp_looks as looks
+    had = looks.look(app)
     app._ui_prefs()["layout"] = name
     app._save_ui_prefs()
-    app._rebuild(dark=app.dark)
+    now = looks.dark(app)                        # (a look is only for the Experimental layout: Legacy has its own colours)
+    app._rebuild(dark=now if now is not None else looks.own_dark(app) if had else app.dark)
     return True
+
+
+def settings(app, w, lo):
+    """Settings: the looks, and the before-and-after pop-up again."""
+    import bf_ui_exp_looks as looks
+    S = app.S
+    ttk.Label(lo, text="Look", style=S("Card.TLabel"), font=th.semi(11)).grid(row=3, column=0, columnspan=2, sticky="w", pady=(12, 4))
+    f = ttk.Frame(lo, style=S("Card.TFrame"))
+    f.grid(row=4, column=0, columnspan=2, sticky="we")
+    var = tk.StringVar(value=looks.look(app))
+
+    def chosen():
+        key = var.get()
+        if app.busy:
+            looks.set_look(app, key, parent=w)
+            var.set(looks.look(app))
+            return
+        w.destroy()
+        if looks.set_look(app, key):
+            app.after_idle(app.settings_window)
+    for i, (key, name, *_x) in enumerate(looks.LOOKS):
+        ttk.Radiobutton(f, text=name, value=key, variable=var, style=S("Card.TRadiobutton"), command=chosen).grid(
+            row=i // 2, column=i % 2, sticky="w", padx=(0, 14), pady=2)
+    show = tk.BooleanVar(value=not app._ui_prefs().get("compare_off"))
+
+    def again():
+        if show.get():
+            app._ui_prefs().pop("compare_off", None)
+        else:
+            app._ui_prefs()["compare_off"] = True
+        app._save_ui_prefs()
+    ttk.Checkbutton(lo, text="Show before and after when a style or a fix is chosen", variable=show, command=again,
+                    style=S("Card.TCheckbutton")).grid(row=5, column=0, columnspan=2, sticky="w", pady=(10, 0))
+    app._exp_settings_vars = (var, show)
 
 
 # ---------------------------------------------------------------- the frame of the window
@@ -81,12 +118,14 @@ def arrange(app):
         slim_heading(app, page)
     Shelf(app)
     import bf_ui_exp_design
+    import bf_ui_exp_chap
     import bf_ui_exp_check
     import bf_ui_exp_edit
     import bf_ui_exp_print
     app.exp_editor = bf_ui_exp_edit.EditorPage(app)
     app.exp_design = bf_ui_exp_design.DesignPage(app)
     app.exp_print = bf_ui_exp_print.Questions(app)
+    app.exp_cards = bf_ui_exp_chap.Cards(app)
     app.exp_check = bf_ui_exp_check.Health(app)
 
 
