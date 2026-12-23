@@ -4254,8 +4254,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         log(f"Footnotes: the text flows around the page numbers inside the text area, so the {fn_inline[1]} "
             "footnote(s) follow their paragraph.")
     if pics_on:
-        for note, warn in bf_picflow.notes(doc, chapters):
-            log(("WARNING: " if warn else "") + note)
+        bf_picflow.report(doc, chapters, log)
     moving = sum(1 for ch in chapters for b in ch.blocks if b.kind == "image" and b.image and
                  bf_pictures.is_animated(b.image))
     if moving:

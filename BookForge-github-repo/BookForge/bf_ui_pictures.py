@@ -312,7 +312,7 @@ class PictureWindow:
         self.folder = tempfile.mkdtemp(prefix="bookforge-picture-")
         self.job = self.making = self.want = None
         self.shots, self.vars = [], {}
-        self.st = lambda n: f"edit.{n}"                                      # (the Book Editor's own styles)
+        self.S = lambda n: f"edit.{n}"                                      # (the Book Editor's own styles)
         buttons_row(app, w, bg, [("Replace picture...", "secondary", self.replace),
                                  ("Remove picture", "secondary", self.remove), ("Cancel", "secondary", self.close),
                                  ("OK", "primary", self.ok)])
@@ -339,7 +339,7 @@ class PictureWindow:
 
     # ------------------------------------------------------------ the parts of the window
     def _label(self, parent, text, hint=False, **grid):
-        lb = ttk.Label(parent, text=text, style=self.st("CardHint.TLabel" if hint else "Card.TLabel"))
+        lb = ttk.Label(parent, text=text, style=self.S("CardHint.TLabel" if hint else "Card.TLabel"))
         if grid:
             lb.grid(**grid)
         return lb
@@ -360,7 +360,7 @@ class PictureWindow:
             pic = tk.Label(f, image=img, background=self.bg, borderwidth=0)
             pic.grid(row=r, column=0, sticky="w", pady=int(2 * s), padx=(0, int(6 * s)))
             pic.bind("<Button-1>", lambda e, n=name: (self.type_var.set(n), self._type_changed()))
-            ttk.Radiobutton(f, text=name, value=name, variable=self.type_var, style=self.st("Card.TRadiobutton"),
+            ttk.Radiobutton(f, text=name, value=name, variable=self.type_var, style=self.S("Card.TRadiobutton"),
                             command=self._type_changed).grid(row=r, column=1, sticky="w")
         f.update_idletasks()
         col.canvas.configure(width=max(int(200 * s), f.winfo_reqwidth()))
@@ -390,7 +390,7 @@ class PictureWindow:
         """A label and a dropdown for one of the look's settings: names = [(value, its name)]."""
         self._label(parent, text, row=r, column=col, sticky="w", pady=int(3 * self.s))
         var = tk.StringVar(value=dict(names).get(self.look[key], names[0][1]))
-        cb = ttk.Combobox(parent, state="readonly", style=self.st("TCombobox"),
+        cb = ttk.Combobox(parent, state="readonly", style=self.S("TCombobox"),
                           width=shell.chars_for([T(n) for _v, n in names], 10, 26))
         cb._bf_choices = bf_i18n.Choices(cb, var, [n for _v, n in names])
         cb.grid(row=r, column=col + 1, sticky="w", pady=int(3 * self.s), padx=(int(10 * self.s), 0))
@@ -408,10 +408,10 @@ class PictureWindow:
         f = tk.Frame(parent, background=self.bg)
         f.grid(row=r, column=1, sticky="w", pady=int(3 * self.s), padx=(int(10 * self.s), 0))
         var = tk.StringVar(value=f"{self.look[key]:.{digits}f}")
-        sp = ttk.Spinbox(f, from_=lo, to=hi, increment=step, textvariable=var, width=6, style=self.st("TSpinbox"),
+        sp = ttk.Spinbox(f, from_=lo, to=hi, increment=step, textvariable=var, width=6, style=self.S("TSpinbox"),
                          format=f"%.{digits}f")
         sp.pack(side="left")
-        ttk.Label(f, text=unit, style=self.st("CardHint.TLabel")).pack(side="left", padx=(int(5 * self.s), 0))
+        ttk.Label(f, text=unit, style=self.S("CardHint.TLabel")).pack(side="left", padx=(int(5 * self.s), 0))
 
         def typed(*_a):
             try:
@@ -432,7 +432,7 @@ class PictureWindow:
         def ticked():
             self.look[key] = bool(var.get())
             self.changed()
-        cb = ttk.Checkbutton(parent, text=text, variable=var, style=self.st("Card.TCheckbutton"), command=ticked)
+        cb = ttk.Checkbutton(parent, text=text, variable=var, style=self.S("Card.TCheckbutton"), command=ticked)
         cb.grid(row=r, column=0, columnspan=2, sticky="w", pady=int(3 * self.s))
         self.vars[key] = var
         return cb
@@ -474,10 +474,10 @@ class PictureWindow:
             self._label(g, "Size", row=r, column=0, sticky="w", pady=int(3 * s))
             sz = tk.Frame(g, background=self.bg)
             sz.grid(row=r, column=1, sticky="w", pady=int(3 * s), padx=(int(10 * s), 0))
-            ttk.Checkbutton(sz, text="Automatic", variable=self.auto, style=self.st("Card.TCheckbutton"),
+            ttk.Checkbutton(sz, text="Automatic", variable=self.auto, style=self.S("Card.TCheckbutton"),
                             command=self.changed).pack(side="left")
             self.size_box = ttk.Spinbox(sz, from_=5, to=100, increment=5, textvariable=self.width, width=5,
-                                        style=self.st("TSpinbox"))
+                                        style=self.S("TSpinbox"))
             self.size_box.pack(side="left", padx=(int(10 * s), int(4 * s)))
             self.width.trace_add("write", lambda *_a: self.changed())
             r += 1
@@ -489,7 +489,7 @@ class PictureWindow:
         if k in ALIGNED:
             self._label(g, "Alignment", row=r, column=0, sticky="w", pady=int(3 * s))
             cb = ttk.Combobox(g, state="readonly", width=shell.chars_for([T(n) for _k, n in bf_pictures.ALIGNS], 10, 22),
-                              style=self.st("TCombobox"))
+                              style=self.S("TCombobox"))
             cb._bf_choices = bf_i18n.Choices(cb, self.align, [n for _k, n in bf_pictures.ALIGNS])
             cb.grid(row=r, column=1, sticky="w", pady=int(3 * s), padx=(int(10 * s), 0))
             self.align.trace_add("write", lambda *_a: self.changed())

@@ -498,23 +498,21 @@ def draw_frame(canv, b, W, H):
     canv.restoreState()
 
 
-def notes(doc, chapters):
-    """What the last pass did, in plain words: [(text, a warning?)]."""
-    out = []
+def report(doc, chapters, log):
+    """Says what the last pass did with the pictures, in plain words."""
     bf = doc.bf
     ps = sorted(bf.get("spreads", ()))
     if ps:
         shown = ", ".join(f"{p}-{p + 1}" for p in ps[:12]) + (", \u2026" if len(ps) > 12 else "")
-        out.append((f"Pictures: {len(ps)} across two pages (pages {shown}).", False))
+        log(f"Pictures: {len(ps)} across two pages (pages: {shown}).")
         if any(b.img_place == "spread" and not look(b, "fold") for c in chapters for b in c.blocks if b.kind == "image"):
-            out.append(("Pictures: a glued spine hides a strip in the middle of a picture across two pages. If yours "
-                        "does, open the picture's settings and leave room at the fold.", False))
+            log("Pictures: a glued spine hides a strip in the middle of a picture across two pages. If yours does, open "
+                "the picture's settings and leave room at the fold.")
     over = sorted(bf.get("front_over", ()))
     if over:
         shown = ", ".join(map(str, over[:12])) + (", \u2026" if len(over) > 12 else "")
-        out.append((f"Pictures: a picture in front of the text may cover words (pages: {shown}). Check these pages in "
-                    f"the preview.", True))
+        log(f"WARNING: a picture in front of the text may cover words (pages: {shown}). Check these pages in the "
+            f"preview.")
     if bf.get("pics_lost") or bf.get("pics_wait"):
-        out.append(("Pictures: a picture couldn't be placed on its page and was left out. Give it another place in its "
-                    "settings (Book Editor).", True))
-    return out
+        log("WARNING: a picture couldn't be placed on its page and was left out. Give it another place in its settings "
+            "(Book Editor).")
