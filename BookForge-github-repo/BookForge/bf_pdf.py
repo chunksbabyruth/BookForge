@@ -1030,7 +1030,7 @@ class PagePicture(Flowable):
 
     def wrap(self, aw, ah):
         self.aw, self.ah = aw, ah
-        return aw, max(0, ah - 0.5)
+        return aw, ah - 0.5 if ah > 20 else 1e5      # (3.0: never in the last half point of a full page)
 
     def split(self, aw, ah):
         return []
@@ -3412,7 +3412,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         before, opening_pic, tails = [], None, []
         if pics_on:
             before = of_type(ch.blocks, "facing")
-            opening_pic = (of_type(ch.blocks, "opening") or [None])[-1] if not cont and ch.level != 0 else None
+            opening_pic = (of_type(ch.blocks, "opening") or [None])[0] if not cont and ch.level != 0 else None
             tails = of_type(ch.blocks, "tail")
         if before:
             # a full page before the chapter: on the left-hand page facing its first page
@@ -3423,7 +3423,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 edge = bool(bf_pictures.look(b, "edge"))
                 story.append(PagePicture(bf_pictures.finish(b, max(W, H) / 72), 0, b.align, full=edge,
                                          words=b if bf_pictures.look(b, "words") else None))
-                story.append(PageBreak())
+                story.append(PageBreakIfNotEmpty())      # (not twice, with the text flowing around the numbers)
         elif first:
             if started:
                 new_page()
@@ -3551,7 +3551,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             settle(top_space, top_at)
         prev_label, in_note = None, False
         if pics_on:                    # (3.0: these are placed at the chapter's start and end)
-            put = {id(b) for b in before + tails + ([] if opening_pic is None else of_type(ch.blocks, "opening"))}
+            put = {id(b) for b in before + tails + ([] if opening_pic is None else [opening_pic])}
             blocks = [b for b in blocks if id(b) not in put]
             for b in of_type(ch.blocks, "frame"):
                 blocks = [x for x in blocks if x is not b]
@@ -3655,7 +3655,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                         story.append(bf_picflow.PicHere(b))
                     elif b.img_place == "ornament":
                         story.append(bf_picflow.ornament(b, fw, fh))
-                    elif b.img_place == "opening":           # (Continuous mode, a part's page: in the text, as wide)
+                    elif b.img_place == "opening":           # (Continuous mode, a part's page, a second one: in the text)
                         story.extend(bf_picflow.plain(b, fw, fh, W, H))
                     else:
                         story.extend(picture_flowables(b, fw, fh))

@@ -107,6 +107,9 @@ class SpreadHalf(Flowable):
             draw_words(canv, doc, self.b, fold, 0, see, H)
         doc.bf.setdefault("fullpage", {})[p] = True
         doc.bf["content"][p] = True
+        if doc.zone_fn is not None:                          # (as PagePicture: see EndPicturePage)
+            doc._zone_drop_number(p)
+            doc._bf_pic_page = p
         if self.left:
             doc.bf.setdefault("spreads", []).append(p)
 
@@ -234,7 +237,8 @@ def plain(b, fw, fh, W, H):
     img = Image(io.BytesIO(bf_pictures.finish(b, max(w, h) * k / 72)), width=w * k, height=h * k)
     side = look(b, "side") if b.img_place == "beside" else b.align
     img.hAlign = {"left": "LEFT", "right": "RIGHT"}.get(side, "CENTER")
-    return [Spacer(1, 6), img, Spacer(1, 8)]
+    from bf_pdf import Gap
+    return [Spacer(1, 6), img, Gap(1, 8)]
 
 
 # ---- placed while the pages are made: BookDoc calls these (only when the book uses the types: doc.pics_on)
@@ -242,8 +246,9 @@ def plain(b, fw, fh, W, H):
 def page_starts(doc, p, story):
     """Page p is about to begin: a waiting picture that suits it is put first in the story."""
     waiting = doc.bf.get("pics_wait")
-    if not waiting or not story or isinstance(story[0], SpreadHalf):
-        return
+    from bf_pdf import PagePicture
+    if not waiting or not story or isinstance(story[0], (SpreadHalf, PagePicture)):
+        return                                               # (the page is already another picture's)
     first = waiting[0]
     for f in story[:4]:
         not_yet_tried(doc, f)
@@ -319,6 +324,10 @@ def place(doc, flowables):
             return True
         del flowables[k]
         doc.bf.setdefault("pics_" + f.kind, {}).setdefault(p, []).append((f.kind, b))
+        doc.bf["content"][p] = True
+        return True
+    if doc.zone_fn is not None and f.kind in ("beside", "half"):       # (the text already flows around the numbers)
+        flowables[k:k + 1] = plain(b, *doc.pic_area, *doc.pagesize)
         return True
     waiting = doc.bf.setdefault("pics_wait", [])
     if f.kind == "spread":
@@ -340,7 +349,7 @@ def place(doc, flowables):
             return True
         del flowables[k]
         edge = bool(look(b, "edge"))
-        if look(b, "at") == "bottom" and doc.zone_fn is None:
+        if look(b, "at") == "bottom":
             bottom = fr._y1p
             if not hasattr(fr, "_bf_fn_geom"):               # (put back when the next page begins, as for footnotes)
                 fr._bf_fn_geom = (fr._y1, fr._height)
@@ -357,7 +366,7 @@ def place(doc, flowables):
             if edge:
                 doc.bf.setdefault("bottom_pic", {})[p] = True
         else:
-            flowables.insert(0, PlacedPicture(b, w, h, need, edge and doc.zone_fn is None))
+            flowables.insert(0, PlacedPicture(b, w, h, need, edge))
         return True
     # ---- text beside it
     nxt = flowables[k + 1] if k + 1 < len(flowables) else None
@@ -414,13 +423,10 @@ def room_for(doc, b, above):
     if b.img_place == "beside":
         need = h + doc.pic_lead * 0.2 + 3
         return (fr._atTop and not above) or need <= left, w, h, need
-    if look(b, "edge") and doc.zone_fn is None:
+    if look(b, "edge"):
         h = H / 2
-        need = h + GAP - (fr._y1p if look(b, "at") == "bottom" else H - fr._y2p)
+        need = h + GAP - (fr._y1p if look(b, "at") == "bottom" else H - (fr._y1p + fr._aH))
     else:
-        if look(b, "edge"):                                  # (text flows around the numbers: inside the text area)
-            k = min(fw / w, fh * 0.5 / h)
-            w, h = w * k, h * k
         need = h + GAP
     if fr._atTop and not above:
         return True, w, h, need
