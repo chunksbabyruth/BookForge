@@ -5323,6 +5323,7 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.bind("<Configure>", self._window_moved, add="+")
         self._poll_id = self.after(120, self.poll)
+        shell.clean_in_window(self)
         self._warm_pages_soon()
         threading.Thread(target=lambda: self.q.put(("fonts", bf_fonts.scan_installed())), daemon=True).start()
         if self.var("check_updates").get() and not os.environ.get("BOOKFORGE_NO_UPDATE_CHECK"):

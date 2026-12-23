@@ -184,6 +184,16 @@ def picture_menu(ed, ln, event):
     return m
 
 
+def in_the_text(ed):
+    """(3.0.1) Chapters that run on: only the book's first one starts at the top of a page, so only it can have a picture there
+    (bf_pdf); in the others "Top of the chapter" prints in the text."""
+    app = ed.app
+    if app.book is None or app.var("chapter_start").get() != "Continuous":
+        return False
+    first = next((c for c in app.book.chapters if c.include), None)
+    return ed.sec is not None or ed.cur_obj is not first
+
+
 def with_type(block, code):
     """The picture as another type: what the new type starts with; what only the old type used is left out."""
     d = dict(block.look or {})
@@ -260,6 +270,7 @@ def sample_book(ed, key, block):
     s = app.collect()
     s.update(toc=False, title_page=False, bookplate="None", dedication="", note_text="", note_title="", the_end=False,
              notes_pages=0, blank_pages_start=0, blank_pages_end=0, cover_art_in_book=False, include_front=False)
+    s["_later"], s["_screen"] = in_the_text(ed), True
     return book, s
 
 
@@ -472,6 +483,11 @@ class PictureWindow:
         s, k = self.s, self.kind
         self.about = self._label(f, ABOUT[k], hint=True, row=0, column=0, sticky="we", pady=(0, int(8 * s)))
         wrapping(self.app, self.about, 300)
+        if k == "opening" and in_the_text(self.ed):              # (3.0.1: here, not in the small print under the sample)
+            self.warn = self._label(f, "Your chapters run on (Continuous), so it prints in the text.", row=4, column=0, sticky="we",
+                                    pady=(int(10 * s), 0))
+            self.warn.configure(foreground=th.C["text.warm"])
+            wrapping(self.app, self.warn, 300)
         g = tk.Frame(f, background=self.bg)
         g.grid(row=1, column=0, sticky="we")
         g.columnconfigure(1, weight=1)
@@ -657,8 +673,6 @@ class PictureWindow:
                 txt += T(f" Printed about {shown:.1f} in wide ({dpi:.0f} dpi).")
                 if dpi < 150:
                     txt += T(" It may look soft in print; a larger picture would be sharper.")
-            if self.kind == "opening" and s.get("chapter_start") == "Continuous":
-                txt += T(" Your chapters run on (Continuous), so it prints in the text.")
         except Exception:                                       # (an estimate: never in the way of the settings)
             pass
         self.info.configure(text=txt)

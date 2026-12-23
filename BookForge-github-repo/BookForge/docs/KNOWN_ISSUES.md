@@ -1,6 +1,6 @@
-**BookForge 3.0.0 — known issues and what still needs checking**
+**BookForge 3.0.1 — known issues and what still needs checking**
 
-Updated 2026-12-23, for the 3.0.0 release. Problems that were found and fixed are in the changelog; this list is
+Updated 2026-12-23, for the 3.0.1 release. Problems that were found and fixed are in the changelog; this list is
 what is still open. Please report anything else through GitHub Issues.
 
 
@@ -101,6 +101,11 @@ what is still open. Please report anything else through GitHub Issues.
 - (3.0.0) A page number placed inside the text area (not in a margin), with a picture that needs its own page right
   after another picture on its own page, can leave a page with only the number on it. 2.5.0 does the same. Putting
   the page number in a margin avoids it; Forgemaster and Check the book report the empty page.
+- (3.0.1) In a book whose chapters run on (Continuous), only the first chapter starts at the top of a page, so "Top of
+  the chapter" works there; in the later ones the picture prints in the text, and its settings window says so.
+- (3.0.1) Pictures are dragged on the page in Book Editor (Experimental layout). Page Design shows them, but they are
+  moved in Book Editor. A picture in the text goes between two paragraphs, not into the middle of one; only the types
+  behind and in front of the text can be put anywhere.
 - (3.0.0) A picture across two pages has to start on a left page: when it falls on a right page, the text after it
   fills that page first, so the picture can come a page later than where it was put.
 - (3.0.0) The page beside or under your text in Book Editor and Page Design is the open chapter, typeset by the same

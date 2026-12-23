@@ -3,6 +3,7 @@ menus, and a tray of the book's pictures. The editor itself (bf BookEditor: its 
 one Legacy has; this only arranges it."""
 import dataclasses
 import os
+import sys
 import time
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -137,6 +138,9 @@ class EditorPage:
                 if self.kind != "text":
                     ctx = (id(ed.loaded), ed.title_var.get(), app.__dict__.get("_set_n", 0), id(app.__dict__.get("exact")))
                     n = self.on.count()
+                    if n != self.tray.seen:
+                        self.tray.seen = n
+                        self.tray.follow()
                     if ctx != self.ctx:
                         if self.ctx is None or ctx[0] != self.ctx[0]:
                             self.on.hide()
@@ -227,30 +231,69 @@ class EditorPage:
 
     # ---- moving and adding pictures
     def drop(self, source, spot):
-        """A picture let go on the page: moved there (or, one behind or in front of the text, put exactly there)."""
-        ed = self.ed
+        """A picture let go on the page: it goes there, and what happened is said (3.0.1). One behind or in front of the text is
+        put exactly there; one beside the text takes the side it was let go on, one in the text left, middle or right; one
+        that has a place of its own (at the top of the chapter, at its end, on the page before it) prints in the text now."""
+        import bf_ui_pictures
+        ed, lp = self.ed, self.lp
         kind, what = source
+        spot = dict({"align": "", "left": spot["x"], "up": spot["y"], "top": spot["before"], "starts": spot["before"]}, **spot)
+        q = key = ln = None
         if kind == "page":
             ln = self.on.line_of(what)
             found = ed._picture_line(ln) if ln else None
             if not found:
                 return False
             key, block = found
-            place = block.img_place
-            if place in ("behind", "front"):
-                q = next(iter(self.lp.pages.of_block(what)), None)
-                if q is not None and q[0] == spot["page"]:
-                    pw, ph = self.lp.pages.size
-                    look = dict(block.look or {}, x=round(max(0, spot["x"] - 50 * q[3] / pw), 1),
-                                y=round(max(0, spot["y"] - 50 * q[4] / ph), 1))
-                    ed.change_picture(key, dataclasses.replace(block, look=bf_pictures.clean_look(look, place) if
-                                                               hasattr(bf_pictures, "clean_look") else look))
-                    return True
-            new = block
-            if place in ("beside", "shape"):
-                new = dataclasses.replace(block, look=dict(block.look or {}, side=spot["side"]))
-            return self.put(new, spot["before"], frm=ln)
-        return self.put(dataclasses.replace(what), spot["before"])
+            q = next((q for q in lp.pages.of_block(what) if q[5] == "pic"), None)
+        else:
+            block = dataclasses.replace(what)
+        place, look, before = block.img_place, dict(block.look or {}), spot["before"]
+        new, put_in = block, False
+        if place == "frame" and kind == "page":
+            lp.tell(T("A frame goes round the pages, so it can't be moved. Double-click it for its settings."))
+            return False
+        if place in ("opening", "tail", "facing", "frame"):
+            if q is not None and q[0] == spot["page"] and lp.inside(q, spot) and place != "facing":
+                lp.tell(T("It is there already. The line shows where it goes: between two paragraphs."))
+                return False
+            new, put_in = bf_ui_pictures.with_type(block, ""), kind == "page"
+        if new.img_place in ("behind", "front"):
+            look.update(x=round(min(95.0, max(0.0, spot["left"])), 1), y=round(min(95.0, max(0.0, spot["up"])), 1))
+            new = dataclasses.replace(new, look=bf_pictures.clean_look(look, place))
+            if q is not None and q[0] == spot["page"]:
+                ed.change_picture(key, new)
+                lp.tell(T("Moved. Undo puts it back."))
+                return True
+            before = spot["starts"]                              # (another page: with what starts there)
+        elif new.img_place in ("beside", "shape"):
+            now = bf_pictures.look(block, "side")
+            if now in ("outside", "inside"):
+                now = "right" if (spot["page"] % 2 == 1) == (now == "outside") else "left"
+            if now != spot["side"]:
+                new = dataclasses.replace(new, look=bf_pictures.clean_look(dict(look, side=spot["side"]), place))
+        elif new.img_place == "half":
+            at = "top" if spot["y"] < 50 else "bottom"
+            if at != bf_pictures.look(block, "at"):
+                new = dataclasses.replace(new, look=bf_pictures.clean_look(dict(look, at=at), place))
+            if q is not None and q[0] == spot["page"] and new is block:
+                lp.tell(T("It is there already. The line shows where it goes: between two paragraphs."))
+                return False
+            before = spot["top"] if at == "top" else spot["starts"]      # (with the first words of that page)
+        elif new.img_place in ("", "ornament") and spot["align"] and spot["align"] != (new.align or "center"):
+            new = dataclasses.replace(new, align="" if spot["align"] == "center" else spot["align"])
+        if not self.put(new, before, frm=ln):
+            lp.tell(T("It is there already. The line shows where it goes: between two paragraphs."))
+            return False
+        if kind != "page":
+            lp.tell(T("The picture is here too now. Undo takes it out again."))
+        elif put_in:
+            lp.tell(T("It prints in the text now, where you let it go. Undo puts it back."))
+        elif new.img_place in ("page", "full", "spread", "half"):
+            lp.tell(T("Moved in the text. This type takes the next page it fits on, so it may look the same."))
+        else:
+            lp.tell(T("Moved. Undo puts it back."))
+        return True
 
     def put(self, block, before, frm=None):
         """The picture into the text before a paragraph shown on the page (frm: the line it stood on until now)."""
@@ -267,7 +310,7 @@ class EditorPage:
             if moved is None or at in (frm, frm + 1) and block is moved.block:
                 return False
             paras.remove(moved)
-        p = dataclasses.replace(moved, block=block) if moved is not None else \
+        p = dataclasses.replace(moved, block=block, align=block.align) if moved is not None else \
             bf_edit.Para("image", [(bf_edit.picture_label(block), {})], align=block.align, block=block)
         p.line = 0
         i = next((i for i, q in enumerate(paras) if q.line >= at), len(paras))
@@ -290,7 +333,7 @@ class EditorPage:
         try:
             cv.drop_target_register("DND_Files")
             cv.dnd_bind("<<DropPosition>>", lambda e: (self.lp.drag_over(e.x_root, e.y_root), e.action)[1])
-            cv.dnd_bind("<<DropLeave>>", lambda e: (cv.delete("drag"), e.action)[1])
+            cv.dnd_bind("<<DropLeave>>", lambda e: (self.lp.drag_end(0, 0), e.action)[1])
             cv.dnd_bind("<<Drop>>", self._files)
         except (tk.TclError, AttributeError):
             pass
@@ -494,8 +537,11 @@ class Tray:
         self.cv.bind("<Button-1>", self._down)
         self.cv.bind("<B1-Motion>", self._drag)
         self.cv.bind("<ButtonRelease-1>", self._up)
+        self.cv.bind("<Double-Button-1>", self.open)
+        for ev in ("<Button-3>",) + (("<Button-2>", "<Control-Button-1>") if sys.platform == "darwin" else ()):
+            self.cv.bind(ev, lambda e: self.open(e, menu=True))
         self.cv.bf_wheel = lambda d: self.cv.yview_scroll(-1 if d > 0 else 1, "units")
-        self.thumbs, self.items, self.job, self.press = {}, [], None, None
+        self.thumbs, self.items, self.job, self.press, self.seen = {}, [], None, None, None
         self.want = self.app._ui_prefs().get("tray")             # None: shown while the book has pictures
 
     def _scroll(self, a, b):
@@ -530,6 +576,11 @@ class Tray:
         self.app._ui_prefs()["tray"] = self.want
         self.app._save_ui_prefs()
         if self.show_if():
+            self.refresh_soon()
+
+    def follow(self):
+        """(3.0.1) The text changed (Undo, a picture put in, taken out or replaced): the strip shows the pictures there are now."""
+        if [(it[4], id(it[3].image)) for it in self.items] != [(k, id(b.image)) for _n, b, k in self.pictures()]:
             self.refresh_soon()
 
     def refresh_soon(self):
@@ -586,6 +637,8 @@ class Tray:
         x, y, it, moving = self.press
         if not moving and abs(e.x_root - x) + abs(e.y_root - y) < 7:
             return
+        if not moving:
+            self._hold(it)
         self.press = (x, y, it, True)
         self.cv.configure(cursor="fleur")
         self.view.lp.drag_over(e.x_root, e.y_root)
@@ -600,11 +653,41 @@ class Tray:
             spot = self.view.lp.drag_end(e.x_root, e.y_root)
             if spot is not None:
                 self.view.drop(("tray", it[3]), spot)
+            else:
+                self.view.lp.tell(T("Let it go on a page to move it."))
             return
         self.go(it)
 
+    def _hold(self, it):
+        """(3.0.1) The picture goes along under the mouse, as big as it prints."""
+        lp, b = self.view.lp, it[3]
+        im = bf_pictures.thumbnail(b.image, 400, 400)
+        w, h = im.size if im is not None else (90, 60)
+        try:
+            s, (pw, ph) = lp.pages.job["s"], lp.pages.size
+            fw = pw - 72 * (float(s["margin_inner"]) + float(s["margin_outer"]))
+            fh = ph - 72 * (float(s["margin_top"]) + float(s["margin_bottom"]))
+            place = "" if b.img_place in ("opening", "tail", "facing", "frame") else b.img_place
+            w, h = (v * lp.scale for v in bf_pictures.natural_box(dataclasses.replace(b, img_place=place), w, h, fw, fh, pw, ph))
+        except (AttributeError, KeyError, ValueError):           # (no pages now)
+            place = ""
+        lp.hold(place, w, h, im=im)
+
+    def open(self, e, menu=False):
+        """(3.0.1) A double-click: the picture's settings. A right click: its menu. (Also for one that is hard to get at on the
+        page: behind the text, or a frame.)"""
+        it, self.press = self._at(e), None
+        if it is not None:
+            ln = self.go(it)
+            if ln is not None and menu:
+                import bf_ui_pictures
+                bf_ui_pictures.picture_menu(self.ed, ln, e)
+            elif ln is not None:
+                self.ed.picture_settings(ln)
+        return "break"
+
     def go(self, it):
-        """Show where the picture is in the book."""
+        """Show where the picture is in the book. Returns its line in the text, or None."""
         n, b, key = it[2:]
         ed, view = self.ed, self.view
         if self.app.book.chapters[n] is not ed.cur_obj or ed.sec is not None:
@@ -614,8 +697,11 @@ class Tray:
             ed.select(i)
             key = next((k for _i, k in ed._pics() if ed.images[k].image is b.image), None)
         ln = ed.picture_line_of(key) if key is not None else None
+        if ln is None:                                           # (3.0.1: the strip is a moment behind the text)
+            now = [k for _i, k in ed._pics() if ed.images[k].image is b.image]
+            ln = ed.picture_line_of(now[0]) if now else None
         if ln is None:
-            return
+            return None
         ed.txt.mark_set("insert", f"{ln}.0")
         ed.txt.see(f"{ln}.0")
 
@@ -630,3 +716,4 @@ class Tray:
                 lp.show_page(q[0], lp.pages.size[1] - q[2] - q[4])
                 lp.pick(("pic", q, q[0], 0, 0))
         show()
+        return ln

@@ -2925,7 +2925,6 @@ STRINGS = {
     'sc53e4987af': 'Siyah beyaz',
     'sa18b0db70d': 'Beyaz kâğıt olur (çizimler için)',
     'sacaef82d56': 'Kelimelerin arkasında',
-    's0ad933bb1e': ' Bölümleriniz ara vermeden sürüyor (Kesintisiz), bu yüzden metnin içinde basılır.',
     's25863f89ed': 'Örnek yok: o resim artık metinde değil.',
     's67ee41ef8a': 'Örnek yapılamadı:',
     's6e05d20ce7': 'Örnek hazırlanıyor...',
@@ -3104,6 +3103,14 @@ STRINGS = {
     's630daff4c4': 'Metin içindeki başlık',
     's62d95e6153': 'Bir kitap içe aktarılınca kitabınızın gerçek sayfaları burada görünür.',
     's9c1a22256d': 'Yanında metin gibi, ama sözcükler resmin kendi çizgisini izler. Saydam veya beyaz arka planlı ya da oval kenarlı (Kenarlar ve görünüm) resimler için.',
+    's8e4630442f': 'Çerçeve sayfaların çevresini dolaşır, bu yüzden taşınamaz. Ayarları için çift tıklayın.',
+    's69f73d3596': 'Zaten orada. Çizgi nereye gideceğini gösterir: iki paragrafın arasına.',
+    'sf99ce34c54': 'Taşındı. Geri al eski yerine koyar.',
+    's5e5b2477fc': 'Resim artık burada da var. Geri al onu kaldırır.',
+    's2ce55060b4': 'Artık metnin içinde, bıraktığınız yerde basılıyor. Geri al eski yerine koyar.',
+    'sa30fd676b4': 'Metin içinde taşındı. Bu tür sığdığı sonraki sayfayı alır, bu yüzden aynı görünebilir.',
+    's3fe730e415': 'Taşımak için bir sayfanın üzerine bırakın.',
+    's1afc10426f': 'Bölümleriniz ara vermeden sürüyor (Kesintisiz), bu yüzden metnin içinde basılır.',
 }
 
 TEMPLATES = {

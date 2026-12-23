@@ -11,6 +11,7 @@ import tkinter as tk
 from tkinter import ttk
 
 import bf_live
+import bf_pictures
 import bf_theme as th
 import bf_ui_shell as shell
 from bf_i18n import N_, T
@@ -40,7 +41,7 @@ class LivePage(tk.Frame):
         self.pages, self.at, self.scale, self.rects = None, 1, 1.0, {}
         self.cache, self.job, self.asked_at, self.alive = {}, None, 0.0, True
         self.hover = self.picked = None
-        self.press = None
+        self.press = self.held = self.edge_job = self.told = None
         self.after_new = []                      # f(): called when new pages are shown
         self.notes = []                          # [(page or None, block or None, text, kind)] (8B: pinned to the page)
         self.columnconfigure(0, weight=1)
@@ -73,6 +74,7 @@ class LivePage(tk.Frame):
         cv.bind("<Prior>", lambda e: self.step(-1))
         cv.bind("<Next>", lambda e: self.step(1))
         cv.bind("<Return>", self._start_here)
+        cv.bind("<Escape>", self.drop_it)
         for ev in ("<Button-3>",) + (("<Button-2>", "<Control-Button-1>") if sys.platform == "darwin" else ()):
             cv.bind(ev, self._menu)
         self.bind("<Destroy>", lambda e: self._gone(e))
@@ -122,7 +124,14 @@ class LivePage(tk.Frame):
         except tk.TclError:
             pass
 
+    def tell(self, text):
+        """(3.0.1) What was just done, or why nothing changed: stays for some seconds, while the new pages come too."""
+        self.told = (text, time.time() + 9)
+        self._say(text)
+
     def _say(self, text, bad=False):
+        if not bad and self.told is not None and time.time() < self.told[1]:
+            text = self.told[0]
         try:
             self.say.configure(text=text, foreground=th.C["text.warm"] if bad else th.C["text.muted"])
         except tk.TclError:
@@ -332,9 +341,9 @@ class LivePage(tk.Frame):
         k, H = self.scale, self.pages.size[1]
         return x0 + x * k, y0 + (H - y - h) * k, x0 + (x + w) * k, y0 + (H - y) * k
 
-    def hit(self, cx, cy):
+    def hit(self, cx, cy, words=False):
         """(what, place, page, x, y) under a canvas point: a place, or a part of the page ("number", "header", "margin":
-        place None), or None beside the pages. x, y: points from the page's top left."""
+        place None), or None beside the pages. x, y: points from the page's top left. words: not a picture behind them."""
         pg = self.pages
         if pg is None:
             return None
@@ -345,6 +354,8 @@ class LivePage(tk.Frame):
                 continue
             up = ph - y
             found = [q for q in pg.on_page(p) if q[1] - 2 <= x <= q[1] + q[3] + 2 and q[2] - 1 <= up <= q[2] + q[4] + 1]
+            frame = next((q for q in found if q[5] == "pic" and q[7] == "frame"), None)      # (round the page: its margins)
+            found = [q for q in found if q[5] != "pic" or q[7] != "frame" and not (words and q[7] == "behind")]
             if found:
                 q = min(found, key=lambda q: (q[5] != "pic", q[3] * q[4]))
                 return self.kind(q), q, p, x, y
@@ -352,16 +363,20 @@ class LivePage(tk.Frame):
             top, low = float(s["margin_top"]) * 72, float(s["margin_bottom"]) * 72
             inn, out = float(s["margin_inner"]) * 72, float(s["margin_outer"]) * 72
             left, right = (inn, out) if p % 2 else (out, inn)
+            if frame is not None and self.view == "flow" and not (left <= x <= pw - right and top <= y <= ph - low):
+                return "pic", frame, p, x, y
             if left <= x <= pw - right:
                 if y < top:
                     return ("number" if str(s.get("pn_position", "")).startswith("Top") else "header"), None, p, x, y
-                if y > ph - low:
+                if y > ph - low and (frame is None or str(s.get("pn_position", "")).startswith("Bottom")):
                     return ("number" if str(s.get("pn_position", "")).startswith("Bottom") else "margin"), None, p, x, y
                 near = [q for q in pg.on_page(p) if q[5] == "text"]
                 if near:
                     q = min(near, key=lambda q: min(abs(q[2] - up), abs(q[2] + q[4] - up)))
                     if min(abs(q[2] - up), abs(q[2] + q[4] - up)) < 30:
                         return self.kind(q), q, p, x, y
+            if frame is not None:
+                return "pic", frame, p, x, y
             return "margin", None, p, x, y
         return None
 
@@ -369,6 +384,11 @@ class LivePage(tk.Frame):
         if q[5] == "text":
             return "head" if q[7] == "sub" else "scene" if q[7] == "scene" else "text"
         return q[5]
+
+    def inside(self, q, spot):
+        """Is this point of the page (spot) inside a place on it?"""
+        pw, ph = self.pages.size
+        return q[1] <= spot["x"] * pw / 100 <= q[1] + q[3] and q[2] <= ph - spot["y"] * ph / 100 <= q[2] + q[4]
 
     def area(self, what, place, page):
         """The box to outline for something hit."""
@@ -420,8 +440,16 @@ class LivePage(tk.Frame):
         cv.create_rectangle(x1, y1, x2, y2, outline=color, dash=dash, width=1 if dash else 2, tags=tag)
         if self.view == "flow" and got[0] in ("text",):
             return
-        t = cv.create_text(x1 + 6, y1 - 2, text=T(WHAT[got[0]]), anchor="sw", font=(th.UI, 8, "bold"),
+        text, x, y = T(WHAT[got[0]]), x1 + 6, y1 - 2
+        if got[0] == "pic" and tag == "hover" and self.on_drop is not None:      # (3.0.1: what can be done with it)
+            text = T("Double-click the picture for its settings.") if got[1][7] == "frame" else \
+                T("Drag it to move it. Double-click or right-click it for its settings.")
+            y = max(y, cv.canvasy(0) + 20 * self.s)
+        t = cv.create_text(x, y, text=text, anchor="sw", font=(th.UI, 8, "bold"),
                            fill=th.C["text.on_button"], tags=tag)
+        over = cv.bbox(t)[2] + 8 - cv.winfo_width()
+        if over > 0:
+            cv.move(t, -min(over, max(0, x - 8)), 0)
         b = cv.bbox(t)
         r = cv.create_rectangle(b[0] - 5, b[1] - 2, b[2] + 5, b[3] + 2, fill=color, outline="", tags=tag)
         cv.tag_lower(r, t)
@@ -455,14 +483,40 @@ class LivePage(tk.Frame):
         if got is None or got[0] != "pic" or self.on_drop is None:
             return
         cx, cy = self._xy(e)
-        if not moving and abs(cx - x) + abs(cy - y) < 7:
-            return
+        if not moving:
+            if abs(cx - x) + abs(cy - y) < 7:
+                return
+            self._hold(got[1], x, y)
         self.press = (x, y, got, True)
-        self.drag_over(e.x_root, e.y_root, self._ghost_of(got[1]))
+        self.drag_over(e.x_root, e.y_root)
 
-    def _ghost_of(self, place):
+    def _hold(self, place, x, y):
+        """(3.0.1) A picture on the page is taken up at the canvas point (x, y): it goes along under the mouse."""
         x1, y1, x2, y2 = self.box(place)
-        return x2 - x1, y2 - y1
+        im = None
+        try:
+            if place[7] in ("behind", "front"):                  # (without the words printed over or under it)
+                b = self.pages.job["blocks"][place[6]]
+                im = bf_pictures.thumbnail(bf_pictures.finish(b, 3), 700, 700)
+            else:
+                im = self.pages.picture(place[0], self.scale)
+                a, b = self.rects[place[0]]
+                box = (max(0, int(x1 - a)), max(0, int(y1 - b)), min(im.width, int(x2 - a)), min(im.height, int(y2 - b)))
+                im = im.crop(box) if box[2] - box[0] > 3 and box[3] - box[1] > 3 else None
+        except Exception:                                        # noqa: BLE001  (only its outline then)
+            im = None
+        self.hold(place[7], x2 - x1, y2 - y1, (x - x1) / max(1, x2 - x1), (y - y1) / max(1, y2 - y1), im)
+
+    def hold(self, kind, w, h, fx=0.5, fy=0.5, im=None):
+        """What is being dragged: a picture of this type, w x h on the canvas, held at (fx, fy) of it. im: how it looks."""
+        q = 1.0 if kind in ("behind", "front") else min(1.0, 210 * self.s / max(w, h, 1))
+        img = None
+        if im is not None:
+            from PIL import ImageTk
+            im = im.convert("RGB").resize((max(2, int(w * q)), max(2, int(h * q))))
+            im.putalpha(170)
+            img = ImageTk.PhotoImage(im, master=self.cv)
+        self.held = {"kind": kind, "w": w, "h": h, "fx": min(1.0, max(0.0, fx)), "fy": min(1.0, max(0.0, fy)), "q": q, "img": img}
 
     def _up(self, e):
         press, self.press = self.press, None
@@ -471,11 +525,22 @@ class LivePage(tk.Frame):
         x, y, got, moving = press
         if moving:
             spot = self.drag_end(e.x_root, e.y_root)
-            if spot is not None and got[1][6] is not None:
+            if spot is None:
+                self.tell(T("Let it go on a page to move it."))
+            elif got[1][6] is not None:
                 self.on_drop(("page", got[1][6]), spot)
             return
+        if got is not None and got[0] == "pic" and got[1][7] == "behind" and self.view == "flow" and self.picked is not None \
+                and self.picked[1] is not None and self.picked[1][5:7] == got[1][5:7]:
+            got = self.hit(x, y, words=True) or got              # (3.0.1: a second click goes to the words printed on it)
         if got is not None and self.on_pick is not None:
             self.on_pick(got[0], got)
+
+    def drop_it(self, e=None):
+        """Escape: the picture being dragged stays where it was."""
+        if self.press is not None and self.press[3]:
+            self.press = None
+            self.drag_end(0, 0)
 
     def _start_here(self, e=None):
         """Enter, with the keyboard on the page: as a click on the first thing in view."""
@@ -505,7 +570,9 @@ class LivePage(tk.Frame):
     # ---- dragging a picture (from the page or from the tray)
     def spot(self, rx, ry):
         """Where a picture let go at this point of the screen would go: {"before": block (or the number of blocks: the end),
-        "page", "x", "y" (percent of the page), "side"} or None."""
+        "page", "line" (points from the page's top), "x", "y" (percent of the page), "side"; (3.0.1) "top": the first block
+        printed on that page, "starts": the first that starts there, "left", "up": its own top left corner (percent of the page), "align": left, center or right - ""
+        for one as wide as the text -, "cols": the text's left and right edge (points)} or None."""
         pg = self.pages
         cx, cy = self.cv.canvasx(rx - self.cv.winfo_rootx()), self.cv.canvasy(ry - self.cv.winfo_rooty())
         if pg is None or not (0 <= rx - self.cv.winfo_rootx() <= self.cv.winfo_width() and
@@ -517,44 +584,87 @@ class LivePage(tk.Frame):
             return None
         x0, y0 = self.rects[on]
         x, y = (cx - x0) / k, (cy - y0) / k
+        held = self.held or {"w": 0, "h": 0, "fx": 0.5, "fy": 0.5}
+        w, h = held["w"] / k, held["h"] / k
+        s = pg.job["s"]
+        inn, out = float(s["margin_inner"]) * 72, float(s["margin_outer"]) * 72
+        cl, cr = (inn, pw - out) if on % 2 else (out, pw - inn)
+        mid = x + (0.5 - held["fx"]) * w                         # (its middle, not the place it is held at)
+        at = (mid - cl) / max(1.0, cr - cl)
         rows = sorted((q for q in pg.on_page(on) if q[5] == "text" and q[6] is not None), key=lambda q: -q[2] - q[4])
-        spot = {"page": on, "x": 100 * x / pw, "y": 100 * y / ph, "side": "left" if x < pw * 0.5 else "right"}
+        spot = {"page": on, "x": 100 * x / pw, "y": 100 * y / ph, "side": "left" if at < 0.5 else "right", "cols": (cl, cr),
+                "left": 100 * (x - held["fx"] * w) / pw, "up": 100 * (y - held["fy"] * h) / ph,
+                "align": "" if w > 0.92 * (cr - cl) else "left" if at < 1 / 3 else "right" if at > 2 / 3 else "center"}
         if not rows:
             near = [q[6] for q in pg.places if q[0] < on and q[6] is not None]
-            return dict(spot, before=max(near) + 1 if near else 0, line=y)
+            n = max(near) + 1 if near else 0
+            return dict(spot, before=n, top=n, starts=n, line=y)
         best = None
         for q in rows:
             for edge, before in ((ph - q[2] - q[4], q[6]), (ph - q[2], q[6] + 1)):
                 if best is None or abs(edge - y) < abs(best[0] - y):
                     best = (edge, before)
-        return dict(spot, before=best[1], line=best[0])
+        begun = {q[6] for q in pg.places if q[0] < on}
+        return dict(spot, before=best[1], line=best[0], top=rows[0][6],
+                    starts=next((q[6] for q in rows if q[6] not in begun), rows[0][6]))
 
-    def drag_over(self, rx, ry, size=(90, 60)):
-        """Show where the picture would go."""
-        cv = self.cv
+    def drag_over(self, rx, ry):
+        """Show where the picture would go: the picture itself under the mouse, and a line between the paragraphs."""
+        cv, C = self.cv, th.C
+        if self.held is None:
+            self.hold("", 90 * self.s, 60 * self.s)
         top = ry - cv.winfo_rooty()
+        edge = 0
         if self.view == "flow" and 0 <= rx - cv.winfo_rootx() <= cv.winfo_width():      # (near an edge: scroll)
-            if top < 30 * self.s:
-                cv.yview_scroll(-1, "units")
-            elif top > cv.winfo_height() - 30 * self.s:
-                cv.yview_scroll(1, "units")
-        cv.delete("drag")
+            edge = -1 if top < 30 * self.s else 1 if top > cv.winfo_height() - 30 * self.s else 0
+            if edge:
+                cv.yview_scroll(edge, "units")
+        if self.edge_job is not None:
+            self.after_cancel(self.edge_job)
+        self.edge_job = self.after(90, lambda: self._still(rx, ry)) if edge else None    # (3.0.1: and goes on scrolling)
+        cv.delete("drag", "hover")
+        self.hover = None
         spot = self.spot(rx, ry)
         cx, cy = cv.canvasx(rx - cv.winfo_rootx()), cv.canvasy(top)
-        w, h = size
-        q = min(1.0, 160 * self.s / max(w, h, 1))
-        cv.create_rectangle(cx - w * q / 2, cy - h * q / 2, cx + w * q / 2, cy + h * q / 2, outline=th.C["accent.primary"],
-                            dash=(4, 3), width=2, tags="drag")
-        if spot is not None:
+        d = self.held
+        kind, w, h = d["kind"], d["w"] * d["q"], d["h"] * d["q"]
+        x, y = cx - d["fx"] * w, cy - d["fy"] * h
+        if d["img"] is not None:
+            cv.create_image(x, y, image=d["img"], anchor="nw", tags="drag")
+        cv.create_rectangle(x, y, x + w, y + h, outline=C["accent.primary"], dash=(4, 3), width=2, tags="drag")
+        if spot is not None and kind not in ("behind", "front", "frame"):
             x0, y0 = self.rects[spot["page"]]
-            pw, k = self.pages.size[0], self.scale
-            y = y0 + spot["line"] * k
-            cv.create_line(x0 + pw * k * 0.1, y, x0 + pw * k * 0.9, y, fill=th.C["accent.primary"], width=3, tags="drag")
+            k, (a, b) = self.scale, spot["cols"]
+            y = spot["line"]
+            if kind == "half":                                   # (it goes to the top or the bottom of that page)
+                m = float(self.pages.job["s"]["margin_top" if spot["y"] < 50 else "margin_bottom"]) * 72
+                y = m if spot["y"] < 50 else self.pages.size[1] - m
+            y = y0 + y * k
+            cv.create_line(x0 + a * k, y, x0 + b * k, y, fill=C["accent.primary"], width=2, tags="drag")
+            wide = min(b - a, d["w"] / k)
+            how = spot["side"] if kind in ("beside", "shape") else spot["align"] if kind in ("", "ornament", "tail", "opening",
+                                                                                             "facing") else ""
+            if how:                                              # (left, in the middle or right: the thick part)
+                p = {"left": a, "right": b - wide}.get(how, (a + b - wide) / 2)
+                cv.create_line(x0 + p * k, y, x0 + (p + wide) * k, y, fill=C["accent.primary"], width=6, tags="drag")
         return spot
+
+    def _still(self, rx, ry):
+        self.edge_job = None
+        try:
+            if self.held is not None:
+                self.drag_over(rx, ry)
+        except tk.TclError:
+            pass
 
     def drag_end(self, rx, ry):
         self.cv.delete("drag")
-        return self.spot(rx, ry)
+        if self.edge_job is not None:
+            self.after_cancel(self.edge_job)
+            self.edge_job = None
+        spot = self.spot(rx, ry)
+        self.held = None
+        return spot
 
     # ---- notes pinned to the page
     def set_notes(self, notes):

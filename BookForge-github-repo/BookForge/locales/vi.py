@@ -2925,7 +2925,6 @@ STRINGS = {
     'sc53e4987af': 'Đen trắng',
     'sa18b0db70d': 'Màu trắng thành màu giấy (cho hình vẽ)',
     'sacaef82d56': 'Phía sau chữ',
-    's0ad933bb1e': ' Các chương của bạn nối liền nhau (Liên tục), nên hình được in trong văn bản.',
     's25863f89ed': 'Không có bản mẫu: hình đó không còn trong văn bản.',
     's67ee41ef8a': 'Không tạo được bản mẫu:',
     's6e05d20ce7': 'Đang tạo bản mẫu...',
@@ -3104,6 +3103,14 @@ STRINGS = {
     's630daff4c4': 'Tiêu đề trong văn bản',
     's62d95e6153': 'Các trang thật của sách hiện ở đây sau khi nhập sách.',
     's9c1a22256d': 'Giống như chữ bên cạnh, nhưng chữ chạy theo đường viền của chính hình. Dành cho hình có nền trong suốt hoặc trắng, hoặc mép bầu dục (Mép và kiểu dáng).',
+    's8e4630442f': 'Khung bao quanh các trang nên không thể dời. Nhấp đúp vào khung để mở cài đặt.',
+    's69f73d3596': 'Hình đã ở đó rồi. Đường kẻ cho biết hình sẽ vào đâu: giữa hai đoạn văn.',
+    'sf99ce34c54': 'Đã dời. Hoàn tác sẽ đưa về chỗ cũ.',
+    's5e5b2477fc': 'Giờ hình cũng có ở đây. Hoàn tác sẽ bỏ hình ra.',
+    's2ce55060b4': 'Giờ hình được in trong văn bản, tại chỗ bạn thả. Hoàn tác sẽ đưa về chỗ cũ.',
+    'sa30fd676b4': 'Đã dời trong văn bản. Kiểu này nằm ở trang kế tiếp vừa chỗ, nên có thể trông vẫn như cũ.',
+    's3fe730e415': 'Hãy thả lên một trang để dời hình.',
+    's1afc10426f': 'Các chương của bạn nối liền nhau (Liên tục), nên hình được in trong văn bản.',
 }
 
 TEMPLATES = {

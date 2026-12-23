@@ -9,10 +9,12 @@
 Only interface drawing lives here: every control still sets the same setting (App.var) as before, and every text goes
 through bf_i18n.T. Colours, sizes and fonts come from the design tokens (bf_ui_tokens, via bf_theme).
 """
+import collections
 import contextlib
 import math
 import re
 import sys
+import threading
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk
@@ -24,6 +26,44 @@ from bf_i18n import T
 _IMG = {}            # PhotoImages must stay referenced while Tk uses them
 _FONTS = {}          # (2.2.0) Tk fonts made once and kept: (the Tk interpreter, the font's description) -> Font
 _WIDTHS = {}         # (2.2.0) text widths already measured: (the font's description, text) -> pixels
+
+
+# ---------------------------------------------------------------- only the window's thread speaks to the window
+_LATER = collections.deque()      # (3.0.1) what another thread found unused: [(its class's __del__, the object)]
+
+
+def clean_in_window(app):
+    """(3.0.1) Python lets go of unused things in whatever thread happens to run then. The variables, pictures and fonts of a
+    window that was closed tell the window as they go; from the thread that makes the pages that call waits for the window,
+    and when the window was waiting for that thread (to draw a page) BookForge stood still for good. They are kept here instead
+    until the window's own thread lets them go."""
+    from PIL import ImageTk
+    here, window, later = threading.get_ident, threading.main_thread().ident, _LATER      # (still there when BookForge closes)
+
+    def guard(cls):
+        old = cls.__dict__.get("__del__")
+        if old is None or getattr(old, "_bf_guard", False):
+            return
+
+        def __del__(self):
+            if here() == window:
+                old(self)
+            else:
+                later.append((old, self))
+        __del__._bf_guard = True
+        cls.__del__ = __del__
+    for cls in (tk.Variable, tk.Image, tkfont.Font, ImageTk.PhotoImage, ImageTk.BitmapImage):
+        guard(cls)
+
+    def sweep():
+        while later:
+            old, thing = later.popleft()
+            try:
+                old(thing)
+            except Exception:                                    # noqa: BLE001  (its window is gone: nothing to tell)
+                pass
+        app.after(700, sweep)
+    app.after(700, sweep)
 
 
 # ---------------------------------------------------------------- fonts (reference sizes are pixels at 96 dpi)

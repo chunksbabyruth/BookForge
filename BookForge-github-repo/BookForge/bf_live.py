@@ -48,6 +48,7 @@ def job(book, s, chapter, blocks=None, lines=None, title=None, front=False, star
         s.update(title_page=False, bookplate="None", dedication="")
     parts = sum(1 for c in before if c.level == 0)
     s["_counted"] = (len(before) - parts, parts)
+    s["_later"] = bool(before)                    # (3.0.1: not the book's first chapter, though it is made alone here)
     b = dataclasses.replace(book, chapters=[ch], toc=[], fic_meta=[], fic_summary=[], fic_notes=[],
                             front_blocks=[], matter=dict(book.matter) if front else {})
     if front:
@@ -57,7 +58,7 @@ def job(book, s, chapter, blocks=None, lines=None, title=None, front=False, star
 
 class Pages:
     """The finished pages: data (a PDF), n, size (points), places [(page, x, y, w, h, kind, block, style)], first (the first
-    page to show). block: the place in the job's blocks, or None."""
+    page to show). block: the place in the job's blocks, or None; style: a picture's type, or the words' style."""
 
     def __init__(self, data, n, size, places, first, job):
         self.data, self.n, self.size, self.places, self.first, self.job = data, n, size, places, first, job
@@ -105,7 +106,7 @@ def _make(j, folder, stop):
     add, blank = 0, 0
     for turn in range(3):
         places = []
-        s = dict(j["s"], _places=places, _page_add=add, blank_pages_start=blank)
+        s = dict(j["s"], _places=places, _page_add=add, blank_pages_start=blank, _screen=True)
         book = dataclasses.replace(j["book"])
         n = bf_pdf.build_pdf(book, s, out, log=lambda *a: None, progress=bf_pdf.Progress(stop=stop))
         mine = [p for p in places if p[5][0] == "pic" or (len(p[5]) > 3 and p[5][3] == j["uid"])]
@@ -130,7 +131,7 @@ def _make(j, folder, stop):
     seen, got = set(), []
     for p, x, y, w, h, what in places:
         if what[0] == "pic":
-            kind, style, i = "pic", "", where.get(id(what[1]))
+            kind, style, i = "pic", what[1].img_place, where.get(id(what[1]))
         else:
             style = what[1].split("_")[0]
             i = where.get(id(what[2])) if what[2] is not None else None

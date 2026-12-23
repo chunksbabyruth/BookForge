@@ -13,7 +13,8 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib.utils import ImageReader
-from reportlab.pdfbase import pdfmetrics
+from reportlab import rl_config
+from reportlab.pdfbase import pdfdoc, pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
@@ -2868,11 +2869,34 @@ def contents_pages(entries, styles, has_parts, width, first_h, h):
 _ONE_AT_A_TIME = threading.RLock()        # (3.0) the live page, a picture's sample and a preview each have a thread: in turn
 
 
+_SCREEN = threading.local()               # (3.0.1) .on: this thread is making pages that are only looked at
+
+
+class _PdfConfig:
+    """(3.0.1) ReportLab's settings for its PDF writer. Pages made for the screen only (s["_screen"]: the live page, a picture's
+    sample) leave out the step that writes everything in letters (ASCII 85): with a big photo it took seconds, and the window
+    stood still meanwhile. Every file you get is written exactly as before."""
+
+    def __getattr__(self, name):
+        return getattr(rl_config, name)
+
+    @property
+    def useA85(self):                                            # noqa: N802  (ReportLab's name)
+        return 0 if getattr(_SCREEN, "on", False) else rl_config.useA85
+
+
+pdfdoc.rl_config = _PdfConfig()
+
+
 def _in_turn(fn):
     @functools.wraps(fn)
-    def run(*a, **k):
+    def run(book, s, *a, **k):
         with _ONE_AT_A_TIME:
-            return fn(*a, **k)
+            _SCREEN.on = bool(s.get("_screen"))
+            try:
+                return fn(book, s, *a, **k)
+            finally:
+                _SCREEN.on = False
     return run
 
 
@@ -3489,7 +3513,9 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         before, opening_pic, tails = [], None, []
         if pics_on:
             before = of_type(ch.blocks, "facing")
-            opening_pic = (of_type(ch.blocks, "opening") or [None])[0] if not cont and ch.level != 0 else None
+            if ch.level != 0 and (not cont or first and not s.get("_later")):
+                # (3.0.1: the first chapter of a book whose chapters run on starts at the top of a page as well)
+                opening_pic = (of_type(ch.blocks, "opening") or [None])[0]
             tails = of_type(ch.blocks, "tail")
         if before:
             # a full page before the chapter: on the left-hand page facing its first page
@@ -3733,7 +3759,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                         story.append(bf_picflow.PicHere(b))
                     elif b.img_place == "ornament":
                         story.append(bf_picflow.ornament(b, fw, fh))
-                    elif b.img_place == "opening":           # (Continuous mode, a part's page, a second one: in the text)
+                    elif b.img_place == "opening":           # (chapters that run on, a part's page, a second one: in the text)
                         story.extend(bf_picflow.plain(b, fw, fh, W, H))
                     else:
                         story.extend(picture_flowables(b, fw, fh))

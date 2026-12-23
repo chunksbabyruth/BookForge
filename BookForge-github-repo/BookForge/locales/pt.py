@@ -2925,7 +2925,6 @@ STRINGS = {
     'sc53e4987af': 'Preto e branco',
     'sa18b0db70d': 'O branco vira papel (para desenhos)',
     'sacaef82d56': 'Atrás das palavras',
-    's0ad933bb1e': ' Seus capítulos seguem sem quebra (Contínuo), então ela é impressa no texto.',
     's25863f89ed': 'Sem amostra: essa imagem não está mais no texto.',
     's67ee41ef8a': 'Não foi possível fazer a amostra:',
     's6e05d20ce7': 'Fazendo a amostra...',
@@ -3104,6 +3103,14 @@ STRINGS = {
     's630daff4c4': 'Subtítulo no texto',
     's62d95e6153': 'As páginas reais do seu livro aparecem aqui quando um livro é importado.',
     's9c1a22256d': 'Como ao lado, mas o texto segue o contorno da própria imagem. Para uma imagem com fundo transparente ou branco, ou com borda oval (Bordas e aparência).',
+    's8e4630442f': 'Uma moldura contorna as páginas, então não pode ser movida. Dê dois cliques nela para ver as configurações.',
+    's69f73d3596': 'Já está aí. A linha mostra onde ela fica: entre dois parágrafos.',
+    'sf99ce34c54': 'Movida. Desfazer a coloca de volta.',
+    's5e5b2477fc': 'A imagem agora também está aqui. Desfazer a retira.',
+    's2ce55060b4': 'Agora ela é impressa no texto, onde você a soltou. Desfazer a coloca de volta.',
+    'sa30fd676b4': 'Movida no texto. Este tipo ocupa a próxima página em que couber, então pode parecer igual.',
+    's3fe730e415': 'Solte-a sobre uma página para movê-la.',
+    's1afc10426f': 'Seus capítulos seguem sem quebra (Contínuo), então ela é impressa no texto.',
 }
 
 TEMPLATES = {

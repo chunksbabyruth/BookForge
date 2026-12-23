@@ -8,6 +8,8 @@
 
 **[Download](#download)** · **[A tour](#a-tour-of-bookforge)** · **[What it does](#what-it-does)** · **[Binding](#binding-imposition)** · **[Output formats](#output-formats)** · **[Fonts](#fonts)** · **[Building from source](#building-from-source)**
 
+**New in 3.0.1:** every picture on the page in Book Editor can be clicked and dragged again (some types were dead there in 3.0.0), the picture itself moves under the mouse while you drag it, and the page says what a drag did. Two freezes are fixed.
+
 **New in 3.0:** pictures can go wherever you want them, and there is a new, easier layout to try.
 
 - **Pictures:** right-click (or double-click) a picture in Book Editor to choose from 14 ways to place it: in the text, text beside it, text round its own shape, half a page, a page of its own, to the edges, across two pages, at the top of a chapter, facing it or at its end, a small decoration, a frame on every page, behind the text or in front of it. Set its size, put words on it, and give it faded, soft, rounded or oval edges, while the window shows your own page with it.
@@ -234,8 +236,8 @@ Alegreya, Baskervville, Crimson Pro, EB Garamond, Gelasio, Libre Baskerville, Li
 Versions go up by 0.1 for each minor update (1.5.0, 1.6.0, 1.7.0, 1.8.0 ...), by 0.0.1 for a bug-fix or small feature update (1.5.1, 1.8.1), and to the next whole number for a big update (2.0.0). To publish one, set `APP_VERSION` in `bf_core.py` (and the numbers in `version_info.txt`), commit, then push a matching tag:
 
 ```
-git tag v3.0.0
-git push origin v3.0.0
+git tag v3.0.1
+git push origin v3.0.1
 ```
 
 GitHub then runs the tests, builds the program, checks that the fonts, their licences and the preview engine are inside it, and attaches `BookForge-Windows.zip` and `BookForge.exe` to that release; the macOS and Linux workflow attaches its packages and the release notes to the same release. Check that the tag matches `APP_VERSION` before pushing it (the workflows don't check). **Run workflow** on the Actions tab also works: with the release tag left empty (the standard) both workflows only build and test, and their files stay downloadable from that run; type a tag and they attach the files to that release (the Windows build makes the release if it doesn't exist yet).

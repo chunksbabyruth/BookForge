@@ -1442,3 +1442,22 @@ answers them.
         empty page in 14 chapter lengths with and without a flow fix, the unused flow fixes), tests/
         test_ui_forgemaster_250.py (the page checks stay listed, greyed after a change, the preview made again
         after a Fix, two fixes for one setting in a run). 8 new texts and the Help paragraph in the 10 languages.
+
+**3.0.1 (Robert, 2026-12-23, the published 3.0.0 on his PC)**
+- [x] "doesnt look like i can drag anything around"; "some of the picture changes and settings they just froze and I cant
+      do anything with the picture now". Seen on his PC: a "Top of the chapter" picture in a book whose chapters run on.
+      - The live page lost track of every picture that printed in the text because its type couldn't be used
+        (bf_picflow.plain), of a picture across two pages and of a frame: no click, drag, double-click or menu. They
+        all note their place now; the style of a picture's place (Pages.places) is its type.
+      - "Top of the chapter" works in the first chapter of a Continuous book (it starts a page); a later chapter's
+        settings window says at the top that it prints in the text.
+      - Dragging: the picture goes along under the mouse; left / middle / right, the side of the text, top or bottom half
+        by where it is let go; types with a place of their own print in the text once dragged into it; the page goes on
+        scrolling at its edges; Escape; each drop says what it did or why nothing changed (LivePage.tell).
+      - The strip of pictures follows Undo, inserting and removing; double-click: settings, right click: the menu.
+      - Behind the text: a second click goes to the words.
+      - Freezes: (1) Python let go of a closed window's variables in the thread that makes the pages, which then waited
+        for the window while the window waited for it (bf_ui_shell.clean_in_window keeps them for the window's thread);
+        (2) a big photo held the window up to 2 s for each change: pages made only for the screen leave out ReportLab's
+        ASCII 85 step (bf_pdf._PdfConfig). The files you get are byte for byte as in 3.0.0.
+      - Tests: tests/test_pictures_301.py. 8 texts in the 10 languages (machine-drafted).
