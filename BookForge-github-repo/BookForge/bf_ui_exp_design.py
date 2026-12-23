@@ -80,7 +80,8 @@ class DesignPage:
                                  image=shell.icon("down", int(11 * s), C["text.muted"]))
         self.ch_btn.pack(in_=self.lp.bar, side="left", padx=(int(10 * s), 0))
         self.ch_name = ""
-        self.lp.bar.bind("<Configure>", lambda e: self._name_chapter(), add="+")
+        for w in (self.lp.bar, self.lp.where):                   # (the window's width, or longer words beside it)
+            w.bind("<Configure>", lambda e: self._name_chapter(), add="+")
         self._cards()
         self._tick()
 
@@ -104,7 +105,7 @@ class DesignPage:
     def _widths(self, bw):
         page = self.page
         w = int(max(394 * self.s, min(470 * self.s, bw * 0.4)))
-        if self.__dict__.get("focus") and self.__dict__.get("need", 0) > w:     # (settings with longer words get more room: the page less)
+        if self.__dict__.get("need", 0) > w:     # (settings with longer words get more room: the page less)
             w = int(max(w, min(self.need + 26 * self.s, bw - max(262 * self.s, bw * 0.36))))
         if self.__dict__.get("_w") != w:
             self._w = w
@@ -172,11 +173,12 @@ class DesignPage:
         self.need = 0
         self.page._layout()
         self.app.update_idletasks()
-        if keys:
+        if keys or self.open_more:
             for _again in range(2):                              # (words that were wrapped ask for more once there's room)
                 self.need = max(self.need, self.page.inner.winfo_reqwidth())
                 self.page._layout()
                 self.app.update_idletasks()
+        if keys:
             what = T(what) if what else ""                       # (as much of the name as there's room for)
             room = self.page.canvas.winfo_width() - sum(w.winfo_reqwidth() for w in self.back.pack_slaves() if w is not self.what)
             self.what.configure(text=shell.fit_text(self.app, what, ttk.Style(self.app).lookup("Section.Head.TLabel", "font"),

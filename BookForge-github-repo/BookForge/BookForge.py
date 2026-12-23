@@ -5702,6 +5702,13 @@ class App(tk.Tk):
             # wrapping, which always fits.
             if w > cur and getattr(label, "_bf_last_wrap", None) == w:
                 return
+            # (3.0) the same with three or more labels, which come back to a width after a few others: a width had in
+            # the last seconds isn't gone back up to (a narrow window with a language's long words: it never stopped)
+            now = time.monotonic()
+            had = label._bf_wraps = [x for x in getattr(label, "_bf_wraps", ()) if now - x[0] < 3][-12:]
+            if w > cur and any(x[1] == w for x in had):
+                return
+            had.append((now, cur))
             label._bf_last_wrap = cur
             label.configure(wraplength=w)
         label.bind("<Configure>", fit, add="+")
@@ -5862,11 +5869,16 @@ class App(tk.Tk):
             if hl is not None:
                 hl.grid(row=0, column=1, sticky="se", padx=(6, 0), pady=(0, 5))
 
-                def room(e, lab=lab, hl=hl):                # (3.0: no room for both: the field's name, not the note)
+                def room(e, lab=lab, hl=hl):       # (3.0: no room for both: the field's name, not the note)
+                    gone = hl.__dict__.setdefault("_bf_gone", [])
                     try:
+                        note = hl.winfo_reqwidth()
+                        if gone and e.width <= gone[0] + note:       # (taking the note away can make the field itself
+                            return                                   # narrower or wider: it doesn't come and go for that)
                         fnt = shell.measured_font(lab, font=ttk.Style(lab).lookup(str(lab.cget("style")), "font"))
                         word = max(fnt.measure(w) for w in str(lab.cget("text")).split() or [""])
-                        hl.grid() if e.width - hl.winfo_reqwidth() - 10 >= word else hl.grid_remove()
+                        gone[:] = [] if e.width - note - 10 >= word else [e.width]
+                        hl.grid_remove() if gone else hl.grid()
                     except tk.TclError:
                         pass
                 f.bind("<Configure>", room, add="+")
