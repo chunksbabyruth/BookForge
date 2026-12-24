@@ -2464,12 +2464,12 @@ STRINGS = {
     'sb82b76ae79': 'The custom page-number position is inside the text area, so the numbers would print over the text. Move it into a margin, or choose how the text meets it under “When the number is inside the text area” (Page Design step, Page numbers & headers): it goes through the number, or flows around it.',  # bf_pdf.py:4072
     's541a980ac0': 'Page numbers: the custom position is inside the text area, so the numbers print over the text there (you allowed it; the text is not moved out of their way).',  # bf_pdf.py:4077
     's48b57cfbf0': 'Page numbers: some numbers are wider than the outside margin, so they reach into the text or the page edge (make the outside margin bigger or choose another position).',  # bf_pdf.py:4311
-    's73b6fc3170': 'Typesetting pages (this can take a while for long books)...',  # bf_pdf.py:4549
-    's3d3e60395f': 'Chapter title pages: chapters run on in Continuous mode, so they have no title page of their own - their headings are automatic.',  # bf_pdf.py:4559
-    'sed06c834fd': "Page numbers: pictures, tables, drop capitals and other parts that aren't running text never go beside a number; where one came next to it, it went below the number and the space beside it stayed empty.",  # bf_pdf.py:4577
-    'se6f2b9e86c': 'Page numbers: the pages without a number (chapter openings, the title page) kept changing while the text was flowed around the numbers, so every page that can have a number keeps room for it.',  # bf_pdf.py:4588
-    'sf4acb9e81e': "Links longer than a line are broken at the end of each line (their paragraphs aren't hyphenated), so they stay on the page.",  # bf_pdf.py:4615
-    'se8c2dc0bc5': ' + your word list',  # bf_pdf.py:4622
+    's73b6fc3170': 'Typesetting pages (this can take a while for long books)...',  # bf_pdf.py:4555
+    's3d3e60395f': 'Chapter title pages: chapters run on in Continuous mode, so they have no title page of their own - their headings are automatic.',  # bf_pdf.py:4565
+    'sed06c834fd': "Page numbers: pictures, tables, drop capitals and other parts that aren't running text never go beside a number; where one came next to it, it went below the number and the space beside it stayed empty.",  # bf_pdf.py:4583
+    'se6f2b9e86c': 'Page numbers: the pages without a number (chapter openings, the title page) kept changing while the text was flowed around the numbers, so every page that can have a number keeps room for it.',  # bf_pdf.py:4594
+    'sf4acb9e81e': "Links longer than a line are broken at the end of each line (their paragraphs aren't hyphenated), so they stay on the page.",  # bf_pdf.py:4621
+    'se8c2dc0bc5': ' + your word list',  # bf_pdf.py:4628
     's5bbb840954': 'This PDF is password-protected. Open it in a PDF reader, save a copy without the password, and use that copy.',  # bf_pdfin.py:84
     's8dbd905af8': "This PDF is encrypted in a way BookForge can't open. Save a copy without protection from a PDF reader and use that.",  # bf_pdfin.py:131
     's94c65d3012': 'This PDF has no pages.',  # bf_pdfin.py:139
@@ -3605,22 +3605,22 @@ TEMPLATES = {
     's7b84f5ee27': 'Contents: designed - the list continues on {0} pages with the same design.',  # bf_pdf.py:3615
     's863dff5b97': "Contents: spacing tightened so the last {0} entries don't sit alone on a page.",  # bf_pdf.py:3637
     's7b42983dd2': 'Contents: fitted on one page ({0}).',  # bf_pdf.py:3663
-    's11576ecc1f': 'Chapter title pages: {0} chapter title(s) were printed smaller to fit their boxes ({1}). Make the boxes bigger in the page designer to print them at their size.',  # bf_pdf.py:4562
-    'sca2443a383': 'Page numbers: the text flows around the numbers inside the text area on {0} page(s), {1} pt clear of them. The Word file, e-book, web page and text file have no fixed pages, so this is in the print PDF and the printing sheets only.',  # bf_pdf.py:4567
-    's2fb35c86b2': 'Page numbers: on {0} page(s) there was less than {1} in of room beside the number, so the text continues below it there (no text beside the number).',  # bf_pdf.py:4573
-    's28e10a6659': "Page numbers: these pages have no number (pages: {0}): a picture on a page of its own, or something that can't be split or moved (a tall picture or table row), needed the whole text area there.",  # bf_pdf.py:4584
-    'sc0eb1ee36c': 'Footnotes: {0} at the foot of the page their paragraph ends on, {1} at the foot of the next page (there was no room left). The e-book, Word file and web page keep them after their paragraph.',  # bf_pdf.py:4593
-    'sc1f7e3f074': 'Footnotes: {0} at the foot of the page their paragraph ends on. The e-book, Word file and web page keep them after their paragraph.',  # bf_pdf.py:4597
-    'sa08d8239a4': 'Footnotes: {0} note(s) longer than two fifths of a page follow their paragraph instead.',  # bf_pdf.py:4600
-    'sa2c2f95e6f': 'Footnotes: the text flows around the page numbers inside the text area, so the {0} footnote(s) follow their paragraph.',  # bf_pdf.py:4602
-    's4931a42f13': '{0} animated picture(s) (GIF) are printed as one still frame - the first one that shows something. The e-book and the web page keep the animation.',  # bf_pdf.py:4609
-    'saef5693f93': "Some paragraphs' indents were wider than the page leaves room for, so they were made smaller: the text keeps at least {0} in of width.",  # bf_pdf.py:4612
-    's0daab74538': 'Contents: {0} very long title(s) are shortened on the contents page (“{1}...”); the chapter itself keeps the whole title.',  # bf_pdf.py:4618
-    's28e44772ba': 'Hyphenation: {0}{1}',  # bf_pdf.py:4622
-    'sf39e4b61a3': "Flow fixes: {0} flow fix(es) aren't used, because no page starts with their words now (made on pages: {1}). Forgemaster can make them again.",  # bf_pdf.py:4641
-    'sdfa2315937': "Single pages: {0} page change(s) aren't used, because their words now start a page on the other side (made on pages: {1}). Page designs → Single pages: Apply mirrored, Apply as it is, or Remove.",  # bf_pdf.py:4645
-    'sac8831ab1b': "Single pages: {0} page change(s) aren't used, because no page starts with their words now (made on pages: {1}). Page designs → Single pages shows the page that holds them.",  # bf_pdf.py:4649
-    's61997406ea': 'Contents: you typed page {0} for “{1}” - it starts on page {2}. (Edit contents > Page number, empty = automatic.)',  # bf_pdf.py:4681
+    's11576ecc1f': 'Chapter title pages: {0} chapter title(s) were printed smaller to fit their boxes ({1}). Make the boxes bigger in the page designer to print them at their size.',  # bf_pdf.py:4568
+    'sca2443a383': 'Page numbers: the text flows around the numbers inside the text area on {0} page(s), {1} pt clear of them. The Word file, e-book, web page and text file have no fixed pages, so this is in the print PDF and the printing sheets only.',  # bf_pdf.py:4573
+    's2fb35c86b2': 'Page numbers: on {0} page(s) there was less than {1} in of room beside the number, so the text continues below it there (no text beside the number).',  # bf_pdf.py:4579
+    's28e10a6659': "Page numbers: these pages have no number (pages: {0}): a picture on a page of its own, or something that can't be split or moved (a tall picture or table row), needed the whole text area there.",  # bf_pdf.py:4590
+    'sc0eb1ee36c': 'Footnotes: {0} at the foot of the page their paragraph ends on, {1} at the foot of the next page (there was no room left). The e-book, Word file and web page keep them after their paragraph.',  # bf_pdf.py:4599
+    'sc1f7e3f074': 'Footnotes: {0} at the foot of the page their paragraph ends on. The e-book, Word file and web page keep them after their paragraph.',  # bf_pdf.py:4603
+    'sa08d8239a4': 'Footnotes: {0} note(s) longer than two fifths of a page follow their paragraph instead.',  # bf_pdf.py:4606
+    'sa2c2f95e6f': 'Footnotes: the text flows around the page numbers inside the text area, so the {0} footnote(s) follow their paragraph.',  # bf_pdf.py:4608
+    's4931a42f13': '{0} animated picture(s) (GIF) are printed as one still frame - the first one that shows something. The e-book and the web page keep the animation.',  # bf_pdf.py:4615
+    'saef5693f93': "Some paragraphs' indents were wider than the page leaves room for, so they were made smaller: the text keeps at least {0} in of width.",  # bf_pdf.py:4618
+    's0daab74538': 'Contents: {0} very long title(s) are shortened on the contents page (“{1}...”); the chapter itself keeps the whole title.',  # bf_pdf.py:4624
+    's28e44772ba': 'Hyphenation: {0}{1}',  # bf_pdf.py:4628
+    'sf39e4b61a3': "Flow fixes: {0} flow fix(es) aren't used, because no page starts with their words now (made on pages: {1}). Forgemaster can make them again.",  # bf_pdf.py:4647
+    'sdfa2315937': "Single pages: {0} page change(s) aren't used, because their words now start a page on the other side (made on pages: {1}). Page designs → Single pages: Apply mirrored, Apply as it is, or Remove.",  # bf_pdf.py:4651
+    'sac8831ab1b': "Single pages: {0} page change(s) aren't used, because no page starts with their words now (made on pages: {1}). Page designs → Single pages shows the page that holds them.",  # bf_pdf.py:4655
+    's61997406ea': 'Contents: you typed page {0} for “{1}” - it starts on page {2}. (Edit contents > Page number, empty = automatic.)',  # bf_pdf.py:4687
     'sec0cc079ff': "This PDF can't be read - it may be damaged or not really a PDF ({0}).",  # bf_pdfin.py:86
     's4fc465ab03': "This PDF can't be read - it may be damaged ({0}).",  # bf_pdfin.py:137
     's125a243020': 'Note: {0} page(s) were a different size or shape from the rest and were scaled to fit {1} x {2} in (nothing was stretched).',  # bf_pdfin.py:182

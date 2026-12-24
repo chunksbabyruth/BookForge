@@ -529,7 +529,7 @@ jobs:
           - **Fonts made for one alphabet only** left the page numbers, drop caps or ordinary letters blank.
           - **Words or titles that ran off the paper:** endless words beside a drop cap or a picture, long running heads, lines with an emoji, a very long title on the cover.
           - **Two crashes:** a word longer than a line near the bottom of a page, and a picture shaped into text with a wide first-line indent.
-          - **An empty line beside a tall drop cap** in short first paragraphs.
+          - **A drop cap standing alone above its text**, when the chapter's first paragraph was only three lines long, and an empty line beside taller ones.
           - Settings that can't work now get a message in plain words.
 
           **Pictures**
@@ -553,8 +553,8 @@ jobs:
 
           **Checked**
           - The full test suite on Windows, macOS (Apple Silicon and Intel) and Linux, with new tests for all of the above.
-          - About 1,600 random books with random settings, more than 2,000 messy files in six formats, 650 random printing-sheet setups, and thousands of random edits, undos, moves, saves and layout swaps in both layouts.
-          - Books in the letters of their own font print exactly as in 3.0: the comparison books are the same, byte for byte.
+          - More than 1,300 random books with random settings, more than 2,500 messy files in six formats, 650 random printing-sheet setups, and thousands of random edits, undos, moves, saves and layout swaps in both layouts.
+          - Ordinary books print as in 3.0: 73 of 79 comparison books are the same, byte for byte. In the other six only the text beside the drop cap moved to where it belongs.
           - The new texts are translated into the 10 other languages (machine-drafted).
 
           **What's new in 3.0** (14 ways to place a picture, the Experimental layout): https://github.com/chunksbabyruth/BookForge/releases/tag/V3.0

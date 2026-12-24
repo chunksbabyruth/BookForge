@@ -4328,6 +4328,12 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 high = hp.wrapOn(canv, fw, H)[1]
             if full != head:
                 doc.bf.setdefault("flow_items", {}).setdefault(p, []).append(("head_cut", head))
+            if hy + high > H - 3:                # (a top margin too small for the head: as big as there is room for)
+                fs = max(5.0, min(st["head"].fontSize, (mt - 4) / 1.2))
+                text = full if full == head else full.rstrip(" .,;:") + "..."
+                hp = Paragraph(cov.apply(esc(text), fs), ParagraphStyle("head_s", parent=st["head"], fontSize=fs, leading=fs * 1.2))
+                high = hp.wrapOn(canv, fw, H)[1]
+                hy = min(H - mt * 0.55 - fs * 0.25, H - 3 - high)
             hp.drawOn(canv, mi if odd else mo, hy)
         canv.restoreState()
 

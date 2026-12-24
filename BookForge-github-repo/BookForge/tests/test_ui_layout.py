@@ -749,6 +749,9 @@ for name, ch in CHANGES.items():
           f"{name}: 2.0.0's {old_pdf.get('pages')} pages without its empty pages {ch['removed_empty_pages']} are "
           f"2.5.0's {ch['pdf']['pages']}")
     want[name]["pdf"] = ch["pdf"]
+# (3.0.1, on purpose: 2.0.0 left an empty line beside this drop cap; the words and pages are the same)
+check(want["drop_cap_5"]["pdf"]["drawing"] == "72113b4a1cd07face27aefdb9c30da86", "drop_cap_5: the record of 2.0.0")
+want["drop_cap_5"]["pdf"]["drawing"] = "7e71c3847ed608d59f992a884750a204"
 check(set(want) == set(RESULTS), f"the same {len(want)} cases ({sorted(set(want) ^ set(RESULTS))[:4]})")
 WANT_FONTS = json.load(open(PDF_FONTS, encoding="utf-8")) if os.path.exists(PDF_FONTS) else {}
 for name in sorted(want):

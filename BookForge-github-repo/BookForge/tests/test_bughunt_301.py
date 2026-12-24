@@ -170,7 +170,7 @@ check(ok, "... and a long row of marks that is worked off doesn't")
 # ---------------------------------------------------------------- running heads
 bad = []
 for size in (11, 18, 25.5):
-    for top in (0.28, 0.5, 0.85):
+    for top in (0.2, 0.28, 0.5, 0.85):
         for title in ("De mapa movafa welotesi tiviwebo gogame sa naive ellada waso visasa pelo mirata", "One"):
             e = make([Chapter(title=title, blocks=[Block("para", text="The quick brown fox jumps over the lazy dog. " * 40)] * 2)],
                      **QUIET, title=title, page_size="A6 (4.13 x 5.83 in)" if "A6 (4.13 x 5.83 in)" in bf_core.PAGE_SIZES
@@ -312,6 +312,20 @@ for cap in (2, 3, 4):
         if gaps and max(gaps) > min(gaps) * 1.5:
             bad.append((cap, k))
 check(not bad, f"no empty line beside a drop cap, however short the paragraph {bad}")
+bad = []
+for k in range(8, 80, 3):
+    w = ("Haven starts and seven extraordinary bookbinders carefully measure their margins beside a lamp " * 6).split()[:k]
+    make([Chapter(title="C", blocks=[Block("para", text=" ".join(w) + ".")])], **QUIET, bookplate="None", drop_cap=True,
+         page_size="A5 (5.83 x 8.27 in)", hyph_lang="Off", pn_position="None")
+    d = pdfium.PdfDocument(OUT)
+    tp = d[0].get_textpage()
+    rr = [(tp.get_rect(i), tp.get_text_bounded(*tp.get_rect(i))) for i in range(tp.count_rects())]
+    big = next(q for q, t in rr if t.strip() == "H")
+    first = max((q for q, t in rr if "aven" in t), key=lambda q: q[3])
+    if first[0] < big[2] or first[3] < big[1]:
+        bad.append(k)
+    d.close()
+check(not bad, f"the first line is beside the drop cap, not under it, also in a paragraph of three lines {bad}")
 
 e = make([Chapter(title="One", blocks=[Block("para", text="Words. " * 30)])], page_size="A6 (105 x 148 mm)" if "A6 (105 x 148 mm)" in
          bf_core.PAGE_SIZES else "A5 (5.83 x 8.27 in)", tp_title_size=144.0, title="Lanterns along the river")
