@@ -22,6 +22,11 @@ import tempfile
 import time
 import unicodedata
 
+try:
+    sys.stdout.reconfigure(errors="backslashreplace")     # (a Windows console can't show every letter printed)
+except Exception:                                           # noqa: BLE001
+    pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 HOME = tempfile.mkdtemp(prefix="bf-hunt301-")

@@ -188,6 +188,10 @@ def no_runt(markup):
 # --------------------------------------------------------------------------
 FALLBACKS = [
     ("Times New Roman", "times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf"),
+    # (3.0.1) the same font as a Mac names its files: Russian or Greek letters came from Arial Unicode there, which has no
+    # bold or italic
+    ("Times New Roman", "times new roman.ttf", "times new roman bold.ttf", "times new roman italic.ttf",
+     "times new roman bold italic.ttf"),
     ("Palatino Linotype", "pala.ttf", "palab.ttf", "palai.ttf", "palabi.ttf"),
     ("Cambria", "cambria.ttc", "cambriab.ttf", "cambriai.ttf", "cambriaz.ttf"),
     ("Segoe UI", "segoeui.ttf", "segoeuib.ttf", "segoeuii.ttf", "segoeuiz.ttf"),
