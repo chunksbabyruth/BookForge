@@ -43,6 +43,8 @@ RULES = {
     "gutter_sewn": 0.5,                    # (a sewn book opens flat)
     "margin_min": 0.4,                     # top, bottom, outside: less is cut into by trimming and handling
     "margin_fix": 0.5,
+    "text_least": 0.55,                    # (3.0.1) a fix never leaves the text less of the page's width or height than this
+    "text_narrow": 0.5,                    # and margins that leave it less than this are found
     # A comfortable line: 45 to 85 characters (typography's usual 45-75, with room for small books' fonts).
     "chars_min": 45, "chars_max": 85, "chars_aim": 65, "char_em": 0.5,   # (a character is about half an em)
     "body_min": 8.0, "body_max": 16.0, "body_lo": 9.0, "body_hi": 14.0, "body_fix_small": 10.0, "body_fix_big": 12.0,
@@ -538,7 +540,77 @@ def gutter_need(ctx):
                                                 2))
 
 
-@_check("margins", "lay", ('margin_inner', 'margin_outer', 'margin_top', 'margin_bottom'))
+MARGINS = ("margin_inner", "margin_outer", "margin_top", "margin_bottom")
+
+
+def text_share(s, size):
+    """(3.0.1) How much of the page (width, height in inches) the margins leave to the text: (of its width, of its height)."""
+    m = {k: float(s.get(k) or 0) for k in MARGINS}
+    return (size[0] - m["margin_inner"] - m["margin_outer"]) / size[0], (size[1] - m["margin_top"] - m["margin_bottom"]) / size[1]
+
+
+def narrow_text(s, size):
+    """(3.0.1) {setting: its standard value} when the margins leave only a narrow block of text (less than half of the page's
+    width or height), else {}. Small pages are left alone."""
+    try:
+        if not size or size[0] < 5 or min(text_share(s, size)) >= RULES["text_narrow"]:
+            return {}
+    except (TypeError, ValueError):
+        return {}
+    d = bf_core.DEFAULTS
+    std = {k: d[k] for k in MARGINS}
+    if min(text_share(std, size)) < RULES["text_least"]:
+        std = {k: 0.75 if k in ("margin_inner", "margin_outer") else 0.7 for k in MARGINS}
+    return {k: v for k, v in std.items() if float(s.get(k) or 0) != v}
+
+
+@_check("text_block", "lay", MARGINS)
+def _text_block(ctx):
+    size = ctx.page_inches()
+    if ctx.fixed() or not size:
+        return []
+    new = narrow_text(ctx.s, size)
+    if not new:
+        return []
+    w = size[0] - ctx.num("margin_inner") - ctx.num("margin_outer")
+    h = size[1] - ctx.num("margin_top") - ctx.num("margin_bottom")
+    std = dict({k: ctx.num(k) for k in MARGINS}, **new)
+    return [Item("text_block", "text_block", "lay", "should",
+                 say(f"The margins leave a block of text only {w:.2f} × {h:.2f} in big on a {size[0]:g} × {size[1]:g} in page."),
+                 say("Most of the page stays empty, and with one margin much wider the text sits off to one side."),
+                 say("Page Design → Margins & spacing"), MARGINS, [setting(k, ctx.num(k), v) for k, v in new.items()],
+                 say(f"Set the margins to {std['margin_inner']:g} in inside, {std['margin_outer']:g} in outside, "
+                     f"{std['margin_top']:g} in at the top and {std['margin_bottom']:g} in at the bottom."))]
+
+
+SHEET_MARGINS = ("imp_fore", "imp_binding", "imp_top", "imp_bottom")
+
+
+def squeezed(ctx):
+    """(3.0.1) (scale now, scale without them) when the printing sheets' own margins shrink the pages a lot, else None."""
+    k = ctx.page_scale()
+    if k is None or not any(ctx.num(m) > 0 for m in SHEET_MARGINS):
+        return None
+    k0 = Context(dict(ctx.s, **{m: 0.0 for m in SHEET_MARGINS}), ctx.book, ctx.last).page_scale()
+    return (k, k0) if k0 and k < 0.85 * k0 else None
+
+
+@_check("sheet_margins", "out", SHEET_MARGINS)
+def _sheet_margins(ctx):
+    got = squeezed(ctx)
+    if got is None:
+        return []
+    k, k0 = got
+    return [Item("sheet_margins", "sheet_margins", "out", "should",
+                 say(f"The printing sheets' own margins shrink the pages to {round(k * 100)} % of their size (without them: "
+                     f"{round(k0 * 100)} %)."),
+                 say("The type prints much smaller than you chose."),
+                 say("Print & Export → Advanced output settings"), SHEET_MARGINS,
+                 [setting(m, ctx.num(m), 0.0) for m in SHEET_MARGINS if ctx.num(m) > 0],
+                 say("Set the sheets' margins to 0. The book's own margins stay as they are."))]
+
+
+@_check("margins", "lay", MARGINS)
 def _margins(ctx):
     out = []
     if ctx.fixed():
@@ -571,6 +643,15 @@ def _margins(ctx):
                             say("Trimming and thumbs reach that close to the edge; the text looks crowded."),
                             say("Page Design → Margins & spacing"), (key,),
                             [setting(key, v, new)], say(f"Set it to {new:.2f} in.")))
+    size = ctx.page_inches()
+    if out and size and min(text_share(dict(ctx.s, **{c.key: c.after for it in out for c in it.changes}), size)) < \
+            RULES["text_least"]:
+        # (3.0.1: the sheets shrink the pages so much that margins big enough on paper would leave a narrow column of text
+        # on the page; the shrinking is the problem, and a book made with other settings later would keep those margins)
+        for it in out:
+            it.changes, it.fix = [], ""
+            it.advice = say("The printing sheets shrink the pages a lot, so wider margins would leave only a narrow block of "
+                            "text. Choose a smaller book page size, larger paper or another layout instead.")
     return out
 
 
@@ -1264,6 +1345,8 @@ def _toc_fit(ctx):
     if ctx.book is None or not ctx.s.get("toc") or ctx.s.get("toc_one_page") or getattr(ctx.book, "fixed_pdf", ""):
         return []
     try:
+        if len(ctx.chapters()) * 9.2 > 2 * bf_core.page_size_inches(ctx.s)[1] * 72:
+            return []                              # (3.0.1: far more than two pages at 8 pt - no need to lay it all out)
         import bf_pdf
         est = bf_pdf.contents_fit_estimate(ctx.book, dict(ctx.s, toc_one_page=True))
     except Exception:

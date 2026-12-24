@@ -14,7 +14,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 
-from bs4 import BeautifulSoup, NavigableString, Tag, Comment
+from bs4 import BeautifulSoup, CData, NavigableString, Tag, Comment
 
 APP_NAME = "BookForge"
 APP_VERSION = "3.0.1"
@@ -436,8 +436,125 @@ ITAL = {"i", "em", "cite", "var", "dfn"}
 BOLD = {"b", "strong"}
 INLINE = ITAL | BOLD | {"a", "span", "sup", "sub", "small", "big", "u", "s",
                         "abbr", "br", "font", "code", "tt", "q", "ins",
-                        "del", "mark", "label", "acronym", "strike", "img"}
-SKIP = {"script", "style", "head", "title", "meta", "link", "svg", "math"}
+                        "del", "mark", "label", "acronym", "strike", "img",
+                        # (3.0.1: each of these in a <div>'s text started a new paragraph)
+                        "kbd", "samp", "time", "data", "bdi", "bdo", "ruby", "wbr", "nobr", "math"}
+SKIP = {"script", "style", "head", "title", "meta", "link", "svg"}
+# (3.0.1) tags that stand on lines of their own: they end an open <p> (_Page), and inside an inline tag their text is read as
+# paragraphs of its own (walk)
+BLOCKS = {"address", "article", "aside", "blockquote", "center", "details", "dialog", "dir", "div", "dl", "fieldset", "figcaption",
+          "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hgroup", "hr", "main", "menu", "nav", "ol", "p",
+          "pre", "section", "table", "ul", "li", "dt", "dd", "tr", "td", "th", "caption"}
+
+
+class _Page(BeautifulSoup):
+    """(3.0.1) A page as a browser reads it when closing tags are missing: a new paragraph, heading or list ends the open <p>, a
+    new <li> the open <li>, a new table cell or row the one before it. They were read one inside the other: a whole old web page
+    became one paragraph, its words stuck together at every join and its chapters lost."""
+    _P_SCOPE = {"table", "td", "th", "caption", "object", "button", "template", "svg", "math"}
+    _SAME = {"li": ({"li"}, {"ul", "ol", "menu", "dir"}), "dt": ({"dt", "dd"}, {"dl"}), "dd": ({"dt", "dd"}, {"dl"}),
+             "td": ({"td", "th"}, {"tr"}), "th": ({"td", "th"}, {"tr"}), "tr": ({"tr"}, set()),
+             "tbody": ({"tbody", "thead", "tfoot"}, set()), "thead": ({"tbody", "thead", "tfoot"}, set()),
+             "tfoot": ({"tbody", "thead", "tfoot"}, set())}
+
+    def _end(self, names, scope):
+        for i in range(len(self.tagStack) - 1, 0, -1):
+            n = self.tagStack[i].name
+            if n in names:
+                self.endData()                              # (the text read so far belongs to the tag that ends)
+                while len(self.tagStack) > i:
+                    self.popTag()
+                return
+            if n in scope or n == "table":
+                return
+
+    def handle_starttag(self, name, *args, **kw):
+        if name in self._SAME:
+            self._end(*self._SAME[name])
+        if name in BLOCKS:
+            self._end({"p"}, self._P_SCOPE)
+        return BeautifulSoup.handle_starttag(self, name, *args, **kw)
+
+
+def _page(raw):
+    return _Page(raw, "html.parser")
+
+
+def _box(*nodes):
+    """Copies of some nodes in a tag of their own (for walk and inline_markup)."""
+    x = BeautifulSoup("", "html.parser").new_tag("x")
+    for c in nodes:
+        x.append(c.__copy__() if isinstance(c, Tag) else NavigableString(str(c)))
+    return x
+
+
+def _heading_text(c):
+    """A heading's words (plain text), one space at every join."""
+    if c.find(["ruby", "math"]) is not None:
+        return plain(norm_ws(inline_markup(c)).replace("<br/>", " "))
+    return html.unescape(norm_ws(esc(c.get_text(" "))))
+
+
+def _pictures(node, but=()):
+    """The sources of the pictures in a tag, in their order: <img>, and the <image> of an SVG (a cover, a picture page)."""
+    return [t.get("src") or t.get("xlink:href") or t.get("href") or "" for t in node.find_all(True)
+            if t.name.lower().split(":")[-1] in ("img", "image") and not any(t is b for b in but)]
+
+
+def _picture_words(node):
+    """The words a picture stands for (its alt text), for a heading that is only a picture; "" when they say nothing."""
+    alt = " ".join(" ".join((t.get("alt") or "").split()) for t in node.find_all("img")).strip()
+    if not 0 < len(alt) <= 120 or not re.search(r"\w", alt) or re.search(r"\.(png|jpe?g|gif|svg|webp|bmp)$", alt, re.I) or \
+            alt.lower() in ("image", "picture", "cover", "logo", "decoration", "ornament", "illustration", "heading", "title",
+                            "chapter heading", "header", "divider"):
+        return ""
+    return alt
+
+
+def _math_text(t):
+    """(3.0.1) A formula (MathML) as text: x = a/b, with raised and lowered letters. It was left out of the sentence."""
+    n = t.name.lower().split(":")[-1]
+    if n in ("annotation", "annotation-xml"):
+        return ""
+    kids = [k for k in t.children if isinstance(k, Tag)]
+    if not kids:
+        x = esc(" ".join(t.get_text().split()))
+        return f" {x} " if n == "mo" and html.unescape(x) in tuple("=<>\u2264\u2265\u2260\u2248+\u2212-\u00b1\u00d7\u00f7\u2192\u00b7") else x
+    p = [_math_text(k) for k in kids]
+
+    def one(x):
+        return f"({x.strip()})" if re.search(r"\s", x.strip()) else x.strip()
+    if n == "mfrac" and len(p) == 2:
+        return f"{one(p[0])}/{one(p[1])}"
+    if n == "msup" and len(p) == 2:
+        return f"{one(p[0])}<super>{p[1].strip()}</super>"
+    if n == "msub" and len(p) == 2:
+        return f"{one(p[0])}<sub>{p[1].strip()}</sub>"
+    if n == "msubsup" and len(p) == 3:
+        return f"{one(p[0])}<sub>{p[1].strip()}</sub><super>{p[2].strip()}</super>"
+    if n == "msqrt":
+        return "\u221a" + one("".join(p))
+    if n == "mfenced":
+        return esc(t.get("open", "(")) + ", ".join(p) + esc(t.get("close", ")"))
+    if n in ("mtr", "mlabeledtr", "mtable"):
+        return ("; " if n == "mtable" else ", ").join(x.strip() for x in p)
+    return "".join(p)
+
+
+def _ruby_text(t):
+    """(3.0.1) The words with their reading behind them, as a browser without ruby shows them: \u6f22\u5b57\uff08\u304b\u3093\u3058\uff09. The readings
+    were left out."""
+    base, read = [], []
+    for c in t.children:
+        n = c.name.lower() if isinstance(c, Tag) else ""
+        if n in ("rt", "rtc"):
+            read.append(esc("".join(str(x) for x in c.descendants if isinstance(x, NavigableString) and not isinstance(x, Comment))))
+        elif n != "rp" and not isinstance(c, Comment):
+            base.append(inline_markup(_box(c)))
+    a, b = "".join(base), " ".join("".join(read).split())
+    if not b.strip():
+        return a
+    return f"{a}\uff08{b}\uff09" if re.search("[\u3040-\u30ff\u3400-\u9fff]", b) else f"{a}({b})"
 PG_IDS = {"pg-header", "pg-footer", "pg-machine-header", "pg-start-separator",
           "pg-end-separator"}
 
@@ -480,7 +597,7 @@ def inline_markup(node):
         if isinstance(c, Comment):
             continue
         if isinstance(c, NavigableString):
-            if type(c) is NavigableString:
+            if type(c) in (NavigableString, CData):
                 out.append(esc(str(c)))
             continue
         if not isinstance(c, Tag):
@@ -490,6 +607,14 @@ def inline_markup(node):
             continue
         if n == "a" and _is_backlink(c):
             continue
+        if n == "math":
+            out.append(_math_text(c) or esc(c.get("alttext") or ""))
+            continue
+        if n == "ruby":
+            out.append(_ruby_text(c))
+            continue
+        if n in BLOCKS and out:                            # (3.0.1: "One" and "Two" in a table cell were "OneTwo")
+            out.append(" ")
         kf = _keepfmt_ctx()
         kf_o, kf_c = kf.span_font(c) if kf is not None and n != "br" else ("", "")
         blockish = n != "br" and _layout_block(c)        # shown on a line of its own (BF-013)
@@ -523,7 +648,19 @@ def inline_markup(node):
             out.append(kf_o + seg + kf_c if seg.strip() else seg)
         if blockish:
             out.append("<br/>")
+        elif n in BLOCKS:
+            out.append(" ")
     return "".join(out)
+
+
+def _dress(c):
+    """(before, after): what inline_markup puts round the words of this inline tag (its italics, colour...)."""
+    hole = "\ue0ff"
+    x = BeautifulSoup("", "html.parser")
+    t = x.new_tag(c.name, attrs=dict(c.attrs))
+    t.string = hole
+    a, _h, b = inline_markup(_box(t)).partition(hole)
+    return a, b
 
 
 # --------------------------------------------------------------------------
@@ -615,6 +752,80 @@ def _layout_block(tag):
 PICTURES_IN_PLACE = []      # set while a web page is read with "Include pictures" on (BF-011)
 
 
+_TALL = ["h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "dl", "table", "blockquote", "hr", "pre"]
+
+
+def _several(cell):
+    """Does a table cell or a <dd> hold paragraphs of its own (more than one, a heading, a list...)? Then it is read as such."""
+    return cell.find(_TALL) is not None or sum(1 for p in cell.find_all(["p", "div"]) if p.get_text(strip=True)
+                                               and p.find(["p", "div"]) is None) > 1
+
+
+def _walk_dl(c, out, strip_pg, depth):
+    """Words and their meanings: "<b>word</b> meaning"."""
+    term = None
+    for ch in c.children:
+        if not isinstance(ch, Tag):
+            if type(ch) is NavigableString and ch.strip():
+                out.append(("para", norm_ws(esc(str(ch)))))
+            continue
+        n = ch.name.lower()
+        if n == "div":                                       # (3.0.1: <dl><div><dt>... was left out)
+            if term:
+                out.append(("para", term))
+                term = None
+            _walk_dl(ch, out, strip_pg, depth)
+        elif n == "dt":
+            if term:
+                out.append(("para", term))
+            term = norm_ws(inline_markup(ch))
+            out.extend(("image", src) for src in _pictures(ch))
+        elif n == "dd" and _several(ch):
+            sub = []
+            walk(ch, sub, strip_pg, depth)
+            if term and sub and sub[0][0] == "para":
+                sub[0] = ("para", f"<b>{term}</b> " + sub[0][1]) + tuple(sub[0][2:])
+            elif term:
+                out.append(("para", term))
+            term = None
+            out.extend(sub)
+        elif n == "dd":
+            out.append(("para", (f"<b>{term}</b> " if term else "") + norm_ws(inline_markup(ch))))
+            term = None
+            out.extend(("image", src) for src in _pictures(ch))
+        elif n not in SKIP:
+            if term:
+                out.append(("para", term))
+                term = None
+            walk(_box(ch), out, strip_pg, depth)
+    if term:
+        out.append(("para", term))
+
+
+def _walk_table(c, out, strip_pg, depth):
+    """A table: each row on a line, its cells beside each other. A cell with paragraphs, headings or lists (a page laid out with
+    a table) is read as the text it is (3.0.1: it became one paragraph with the words stuck together; a table in a table was
+    read twice; captions and pictures were left out)."""
+    def mine(t):
+        return t.find_parent("table") is c
+    for cap in c.find_all("caption"):
+        if mine(cap):
+            walk(cap, out, strip_pg, depth)
+    for tr in c.find_all("tr"):
+        if not mine(tr):
+            continue
+        tds = [td for td in tr.find_all(["td", "th"]) if td.find_parent("tr") is tr]
+        if any(_several(td) for td in tds):
+            for td in tds:
+                walk(td, out, strip_pg, depth)
+            continue
+        cells = [norm_ws(inline_markup(td)) for td in tds]
+        cells = [x for x in cells if x]
+        if cells:
+            out.append(("para", "\u2003".join(cells)))
+        out.extend(("image", src) for td in tds for src in _pictures(td))
+
+
 def walk(node, out, strip_pg, depth=0):
     buf = []
     look = []
@@ -634,16 +845,35 @@ def walk(node, out, strip_pg, depth=0):
         if isinstance(c, Comment):
             continue
         if isinstance(c, NavigableString):
-            if type(c) is NavigableString:
+            if type(c) in (NavigableString, CData):
                 buf.append(esc(str(c)))
             continue
         if not isinstance(c, Tag):
             continue
         n = c.name.lower()
+        if n.split(":")[-1] == "svg":                      # (3.0.1: a picture page made with SVG was left out)
+            pics = _pictures(c)
+            if pics:
+                flush()
+                out.extend(("image", src) for src in pics)
+            continue
         if n in SKIP:
             continue
         if strip_pg and _is_pg(c):
             flush()
+            continue
+        if n in INLINE and n not in ("img", "math") and c.find(list(BLOCKS)) is not None:
+            # (3.0.1) <font>, <a name>, <span>... round whole paragraphs and headings: they became one paragraph
+            flush()
+            sub = []
+            walk(c, sub, strip_pg, depth)
+            a, z = _dress(c)
+            for ev in sub:
+                if a and ev[0] in ("para", "quote", "item", "subtitle") and ev[1]:
+                    ev = (ev[0], a + ev[1] + z) + tuple(ev[2:])
+                elif a and ev[0] == "verse":
+                    ev = ("verse", [a + x + z if x else x for x in ev[1]])
+                out.append(ev)
             continue
         if n in INLINE and n != "img":
             if n == "br":
@@ -658,9 +888,9 @@ def walk(node, out, strip_pg, depth=0):
                 tmp = BeautifulSoup("", "html.parser").new_tag("x")
                 tmp.append(c.__copy__())
                 buf.append(inline_markup(tmp))
-            for im in c.find_all("img"):
+            for src in _pictures(c):
                 flush()
-                out.append(("image", im.get("src", "")))
+                out.append(("image", src))
             continue
         flush()
         cls = _classes(c)
@@ -675,16 +905,23 @@ def walk(node, out, strip_pg, depth=0):
         if n in ("header", "hgroup") and c.find(re.compile(r"^h[1-6]$")):
             for ch in c.children:
                 if not isinstance(ch, Tag):
+                    if type(ch) is NavigableString and ch.strip():
+                        out.append(("para", norm_ws(esc(str(ch)))))
                     continue
                 cn = ch.name.lower()
                 if re.fullmatch(r"h[1-6]", cn):
-                    t = norm_ws(esc(ch.get_text(" ")))
+                    t = _heading_text(ch) or _picture_words(ch)
                     if t:
-                        out.append(("head", int(cn[1]), html.unescape(t)))
+                        out.append(("head", int(cn[1]), t))
                         lvl = int(cn[1])
+                    out.extend(("image", src) for src in _pictures(ch))
                 elif cn in ("p", "div", "span"):
                     m = norm_ws(inline_markup(ch))
-                    if not m:
+                    pics = _pictures(ch)
+                    if pics or not m:
+                        if m:
+                            out.append(("subtitle", m))
+                        out.extend(("image", src) for src in pics)
                         continue
                     et = str(ch.get("epub:type", "")).lower().split()
                     if "title" in et and len(plain(m)) < 90:
@@ -694,9 +931,10 @@ def walk(node, out, strip_pg, depth=0):
                 else:
                     walk(ch, out, strip_pg, depth)
         elif re.fullmatch(r"h[1-6]", n):
-            t = norm_ws(esc(c.get_text(" ")))
+            t = _heading_text(c) or _picture_words(c)
             if t:
-                out.append(("head", int(n[1]), html.unescape(t)))
+                out.append(("head", int(n[1]), t))
+            out.extend(("image", src) for src in _pictures(c))      # (3.0.1: a chapter heading that is a picture was left out)
         elif n == "img":
             out.append(("image", c.get("src", "")))
         elif n == "pre":
@@ -712,6 +950,7 @@ def walk(node, out, strip_pg, depth=0):
             lines = _verse_lines(c)
             if lines:
                 out.append(("verse", lines))
+            out.extend(("image", src) for src in _pictures(c))
         elif n == "p":
             kf = _keepfmt_ctx()
             o, cl = kf.block_font(c) if kf is not None else ("", "")
@@ -736,9 +975,8 @@ def walk(node, out, strip_pg, depth=0):
                 para(inline_markup(part))
             else:
                 para(inline_markup(c))
-            for im in c.find_all("img"):
-                if im not in direct:
-                    out.append(("image", im.get("src", "")))
+            for src in _pictures(c, but=direct):
+                out.append(("image", src))
         elif n == "hr":
             out.append(("scene",))
         elif n == "blockquote":
@@ -751,8 +989,18 @@ def walk(node, out, strip_pg, depth=0):
                 start = int(c.get("start", 1))
             except ValueError:
                 start = 1
-            for i, li in enumerate(c.find_all("li", recursive=False)):
+            i = -1
+            for li in c.children:
                 sub = []
+                if not isinstance(li, Tag):
+                    if type(li) is NavigableString and li.strip():
+                        out.append(("item", norm_ws(esc(str(li))), "", depth))
+                    continue
+                if li.name.lower() != "li":                  # (3.0.1: a list right in a list, words between the points)
+                    walk(_box(li), sub, strip_pg, depth + 1)
+                    out.extend(("item", ev[1], "", depth) if ev[0] == "para" else ev for ev in sub)
+                    continue
+                i += 1
                 walk(li, sub, strip_pg, depth + 1)
                 bullet = BULLETS[depth % 3] if n == "ul" else f"{start + i}."
                 if sub and sub[0][0] == "para":
@@ -763,24 +1011,9 @@ def walk(node, out, strip_pg, depth=0):
                 for ev in sub:      # further paragraphs of the same item line up with its text
                     out.append(("item", ev[1], "", depth) if ev[0] == "para" else ev)
         elif n == "dl":
-            term = None
-            for ch in c.find_all(["dt", "dd"], recursive=False):
-                m = norm_ws(inline_markup(ch))
-                if ch.name == "dt":
-                    if term:
-                        out.append(("para", term))
-                    term = m
-                else:
-                    out.append(("para", (f"<b>{term}</b> " if term else "") + m))
-                    term = None
-            if term:
-                out.append(("para", term))
+            _walk_dl(c, out, strip_pg, depth)
         elif n == "table":
-            for tr in c.find_all("tr"):
-                cells = [norm_ws(inline_markup(td)) for td in tr.find_all(["td", "th"])]
-                cells = [x for x in cells if x]
-                if cells:
-                    out.append(("para", "\u2003".join(cells)))
+            _walk_table(c, out, strip_pg, depth)
         else:
             walk(c, out, strip_pg, depth)
     flush()
@@ -805,6 +1038,13 @@ LABEL_RE = re.compile(r"^\s*((chapter|chap\.|part|book|section|canto|letter|stav
 AO3_LABEL_RE = re.compile(r"^\s*(chapter\s+(summary|notes|end\s+notes|text)|(work\s+)?(end\s+)?notes|"
                           r"summary|author'?s'?\s+notes?)\s*:?\s*$", re.I)
 PARA_CHAPTER_RE = re.compile(r"^\s*(chapter|part|prologue|epilogue|interlude)\b.{0,50}$", re.I)
+# (3.0.1) headings of what comes before chapter 1 and belongs to the book, in the languages BookForge knows
+OPENING_RE = re.compile(
+    r"^\W*(prologue|prelude|preface|foreword|introduction|prolog|vorwort|einleitung|einf\u00fchrung|pr\u00e9lude|pr\u00e9face|avant-propos|"
+    r"pr\u00f3logo|prefacio|introducci\u00f3n|pref\u00e1cio|introdu\u00e7\u00e3o|prologo|prefazione|introduzione|proloog|voorwoord|inleiding|"
+    r"wst\u0119p|przedmowa|\u00f6ns\u00f6z|giri\u015f|l\u1eddi n\u00f3i \u0111\u1ea7u|l\u1eddi m\u1edf \u0111\u1ea7u|m\u1edf \u0111\u1ea7u|\u043f\u0440\u043e\u043b\u043e\u0433|\u043f\u0440\u0435\u0434\u0438\u0441\u043b\u043e\u0432\u0438\u0435|\u0432\u0432\u0435\u0434\u0435\u043d\u0438\u0435|\u0432\u0441\u0442\u0443\u043f\u043b\u0435\u043d\u0438\u0435|"
+    r"\u043f\u0435\u0440\u0435\u0434\u043c\u043e\u0432\u0430|\u03c0\u03c1\u03cc\u03bb\u03bf\u03b3\u03bf\u03c2|\u03b5\u03b9\u03c3\u03b1\u03b3\u03c9\u03b3\u03ae|\u5e8f\u7ae0|\u5e8f\u5e55|\u5e8f\u8a00|\u5e8f\u6587|\u524d\u8a00|\u5f15\u5b50|\u6954\u5b50|\u30d7\u30ed\u30ed\u30fc\u30b0|\u306f\u3058\u3081\u306b|\u307e\u3048\u304c\u304d|\ud504\ub864\ub85c\uadf8|\uba38\ub9ac\ub9d0|\uc11c\ubb38|"
+    r"\u0645\u0642\u062f\u0645\u0629|\u062a\u0645\u0647\u064a\u062f|\u05d4\u05e7\u05d3\u05de\u05d4|\u05e4\u05e8\u05d5\u05dc\u05d5\u05d2|\u092a\u094d\u0930\u0938\u094d\u0924\u093e\u0935\u0928\u093e|\u09ad\u09c2\u09ae\u09bf\u0995\u09be)\W*$", re.I)
 FIC_FRONT_RE = re.compile(r"^\s*(preface|afterword)\s*$", re.I)
 
 
@@ -1166,6 +1406,34 @@ def _evfmt(ev):
     return out
 
 
+def _openings(events, s, chap_level, part_level):
+    """(3.0.1) A prologue, preface or numbered chapter before the first chapter whose heading is of another size (or only a bold
+    line), with real text after it, is a chapter of its own. It was taken for the title page and left out without a word."""
+    first = next((i for i, e in enumerate(events) if e[0] == "head" and e[1] in (chap_level, part_level)), None)
+    if not first:
+        return events
+    marks = []
+    for i, e in enumerate(events[:first]):
+        if e[0] not in ("head", "para"):
+            continue
+        t = plain(e[1]).strip() if e[0] == "para" else e[2].strip()
+        if len(t) <= 80 and (OPENING_RE.match(t) or (e[0] == "head" and (is_label(t, s) or user_heading(t, s)
+                                                                         or PARA_CHAPTER_RE.match(t)))) \
+                and not AO3_LABEL_RE.match(t):
+            marks.append((i, t))
+    if not marks:
+        return events
+    if any(e[0] == "note_open" for e in events[:first]) or \
+            sum(1 for e in events[:first] if e[0] == "para" and META_RE.match(plain(e[1]).strip())) >= 2:
+        return events                                        # (the page a fanfic download starts with)
+    out = list(events)
+    for (i, t), z in zip(marks, [m[0] for m in marks[1:]] + [first]):
+        body = "".join(_ev_text(e) for e in events[i + 1:z] if e[0] in ("para", "quote", "verse", "item"))
+        if len(body) >= 300 or len(re.findall("[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]", body)) >= 100:
+            out[i] = ("head", chap_level, t)
+    return out
+
+
 def events_to_book(events, s, meta=None, images=None, log=None):
     meta = meta or {}
     images = images or {}
@@ -1227,11 +1495,17 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             chap_level = meta["chapter_level"]     # (an AO3 work page knows its chapter titles, even just one)
         elif chap_level is not None:
             deeper = [l for l in levels if l > chap_level]
-            if deeper and counts[deeper[0]] >= 2 * counts[chap_level] and counts[chap_level] <= 12:
+            # (3.0.1: big headings that say "Chapter" are the chapters, however many sections they have - they were made parts)
+            named = sum(1 for e in heads if e[1] == chap_level and (re.match(r"\s*(chapter|chap\.)\s+\S", e[2], re.I)
+                                                                    or user_heading(e[2], s) == "chapter"))
+            if deeper and counts[deeper[0]] >= 2 * counts[chap_level] and counts[chap_level] <= 12 and \
+                    named * 2 < counts[chap_level]:
                 part_level, chap_level = chap_level, deeper[0]
             elif s.get("_kw_parts") and counts.get(chap_level - 1):
                 part_level = chap_level - 1   # "Part One" lines in a text file are parts, even just one (2.0)
 
+    if chap_level is not None:
+        events = _openings(events, s, chap_level, part_level)
     book = Book(title=meta.get("title", ""), author=meta.get("author", ""),
                 language=meta.get("language") or s.get("_lang") or "en")
     markers = scene_markers(s)
@@ -1338,6 +1612,11 @@ def events_to_book(events, s, meta=None, images=None, log=None):
         # ---- ordinary content
         if k == "head":
             if chap_level is not None and ev[1] < chap_level and cur is None:
+                h, t = (re.sub(r"\W+", "", x.lower()) for x in (ev[2], book.title or ""))
+                if h and not t and not is_label(ev[2], s) and not PARA_CHAPTER_RE.match(ev[2]):
+                    book.title = ev[2].strip()                 # (3.0.1: a file without a title of its own: this is it)
+                elif h and h not in t and (len(t) < 4 or t not in h):
+                    add_block(Block("head", esc(ev[2])))       # (not the book's title: text before the first chapter)
                 continue          # book title etc. before first chapter
             if strip and chap_level is not None and ev[1] != chap_level and FIC_FRONT_RE.match(ev[2]):
                 continue          # AO3 "Afterword" page heading
@@ -1440,6 +1719,10 @@ def events_to_book(events, s, meta=None, images=None, log=None):
         out.append(ch)
     book.chapters = out
     if not s.get("keep_front_text"):
+        n = sum(len(plain(b.text or " ".join(b.lines or [])).split()) for b in book.front_blocks)
+        if n >= 60 and log is not None:                      # (3.0.1: it was left out without a word)
+            log(f"About {n} words before the first chapter aren't in the book: tick \u201cKeep text before the first chapter\u201d on "
+                "the Import Book step to keep them.")
         book.front_blocks = []
     else:
         book.front_blocks = [b for b in book.front_blocks if b.kind != "scene"]
@@ -1453,9 +1736,45 @@ NS = {"opf": "http://www.idpf.org/2007/opf", "dc": "http://purl.org/dc/elements/
       "c": "urn:oasis:names:tc:opendocument:xmlns:container"}
 
 
-def parse_epub(path, s):
+class _EpubNames:
+    """The files of an e-book by the names its pages use for them: %20 for a space, letters of other alphabets as %D0%B3,
+    capitals or accents written another way, back slashes. (3.0.1: only a name written exactly as in the ZIP file was found - the
+    other chapters and pictures were left out without a word.)"""
+
+    def __init__(self, z):
+        self.names = set(z.namelist())
+        self.others = {}
+        for n in self.names:
+            self.others.setdefault(self._key(n), n)
+            try:                                             # (a ZIP file that doesn't say its names are UTF-8)
+                self.others.setdefault(self._key(n.encode("cp437").decode("utf-8")), n)
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                pass
+
+    @staticmethod
+    def _key(n):
+        return unicodedata.normalize("NFC", n.replace("\\", "/")).casefold().lstrip("/")
+
+    def find(self, base, href):
+        """The file's name in the ZIP file (the plain path when there is none)."""
+        href = (href or "").strip()
+        first = posixpath.normpath(posixpath.join(base, href))
+        for h in (href, _unquote(href), re.split("[#?]", href)[0], _unquote(re.split("[#?]", href)[0])):
+            p = posixpath.normpath(posixpath.join(base, h.replace("\\", "/")))
+            for q in (p, p.lstrip("/")):
+                if q in self.names:
+                    return q
+            got = self.others.get(self._key(p))
+            if got is not None:
+                return got
+        return first
+
+
+def parse_epub(path, s, log=None):
+    log = log or (lambda m: None)
     z = zipfile.ZipFile(path)
-    names = set(z.namelist())
+    files = _EpubNames(z)
+    names = files.names
     if "META-INF/encryption.xml" in names:
         enc = z.read("META-INF/encryption.xml").decode("utf-8", "ignore")
         if "EncryptedData" in enc and "obfuscation" not in enc.lower():
@@ -1473,7 +1792,7 @@ def parse_epub(path, s):
     meta["language"] = (l.text or "en").strip() if l is not None else "en"
     manifest = {}
     for it in opf.find("opf:manifest", NS):
-        manifest[it.get("id")] = (posixpath.normpath(posixpath.join(base, it.get("href", ""))),
+        manifest[it.get("id")] = (files.find(base, it.get("href", "")),
                                   it.get("media-type", ""), it.get("properties", "") or "")
     toc_titles = []
     for _id, (href, mt, props) in manifest.items():
@@ -1498,14 +1817,15 @@ def parse_epub(path, s):
                 css += z.read(href).decode("utf-8", "ignore") + "\n"
         bf_keepfmt.set_current(bf_keepfmt.Context(bf_keepfmt.css_rules(css)))
     try:
-        return _epub_spine(z, names, opf, manifest, meta, s)
+        return _epub_spine(z, files, opf, manifest, meta, s, log)
     finally:
         if s.get("keep_format"):
             import bf_keepfmt
             bf_keepfmt.set_current(None)
 
 
-def _epub_spine(z, names, opf, manifest, meta, s):
+def _epub_spine(z, files, opf, manifest, meta, s, log):
+    names, gone, lost = files.names, 0, 0
     spine = [ir.get("idref") for ir in opf.find("opf:spine", NS)
              if ir.get("linear", "yes") != "no"]
     events, images = [], {}
@@ -1517,8 +1837,9 @@ def _epub_spine(z, names, opf, manifest, meta, s):
         if "nav" in props and s.get("skip_contents"):
             continue
         if href not in names:
+            gone += 1
             continue
-        soup = BeautifulSoup(z.read(href), "html.parser")
+        soup = _page(z.read(href))
         body = soup.body or soup
         doc_events = []
         walk(body, doc_events, s.get("strip_gutenberg", True))
@@ -1531,13 +1852,32 @@ def _epub_spine(z, names, opf, manifest, meta, s):
         ddir = posixpath.dirname(href)
         for e in doc_events:
             if e[0] == "image":
-                src = posixpath.normpath(posixpath.join(ddir, e[1].split("#")[0]))
-                if src in names and s.get("include_images"):
-                    images[src] = z.read(src)
+                src = files.find(ddir, e[1]) if not e[1].lower().startswith("data:") else f"{href}#{len(events)}"
+                if s.get("include_images"):
+                    if src in names:
+                        images[src] = z.read(src)
+                    elif e[1].lower().startswith("data:"):       # (3.0.1: a picture written into the page itself)
+                        images[src] = html_picture(e[1], "")[0]
+                    if not images.get(src):
+                        lost += 1
                 events.append(("image", src))
             else:
                 events.append(e)
-    return events_to_book(events, s, meta, images)
+    extra = 0
+    for ir in opf.find("opf:spine", NS):                     # (3.0.1: they were left out without a word)
+        if ir.get("linear", "yes") == "no" and ir.get("idref") in manifest:
+            href, _mt, props = manifest[ir.get("idref")]
+            if href in names and "nav" not in props:
+                sp = _page(z.read(href))
+                if len((sp.body or sp).get_text(" ").split()) >= 60:
+                    extra += 1
+    if extra:
+        log(f"{extra} part(s) of this e-book aren't in its reading order (often notes or extras), so they were left out.")
+    if gone:
+        log(f"WARNING: {gone} part(s) of this e-book are missing from its file, so they couldn't be read.")
+    if lost:
+        log(f"WARNING: {lost} picture(s) of this e-book are missing from its file.")
+    return events_to_book(events, s, meta, images, log)
 
 
 # --------------------------------------------------------------------------
@@ -1708,7 +2048,7 @@ def html_picture(src, base_dir):
 def parse_html_file(path, s, log=None):
     log = log or (lambda m: None)
     raw = open(path, "rb").read()
-    soup = BeautifulSoup(raw, "html.parser")
+    soup = _page(raw)
     # (with "Remove Gutenberg / Standard Ebooks / AO3 boilerplate" unticked the page is read whole, as before)
     ao3 = ao3_work_page(soup) if s.get("strip_gutenberg", True) else None
     if ao3 is not None:
@@ -2087,24 +2427,37 @@ def parse_docx(path, s, log=None):
             t = f"<b>{t}</b>"
         return t
 
+    def inside(el, want):
+        """(3.0.1) The paragraphs, tables, rows or cells right in this part of the document, in order - also those in a content
+        control (a template's fields, a cover page), custom XML or a tracked insertion, which were left out. Word's own table
+        of contents is one too: only read when "Skip the contents page" is off."""
+        for c in el:
+            if c.tag in want:
+                yield c
+            elif c.tag in W_INTO:
+                pr = c.find(qn("w:sdtPr"))
+                part = pr.find(qn("w:docPartObj")) if pr is not None else None
+                kind = part.find(qn("w:docPartGallery")) if part is not None else None
+                if s.get("skip_contents") and kind is not None and kind.get(qn("w:val")) == "Table of Contents":
+                    continue
+                yield from inside(c, want)
+    W_P, W_TBL, W_TR, W_TC = qn("w:p"), qn("w:tbl"), qn("w:tr"), qn("w:tc")
+
     def cell_text(tc):
         """A table cell's text: its paragraphs (and any table inside it) joined with spaces."""
         bits = []
-        for c in tc:
+        for c in inside(tc, (W_P, W_TBL)):
             if c.tag == qn("w:p"):
                 bits.append("".join(styled(r) for r in runs_of(Paragraph(c, None))))
-            elif c.tag == qn("w:tbl"):
-                for tr in c.iter(qn("w:tr")):
-                    bits.extend(cell_text(x) for x in tr.findall(qn("w:tc")))
+            else:
+                for tr in inside(c, (W_TR,)):
+                    bits.extend(cell_text(x) for x in inside(tr, (W_TC,)))
         return norm_ws(" ".join(b for b in bits if b))
 
     def body_items():
         """Paragraphs and tables in document order (d.paragraphs leaves the tables out)."""
-        for c in d.element.body:
-            if c.tag == qn("w:p"):
-                yield Paragraph(c, d._body)
-            elif c.tag == qn("w:tbl"):
-                yield Table(c, d._body)
+        for c in inside(d.element.body, (W_P, W_TBL)):
+            yield Paragraph(c, d._body) if c.tag == W_P else Table(c, d._body)
 
     counters = {}
     events = []
@@ -2146,7 +2499,7 @@ def parse_docx(path, s, log=None):
                     fallback = True
                 up = up.getparent()
             if not nested and not fallback:
-                out.extend(c for c in box if c.tag == qn("w:p"))
+                out.extend(c for c in inside(box, (W_P,)))
         return out
 
     def do_paragraph(p):
@@ -2214,11 +2567,8 @@ def parse_docx(path, s, log=None):
     for p in body_items():
         if isinstance(p, Table):
             # Like tables in web pages and EPUBs: each row becomes a line, cells separated by a wide space.
-            for tr in p._tbl.iter(qn("w:tr")):
-                if tr.getparent() is not p._tbl:
-                    continue                      # rows of a table inside a cell go with that cell
-                cells = [x for x in (norm_ws(cell_text(tc).replace(PAGE, " ")) for tc in tr.findall(qn("w:tc")))
-                         if x]
+            for tr in inside(p._tbl, (W_TR,)):    # (rows of a table inside a cell go with that cell)
+                cells = [x for x in (norm_ws(cell_text(tc).replace(PAGE, " ")) for tc in inside(tr, (W_TC,))) if x]
                 if cells:
                     events.append(("para", "\u2003".join(cells)))
             if s.get("include_images"):
@@ -2737,7 +3087,7 @@ def load_book(s, paste_text="", log=None):
             raise ValueError("Choose a source file first.")
         ext = os.path.splitext(p)[1].lower()
         if ext == ".epub":
-            book = parse_epub(p, s)
+            book = parse_epub(p, s, log)
         elif ext in (".html", ".htm", ".xhtml"):
             book = parse_html_file(p, s, log)
         elif ext == ".docx":

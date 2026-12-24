@@ -89,8 +89,11 @@ class Cards:
             if self.cv.winfo_ismapped() or self.table.winfo_ismapped():
                 if self.shown() != ("cards" if self.f.winfo_manager() else "list"):
                     self.show()
-                rows = [self.app.ctree.item(i, "values") for i in self.app.ctree.get_children()]
-                sig = (repr(rows), self.app.ctree.selection())
+                # (in one call for the whole list: while a book is being made every single call waits its turn, and with many
+                # chapters the window stood still - 3.0.1)
+                t = self.app.ctree
+                sig = str(t.tk.eval(f"set _bf {{}}; foreach i [{t._w} children {{}}] {{lappend _bf $i [{t._w} item $i -values]}}; "
+                                    f"list $_bf [{t._w} selection]"))
                 if sig != self.sig and self.press is None:
                     self.sig = sig
                     self.draw()

@@ -152,7 +152,12 @@ for doc in README.md LICENSE; do
   if [[ -f "$doc" ]]; then cp "$doc" "$STAGE/$doc"; fi
 done
 rm -f "$OUT.dmg"
-hdiutil create -volname "BookForge" -srcfolder "$STAGE" -ov -format UDZO "$OUT.dmg"
+# (GitHub's Macs now and then answer "Resource busy" for a moment: try again)
+for try in 1 2 3 4 5; do
+  if hdiutil create -volname "BookForge" -srcfolder "$STAGE" -ov -format UDZO "$OUT.dmg"; then break; fi
+  if [[ "$try" == 5 ]]; then echo "The DMG couldn't be made." >&2; exit 1; fi
+  sleep $((try * 10))
+done
 if [[ "$DEVELOPER_ID" == 1 ]]; then
   codesign --force --timestamp --sign "$IDENTITY" "$OUT.dmg"
   if [[ "$NOTARIZED" == 1 ]]; then

@@ -495,13 +495,15 @@ def round_shape(doc, b, took, w, h, side, gap):
         n = max(1, int((end - y) / lead) + 1)
         spots = [free(y + i * lead, y + (i + 1) * lead) for i in range(n)]
         least = 60.0
-        if min(z[1] for z in spots) - st.leftIndent - st.rightIndent < least:
-            return None                                          # (hardly a word fits there: beside its box)
         widths = [z[1] - st.leftIndent - st.rightIndent - (st.firstLineIndent if not i else 0) for i, z in enumerate(spots)]
+        if min(widths) < least:                                  # (3.0.1: a wide first-line indent counts too - an empty line stopped the book)
+            return None                                          # (hardly a word fits there: beside its box)
         widths.append(aw - st.leftIndent - st.rightIndent)
         bl = g.breakLines(widths)
         func = g._get_split_blParaFunc()
         total = len(bl.lines)
+        if any(not (ln[1] if isinstance(ln, tuple) else ln.words) for ln in bl.lines):
+            return None                                          # (a line without a word: it can't be a paragraph of its own)
         flat = {}
 
         def one(a, z, rest=False):

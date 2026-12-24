@@ -5317,6 +5317,7 @@ class App(tk.Tk):
         self._ui()
         bf_i18n.translate_tree(self)
         self.load_settings(os.path.join(app_dir(), "settings.json"), quiet=True, skip_book=True)
+        self._remembered = {k: self._raw(k) for k in bf_forge.MARGINS}       # (3.0.1: see _page_as_remembered)
         bf_fonts.set_user_fonts_dir(self.var("fonts_dir").get())
         self.var("dark_mode").set(self.dark)
         self._mode_changed()
@@ -5324,6 +5325,9 @@ class App(tk.Tk):
         self.bind("<Configure>", self._window_moved, add="+")
         self._poll_id = self.after(120, self.poll)
         shell.clean_in_window(self)
+        # (3.0.1) While a book is being made, everything the window does waits for its turn - up to 5 ms for every label it
+        # changes: with a very long book it stood still for many seconds. Shorter turns keep it quick; the book takes no longer.
+        sys.setswitchinterval(0.0005)
         self._warm_pages_soon()
         threading.Thread(target=lambda: self.q.put(("fonts", bf_fonts.scan_installed())), daemon=True).start()
         if self.var("check_updates").get() and not os.environ.get("BOOKFORGE_NO_UPDATE_CHECK"):
@@ -6820,6 +6824,11 @@ class App(tk.Tk):
         # Linux (X11) reports the mouse wheel as buttons 4 and 5
         self.bind_all("<Button-4>", lambda e: self._wheel(e, 120))
         self.bind_all("<Button-5>", lambda e: self._wheel(e, -120))
+        # (3.0.1) the wheel scrolls the page, also over a number box or a dropdown: Tk turns their value up or down with it,
+        # so scrolling past them changed margins, fonts and paper sizes without a word
+        for cls in ("TSpinbox", "TCombobox"):
+            for seq in ("<MouseWheel>", "<Shift-MouseWheel>", "<Button-4>", "<Button-5>", "<Shift-Button-4>", "<Shift-Button-5>"):
+                self.unbind_class(cls, seq)
         for i in range(len(th.TABS)):
             self.bind_all(f"<Control-Key-{i + 1}>", lambda e, i=i: self.shelf.select(i))
         self.bind_all("<Control-Tab>", lambda e: self.shelf.select((self.shelf.current + 1) % len(th.TABS)))
@@ -14257,6 +14266,49 @@ class App(tk.Tk):
                     self.q.put(("error", str(e), traceback.format_exc()))
         threading.Thread(target=work, daemon=True).start()
 
+    def _page_as_remembered(self):
+        """(3.0.1) A new book starts with the settings BookForge remembers from the last one. When the margins among them leave
+        only a narrow block of text (and nobody set them for this book), ask once whether to use the standard page instead."""
+        if self.__dict__.get("_asked_page") or self.project_path or getattr(self.book, "fixed_pdf", ""):
+            return
+        try:
+            if any(self._raw(k) != self._remembered[k] or k in self.forge_yours for k in bf_forge.MARGINS):
+                return
+            s = self.collect()
+            new = bf_forge.narrow_text(s, page_size_inches(s))
+            if not new:
+                return
+            sheets = bf_forge.squeezed(bf_forge.Context(s, self.book))
+        except Exception:                                        # (a setting half typed: nothing to compare)
+            return
+        self._asked_page = True
+        std = dict({k: s[k] for k in bf_forge.MARGINS}, **new)
+        if float(s["body_size"]) < 10:
+            new["body_size"] = DEFAULTS["body_size"]
+        lines = [T("BookForge started this book with the page settings it remembered from last time. They leave the text only a "
+                   "small part of the page."),
+                 T("The margins now: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.").format(
+                     *(f"{float(s[k]):g}" for k in bf_forge.MARGINS)),
+                 T("The standard margins: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.").format(
+                     *(f"{float(std[k]):g}" for k in bf_forge.MARGINS))]
+        if "body_size" in new:
+            lines.append(T("The text is set back too, from {0} pt to {1} pt.").format(f"{float(s['body_size']):g}",
+                                                                                   f"{new['body_size']:g}"))
+        if sheets is not None:
+            new.update({k: 0.0 for k in bf_forge.SHEET_MARGINS if float(s.get(k) or 0) > 0})
+            lines.append(T("The printing sheets' own margins shrink every page to {0} % of its size, so they are set to 0 too.")
+                         .format(round(sheets[0] * 100)))
+        lines.append(T("Use the standard page for this book?"))
+        if not messagebox.askyesno("Your page settings", "\n\n".join(lines), parent=self):
+            return
+        self._forge_quiet = True                                 # (set by BookForge, not by you: Forgemaster may change them)
+        try:
+            for k, v in new.items():
+                self.var(k).set(v)
+        finally:
+            self._forge_quiet = False
+        self._say("The standard page is set. Page Design changes it at any time.", kind="ok")
+
     # ------------------------------------------------------------ chapters: table helpers
     def _split_chosen(self, _e=None):
         lab = self.split_disp.get()
@@ -15244,6 +15296,8 @@ class App(tk.Tk):
                     if self.mode == "scan" and book_problem(self.book):
                         messagebox.showwarning("Nothing to print", "The source was read, but " +
                                                book_problem(self.book, source=True))
+                    elif self.mode == "scan":
+                        self._page_as_remembered()
                 elif kind == "update":
                     newer, info = item[1], item[2]
                     if newer:

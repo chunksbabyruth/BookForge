@@ -1461,3 +1461,31 @@ answers them.
         (2) a big photo held the window up to 2 s for each change: pages made only for the screen leave out ReportLab's
         ASCII 85 step (bf_pdf._PdfConfig). The files you get are byte for byte as in 3.0.0.
       - Tests: tests/test_pictures_301.py. 8 texts in the 10 languages (machine-drafted).
+- [x] "The books kinda looked different in the last update ... off center & off to the right". His remembered settings: margins
+      3.4 in inside, 1.87 in outside / top / bottom, 9 pt text; paper Legal and a sheet margin (Advanced output settings, Top) of
+      400 pt. The sheet margin prints the pages at 27 %; Forgemaster made the book's margins big enough on paper at that size
+      (0.5 / 0.268 = 1.87, 0.91 / 0.268 = 3.4) and the type smaller to fit the lines; every later book started with them.
+      - bf_forge: such a margin is advice only when it would leave the text less than 55 % of the page; two checks more: the
+        sheets' own margins that shrink the pages (sheet_margins), margins that leave less than half of the page (text_block).
+      - A new book with remembered margins like those: asked once whether to use the standard page (App._page_as_remembered).
+      - The mouse wheel no longer changes a number box or a dropdown it passes over (Tk's own behaviour; every version so far):
+        it scrolls the page.
+      - Tests: tests/test_page_301.py. 15 texts in the 10 languages (machine-drafted).
+- [x] "I need you to test for every kind of bug before we do the next release test everything on both legacy and experimental
+      mode." Random books x random settings through every output with each word followed; messy files in six formats; every
+      imposition layout; projects of 2.5.0 and 3.0.0; random editing with layout swaps; huge books; 11 languages at two window
+      sizes; Forgemaster on random settings. Found and fixed (most of them older than 3.0):
+      - Reading (bf_core, bf_pdfin): e-book files by any spelling of their names (%20, %D0..., NFC / NFD, capitals), SVG and data:
+        pictures, missing parts said (_EpubNames); web pages without closing tags (_Page), inline tags round blocks, layout
+        tables, lists in lists, captions, <dl><div>, pictures in headings / tables, MathML, ruby; Word content controls;
+        prologues under another heading size (_openings) and a note when text before chapter 1 is left out; "Chapter N"
+        headings with sections aren't parts; drop caps in rebuilt PDFs (_join_drop_caps).
+      - Making (bf_pdf): a title taller than the page before a drop cap never ended (handle_keepWithNext), and a stop for any
+        page that is never finished (_in_circles); endless words (BookParagraph.breakLines / split); running heads that wrap; a
+        shaped picture with a wide indent; giant type; ReportLab's LayoutError in plain words; lines with emoji (wordCount);
+        the empty line beside a drop cap (splitOn).
+      - Letters a font hasn't got: Coverage.whole (drop caps, page numbers), Coverage._styled (bold / italic), DrawnWords (the
+        cover), fonts whose letters are empty; converted fonts saved whole (bf_fonts).
+      - The window with long books: shorter turns for the page-making thread (sys.setswitchinterval), the chapter cards read
+        the list in one call, the contents estimate is remembered.
+      - Tests: tests/test_bughunt_301.py, tests/test_import_301.py. 8 texts in the 10 languages (machine-drafted).

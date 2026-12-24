@@ -92,6 +92,7 @@ COMPLEX = re.compile("[֐-ࣿऀ-෿฀-࿿က-႟ក-᢯ᤀ-᪯"
                      "ᬀ-ᱏꠀ-ꣿꦀ-꧟ꨀ-꫟יִ-﷿ﹰ-﻿"
                      "\U00010a00-\U00010a5f\U00011000-\U0001133f]")
 RTL_STRONG = re.compile("[֐-ࣿיִ-﷿ﹰ-﻿\U00010800-\U00010fff\U0001e800-\U0001efff]")
+RTL_ALONE = re.compile("[\u05d0-\u05ea]")               # (3.0.1) Hebrew letters: never joined, so one can stand alone
 CJK = re.compile("[぀-ヿㇰ-ㇿ㐀-䶿一-鿿豈-﫿\U00020000-\U0003134f]")
 _TAG = re.compile(r"<[^>]*>")
 

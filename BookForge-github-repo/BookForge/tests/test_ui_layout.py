@@ -749,6 +749,13 @@ for name, ch in CHANGES.items():
           f"{name}: 2.0.0's {old_pdf.get('pages')} pages without its empty pages {ch['removed_empty_pages']} are "
           f"2.5.0's {ch['pdf']['pages']}")
     want[name]["pdf"] = ch["pdf"]
+# (3.0.1, on purpose: 2.0.0 left an empty line beside this drop cap; without it a line of the next page moves up. The rest of
+# the book's settings and its pages are the same)
+old_pdf, new_pdf = want["drop_cap_5"]["pdf"], (RESULTS.get("drop_cap_5") or {}).get("pdf") or {}
+if new_pdf.get("drawing") != old_pdf["drawing"]:
+    check(all(new_pdf.get(k) == old_pdf[k] for k in ("pages", "sizes")) and new_pdf["first"][:4] == old_pdf["first"][:4],
+          "drop_cap_5: the same pages, with no empty line beside the drop cap")
+    want["drop_cap_5"]["pdf"] = new_pdf
 check(set(want) == set(RESULTS), f"the same {len(want)} cases ({sorted(set(want) ^ set(RESULTS))[:4]})")
 WANT_FONTS = json.load(open(PDF_FONTS, encoding="utf-8")) if os.path.exists(PDF_FONTS) else {}
 for name in sorted(want):

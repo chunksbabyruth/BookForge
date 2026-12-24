@@ -510,45 +510,54 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v3.0 — pictures your way, and a new layout to try**
+          **BookForge v3.0.1 — a big clean-up: nothing gets lost, pictures you can always pick up, and freezes fixed**
 
-          BookForge 3.0 answers GitHub issue #12 (thanks, Loylem): pictures can now sit in your book in 14 ways, with a window that shows your own page while you choose. It also has a new, easier **Experimental** layout to try. The window you know from 2.5 is still there as **Legacy**, and it has all the new picture choices too.
+          A fix for 3.0, and for a lot of older problems. BookForge was tested with thousands of random books and messy files in every format, following every word, in both layouts. Most of what turned up had been there for a long time. Please update.
 
-          **Pictures** (both layouts: right-click or double-click a picture in Book Editor)
-          - **Where it sits:** in the text, text beside it, text round its own shape, half a page, a page of its own, full page to the edges, across two pages, at the top of the chapter, facing the chapter, at the end of the chapter, a small decoration, a frame on every page, behind the text, or in front of the text.
-          - **How it looks:** size, words printed on the picture, faded, soft, rounded or oval edges, a line round it, paler, black and white, and white turned into the paper's colour.
-          - The Picture window shows **your own page** with the picture on it as you change it.
-          - The Word document, e-book and web page get the nearest they can do.
+          **Nothing gets lost when you bring in a book**
+          - **E-books: whole chapters could be missing.** When a chapter's file name had a space, an accent or letters of another alphabet, BookForge skipped it without a word. The same went for such pictures, and for pictures made with SVG (many covers). If a file really is missing from the e-book, BookForge now says so.
+          - **Prologues.** A prologue or preface whose heading was bigger or smaller than the chapter headings was left out without a word. It's a chapter now. When other text before chapter 1 is left out, BookForge tells you, and how to keep it.
+          - **Old web pages** (without closing tags, or laid out with tables) came in as one giant paragraph, with words stuck together and the chapters lost.
+          - **Words that went missing:** lists right inside lists, table captions, definitions, formulas, and the readings over Japanese characters. Chapter headings that are pictures now count as headings.
+          - **Word:** text in content controls (cover pages and fill-in templates) was left out.
+          - **PDF rebuilt as a book:** a drop cap was read as a heading of its own, sometimes as a chapter, and its word lost its first letter.
+          - **"Chapter 1, 2, 3" with section headings under them** became parts, and every section a chapter.
 
-          **The Experimental layout** (Settings & storage → Layout)
-          - **Your real page is in the middle.** In Page Design, click the title, the words, the page number or a margin and its settings open beside the page. In Book Editor, click a paragraph and type on the page itself, drag a picture to move it, or drag one in from the tray.
-          - **A search box** (Ctrl+K) finds any setting or step and takes you to it.
-          - **Styles from pictures:** six looks, each shown on your own book's page, with a before and after you can switch off.
-          - **Home is a bookshelf** of the books you've saved. Chapters can be shown as cards.
-          - **Check the book** counts what Forgemaster finds, pins it to the page, and shows each fix before you keep it. If something is worth a look, BookForge tells you before it makes the printing files, and you can always make them anyway.
-          - **Print & Export starts with three questions** (your printer, your paper, your binding) and sets the rest.
-          - **Print kit:** a printed guide to folding and binding this book goes in the folder with your files, with a printer test sheet.
-          - **Check my printer:** one test sheet shows which way your printer turns the page and how far off the backs are, and BookForge moves the backs to match.
-          - **Looks:** Paper and ink, Midnight Grimoire, and Big and clear, besides dark, light and your own colours.
+          **Making the book**
+          - **It could go on forever.** A long chapter title in big type before a drop cap kept BookForge working on the same page without an end.
+          - **Books in other languages with the standard font:** the drop cap and the words on the cover were black boxes (Russian, Polish, Greek, Turkish, Vietnamese, Chinese, Hebrew...), and *italics* and **bold** were lost.
+          - **Fonts made for one alphabet only** left the page numbers, drop caps or ordinary letters blank.
+          - **Words or titles that ran off the paper:** endless words beside a drop cap or a picture, long running heads, lines with an emoji, a very long title on the cover.
+          - **Two crashes:** a word longer than a line near the bottom of a page, and a picture shaped into text with a wide first-line indent.
+          - **A drop cap standing alone above its text**, when the chapter's first paragraph was only three lines long, and an empty line beside taller ones.
+          - Settings that can't work now get a message in plain words.
 
-          **Swap whenever you like**
-          - BookForge asks once, the first time you open 3.0, which layout you want. After that, change it in Settings & storage → Layout as often as you like, without restarting. Your books, settings and projects are the same in both, and both make the same PDFs.
-          - The Experimental layout is an experiment. If something is broken, confusing or missing, please say so on the Issues page.
+          **Pictures**
+          - **Pictures that were dead on the page.** Clicking, dragging, double-clicking and right-clicking did nothing for some of them: "Top of the chapter" in a Continuous book, "Text beside it" and "Text round its shape" with no text after them, a picture across two pages, a frame round the pages. All 14 types can be clicked and opened now.
+          - **You see the picture move** under the mouse, with a line where it will land. BookForge says what the drag did, or why nothing changed. Undo puts it back, Escape drops it, and the pages scroll while you hold a picture at the edge.
+          - **"Top of the chapter" in a Continuous book** really is at the top for the first chapter. Later chapters don't start on a new page there, so it prints in the text, and the settings say so.
+          - **The strip of pictures** at the side is always up to date, and works: click, double-click, right-click.
 
-          **Fixed**
-          - Changing between dark and light, or the interface language, cleared Book Editor's Undo history and closed the Preview window. Both are kept now.
+          **Freezes**
+          - One that could stop BookForge for good after closing a picture's settings.
+          - **Very long books:** the window could stand still for many seconds while a book was being made. With a 600,000-word book it now stays usable all the time, and swapping layouts with 1,500 chapters takes about 2 seconds instead of 17.
+          - **Big photos** (24 megapixels) held the window for up to 2 seconds at every change.
+
+          **Settings**
+          - **Books that started off center.** Forgemaster could set very wide margins (over 3 inches) and small text, and BookForge used them for every new book. It no longer does. If your remembered margins are like that, BookForge asks once whether to use the standard page.
+          - **The mouse wheel changed settings** when you scrolled past a number box or a dropdown. Now it only scrolls.
 
           **Good to know**
-          - A project that uses one of the new picture types is saved in a newer project format: BookForge 2.5 and older say it was made by a newer version. Other projects still open in 2.5.
-          - A page number placed inside the text area, together with a picture on a page of its own straight after another one, can leave a page with only the number on it (2.5 did this too). Putting the page number in a margin avoids it.
+          - Your projects open as before. If a book was read with an older version and something seems missing, use Find chapters again (it reads the source again, so edits you made are replaced: save a copy of the project first).
+          - Pictures are dragged in Book Editor. A picture in the text goes between two paragraphs; only pictures behind or in front of the text can go anywhere.
 
           **Checked**
-          - The full test suite runs on Windows, macOS (Apple Silicon and Intel) and Linux, with new tests for the pictures and for the new layout.
-          - Books that don't use the new picture types print exactly as in 2.5: 160 comparison books are the same, byte for byte.
-          - Dragging and typing on the page were tested by the program itself, not yet by hand on many different Windows and Mac computers. Check my printer was tested with drawn sheets, not on real printers.
-          - The new texts are translated into the 10 other interface languages (machine-drafted, waiting for a native speaker's review, like the rest).
+          - The full test suite on Windows, macOS (Apple Silicon and Intel) and Linux, with new tests for all of the above.
+          - More than 1,300 random books with random settings, more than 2,500 messy files in six formats, 650 random printing-sheet setups, and thousands of random edits, undos, moves, saves and layout swaps in both layouts.
+          - Ordinary books print as in 3.0: 73 of 79 comparison books are the same, byte for byte. In the other six only the text beside the drop cap moved to where it belongs.
+          - The new texts are translated into the 10 other languages (machine-drafted).
 
-          **What's new in 2.5** (page designs, Forgemaster): https://github.com/chunksbabyruth/BookForge/releases/tag/V2.5
+          **What's new in 3.0** (14 ways to place a picture, the Experimental layout): https://github.com/chunksbabyruth/BookForge/releases/tag/V3.0
 
           **Downloads**
 

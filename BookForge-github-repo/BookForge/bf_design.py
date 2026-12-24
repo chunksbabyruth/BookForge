@@ -495,6 +495,7 @@ class Fonts:
     def __init__(self, s, body, head, log=lambda m: None):
         self.s, self.body, self.head, self.log = s, body, head, log
         self.cache = {}
+        self.numbers = {}
 
     def family(self, name):
         if not name:
@@ -513,6 +514,14 @@ class Fonts:
     def pick(self, name, bold=False, italic=False):
         fam = self.family(name)
         return fam[(1 if bold else 0) + (2 if italic else 0)]
+
+    def digits(self, name, bold=False, italic=False):
+        """(3.0.1) pick, for a number: a font that has digits (one for another script may have none)."""
+        font = self.pick(name, bold, italic)
+        if font not in self.numbers:
+            from bf_pdf import Coverage
+            self.numbers[font] = Coverage(font).whole("0123456789")
+        return self.numbers[font]
 
 
 # ---------------------------------------------------------------- text items
@@ -655,7 +664,7 @@ def _draw_box(c, item, pw, ph, ctx):
 # ---------------------------------------------------------------- the page number (2.5.0, page designs)
 def number_look(item, fonts):
     """(font name, size) of a number item."""
-    return (fonts.pick(item.get("font", ""), bool(item.get("bold")), bool(item.get("italic"))),
+    return (fonts.digits(item.get("font", ""), bool(item.get("bold")), bool(item.get("italic"))),
             num(item.get("size"), MIN_SIZE, MAX_SIZE, 10.0))
 
 
@@ -840,7 +849,7 @@ def _list_rows(item, entries, w, fonts, k=1.0):
 def _num_font(item, fonts, k=1.0):
     size = num(item.get("size"), MIN_SIZE, MAX_SIZE, 11.0) * k
     nsize = num(item.get("num_size"), 0.0, MAX_SIZE, 0.0) * k or size
-    return fonts.pick(item.get("num_font") or item.get("font", ""), bool(item.get("num_bold")), False), nsize
+    return fonts.digits(item.get("num_font") or item.get("font", ""), bool(item.get("num_bold")), False), nsize
 
 
 def list_pages(item, entries, pw, ph, fonts):

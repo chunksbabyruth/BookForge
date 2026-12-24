@@ -119,7 +119,7 @@ def build_cover(book, s, out_path, n_pages):
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.enums import TA_JUSTIFY
     from reportlab.platypus import Paragraph, Frame
-    from reportlab.pdfbase.pdfmetrics import stringWidth
+    from bf_pdf import DrawnWords
 
     (R, B, I, BI), (HR, HB, _hi, _hbi), _d = font_roles(s, lambda m: None)
     if s.get("heading_bold", True):
@@ -168,9 +168,11 @@ def build_cover(book, s, out_path, n_pages):
             c.line(x, 0, x, H)
     c.setDash()
 
+    drawn = DrawnWords(book, s, R)                        # (3.0.1: every character in a font that has it)
+
     def fit(text, font, maxsize, maxw):
         sz = maxsize
-        while sz > 8 and stringWidth(text, font, sz) > maxw:
+        while sz > 8 and drawn.width(text, font, sz) > maxw:
             sz -= 1
         return sz
 
@@ -185,35 +187,39 @@ def build_cover(book, s, out_path, n_pages):
     sz = fit(t, B, 40, tw * 72 - 2 * pad)
     s2 = fit(book.subtitle, I, 16, tw * 72 - 2 * pad) if book.subtitle else 0
     s3 = fit(book.author, R, 18, tw * 72 - 2 * pad) if book.author else 0
+    room, more = tw * 72 - 2 * pad, 0.0
+    if room > 0 and drawn.width(t, B, sz) > room:         # (3.0.1: a title too long for one line at 8 pt left the cover)
+        for sz in range(20, 7, -1):
+            p = drawn.para(t, B, sz)
+            more = p.wrap(room, 1e5)[1] - sz * 1.2        # its other lines, above the title line
+            if more < H * 0.25 and p.minWidth() <= room:
+                break
     low = (H * 0.18 + s3 * 1.6 if book.author else pad) + (sz * 1.3 if book.subtitle else 0)
-    y = max(low, min(H * (1 - look["pos"] / 100), H - pad - sz * 0.8))
+    y = max(low, min(H * (1 - look["pos"] / 100), H - pad - sz * 0.8 - more))
 
-    def line(text, yy):
-        if look["align"] == "left":
-            c.drawString(fx0 + pad, yy, text)
-        elif look["align"] == "right":
-            c.drawRightString(fx0 + tw * 72 - pad, yy, text)
-        else:
-            c.drawCentredString(cx, yy, text)
+    def line(text, font, size, yy):
+        x = {"left": fx0 + pad, "right": fx0 + tw * 72 - pad}.get(look["align"], cx)
+        return drawn.draw(c, text, font, size, x, yy, look["align"], max(room, 1.0) if room > 0 else 0.0)
     c.setFillColor(black)
     if not arts.get("front") or s.get("cover_text_over_art"):
-        c.setFont(B, sz)
-        line(t, y)
+        line(t, B, sz, y + more)
         if book.subtitle:
-            c.setFont(I, s2)
-            line(book.subtitle, y - sz * 1.3)
+            line(book.subtitle, I, s2, y - sz * 1.3)
         if book.author:
-            c.setFont(R, s3)
-            line(book.author, H * 0.18)
+            line(book.author, R, s3, H * 0.18)
     if spine * 72 >= 14:
         label = book.title + (f"    {book.author}" if book.author else "")
         ssz = min(spine * 72 * 0.55, 14)
         ssz = fit(label, B, ssz, H - 72)
+        if drawn.width(label, B, ssz) > H - 36:           # (3.0.1: too long even at 8 pt - it ran off both ends)
+            label = book.title
+            while len(label) > 4 and drawn.width(label, B, ssz) > H - 72:
+                label = label[:-1].rstrip(" .,;:-")
+            label += "..." if label != book.title else ""
         c.saveState()
         c.translate((tw + spine / 2) * 72, H / 2)
         c.rotate(-90)
-        c.setFont(B, ssz)
-        c.drawCentredString(0, -ssz * 0.35, label)
+        drawn.draw(c, label, B, ssz, 0, -ssz * 0.35)
         c.restoreState()
     blurb = edited(book, s, "blurb")
     if blurb is not None or (s.get("blurb") or "").strip():
@@ -229,12 +235,13 @@ def build_cover(book, s, out_path, n_pages):
                 bs = ParagraphStyle(f"blurb{len(paras)}", parent=sty, alignment=al.get(b.align, TA_JUSTIFY))
                 markup = re.sub(r'<font face="[^"]*"', "<font", b.text)   # cover fonts: the book's own
                 try:
-                    paras.append(Paragraph(markup, bs))
+                    paras.append(Paragraph(drawn.markup(markup, R, 11), bs))
                 except Exception:
-                    paras.append(Paragraph(esc(plain(b.text)), bs))
+                    paras.append(Paragraph(drawn.markup(esc(plain(b.text)), R, 11), bs))
         else:
-            paras = [Paragraph(esc(" ".join(p.split())), sty)
+            paras = [Paragraph(drawn.markup(esc(" ".join(p.split())), R, 11), sty)
                      for p in re.split(r"\n\s*\n", s["blurb"].strip()) if p.strip()]
+        blurb_left = paras
         Frame(pad, pad, tw * 72 - 2 * pad, H * 0.75 - pad, showBoundary=0).addFromList(paras, c)
     c.showPage()
     c.save()

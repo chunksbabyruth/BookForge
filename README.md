@@ -8,7 +8,7 @@
 
 **[Download](#download)** · **[A tour](#a-tour-of-bookforge)** · **[What it does](#what-it-does)** · **[Binding](#binding-imposition)** · **[Output formats](#output-formats)** · **[Fonts](#fonts)** · **[Building from source](#building-from-source)**
 
-**New in 3.0.1:** every picture on the page in Book Editor can be clicked and dragged again (some types were dead there in 3.0.0), the picture itself moves under the mouse while you drag it, and the page says what a drag did. Two freezes are fixed.
+**New in 3.0.1:** every picture on the page in Book Editor can be clicked and dragged again (some types were dead there in 3.0.0), the picture itself moves under the mouse while you drag it, and the page says what a drag did. Reading a book no longer loses anything: e-book chapters with unusual file names, prologues, old web pages, Word templates. Books in other languages keep their drop caps, italics and cover titles in the standard font. New books no longer start with odd margins left from an earlier one, the mouse wheel no longer changes settings it passes over, and several freezes are fixed, also with very long books.
 
 **New in 3.0:** pictures can go wherever you want them, and there is a new, easier layout to try.
 
