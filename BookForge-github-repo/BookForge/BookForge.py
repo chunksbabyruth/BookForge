@@ -5325,6 +5325,9 @@ class App(tk.Tk):
         self.bind("<Configure>", self._window_moved, add="+")
         self._poll_id = self.after(120, self.poll)
         shell.clean_in_window(self)
+        # (3.0.1) While a book is being made, everything the window does waits for its turn - up to 5 ms for every label it
+        # changes: with a very long book it stood still for many seconds. Shorter turns keep it quick; the book takes no longer.
+        sys.setswitchinterval(0.0005)
         self._warm_pages_soon()
         threading.Thread(target=lambda: self.q.put(("fonts", bf_fonts.scan_installed())), daemon=True).start()
         if self.var("check_updates").get() and not os.environ.get("BOOKFORGE_NO_UPDATE_CHECK"):

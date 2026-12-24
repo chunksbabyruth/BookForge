@@ -1345,6 +1345,8 @@ def _toc_fit(ctx):
     if ctx.book is None or not ctx.s.get("toc") or ctx.s.get("toc_one_page") or getattr(ctx.book, "fixed_pdf", ""):
         return []
     try:
+        if len(ctx.chapters()) * 9.2 > 2 * bf_core.page_size_inches(ctx.s)[1] * 72:
+            return []                              # (3.0.1: far more than two pages at 8 pt - no need to lay it all out)
         import bf_pdf
         est = bf_pdf.contents_fit_estimate(ctx.book, dict(ctx.s, toc_one_page=True))
     except Exception:

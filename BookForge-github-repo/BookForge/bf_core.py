@@ -1495,7 +1495,11 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             chap_level = meta["chapter_level"]     # (an AO3 work page knows its chapter titles, even just one)
         elif chap_level is not None:
             deeper = [l for l in levels if l > chap_level]
-            if deeper and counts[deeper[0]] >= 2 * counts[chap_level] and counts[chap_level] <= 12:
+            # (3.0.1: big headings that say "Chapter" are the chapters, however many sections they have - they were made parts)
+            named = sum(1 for e in heads if e[1] == chap_level and (re.match(r"\s*(chapter|chap\.)\s+\S", e[2], re.I)
+                                                                    or user_heading(e[2], s) == "chapter"))
+            if deeper and counts[deeper[0]] >= 2 * counts[chap_level] and counts[chap_level] <= 12 and \
+                    named * 2 < counts[chap_level]:
                 part_level, chap_level = chap_level, deeper[0]
             elif s.get("_kw_parts") and counts.get(chap_level - 1):
                 part_level = chap_level - 1   # "Part One" lines in a text file are parts, even just one (2.0)

@@ -413,6 +413,64 @@ def _read_lines(doc, log):
     return pages
 
 
+_DROP_CAP = re.compile("^([\"'\u2018\u201c\u201e\u00ab(\u00bf\u00a1]*)([^\\W\\d_])$")
+
+
+def _join_drop_caps(pages, body):
+    """(3.0.1) A drop cap goes back to the word it starts: a big letter alone, with a line of the text right beside it. It was
+    read as a heading of its own (even as the book's chapters), and the word after it lost its first letter."""
+    words, joined = None, 0
+
+    def edge(lines, cap, but):
+        """The left edge of the text under the letter (an opening quote may hang in the margin)."""
+        under = [x for x in lines if x is not cap and x not in but and x["top"] <= cap["bot"] + x["size"]
+                 and abs(x["x0"] - cap["x0"]) < 40]
+        return max(under, key=lambda x: x["top"])["x0"] if under else cap["x0"]
+    for pg in pages:
+        lines = pg["lines"]
+        for ln in lines:                     # (pdfium has put the letter and its line together already)
+            k = next((i for i, (_t, st) in enumerate(ln["runs"]) if st is not None and st[4] < body * 1.4), 0)
+            big = "".join(t for t, _s in ln["runs"][:k])
+            if not k or not _DROP_CAP.match(big.strip()) or ln["size"] >= body * 1.4 or \
+                    not any(st is not None for _t, st in ln["runs"][:k]):
+                continue
+            ln["runs"][:k + 1] = [(big + ln["runs"][k][0], ln["runs"][k][1])]
+            ln["sup"] = {i - k for i in ln.get("sup", ()) if i > k}
+            beside = [x for x in lines if x is not ln and x["x0"] > ln["x0"] + 4 and x["top"] < ln["top"]
+                      and x["top"] - max(ln["bot"], x["bot"]) > 0.4 * (x["top"] - x["bot"])]
+            left = edge(lines, ln, beside)
+            for x in beside + [ln]:
+                x["x0"] = min(x["x0"], left) if x is not ln else left
+        for cap in [ln for ln in lines if ln["size"] >= body * 1.4 and _DROP_CAP.match(ln["text"])]:
+            beside = [ln for ln in lines if ln is not cap and ln["size"] <= cap["size"] * 0.75
+                      and -0.15 * cap["size"] <= ln["x0"] - cap["x1"] < 0.8 * cap["size"]
+                      and min(cap["top"], ln["top"]) - max(cap["bot"], ln["bot"]) > 0.5 * (ln["top"] - ln["bot"])]
+            if not beside:
+                continue
+            ln = max(beside, key=lambda x: x["top"])
+            letter = cap["text"]
+            k = next((i for i, (t, st) in enumerate(ln["runs"]) if t.strip()), None)
+            if k is None:
+                continue
+            t, st = ln["runs"][k]
+            t = t.lstrip()
+            m = re.match(r"[^\W\d_]+", t)
+            if m and letter[-1] in "AIOUEYaoey\u00c0\u00c9\u00d3\u0410\u0412\u0418\u041a\u041e\u0421\u0423\u042f":
+                # a letter that can be a word by itself ("A lamp", "I was"): as the book writes it elsewhere
+                if words is None:
+                    words = Counter(w for p in pages for x in p["lines"] for w in re.findall(r"[^\W\d_]+", x["text"].lower()))
+                if words[m.group(0).lower()] - 1 > words[(letter[-1] + m.group(0)).lower()]:
+                    letter += " "
+            ln["runs"][k] = (letter + t, st)
+            ln["text"] = "".join(x for x, _s in ln["runs"]).strip()
+            left = edge(lines, cap, beside)
+            for x in beside:                             # the lines beside it aren't indented: they are one paragraph
+                x["x0"] = min(x["x0"], left)
+            pg["lines"] = lines = [x for x in lines if x is not cap]
+            joined += 1
+    return joined
+
+
 def _markup(runs, base_size, keep, base_fam="", sup=()):
     """Markup for a line's runs; runs whose index is in `sup` are superscripts (footnote markers...)."""
     from bf_core import esc
@@ -720,6 +778,11 @@ def pdf_events(path, s, log=print):
             for ln in pg["lines"]:
                 sizes[ln["size"]] += len(ln["text"])
         body = sizes.most_common(1)[0][0] if sizes else 10.0
+        if _join_drop_caps(pages, body):
+            sizes = Counter()
+            for pg in pages:
+                for ln in pg["lines"]:
+                    sizes[ln["size"]] += len(ln["text"])
         fams = Counter()
         for pg in pages:
             for ln in pg["lines"]:

@@ -46,7 +46,7 @@
  },
  "files": {
   "bf_build.py": "e70faa4699c83ecaccb776957fd3243a65354ccc82def7e8b7c2692bc3a36f7e",
-  "bf_core.py": "afbf78f2aa54d2f7eec90b3a13828c51c6e24a0edbcc87107267e779df4f92f3",
+  "bf_core.py": "b2c5cccf78b1acab85a537aa751c7ae4105aeb111558ef3732e3e9862badd438",
   "bf_design.py": "de9f4274e1be152a9134847de72f214f635646cf9437b73dbdbd7182c95f5264",
   "bf_edit.py": "61773788902672a80fde271e34e1568dbb0f68fd7bb26149ee304ccd6eb4f3fd",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
@@ -59,8 +59,8 @@
   "bf_live.py": "4470453dff787c21dfe2140ca6e231b995b74bace83eb109df643772f4903f96",
   "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_pdf.py": "0f2d15409c62fb1b039fbc7cfec9445c7cedad3aa9f5740c0161b8a9f77e020a",
-  "bf_pdfin.py": "56233d81198a251a6525b6cf0004b175d63bd9278db68266e019b8e606236fb3",
+  "bf_pdf.py": "71c73bf4c12153b0fed942d95cfcfb12c0af4ac42c1e4227a1998c6463411b1e",
+  "bf_pdfin.py": "af244769efb6fcc7d7b0086da7144a5c67a86216af0962c78f38607d1b18d7cc",
   "bf_picflow.py": "3168df87ed1cb8786151d38bb5f3725fa41aa217e18457fc795c74bd659fbff6",
   "bf_pictures.py": "697ab0f1db1e0af7594a9cc3ab92fc3c6807717f205cb20b1a888331a9f7454c",
   "bf_script.py": "b4278341d4c3910f70b2e7afec8ca267bdea074c0274427ef54732f2ce55af12",
@@ -68,7 +68,7 @@
  },
  "logic": {
   "bf_build.py": "83dbd5029bad040564b4fc8fca828dd0a335c0e4cded4e464a2e1f835fec6d4b",
-  "bf_core.py": "7f03cfed75c3a4cc5d31a7982ab44c49bd4bc50d14891512a94b95b17df96a99",
+  "bf_core.py": "e1bbd59e7638e33ab838b22141b76f2765ddfe3d7aeddb1668228730dd9667fb",
   "bf_design.py": "0466c7ded70b76fe8f2765c050e737b8df21f30ef52bbc77aa15f66da7484653",
   "bf_edit.py": "966d11053666e2ebd4acee0a076bcf1793ba5d3628f388f3be824f3c258f4f5d",
   "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",
@@ -81,8 +81,8 @@
   "bf_live.py": "8796cb4431d1bfbcaf9586b27c602a88d3c96bd868859564dc5bfaaa710be383",
   "bf_matter.py": "a8095fc375084def22a8e6c44353d31fcd2f08033bc7e11a8b76c9c428c51d62",
   "bf_ocr.py": "db095a263fa5e863e304fa0071262c5e9ccb596b8a75bda37db2a50d212d182a",
-  "bf_pdf.py": "26fd02bfe29b3c7f484e03bcf8ede1044aa5ea0937f98cbf21307c09b85ac141",
-  "bf_pdfin.py": "4a8ba84d50524d3bf9eb1416e3c6d740e5d387f486e604cc4f51b06f48d2d30d",
+  "bf_pdf.py": "4248057f2d7302a573bf60a4db7d39753e49367952c81eff3f47a7bff6e3b542",
+  "bf_pdfin.py": "d49f68595261a32db5cc6e4362ffbda9484b0dabe2d6de013c9310214e1f10ba",
   "bf_picflow.py": "89af614bd8baf012ae1e35590d59e2cf7cf53c5a2534766f385b70a6507e4750",
   "bf_pictures.py": "58bb0d393c032ccdf389b36683f9ab1ec6fbe80fb7643925c9aaf2f97e8e7577",
   "bf_script.py": "17272455d7d8e9f42f2758f096dca31720b30e93777fafe6edc58c5695dbd510",
@@ -206,6 +206,7 @@
    "bf_export.py",
    "bf_fonts.py",
    "bf_pdf.py",
+   "bf_pdfin.py",
    "bf_picflow.py",
    "bf_script.py"
   ]

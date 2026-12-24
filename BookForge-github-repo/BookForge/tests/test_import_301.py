@@ -146,6 +146,17 @@ check(len(b.chapters) == 2 and not logs, "a title page isn't worth a word")
 b = read(page("<h1>Prologue</h1><p>Short.</p>" + CH))
 check([c.title for c in b.chapters] == ["Chapter 1", "Chapter 2"], "a heading with hardly any text after it is left alone")
 
+# ---------------------------------------------------------------- chapters with sections, and parts with chapters
+SEC = "<p>Some words of text go here.</p>"
+for what, big, small, parts in (("Chapter 1, 2...", "Chapter {}", "Section {}", False), ("Chapter 1: a title", "Chapter {}: Wax", "Use {}", False),
+                                ("\u0413\u043b\u0430\u0432\u0430 1", "\u0413\u043b\u0430\u0432\u0430 {}", "\u0420\u0430\u0437\u0434\u0435\u043b {}", False),
+                                ("Part 1", "Part {}", "Chapter {}", True), ("titled parts", "Season {}", "Chapter {}", True)):
+    sec = SEC if big.isascii() else "<p>\u041e\u043d \u0441\u043a\u0430\u0437\u0430\u043b, \u0447\u0442\u043e \u044d\u0442\u043e \u0431\u044b\u043b\u043e \u043e\u0447\u0435\u043d\u044c \u0434\u0430\u0432\u043d\u043e.</p>"
+    b = read(page("".join(f"<h1>{big.format(i)}</h1>{sec}" + "".join(f"<h2>{small.format(j)}</h2>{sec}" for j in range(1, 5))
+                          for i in range(1, 5))))
+    n = sum(c.level == 0 for c in b.chapters), sum(c.level == 1 for c in b.chapters)
+    check(n == ((4, 16) if parts else (0, 4)), f"big headings \u201c{what}\u201d with smaller ones under them: {n[0]} parts, {n[1]} chapters")
+
 # ---------------------------------------------------------------- Word
 import docx  # noqa: E402
 from docx.oxml import parse_xml  # noqa: E402
@@ -177,6 +188,25 @@ tx = str(shape(read(p)))
 check(all(w in tx for w in ("Cover words.", "Template words.", "Cell words.", "Before.", "After.")), f"Word: text in content controls ({tx[:300]})")
 check("Contents 1 2 3" not in tx, "... but not Word's own table of contents")
 check("Contents 1 2 3" in str(shape(read(p, skip_contents=False))), "... unless the contents list is kept")
+
+# ---------------------------------------------------------------- PDF: drop caps
+import bf_pdf  # noqa: E402
+from bf_core import Block, Book, Chapter  # noqa: E402
+
+T1 = ["Lanterns were lit along the river when the bookbinder came home with his paper and his thread, late again. ",
+      "A lamp burned in the window. A cat slept beside a jar of glue, and a clock ticked on the shelf above the press. ",
+      "\u201cWhere have you been?\u201d said the clockmaker, who had waited since noon with a watch in his hand. "]
+src = Book(title="The Lamp", author="A", chapters=[Chapter(title=f"Chapter {i}", blocks=[Block("para", text=t * 3)] * 1 + [
+    Block("para", text="He walked on, and nothing more was said about it that day or the next one. " * 4)] * 3) for i, t in enumerate(T1, 1)])
+p = os.path.join(HOME, "d.pdf")
+for lines in (2, 3):
+    for just in ("Justified", "Left"):
+        bf_pdf.build_pdf(src, dict(D, title="The Lamp", drop_cap=True, drop_cap_lines=lines, align=just, toc=False), p, log=lambda *a: None)
+        b = read(p, pdf_mode="Rebuild as an editable book")
+        first = [bf_core.plain(c.blocks[0].text) for c in b.chapters]
+        check([c.title for c in b.chapters] == ["Chapter 1", "Chapter 2", "Chapter 3"]
+              and all(f.startswith(t[:60]) and len(f) > 250 for f, t in zip(first, T1)),
+              f"a PDF with drop caps over {lines} lines ({just.lower()}): chapters and first words as they were {[f[:26] for f in first]} {[len(f) for f in first]} {[c.title for c in b.chapters]}")
 
 # ---------------------------------------------------------------- the same as before where nothing was wrong
 b = read(page("<h1>The Lamp</h1><h2>Chapter 1</h2><p>A <i>word</i> or <b>two</b>.<br>Next line.</p><ul><li>one<ul><li>in</li></ul></li></ul>"

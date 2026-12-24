@@ -1358,9 +1358,21 @@ class BookParagraph(Paragraph):
                     ln.wordCount = "".join(texts).rstrip(" ").count(" ") + 1
         return lines
 
+    _beside = False
+
+    def splitOn(self, canv, availWidth, availHeight):
+        """(3.0.1) Split beside a drop cap or a picture (ReportLab's containers call this): the text goes on below it on the
+        same page, so the widow and orphan rules don't count. They left an empty line beside the letter when the paragraph
+        had one line more than the letter is tall."""
+        self._beside = True
+        try:
+            return Paragraph.splitOn(self, canv, availWidth, availHeight)
+        finally:
+            self._beside = False
+
     def split(self, availWidth, availHeight):
         fr = getattr(self, "_frame", None)
-        if getattr(fr, "more", False):
+        if getattr(fr, "more", False) or self._beside:
             # BF-004: the text goes on beside / below the page number on the same page: the widow and orphan
             # rules are for page breaks, and here they would only leave empty lines next to the number
             saved = {k: self.__dict__[k] for k in ("allowWidows", "allowOrphans") if k in self.__dict__}
@@ -1373,7 +1385,7 @@ class BookParagraph(Paragraph):
                         setattr(self, k, saved[k])
                     else:
                         self.__dict__.pop(k, None)
-            if len(parts) == 2:
+            if len(parts) == 2 and not self._beside:
                 # the paragraph goes on in the next frame of this page: no paragraph space between its parts
                 parts[0].getSpaceAfter = lambda: 0.0
         else:
@@ -2960,6 +2972,9 @@ def number_band(s, R="Times-Roman", book=None):
     return 0.0 if z is None else z["zone"][3] - z["zone"][1]
 
 
+_FIT_SEEN = {}                    # (3.0.1) contents_fit_estimate's last answers
+
+
 def contents_fit_estimate(book, s, log=lambda m: None):
     """Whether the contents would fit on one page, worked out the way build_pdf does it but without typesetting
     the book (for the Front & back step, before a preview): None when there is no contents page, else a dict
@@ -2992,6 +3007,13 @@ def contents_fit_estimate(book, s, log=lambda m: None):
     has_parts = any(c.level == 0 for c in book.active())
     spacing = s.get("toc_spacing", TOC_SPACING[0])
     variant = 2 if spacing == "Compact" else 0
+    # (3.0.1) asked for again and again while nothing about the contents has changed (the Front & back step, Forgemaster): with
+    # very many chapters the window stood still for seconds each time
+    key = repr((shown, room, fw, fh, R, B, size, variant, gap, look, has_parts, emoji_plan is not None, fb_names,
+                sorted((k, v) for k, v in s.items() if k.startswith(("toc", "pn_")))))
+    old = _FIT_SEEN.get(key)
+    if old is not None:
+        return dict(old)
     num = contents_number(s, bf_folio.Folio(s, book), R)            # ("Page number size")
     size, chosen = contents_size(s, size)                           # ("Entry text size")
     if spacing.startswith("Automatic") and len(shown) > 1:          # (the look without the option)
@@ -3003,6 +3025,9 @@ def contents_fit_estimate(book, s, log=lambda m: None):
                                       fh))
     fit["asked"] = bool(s.get("toc_one_page"))
     fit["styles"] = None
+    while len(_FIT_SEEN) > 5:
+        _FIT_SEEN.pop(next(iter(_FIT_SEEN)), None)
+    _FIT_SEEN[key] = dict(fit)
     return fit
 
 
