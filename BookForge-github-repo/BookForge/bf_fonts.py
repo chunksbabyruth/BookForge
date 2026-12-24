@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
@@ -468,7 +469,13 @@ def embeddable(path, index=0):
         raise ValueError("variable OpenType (CFF2) fonts aren't supported; use a static font file")
     if "CFF " in ft:
         _otf_to_ttf(ft)
-    ft.save(out)
+    part = f"{out}.{os.getpid()}-{threading.get_ident()}.part"    # (3.0.1: whole or not at all - BookForge may be closed meanwhile)
+    try:
+        ft.save(part)
+        os.replace(part, out)
+    finally:
+        if os.path.exists(part):
+            os.remove(part)
     return out, 0
 
 
