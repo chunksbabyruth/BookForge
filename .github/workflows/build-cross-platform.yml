@@ -510,37 +510,52 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v3.0.1 — pictures you can always pick up, centered pages, and two freezes fixed**
+          **BookForge v3.0.1 — a big clean-up: nothing gets lost, pictures you can always pick up, and freezes fixed**
 
-          A fix for 3.0. In Book Editor (Experimental layout) some pictures couldn't be clicked, dragged or opened, and BookForge could stop responding. Some books also started with very wide margins, off to one side. Please update.
+          A fix for 3.0, and for a lot of older problems. BookForge was tested with thousands of random books and messy files in every format, following every word, in both layouts. Most of what turned up had been there for a long time. Please update.
 
-          **Fixed**
-          - **Pictures that were dead on the page.** BookForge lost track of where some pictures were, so clicking, dragging, double-clicking and right-clicking did nothing. It happened with "Top of the chapter" in a book whose chapters run on (Continuous), "Text beside it" and "Text round its shape" with no text after them, a picture across two pages, and a frame round the pages. All 14 types can be clicked and opened now.
-          - **"Top of the chapter" in a Continuous book** now really is at the top, for the book's first chapter. Later chapters don't start on a new page, so there it prints in the text, and the picture's settings say so where you choose the type.
-          - **Books that started off center.** Forgemaster could set very wide margins (over 3 inches) and small text when the printing sheets shrank the pages a lot, and BookForge then used them for every new book. Forgemaster no longer does that, and it now finds and fixes both problems. If your remembered margins are like that, BookForge asks once whether to use the standard page.
-          - **The mouse wheel changed settings.** Scrolling past a number box or a dropdown turned its value up or down: margins, fonts, paper sizes. Now it only scrolls the page.
-          - **A freeze** that could stop BookForge for good after closing a picture's settings.
-          - **Short freezes with big photos.** With a 24-megapixel photo each change held the window for up to 2 seconds. It no longer does, and the sample shows about three times sooner.
-          - **The strip of pictures** at the side went out of date after Undo, or after adding or removing a picture, and clicking a picture there did nothing.
+          **Nothing gets lost when you bring in a book**
+          - **E-books: whole chapters could be missing.** When a chapter's file name had a space, an accent or letters of another alphabet, BookForge skipped it without a word. The same went for such pictures, and for pictures made with SVG (many covers). If a file really is missing from the e-book, BookForge now says so.
+          - **Prologues.** A prologue or preface whose heading was bigger or smaller than the chapter headings was left out without a word. It's a chapter now. When other text before chapter 1 is left out, BookForge tells you, and how to keep it.
+          - **Old web pages** (without closing tags, or laid out with tables) came in as one giant paragraph, with words stuck together and the chapters lost.
+          - **Words that went missing:** lists right inside lists, table captions, definitions, formulas, and the readings over Japanese characters. Chapter headings that are pictures now count as headings.
+          - **Word:** text in content controls (cover pages and fill-in templates) was left out.
+          - **PDF rebuilt as a book:** a drop cap was read as a heading of its own, sometimes as a chapter, and its word lost its first letter.
+          - **"Chapter 1, 2, 3" with section headings under them** became parts, and every section a chapter.
 
-          **Better**
-          - **You see the picture move:** it goes along under the mouse, with a line where it will land.
-          - **Where you let it go counts:** left, middle or right in the text, the side the words flow round, the top or bottom half of a page. Behind or in front of the text it stays exactly where you put it.
-          - Dragging a picture that has a place of its own (top or end of the chapter, the page before it) into the text prints it there.
-          - **BookForge says what a drag did,** or why nothing changed. Undo puts it back, and Escape drops the drag.
-          - The pages go on scrolling while you hold a picture at the edge.
-          - In the strip at the side, a double-click opens a picture's settings and a right-click its menu.
-          - A picture behind the text: click once for the picture, and again to type in the words on it.
+          **Making the book**
+          - **It could go on forever.** A long chapter title in big type before a drop cap kept BookForge working on the same page without an end.
+          - **Books in other languages with the standard font:** the drop cap and the words on the cover were black boxes (Russian, Polish, Greek, Turkish, Vietnamese, Chinese, Hebrew...), and *italics* and **bold** were lost.
+          - **Fonts made for one alphabet only** left the page numbers, drop caps or ordinary letters blank.
+          - **Words or titles that ran off the paper:** endless words beside a drop cap or a picture, long running heads, lines with an emoji, a very long title on the cover.
+          - **Two crashes:** a word longer than a line near the bottom of a page, and a picture shaped into text with a wide first-line indent.
+          - **An empty line beside a tall drop cap** in short first paragraphs.
+          - Settings that can't work now get a message in plain words.
+
+          **Pictures**
+          - **Pictures that were dead on the page.** Clicking, dragging, double-clicking and right-clicking did nothing for some of them: "Top of the chapter" in a Continuous book, "Text beside it" and "Text round its shape" with no text after them, a picture across two pages, a frame round the pages. All 14 types can be clicked and opened now.
+          - **You see the picture move** under the mouse, with a line where it will land. BookForge says what the drag did, or why nothing changed. Undo puts it back, Escape drops it, and the pages scroll while you hold a picture at the edge.
+          - **"Top of the chapter" in a Continuous book** really is at the top for the first chapter. Later chapters don't start on a new page there, so it prints in the text, and the settings say so.
+          - **The strip of pictures** at the side is always up to date, and works: click, double-click, right-click.
+
+          **Freezes**
+          - One that could stop BookForge for good after closing a picture's settings.
+          - **Very long books:** the window could stand still for many seconds while a book was being made. With a 600,000-word book it now stays usable all the time, and swapping layouts with 1,500 chapters takes about 2 seconds instead of 17.
+          - **Big photos** (24 megapixels) held the window for up to 2 seconds at every change.
+
+          **Settings**
+          - **Books that started off center.** Forgemaster could set very wide margins (over 3 inches) and small text, and BookForge used them for every new book. It no longer does. If your remembered margins are like that, BookForge asks once whether to use the standard page.
+          - **The mouse wheel changed settings** when you scrolled past a number box or a dropdown. Now it only scrolls.
 
           **Good to know**
+          - Your projects open as before. If a book was read with an older version and something seems missing, use Find chapters again (it reads the source again, so edits you made are replaced: save a copy of the project first).
           - Pictures are dragged in Book Editor. A picture in the text goes between two paragraphs; only pictures behind or in front of the text can go anywhere.
-          - A frame goes round the pages, so it can't be dragged. Double-click it for its settings.
 
           **Checked**
-          - The full test suite on Windows, macOS (Apple Silicon and Intel) and Linux, with a new test for every picture type.
-          - Every picture type dragged with the real mouse pointer on Windows and Linux.
-          - Books without the new picture types print exactly as in 3.0: the comparison books are the same, byte for byte.
-          - The few new texts are translated into the 10 other languages (machine-drafted).
+          - The full test suite on Windows, macOS (Apple Silicon and Intel) and Linux, with new tests for all of the above.
+          - About 1,600 random books with random settings, more than 2,000 messy files in six formats, 650 random printing-sheet setups, and thousands of random edits, undos, moves, saves and layout swaps in both layouts.
+          - Books in the letters of their own font print exactly as in 3.0: the comparison books are the same, byte for byte.
+          - The new texts are translated into the 10 other languages (machine-drafted).
 
           **What's new in 3.0** (14 ways to place a picture, the Experimental layout): https://github.com/chunksbabyruth/BookForge/releases/tag/V3.0
 

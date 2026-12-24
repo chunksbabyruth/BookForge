@@ -3668,4 +3668,5 @@ TEMPLATES = {
     'sb4f803eaa7': 'Página {0}: algo é grande demais para a página, mesmo em uma página própria. Tente texto, títulos ou números menores, margens menores ou uma página maior.{1}',
     's9a67ab5b79': ' Vem antes de: {0}',
     's13fd8003a7': 'A página {0} não pode ser montada com estas configurações (nunca terminava). Tente texto ou títulos menores, ou uma página maior. Parou em: {1}',
+    'sa1f7309006': '{0} parte(s) deste e-book não estão na ordem de leitura (em geral notas ou extras), então ficaram de fora.',
 }

@@ -46,7 +46,7 @@
  },
  "files": {
   "bf_build.py": "e70faa4699c83ecaccb776957fd3243a65354ccc82def7e8b7c2692bc3a36f7e",
-  "bf_core.py": "b2c5cccf78b1acab85a537aa751c7ae4105aeb111558ef3732e3e9862badd438",
+  "bf_core.py": "9a9b696391849f49aaba8ace1382964dd5014d3fee3930c88f0c44d4593fa418",
   "bf_design.py": "de9f4274e1be152a9134847de72f214f635646cf9437b73dbdbd7182c95f5264",
   "bf_edit.py": "61773788902672a80fde271e34e1568dbb0f68fd7bb26149ee304ccd6eb4f3fd",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
@@ -68,7 +68,7 @@
  },
  "logic": {
   "bf_build.py": "83dbd5029bad040564b4fc8fca828dd0a335c0e4cded4e464a2e1f835fec6d4b",
-  "bf_core.py": "e1bbd59e7638e33ab838b22141b76f2765ddfe3d7aeddb1668228730dd9667fb",
+  "bf_core.py": "6548c1d0fbe4bec9595be29f7eafcf1b28228d634e706057a63957b4f423b8cc",
   "bf_design.py": "0466c7ded70b76fe8f2765c050e737b8df21f30ef52bbc77aa15f66da7484653",
   "bf_edit.py": "966d11053666e2ebd4acee0a076bcf1793ba5d3628f388f3be824f3c258f4f5d",
   "bf_emoji.py": "46459f122470ee5c004eafe747ef4671051df8d212f0d0bf430c79b993441f63",

@@ -1863,6 +1863,16 @@ def _epub_spine(z, files, opf, manifest, meta, s, log):
                 events.append(("image", src))
             else:
                 events.append(e)
+    extra = 0
+    for ir in opf.find("opf:spine", NS):                     # (3.0.1: they were left out without a word)
+        if ir.get("linear", "yes") == "no" and ir.get("idref") in manifest:
+            href, _mt, props = manifest[ir.get("idref")]
+            if href in names and "nav" not in props:
+                sp = _page(z.read(href))
+                if len((sp.body or sp).get_text(" ").split()) >= 60:
+                    extra += 1
+    if extra:
+        log(f"{extra} part(s) of this e-book aren't in its reading order (often notes or extras), so they were left out.")
     if gone:
         log(f"WARNING: {gone} part(s) of this e-book are missing from its file, so they couldn't be read.")
     if lost:

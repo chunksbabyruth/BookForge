@@ -98,6 +98,18 @@ check(n == 5, f"... and its pictures, in SVG and in the page itself too ({n} of 
 b = read(epub([("a.xhtml", "a.xhtml", "<h2>Chapter 1</h2><p>x</p>"), ("", "gone.xhtml", ""), ("c.xhtml", "c.xhtml", "<h2>Chapter 3</h2><p>x</p>")]))
 check(any("1 part(s) of this e-book are missing" in m for m in logs), f"a part that isn't in the file is said {logs}")
 
+p = epub([("a.xhtml", "a.xhtml", "<h2>Chapter 1</h2><p>x</p>"), ("n.xhtml", "n.xhtml", "<p>" + "A note about the lamp. " * 20 + "</p>"),
+          ("c.xhtml", "c.xhtml", "<h2>Chapter 2</h2><p>x</p>")])
+z = zipfile.ZipFile(p)
+parts = {n: z.read(n) for n in z.namelist()}
+z.close()
+parts["OEBPS/c.opf"] = parts["OEBPS/c.opf"].replace(b'<itemref idref="i1"/>', b'<itemref idref="i1" linear="no"/>')
+with zipfile.ZipFile(p, "w") as z:
+    for n, data in parts.items():
+        z.writestr(n, data)
+b = read(p)
+check("note about" not in str(shape(b)) and any("aren't in its reading order" in m for m in logs), "a part outside the reading order is left out, and said")
+
 # ---------------------------------------------------------------- web pages
 CASES = [
     ("paragraphs without closing tags", "<H2>Chapter 1</H2><P>one<P>two<BR>more<H2>Chapter 2</H2><P>three",

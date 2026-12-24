@@ -3668,4 +3668,5 @@ TEMPLATES = {
     'sb4f803eaa7': 'Sayfa {0}: bir şey, tek başına bir sayfada bile sayfaya sığmayacak kadar büyük. Daha küçük metin, başlık ya da numara, daha dar kenar boşlukları veya daha büyük bir sayfa deneyin.{1}',
     's9a67ab5b79': ' Şundan önce geliyor: {0}',
     's13fd8003a7': 'Sayfa {0} bu ayarlarla dizilemiyor (hiç bitmiyordu). Daha küçük metin ya da başlık veya daha büyük bir sayfa deneyin. Durduğu yer: {1}',
+    'sa1f7309006': 'Bu e-kitabın {0} parçası okuma sırasında değil (çoğunlukla notlar ya da ekler), bu yüzden dışarıda bırakıldı.',
 }

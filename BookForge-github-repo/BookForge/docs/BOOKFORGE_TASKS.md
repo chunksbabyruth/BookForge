@@ -1471,3 +1471,21 @@ answers them.
       - The mouse wheel no longer changes a number box or a dropdown it passes over (Tk's own behaviour; every version so far):
         it scrolls the page.
       - Tests: tests/test_page_301.py. 15 texts in the 10 languages (machine-drafted).
+- [x] "I need you to test for every kind of bug before we do the next release test everything on both legacy and experimental
+      mode." Random books x random settings through every output with each word followed; messy files in six formats; every
+      imposition layout; projects of 2.5.0 and 3.0.0; random editing with layout swaps; huge books; 11 languages at two window
+      sizes; Forgemaster on random settings. Found and fixed (most of them older than 3.0):
+      - Reading (bf_core, bf_pdfin): e-book files by any spelling of their names (%20, %D0..., NFC / NFD, capitals), SVG and data:
+        pictures, missing parts said (_EpubNames); web pages without closing tags (_Page), inline tags round blocks, layout
+        tables, lists in lists, captions, <dl><div>, pictures in headings / tables, MathML, ruby; Word content controls;
+        prologues under another heading size (_openings) and a note when text before chapter 1 is left out; "Chapter N"
+        headings with sections aren't parts; drop caps in rebuilt PDFs (_join_drop_caps).
+      - Making (bf_pdf): a title taller than the page before a drop cap never ended (handle_keepWithNext), and a stop for any
+        page that is never finished (_in_circles); endless words (BookParagraph.breakLines / split); running heads that wrap; a
+        shaped picture with a wide indent; giant type; ReportLab's LayoutError in plain words; lines with emoji (wordCount);
+        the empty line beside a drop cap (splitOn).
+      - Letters a font hasn't got: Coverage.whole (drop caps, page numbers), Coverage._styled (bold / italic), DrawnWords (the
+        cover), fonts whose letters are empty; converted fonts saved whole (bf_fonts).
+      - The window with long books: shorter turns for the page-making thread (sys.setswitchinterval), the chapter cards read
+        the list in one call, the contents estimate is remembered.
+      - Tests: tests/test_bughunt_301.py, tests/test_import_301.py. 8 texts in the 10 languages (machine-drafted).

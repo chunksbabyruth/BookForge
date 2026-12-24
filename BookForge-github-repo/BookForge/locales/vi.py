@@ -3668,4 +3668,5 @@ TEMPLATES = {
     'sb4f803eaa7': 'Trang {0}: có thứ quá lớn so với trang, ngay cả khi đứng riêng một trang. Hãy thử chữ, tiêu đề hoặc số nhỏ hơn, lề hẹp hơn hoặc trang lớn hơn.{1}',
     's9a67ab5b79': ' Nó đứng trước: {0}',
     's13fd8003a7': 'Không thể dàn trang {0} với các cài đặt này (mãi không xong). Hãy thử chữ hoặc tiêu đề nhỏ hơn, hoặc trang lớn hơn. Dừng ở: {1}',
+    'sa1f7309006': '{0} phần của sách điện tử này không nằm trong thứ tự đọc (thường là ghi chú hoặc phần thêm) nên đã bị bỏ qua.',
 }
