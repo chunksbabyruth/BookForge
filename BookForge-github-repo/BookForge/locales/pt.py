@@ -3123,6 +3123,7 @@ STRINGS = {
     'sc0b7760537': 'A letra é impressa bem menor do que você escolheu.',
     's9c61b334e0': 'Definir as margens das folhas como 0. As margens do livro ficam como estão.',
     's392d6dcb0d': 'As folhas de impressão reduzem muito as páginas, então margens mais largas deixariam só um bloco estreito de texto. Escolha um tamanho de página menor, um papel maior ou outro layout.',
+    's646d319860': 'uma imagem ou uma tabela',
 }
 
 TEMPLATES = {
@@ -3661,4 +3662,10 @@ TEMPLATES = {
     'sf945b31316': 'As margens deixam um bloco de texto de apenas {0} × {1} pol. em uma página de {2} × {3} pol.',
     's3190ed8bf8': 'Definir as margens em {0} pol. interna, {1} pol. externa, {2} pol. em cima e {3} pol. embaixo.',
     'sce1312a4c9': 'As margens próprias das folhas de impressão reduzem as páginas a {0} % do tamanho delas (sem elas: {1} %).',
+    's6381743c06': 'Cerca de {0} palavras antes do primeiro capítulo não estão no livro: marque “Manter o texto antes do primeiro capítulo” na etapa Importar livro para mantê-las.',
+    'saf6f00f2d1': 'AVISO: {0} parte(s) deste e-book faltam no arquivo, então não puderam ser lidas.',
+    'sb2a4e40a52': 'AVISO: {0} imagem(ns) deste e-book faltam no arquivo.',
+    'sb4f803eaa7': 'Página {0}: algo é grande demais para a página, mesmo em uma página própria. Tente texto, títulos ou números menores, margens menores ou uma página maior.{1}',
+    's9a67ab5b79': ' Vem antes de: {0}',
+    's13fd8003a7': 'A página {0} não pode ser montada com estas configurações (nunca terminava). Tente texto ou títulos menores, ou uma página maior. Parou em: {1}',
 }

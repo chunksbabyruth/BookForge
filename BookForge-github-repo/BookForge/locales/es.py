@@ -3123,6 +3123,7 @@ STRINGS = {
     'sc0b7760537': 'La letra se imprime mucho más pequeña de lo que eligió.',
     's9c61b334e0': 'Poner a 0 los márgenes de los pliegos. Los márgenes del libro quedan como están.',
     's392d6dcb0d': 'Los pliegos de impresión reducen mucho las páginas, así que unos márgenes más anchos dejarían solo un bloque estrecho de texto. Elija un tamaño de página más pequeño, un papel más grande u otra disposición.',
+    's646d319860': 'una imagen o una tabla',
 }
 
 TEMPLATES = {
@@ -3661,4 +3662,10 @@ TEMPLATES = {
     'sf945b31316': 'Los márgenes dejan un bloque de texto de solo {0} × {1} pulg. en una página de {2} × {3} pulg.',
     's3190ed8bf8': 'Poner los márgenes en {0} pulg. interior, {1} pulg. exterior, {2} pulg. arriba y {3} pulg. abajo.',
     'sce1312a4c9': 'Los márgenes propios de los pliegos de impresión reducen las páginas al {0} % de su tamaño (sin ellos: {1} %).',
+    's6381743c06': 'Unas {0} palabras anteriores al primer capítulo no están en el libro: marca “Conservar el texto anterior al primer capítulo” en el paso Importar libro para conservarlas.',
+    'saf6f00f2d1': 'ADVERTENCIA: faltan {0} parte(s) de este libro electrónico en su archivo, así que no se pudieron leer.',
+    'sb2a4e40a52': 'ADVERTENCIA: faltan {0} imagen(es) de este libro electrónico en su archivo.',
+    'sb4f803eaa7': 'Página {0}: algo es demasiado grande para la página, incluso en una página propia. Prueba con texto, títulos o números más pequeños, márgenes menores o una página más grande.{1}',
+    's9a67ab5b79': ' Va antes de: {0}',
+    's13fd8003a7': 'La página {0} no se puede componer con estos ajustes (nunca terminaba). Prueba con texto o títulos más pequeños, o una página más grande. Se detuvo en: {1}',
 }

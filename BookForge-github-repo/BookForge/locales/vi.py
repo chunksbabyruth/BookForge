@@ -3123,6 +3123,7 @@ STRINGS = {
     'sc0b7760537': 'Chữ in ra nhỏ hơn nhiều so với cỡ bạn chọn.',
     's9c61b334e0': 'Đặt lề của tờ in về 0. Lề của chính cuốn sách giữ nguyên.',
     's392d6dcb0d': 'Các tờ in thu nhỏ trang rất nhiều, nên lề rộng hơn sẽ chỉ chừa một khối văn bản hẹp. Hãy chọn khổ trang sách nhỏ hơn, giấy lớn hơn hoặc một bố cục khác.',
+    's646d319860': 'một hình hoặc một bảng',
 }
 
 TEMPLATES = {
@@ -3661,4 +3662,10 @@ TEMPLATES = {
     'sf945b31316': 'Lề chỉ chừa một khối văn bản {0} × {1} inch trên trang {2} × {3} inch.',
     's3190ed8bf8': 'Đặt lề trong {0} inch, ngoài {1} inch, trên {2} inch và dưới {3} inch.',
     'sce1312a4c9': 'Lề riêng của tờ in thu nhỏ trang còn {0} % kích thước (không có chúng: {1} %).',
+    's6381743c06': 'Khoảng {0} từ trước chương đầu tiên không có trong sách: hãy chọn “Giữ văn bản trước chương đầu tiên” ở bước Nhập sách để giữ chúng.',
+    'saf6f00f2d1': 'CẢNH BÁO: {0} phần của sách điện tử này bị thiếu trong tệp nên không đọc được.',
+    'sb2a4e40a52': 'CẢNH BÁO: {0} hình của sách điện tử này bị thiếu trong tệp.',
+    'sb4f803eaa7': 'Trang {0}: có thứ quá lớn so với trang, ngay cả khi đứng riêng một trang. Hãy thử chữ, tiêu đề hoặc số nhỏ hơn, lề hẹp hơn hoặc trang lớn hơn.{1}',
+    's9a67ab5b79': ' Nó đứng trước: {0}',
+    's13fd8003a7': 'Không thể dàn trang {0} với các cài đặt này (mãi không xong). Hãy thử chữ hoặc tiêu đề nhỏ hơn, hoặc trang lớn hơn. Dừng ở: {1}',
 }

@@ -3123,6 +3123,7 @@ STRINGS = {
     'sc0b7760537': 'Yazı, seçtiğinizden çok daha küçük basılır.',
     's9c61b334e0': 'Kâğıtların kenar boşluklarını 0 yap. Kitabın kendi kenar boşlukları olduğu gibi kalır.',
     's392d6dcb0d': 'Baskı kâğıtları sayfaları çok küçültüyor; daha geniş kenar boşlukları yalnızca dar bir metin bloğu bırakırdı. Bunun yerine daha küçük bir kitap sayfası boyutu, daha büyük kâğıt veya başka bir düzen seçin.',
+    's646d319860': 'bir resim ya da tablo',
 }
 
 TEMPLATES = {
@@ -3661,4 +3662,10 @@ TEMPLATES = {
     'sf945b31316': 'Kenar boşlukları {2} × {3} inçlik sayfada yalnızca {0} × {1} inçlik bir metin bloğu bırakıyor.',
     's3190ed8bf8': 'Kenar boşluklarını iç {0} inç, dış {1} inç, üst {2} inç ve alt {3} inç yap.',
     'sce1312a4c9': 'Baskı kâğıtlarının kendi kenar boşlukları sayfaları boyutlarının %{0} kadarına küçültüyor (onlar olmadan: %{1}).',
+    's6381743c06': 'İlk bölümden önceki yaklaşık {0} sözcük kitapta yok: onları korumak için Kitap içe aktarma adımında “İlk bölümden önceki metni koru” seçeneğini işaretleyin.',
+    'saf6f00f2d1': 'UYARI: bu e-kitabın {0} parçası dosyasında eksik, bu yüzden okunamadı.',
+    'sb2a4e40a52': 'UYARI: bu e-kitabın {0} resmi dosyasında eksik.',
+    'sb4f803eaa7': 'Sayfa {0}: bir şey, tek başına bir sayfada bile sayfaya sığmayacak kadar büyük. Daha küçük metin, başlık ya da numara, daha dar kenar boşlukları veya daha büyük bir sayfa deneyin.{1}',
+    's9a67ab5b79': ' Şundan önce geliyor: {0}',
+    's13fd8003a7': 'Sayfa {0} bu ayarlarla dizilemiyor (hiç bitmiyordu). Daha küçük metin ya da başlık veya daha büyük bir sayfa deneyin. Durduğu yer: {1}',
 }

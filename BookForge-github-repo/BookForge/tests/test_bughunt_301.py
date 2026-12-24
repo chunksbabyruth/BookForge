@@ -274,6 +274,62 @@ else:
     check("<font" not in c.apply("λόγος", 12), "... and the letters it has from itself")
     check(c.whole("0123456789") != "BFGreekOnly" and c.whole("λ") == "BFGreekOnly", "page numbers and drop caps too")
 
+# ---------------------------------------------------------------- lines with an emoji, short first paragraphs, giant type
+seen = []
+old_lines = bf_pdf.BookParagraph.breakLines
+
+
+def lines_of(self, width):
+    bl = old_lines(self, width)
+    if getattr(bl, "kind", 0) == 1:
+        for ln in bl.lines:
+            if any(hasattr(w, "cbDefn") for w in ln.words):
+                seen.append((ln.wordCount, "".join("x" if hasattr(w, "cbDefn") else w.text for w in ln.words).rstrip(" ").count(" ") + 1))
+    return bl
+
+
+bf_pdf.BookParagraph.breakLines = lines_of
+make([Chapter(title="1", blocks=[Block("para", text="One two \U0001f642 three four, five \U0001f642\U0001f642 six. " * 12 + "end" * 30)])], **QUIET,
+     hyph_lang="Off")
+bf_pdf.BookParagraph.breakLines = old_lines
+if seen:
+    check(all(a_ == b_ for a_, b_ in seen), f"a justified line with emoji is spread over all its spaces ({len(seen)} lines)")
+else:
+    print("      (no colour emoji font here: emoji are ordinary letters)")
+
+bad = []
+for cap in (2, 3, 4):
+    for k in range(12, 100, 4):
+        w = ("Lanterns were lit along the river when the bookbinder came home with his paper and his thread " * 9).split()[:k]
+        make([Chapter(title="C", blocks=[Block("para", text=" ".join(w) + ".")])], **QUIET, bookplate="None", drop_cap=True,
+             drop_cap_lines=cap, hyph_lang="Off", pn_position="None")
+        rr = sorted((q for q in pages()[0][1] if q[3] < 700 and q[3] - q[1] < 20), key=lambda q: -q[1])
+        ys = []
+        for q in rr:
+            if not ys or ys[-1] - q[1] > 6:
+                ys.append(q[1])
+        gaps = [a_ - b_ for a_, b_ in zip(ys, ys[1:])]
+        if gaps and max(gaps) > min(gaps) * 1.5:
+            bad.append((cap, k))
+check(not bad, f"no empty line beside a drop cap, however short the paragraph {bad}")
+
+e = make([Chapter(title="One", blocks=[Block("para", text="Words. " * 30)])], page_size="A6 (105 x 148 mm)" if "A6 (105 x 148 mm)" in
+         bf_core.PAGE_SIZES else "A5 (5.83 x 8.27 in)", tp_title_size=144.0, title="Lanterns along the river")
+check(not e, f"a title so big that a page holds one line of it is printed over more pages {e}")
+e = make([Chapter(title="One", blocks=[Block("para", text="Words. " * 30)])] * 3, page_size="A5 (5.83 x 8.27 in)", toc_num_size=700.0,
+         toc_entry_size=60.0, margin_top=3.0)
+check(not e or e.startswith("ValueError: Page ") and "too big for the page" in e, f"what can't fit is said in plain words {e[:90]}")
+
+# ---------------------------------------------------------------- the contents estimate, asked for again
+bk = Book(title="T", author="A", chapters=[Chapter(title=f"Chapter {i}: The Lamp", blocks=[Block("para", text="x")]) for i in range(60)])
+s = dict(D, toc=True)
+a_, b_ = bf_pdf.contents_fit_estimate(bk, s), bf_pdf.contents_fit_estimate(bk, s)
+bf_pdf._FIT_SEEN.clear()
+c_ = bf_pdf.contents_fit_estimate(bk, s)
+bk.chapters[3].title = "A much longer title that goes on and on until it takes a second line in the contents of this book, at least"
+d_ = bf_pdf.contents_fit_estimate(bk, s)
+check(a_ == b_ == c_ and d_["normal"] > a_["normal"], "the contents estimate is remembered, and made again when a title changes")
+
 # ---------------------------------------------------------------- half-saved converted fonts
 code = open(os.path.join(ROOT, "bf_fonts.py"), encoding="utf-8").read()
 check(".part" in code and "os.replace(" in code, "a converted font is saved whole or not at all")
