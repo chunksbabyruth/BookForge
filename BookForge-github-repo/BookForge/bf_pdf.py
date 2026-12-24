@@ -21,7 +21,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
                                 Spacer, PageBreak, Flowable, Image, CondPageBreak)
 from reportlab.platypus.flowables import DocIf, ImageAndFlowables, KeepTogether, PageBreakIfNotEmpty
-from reportlab.platypus.doctemplate import ActionFlowable
+from reportlab.platypus.doctemplate import ActionFlowable, LayoutError
 from reportlab.platypus.tableofcontents import TableOfContents, drawPageNumbers
 from reportlab.platypus import TableStyle, Table
 
@@ -1349,6 +1349,13 @@ class BookParagraph(Paragraph):
                 lines = Paragraph.breakLines(self, width)
             finally:
                 self.style = style
+        if getattr(lines, "kind", 0) == 1:
+            # ReportLab doesn't count a picture (an emoji) that stands alone between two spaces as a word: a justified line was
+            # spread over too few spaces, and its end ran past the margin
+            for ln in lines.lines:
+                if any(getattr(getattr(w, "cbDefn", None), "kind", "") == "img" for w in ln.words):
+                    texts = ["x" if hasattr(w, "cbDefn") else w.text for w in ln.words]
+                    ln.wordCount = "".join(texts).rstrip(" ").count(" ") + 1
         return lines
 
     def split(self, availWidth, availHeight):
@@ -1378,6 +1385,14 @@ class BookParagraph(Paragraph):
             while len(parts) == 2 and parts[0] is not self and parts[0].wrap(availWidth, 1e6)[1] > availHeight + 1e-4:
                 room -= max(1.0, self.style.leading)
                 parts = Paragraph.split(self, availWidth, room) if room > 0 else []
+            if not parts and getattr(fr, "_atTop", 0) and self.style.leading <= availHeight:
+                # (type so big that only a line fits on a page: the rule against single lines would never let it be printed)
+                saved = self.style
+                self.style = ParagraphStyle(saved.name, parent=saved, allowWidows=1, allowOrphans=1)
+                try:
+                    parts = Paragraph.split(self, availWidth, availHeight)
+                finally:
+                    self.style = saved
         if len(parts) == 2 and parts[1].frags and _break_word(parts[1].frags[0]):
             rest = parts[1]
             rest.frags = rest.frags[1:]
@@ -1720,7 +1735,14 @@ class BookDoc(BaseDocTemplate):
 
     def build(self, flowables, *a, **kw):
         self._bf_story = flowables     # (2.5.0) the story being typeset (multiBuild: this pass's copy)
-        return BaseDocTemplate.build(self, flowables, *a, **kw)
+        try:
+            return BaseDocTemplate.build(self, flowables, *a, **kw)
+        except LayoutError as e:       # (3.0.1: in plain words - it was a page of ReportLab's own terms)
+            what = next((" ".join(f.getPlainText().split())[:80] for f in flowables[:3] if hasattr(f, "getPlainText")
+                         and f.getPlainText().strip()), "")
+            raise ValueError(f"Page {self.page}: something is too big for the page, even on a page of its own. Try smaller text, "
+                             "titles or numbers, smaller margins or a bigger page." +
+                             (f" It comes before: {what}" if what else "")) from e
 
     def _page_anchor(self, p):
         """(2.5.0) Single pages: page p's anchor, worked out as it begins (from the pages before it, never from its
