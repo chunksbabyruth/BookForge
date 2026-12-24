@@ -36,22 +36,12 @@ jobs:
           brew install displayplacer
           id="$(displayplacer list | grep -m1 'Persistent screen id' | awk '{print $4}')"
           displayplacer "id:$id res:1920x1080"
-      - name: 3.0's tests
+      - name: The tests that failed, and those near them
         run: |
-          export PYTHONPATH="$PWD" PYTHONUTF8=1
+          export PYTHONPATH="$PWD"
           bad=0
-          for t in test_pictures_301 test_ui_experimental_300 test_ui_pictures_300 test_pictures_300; do
+          for t in test_bughunt_301 test_import_301 test_scripts_shaping_200 test_docs_fidelity test_fonts_emoji_200 test_emoji_auto_200 test_language_chapters_200 test_editor_unicode test_designs_220 test_ui_freeze test_ui_layout; do
             echo "== $t"; python -u tests/$t.py && rc=0 || rc=$?
             echo "== $t exit $rc"; [ "$rc" = 0 ] || bad=1
           done
           exit $bad
-      - name: Drags with the real Windows pointer
-        if: always() && runner.os == 'Windows'
-        run: |
-          export PYTHONPATH="$PWD" PYTHONUTF8=1
-          timeout 900 python -u realmouse/win.py Continuous || true
-      - uses: actions/upload-artifact@v4
-        if: always() && runner.os == 'Windows'
-        with:
-          name: real-pointer
-          path: BookForge-github-repo/BookForge/realmouse/*.png
