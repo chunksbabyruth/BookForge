@@ -125,7 +125,7 @@ class LivePage(tk.Frame):
             pass
 
     def tell(self, text):
-        """(3.0.1) What was just done, or why nothing changed: stays for some seconds, while the new pages come too."""
+        """(3.1.0) What was just done, or why nothing changed: stays for some seconds, while the new pages come too."""
         self.told = (text, time.time() + 9)
         self._say(text)
 
@@ -442,7 +442,7 @@ class LivePage(tk.Frame):
         if self.view == "flow" and got[0] in ("text",):
             return
         text, x, y = T(WHAT[got[0]]), x1 + 6, y1 - 2
-        if got[0] == "pic" and tag == "hover" and self.on_drop is not None:      # (3.0.1: what can be done with it)
+        if got[0] == "pic" and tag == "hover" and self.on_drop is not None:      # (3.1.0: what can be done with it)
             text = T("Double-click the picture for its settings.") if got[1][7] == "frame" else \
                 T("Drag it to move it. Double-click or right-click it for its settings.")
             y = max(y, cv.canvasy(0) + 20 * self.s)
@@ -492,7 +492,7 @@ class LivePage(tk.Frame):
         self.drag_over(e.x_root, e.y_root)
 
     def _hold(self, place, x, y):
-        """(3.0.1) A picture on the page is taken up at the canvas point (x, y): it goes along under the mouse."""
+        """(3.1.0) A picture on the page is taken up at the canvas point (x, y): it goes along under the mouse."""
         x1, y1, x2, y2 = self.box(place)
         im = None
         try:
@@ -533,7 +533,7 @@ class LivePage(tk.Frame):
             return
         if got is not None and got[0] == "pic" and got[1][7] == "behind" and self.view == "flow" and self.picked is not None \
                 and self.picked[1] is not None and self.picked[1][5:7] == got[1][5:7]:
-            got = self.hit(x, y, words=True) or got              # (3.0.1: a second click goes to the words printed on it)
+            got = self.hit(x, y, words=True) or got              # (3.1.0: a second click goes to the words printed on it)
         if got is not None and self.on_pick is not None:
             self.on_pick(got[0], got)
 
@@ -571,7 +571,7 @@ class LivePage(tk.Frame):
     # ---- dragging a picture (from the page or from the tray)
     def spot(self, rx, ry):
         """Where a picture let go at this point of the screen would go: {"before": block (or the number of blocks: the end),
-        "page", "line" (points from the page's top), "x", "y" (percent of the page), "side"; (3.0.1) "top": the first block
+        "page", "line" (points from the page's top), "x", "y" (percent of the page), "side"; (3.1.0) "top": the first block
         printed on that page, "starts": the first that starts there, "left", "up": its own top left corner (percent of the page), "align": left, center or right - ""
         for one as wide as the text -, "cols": the text's left and right edge (points)} or None."""
         pg = self.pages
@@ -622,7 +622,7 @@ class LivePage(tk.Frame):
                 cv.yview_scroll(edge, "units")
         if self.edge_job is not None:
             self.after_cancel(self.edge_job)
-        self.edge_job = self.after(90, lambda: self._still(rx, ry)) if edge else None    # (3.0.1: and goes on scrolling)
+        self.edge_job = self.after(90, lambda: self._still(rx, ry)) if edge else None    # (3.1.0: and goes on scrolling)
         cv.delete("drag", "hover")
         self.hover = None
         spot = self.spot(rx, ry)

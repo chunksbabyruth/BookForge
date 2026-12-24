@@ -1,6 +1,6 @@
-**BookForge 3.0.1 — known issues and what still needs checking**
+**BookForge 3.1.0 — known issues and what still needs checking**
 
-Updated 2026-12-23, for the 3.0.1 release. Problems that were found and fixed are in the changelog; this list is
+Updated 2026-12-24, for the 3.1.0 release. Problems that were found and fixed are in the changelog; this list is
 what is still open. Please report anything else through GitHub Issues.
 
 
@@ -101,16 +101,16 @@ what is still open. Please report anything else through GitHub Issues.
 - (3.0.0) A page number placed inside the text area (not in a margin), with a picture that needs its own page right
   after another picture on its own page, can leave a page with only the number on it. 2.5.0 does the same. Putting
   the page number in a margin avoids it; Forgemaster and Check the book report the empty page.
-- (3.0.1) The first time a big Chinese or Japanese font of the OpenType kind (Noto Sans CJK...) is used, preparing it for
+- (3.1.0) The first time a big Chinese or Japanese font of the OpenType kind (Noto Sans CJK...) is used, preparing it for
   PDFs takes a minute or more; it is saved for the next time. No pages are made meanwhile.
-- (3.0.1) The readings over Japanese or Chinese characters (furigana) are printed behind the word in brackets, not above it.
-- (3.0.1) A book whose big headings don't say "Chapter" and have many smaller headings under them (Folding: Tools, Paper,
+- (3.1.0) The readings over Japanese or Chinese characters (furigana) are printed behind the word in brackets, not above it.
+- (3.1.0) A book whose big headings don't say "Chapter" and have many smaller headings under them (Folding: Tools, Paper,
   Glue; Sewing: Tools...) is read as parts with chapters. Choose the heading level under Chapter detection to change it.
-- (3.0.1) A page number put at the very edge of the paper (Custom position 0 % or 100 %) prints partly off it.
-- (3.0.1) In the smallest window (1024 wide) the line at the bottom can lose its last words in some languages.
-- (3.0.1) In a book whose chapters run on (Continuous), only the first chapter starts at the top of a page, so "Top of
+- (3.1.0) A page number put at the very edge of the paper (Custom position 0 % or 100 %) prints partly off it.
+- (3.1.0) In the smallest window (1024 wide) the line at the bottom can lose its last words in some languages.
+- (3.1.0) In a book whose chapters run on (Continuous), only the first chapter starts at the top of a page, so "Top of
   the chapter" works there; in the later ones the picture prints in the text, and its settings window says so.
-- (3.0.1) Pictures are dragged on the page in Book Editor (Experimental layout). Page Design shows them, but they are
+- (3.1.0) Pictures are dragged on the page in Book Editor (Experimental layout). Page Design shows them, but they are
   moved in Book Editor. A picture in the text goes between two paragraphs, not into the middle of one; only the types
   behind and in front of the text can be put anywhere.
 - (3.0.0) A picture across two pages has to start on a left page: when it falls on a right page, the text after it

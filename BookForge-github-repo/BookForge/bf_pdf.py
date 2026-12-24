@@ -188,7 +188,7 @@ def no_runt(markup):
 # --------------------------------------------------------------------------
 FALLBACKS = [
     ("Times New Roman", "times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf"),
-    # (3.0.1) the same font as a Mac names its files: Russian or Greek letters came from Arial Unicode there, which has no
+    # (3.1.0) the same font as a Mac names its files: Russian or Greek letters came from Arial Unicode there, which has no
     # bold or italic
     ("Times New Roman", "times new roman.ttf", "times new roman bold.ttf", "times new roman italic.ttf",
      "times new roman bold italic.ttf"),
@@ -261,7 +261,7 @@ def _cmap(fontname):
             have = set(face.charToGlyph.keys())
             at = getattr(face, "glyphPos", None)
             if at:
-                # (3.0.1) a letter with an empty shape isn't there: a few fonts for one script (Greek, symbols) have the
+                # (3.1.0) a letter with an empty shape isn't there: a few fonts for one script (Greek, symbols) have the
                 # others' letters so, and a book in them printed blank pages
                 have -= {c for c, g in face.charToGlyph.items() if c < 0x2000 and g + 1 < len(at) and at[g] == at[g + 1] and
                          chr(c).isalnum()}
@@ -272,7 +272,7 @@ def _cmap(fontname):
 
 
 FALLBACK_NAMES = {}      # registered font name -> the name shown in the log ("Segoe UI Symbol", your fonts)
-FALLBACK_STYLES = {}     # (3.0.1) registered name of a font for missing characters -> its (regular, bold, italic, bold italic)
+FALLBACK_STYLES = {}     # (3.1.0) registered name of a font for missing characters -> its (regular, bold, italic, bold italic)
 FALLBACK_NOTES = {}      # registered name of one of your fonts for missing characters -> its notes (missing styles)
 _BOLD_ITALIC_RE = re.compile(r"<(/?)(b|strong|i|em)\b[^>]*>", re.I)
 _FONT_SIZE_RE = re.compile(r'<font\b[^>]*\bsize="([\d.]+)"')
@@ -333,7 +333,7 @@ def fallback_setup(book, s, regular, log=print):
 
 
 class DrawnWords:
-    """(3.0.1) A line of words drawn straight on a page (the cover's title, subtitle, author and spine), every character in a
+    """(3.1.0) A line of words drawn straight on a page (the cover's title, subtitle, author and spine), every character in a
     font that has it, in the order it is read - as the book's own text. (They were drawn in the chosen font alone: a title in
     Russian, Chinese or Polish was a row of black boxes with the standard font.) A line that the chosen font has every
     letter of is drawn exactly as before."""
@@ -435,7 +435,7 @@ class Coverage:
         return ord(ch) in _cmap(self.regular)
 
     def latin(self):
-        """(3.0.1) Has the chosen font the plain letters and digits? (A font for one other script may not: then they are
+        """(3.1.0) Has the chosen font the plain letters and digits? (A font for one other script may not: then they are
         taken from a font that has them, like any other missing character.)"""
         if "_latin" not in self.__dict__:
             self._latin = self.builtin or all(self._base_has(c) for c in "aeinostrAEINOST0123456789")
@@ -481,7 +481,7 @@ class Coverage:
         return res
 
     def _own_look(self):
-        """(3.0.1) Is the chosen font itself bold, italic? (a chapter title's, a quotation's)"""
+        """(3.1.0) Is the chosen font itself bold, italic? (a chapter title's, a quotation's)"""
         if "_look" not in self.__dict__:
             try:
                 self._look = tuple(bool(v) for v in ps2tt(self.regular)[1:3])
@@ -490,14 +490,14 @@ class Coverage:
         return self._look
 
     def _styled(self, font, text, bold=False, italic=False):
-        """(3.0.1) The bold / italic of a font for missing characters, for words that are bold or italic: they were always
+        """(3.1.0) The bold / italic of a font for missing characters, for words that are bold or italic: they were always
         printed upright and light (a Russian or Polish book in the standard font lost its italics)."""
         b, i = self._own_look()
         v = FALLBACK_STYLES.get(font, (font,) * 4)[(1 if b or bold else 0) + (2 if i or italic else 0)]
         return v if v == font or all(ch.isspace() or ord(ch) in _cmap(v) for ch in text) else font
 
     def whole(self, text):
-        """(3.0.1) One font for a few letters drawn straight on the page (a drop cap, a page number): the chosen font when it
+        """(3.1.0) One font for a few letters drawn straight on the page (a drop cap, a page number): the chosen font when it
         has them all, else the first one that does. The big letter was a black box, or nothing, in a font without it."""
         need = [ch for ch in text if not ch.isspace()]
         if all(self._base_has(ch) for ch in need):
@@ -565,7 +565,7 @@ class Coverage:
             return markup
         out = []
         sizes = [size]
-        look = {"b": 0, "i": 0}                             # (3.0.1: inside how many <b> / <i>)
+        look = {"b": 0, "i": 0}                             # (3.1.0: inside how many <b> / <i>)
         for part in re.split(r"(<[^>]+>|&#?\w+;)", markup):
             if not part or part[0] in "<&" or part.isascii() and self.latin():
                 if part.startswith("<font"):
@@ -1066,7 +1066,7 @@ class DropLetter(Flowable):
     def __init__(self, letter, font, body_size, lead, lines=2, quote="", quote_mode="hang", qfont=None):
         Flowable.__init__(self)
         from reportlab.pdfbase.pdfmetrics import stringWidth
-        cap = 0.86 if bf_script.CJK.match(letter) else 0.7      # (3.0.1: a Chinese or Japanese character is taller)
+        cap = 0.86 if bf_script.CJK.match(letter) else 0.7      # (3.1.0: a Chinese or Japanese character is taller)
         lines = max(2, int(lines))
         self.size = (lead * (lines - 1) + body_size * cap) / cap
         self.letter, self.font, self.lead, self.body, self.lines = letter, font, lead, body_size, lines
@@ -1342,7 +1342,7 @@ class BookParagraph(Paragraph):
         Paragraph.drawOn(self, canvas, x, y, _sW)
 
     def breakLines(self, width):
-        """(3.0.1) ReportLab doesn't break what is left of a word it has hyphenated once: with no hyphen that fits after that,
+        """(3.1.0) ReportLab doesn't break what is left of a word it has hyphenated once: with no hyphen that fits after that,
         the rest of a word longer than the line ran off the page (beside a drop cap, a picture or a number, or an endless
         word). Such a paragraph is broken without hyphens, where the lines end."""
         lines = Paragraph.breakLines(self, width)
@@ -1365,7 +1365,7 @@ class BookParagraph(Paragraph):
     _beside = False
 
     def splitOn(self, canv, availWidth, availHeight):
-        """(3.0.1) Split beside a drop cap or a picture (ReportLab's containers call this): the text goes on below it on the
+        """(3.1.0) Split beside a drop cap or a picture (ReportLab's containers call this): the text goes on below it on the
         same page, so the widow and orphan rules don't count. They left an empty line beside the letter when the paragraph
         had one line more than the letter is tall."""
         self._beside = True
@@ -1394,7 +1394,7 @@ class BookParagraph(Paragraph):
                 parts[0].getSpaceAfter = lambda: 0.0
         else:
             parts = Paragraph.split(self, availWidth, availHeight)
-            # (3.0.1) a word longer than a line (a web address) is broken again when the first part is laid out on its own,
+            # (3.1.0) a word longer than a line (a web address) is broken again when the first part is laid out on its own,
             # and can take a line more than there was: ReportLab stopped the whole book there ("Splitting error"). A line
             # less then goes on this page, or the paragraph goes to the next one.
             room = availHeight
@@ -1753,7 +1753,7 @@ class BookDoc(BaseDocTemplate):
         self._bf_story = flowables     # (2.5.0) the story being typeset (multiBuild: this pass's copy)
         try:
             return BaseDocTemplate.build(self, flowables, *a, **kw)
-        except LayoutError as e:       # (3.0.1: in plain words - it was a page of ReportLab's own terms)
+        except LayoutError as e:       # (3.1.0: in plain words - it was a page of ReportLab's own terms)
             what = next((" ".join(f.getPlainText().split())[:80] for f in flowables[:3] if hasattr(f, "getPlainText")
                          and f.getPlainText().strip()), "")
             raise ValueError(f"Page {self.page}: something is too big for the page, even on a page of its own. Try smaller text, "
@@ -2049,7 +2049,7 @@ class BookDoc(BaseDocTemplate):
         BaseDocTemplate.handle_pageEnd(self)
 
     def handle_keepWithNext(self, flowables):
-        """(3.0.1) ReportLab never keeps a heading together with a group (a paragraph with a drop cap): it makes a group of the
+        """(3.1.0) ReportLab never keeps a heading together with a group (a paragraph with a drop cap): it makes a group of the
         heading alone, and one taller than the page was then taken up again and again - the book was never finished. A
         heading on its own is placed like any paragraph: on a new page if it has to be, over two pages if it must."""
         BaseDocTemplate.handle_keepWithNext(self, flowables)
@@ -2063,7 +2063,7 @@ class BookDoc(BaseDocTemplate):
     _at, _least, _turns = None, 0, 0
 
     def _in_circles(self, flowables):
-        """(3.0.1) The same place on the same page again and again, with nothing placed: stop with a message (the window
+        """(3.1.0) The same place on the same page again and again, with nothing placed: stop with a message (the window
         would show "Making the pages" for ever)."""
         fr = getattr(self, "frame", None)
         at, n = (self.page, id(fr), getattr(fr, "_y", 0)), len(flowables)
@@ -2471,7 +2471,7 @@ class BookTOC(TableOfContents):
     num_font = None                                    # (2.2.0) the page numbers' own font (None: the entries')
     leader = None                                      # (2.2.0) "line" / "char:X" (None: dots)
     num_after = False                                  # (2.2.0) the number right after the title
-    digits = staticmethod(lambda font: font)           # (3.0.1) the font itself, or one that has digits (build_pdf)
+    digits = staticmethod(lambda font: font)           # (3.1.0) the font itself, or one that has digits (build_pdf)
 
     def __init__(self, edits=None, **kw):
         TableOfContents.__init__(self, **kw)
@@ -2976,7 +2976,7 @@ def number_band(s, R="Times-Roman", book=None):
     return 0.0 if z is None else z["zone"][3] - z["zone"][1]
 
 
-_FIT_SEEN = {}                    # (3.0.1) contents_fit_estimate's last answers
+_FIT_SEEN = {}                    # (3.1.0) contents_fit_estimate's last answers
 
 
 def contents_fit_estimate(book, s, log=lambda m: None):
@@ -3011,7 +3011,7 @@ def contents_fit_estimate(book, s, log=lambda m: None):
     has_parts = any(c.level == 0 for c in book.active())
     spacing = s.get("toc_spacing", TOC_SPACING[0])
     variant = 2 if spacing == "Compact" else 0
-    # (3.0.1) asked for again and again while nothing about the contents has changed (the Front & back step, Forgemaster): with
+    # (3.1.0) asked for again and again while nothing about the contents has changed (the Front & back step, Forgemaster): with
     # very many chapters the window stood still for seconds each time
     key = repr((shown, room, fw, fh, R, B, size, variant, gap, look, has_parts, emoji_plan is not None, fb_names,
                 sorted((k, v) for k, v in s.items() if k.startswith(("toc", "pn_")))))
@@ -3090,11 +3090,11 @@ def contents_pages(entries, styles, has_parts, width, first_h, h):
 _ONE_AT_A_TIME = threading.RLock()        # (3.0) the live page, a picture's sample and a preview each have a thread: in turn
 
 
-_SCREEN = threading.local()               # (3.0.1) .on: this thread is making pages that are only looked at
+_SCREEN = threading.local()               # (3.1.0) .on: this thread is making pages that are only looked at
 
 
 class _PdfConfig:
-    """(3.0.1) ReportLab's settings for its PDF writer. Pages made for the screen only (s["_screen"]: the live page, a picture's
+    """(3.1.0) ReportLab's settings for its PDF writer. Pages made for the screen only (s["_screen"]: the live page, a picture's
     sample) leave out the step that writes everything in letters (ASCII 85): with a big photo it took seconds, and the window
     stood still meanwhile. Every file you get is written exactly as before."""
 
@@ -3736,7 +3736,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         if pics_on:
             before = of_type(ch.blocks, "facing")
             if ch.level != 0 and (not cont or first and not s.get("_later")):
-                # (3.0.1: the first chapter of a book whose chapters run on starts at the top of a page as well)
+                # (3.1.0: the first chapter of a book whose chapters run on starts at the top of a page as well)
                 opening_pic = (of_type(ch.blocks, "opening") or [None])[0]
             tails = of_type(ch.blocks, "tail")
         if before:
@@ -3910,13 +3910,13 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 if m and m.group(2) and qmode.startswith("No drop cap"):
                     m = None
                 if m and bf_script.COMPLEX.match(m.group(3)) and not bf_script.RTL_ALONE.match(m.group(3)):
-                    m = None                 # (3.0.1: a letter joined to the next one - Arabic, Hindi - can't stand alone)
+                    m = None                 # (3.1.0: a letter joined to the next one - Arabic, Hindi - can't stand alone)
                 if m and m.group(2) and bf_script.RTL_STRONG.match(m.group(3)):
                     m = None                 # (an opening quote is on the letter's other side there)
                 if m:
                     quote = html.unescape(m.group(2))
                     big_letter, z = m.group(3), m.end()
-                    while z < len(txt) and unicodedata.combining(txt[z]):       # (3.0.1: its accent, when it is a sign of its own)
+                    while z < len(txt) and unicodedata.combining(txt[z]):       # (3.1.0: its accent, when it is a sign of its own)
                         z += 1
                     if z > m.end():
                         big_letter = unicodedata.normalize("NFC", big_letter + txt[m.end():z])
@@ -4101,7 +4101,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     dwrap = bool(wrap_items) or cwrap
     pn_wrap = pn_wrap or dwrap
 
-    # (3.0.1) the page numbers' fonts: the book's, or one that has digits (a font for one other script may have none)
+    # (3.1.0) the page numbers' fonts: the book's, or one that has digits (a font for one other script may have none)
     NR, NI = (cov_for(f).whole("0123456789ivxlcdmIVXLCDM") for f in (R, I))
 
     def draw_number_pictures(canv, parts, pos, x, y, how, rule, dashes, nsize):
@@ -4327,7 +4327,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             hy, full = H - mt * 0.55 - st["head"].fontSize * 0.25, head
             high = hp.wrapOn(canv, fw, H)[1]
             while high > st["head"].leading * 1.5 and hy + high > H - 4 and len(full) > 4:
-                full = full[:-1]             # (3.0.1: its lines go up from the text - the first ones left the paper)
+                full = full[:-1]             # (3.1.0: its lines go up from the text - the first ones left the paper)
                 hp = Paragraph(cov.apply(esc(full.rstrip(" .,;:") + "..."), st["head"].fontSize), st["head"])
                 high = hp.wrapOn(canv, fw, H)[1]
             if full != head:

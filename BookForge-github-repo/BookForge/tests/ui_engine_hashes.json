@@ -46,24 +46,24 @@
  },
  "files": {
   "bf_build.py": "e70faa4699c83ecaccb776957fd3243a65354ccc82def7e8b7c2692bc3a36f7e",
-  "bf_core.py": "9a9b696391849f49aaba8ace1382964dd5014d3fee3930c88f0c44d4593fa418",
-  "bf_design.py": "de9f4274e1be152a9134847de72f214f635646cf9437b73dbdbd7182c95f5264",
+  "bf_core.py": "920153cb0b8255561e0748f563f37582c33667778e70a623a434fb525d6f59f2",
+  "bf_design.py": "d4ce6e1d1b7ce9cce1e1aa9844f138f294d853f0ba7f6baaec37e5bae3561b8f",
   "bf_edit.py": "61773788902672a80fde271e34e1568dbb0f68fd7bb26149ee304ccd6eb4f3fd",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
-  "bf_export.py": "37fcbb41aae50ee33e7e6af4b45365a9a49e7f43911022a2de3f4b090c5eb7aa",
+  "bf_export.py": "1ef25654bdc80d2f110b2479e25989e16020c21863c627075d93eb84be559ae4",
   "bf_folio.py": "2540de3a3dfb5cddb05fd43677e99de3c658deb8755b3a3f76eac594855c97f3",
-  "bf_fonts.py": "56e5522d438535734c1dd76d3a3da57b42ceda46b274166e21ca98ea692c5ee2",
+  "bf_fonts.py": "a907c343c6be3c4bf43223c6c8d694002bebb91513245cebf57a75f1c0114bb9",
   "bf_impose.py": "6e6655bfc6dec9460b09a95f6e440c51d69bb15fe4970295172b0e255e8182db",
   "bf_keepfmt.py": "d44a2efb91fcb97d40daf16c1194885148fda378565448757e93d11158ee2b6b",
   "bf_kit.py": "9774b60caab88802f5d01e390e01b166a62dcbd8af7577a85f764f9f99244607",
-  "bf_live.py": "4470453dff787c21dfe2140ca6e231b995b74bace83eb109df643772f4903f96",
+  "bf_live.py": "5c69caf9aedab89bf6d327aaee8478a1966b042b749ddc80bedabe7deb9d99dd",
   "bf_matter.py": "5b20cac647fdb42f7b71aa8dc59954c5c65dd78570c72dbe643ce1d9e98118d2",
   "bf_ocr.py": "5ae2f874e099343588b3d1e2f26f45fda29cfe27afb001af9c66bdbbd0b1c4d5",
-  "bf_pdf.py": "f639cde285c4fc4fe72ddc2267afb75dbfec86e050a2db5b90a55505b3a56059",
-  "bf_pdfin.py": "af244769efb6fcc7d7b0086da7144a5c67a86216af0962c78f38607d1b18d7cc",
-  "bf_picflow.py": "3168df87ed1cb8786151d38bb5f3725fa41aa217e18457fc795c74bd659fbff6",
+  "bf_pdf.py": "fea6479d0621eb5ec3cd809b47ec21078236694bba6525da205b3c407c5ddaaf",
+  "bf_pdfin.py": "bb830062dc2e597f7d3c8346740be0555f97aa10a3b78129c85ffc8d024a62b7",
+  "bf_picflow.py": "83ec38af19c7fd38026468198e14c98e3f1b3150501209985ba7e86d3c2c5b92",
   "bf_pictures.py": "697ab0f1db1e0af7594a9cc3ab92fc3c6807717f205cb20b1a888331a9f7454c",
-  "bf_script.py": "b4278341d4c3910f70b2e7afec8ca267bdea074c0274427ef54732f2ce55af12",
+  "bf_script.py": "daa029b415693ce829b82531aa5faa7048a398ae5932344cc367e865fc6576ce",
   "bf_update.py": "6d94c8766e29946715e159fa935c3e1c895cc8226a9403f589ba520763dc3d64"
  },
  "logic": {
@@ -194,13 +194,13 @@
    "bf_picflow.py",
    "bf_pictures.py"
   ],
-  "2026-12-23 3.0.1 (Robert's report on the published 3.0.0: 'doesnt look like i can drag anything around', 'some of the picture changes and settings they just froze'): every picture notes its place for the live page, also one printed in the text because its type can't be used, one across two pages and a frame (bf_picflow), with its type (bf_live); 'Top of the chapter' in the first chapter of a book whose chapters run on is at the top of its page (bf_pdf; the live page of a later chapter knows it isn't the first: bf_live); pages made only for the screen leave out ReportLab's ASCII 85 step (bf_pdf, bf_live); the version (bf_core). Books without a new picture type are the same as 3.0.0 made them, byte for byte (compare sets).": [
+  "2026-12-23 3.1.0 (Robert's report on the published 3.0.0: 'doesnt look like i can drag anything around', 'some of the picture changes and settings they just froze'): every picture notes its place for the live page, also one printed in the text because its type can't be used, one across two pages and a frame (bf_picflow), with its type (bf_live); 'Top of the chapter' in the first chapter of a book whose chapters run on is at the top of its page (bf_pdf; the live page of a later chapter knows it isn't the first: bf_live); pages made only for the screen leave out ReportLab's ASCII 85 step (bf_pdf, bf_live); the version (bf_core). Books without a new picture type are the same as 3.0.0 made them, byte for byte (compare sets).": [
    "bf_core.py",
    "bf_live.py",
    "bf_pdf.py",
    "bf_picflow.py"
   ],
-  "2026-12-23 3.0.1, the bug hunt before the release (Robert: 'I need you to test for every kind of bug before we do the next release test everything on both legacy and experimental mode'): words longer than a line near the foot of a page and beside a drop cap; a chapter title taller than the page before a drop cap (it never ended), and a stop for any page that is never finished; running heads that wrap stay on the paper; a drop cap, page numbers, the cover's words and bold / italic words in a font that has the letters (bf_pdf, bf_design, bf_export, bf_script); a wide first-line indent beside a shaped picture (bf_picflow); converted fonts saved whole or not at all (bf_fonts). Books in the letters of their font are the same as 3.0.0 made them, byte for byte (compare sets).": [
+  "2026-12-23 3.1.0, the bug hunt before the release (Robert: 'I need you to test for every kind of bug before we do the next release test everything on both legacy and experimental mode'): words longer than a line near the foot of a page and beside a drop cap; a chapter title taller than the page before a drop cap (it never ended), and a stop for any page that is never finished; running heads that wrap stay on the paper; a drop cap, page numbers, the cover's words and bold / italic words in a font that has the letters (bf_pdf, bf_design, bf_export, bf_script); a wide first-line indent beside a shaped picture (bf_picflow); converted fonts saved whole or not at all (bf_fonts). Books in the letters of their font are the same as 3.0.0 made them, byte for byte (compare sets).": [
    "bf_core.py",
    "bf_design.py",
    "bf_export.py",

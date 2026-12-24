@@ -43,7 +43,7 @@ RULES = {
     "gutter_sewn": 0.5,                    # (a sewn book opens flat)
     "margin_min": 0.4,                     # top, bottom, outside: less is cut into by trimming and handling
     "margin_fix": 0.5,
-    "text_least": 0.55,                    # (3.0.1) a fix never leaves the text less of the page's width or height than this
+    "text_least": 0.55,                    # (3.1.0) a fix never leaves the text less of the page's width or height than this
     "text_narrow": 0.5,                    # and margins that leave it less than this are found
     # A comfortable line: 45 to 85 characters (typography's usual 45-75, with room for small books' fonts).
     "chars_min": 45, "chars_max": 85, "chars_aim": 65, "char_em": 0.5,   # (a character is about half an em)
@@ -544,13 +544,13 @@ MARGINS = ("margin_inner", "margin_outer", "margin_top", "margin_bottom")
 
 
 def text_share(s, size):
-    """(3.0.1) How much of the page (width, height in inches) the margins leave to the text: (of its width, of its height)."""
+    """(3.1.0) How much of the page (width, height in inches) the margins leave to the text: (of its width, of its height)."""
     m = {k: float(s.get(k) or 0) for k in MARGINS}
     return (size[0] - m["margin_inner"] - m["margin_outer"]) / size[0], (size[1] - m["margin_top"] - m["margin_bottom"]) / size[1]
 
 
 def narrow_text(s, size):
-    """(3.0.1) {setting: its standard value} when the margins leave only a narrow block of text (less than half of the page's
+    """(3.1.0) {setting: its standard value} when the margins leave only a narrow block of text (less than half of the page's
     width or height), else {}. Small pages are left alone."""
     try:
         if not size or size[0] < 5 or min(text_share(s, size)) >= RULES["text_narrow"]:
@@ -587,7 +587,7 @@ SHEET_MARGINS = ("imp_fore", "imp_binding", "imp_top", "imp_bottom")
 
 
 def squeezed(ctx):
-    """(3.0.1) (scale now, scale without them) when the printing sheets' own margins shrink the pages a lot, else None."""
+    """(3.1.0) (scale now, scale without them) when the printing sheets' own margins shrink the pages a lot, else None."""
     k = ctx.page_scale()
     if k is None or not any(ctx.num(m) > 0 for m in SHEET_MARGINS):
         return None
@@ -646,7 +646,7 @@ def _margins(ctx):
     size = ctx.page_inches()
     if out and size and min(text_share(dict(ctx.s, **{c.key: c.after for it in out for c in it.changes}), size)) < \
             RULES["text_least"]:
-        # (3.0.1: the sheets shrink the pages so much that margins big enough on paper would leave a narrow column of text
+        # (3.1.0: the sheets shrink the pages so much that margins big enough on paper would leave a narrow column of text
         # on the page; the shrinking is the problem, and a book made with other settings later would keep those margins)
         for it in out:
             it.changes, it.fix = [], ""
@@ -1346,7 +1346,7 @@ def _toc_fit(ctx):
         return []
     try:
         if len(ctx.chapters()) * 9.2 > 2 * bf_core.page_size_inches(ctx.s)[1] * 72:
-            return []                              # (3.0.1: far more than two pages at 8 pt - no need to lay it all out)
+            return []                              # (3.1.0: far more than two pages at 8 pt - no need to lay it all out)
         import bf_pdf
         est = bf_pdf.contents_fit_estimate(ctx.book, dict(ctx.s, toc_one_page=True))
     except Exception:

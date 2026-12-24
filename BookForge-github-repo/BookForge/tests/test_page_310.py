@@ -1,4 +1,4 @@
-"""BookForge 3.0.1: a book's page starts the way it should.
+"""BookForge 3.1.0: a book's page starts the way it should.
 
 Robert, 2026-12-23: "The books kinda looked different ... off center & off to the right". His remembered settings had margins of
 3.4 in inside and 1.87 in outside, and 9 pt text. A sheet margin of 400 pt (Advanced output settings) shrank the printed pages to
@@ -12,7 +12,7 @@ over a number box or a dropdown changed settings too.
   margins you set yourself, and a project's, are never asked about;
 - the mouse wheel changes no setting on any step, and scrolls the page also over a number box.
 
-Run: python tests/test_page_301.py"""
+Run: python tests/test_page_310.py"""
 import json
 import os
 import sys
@@ -21,7 +21,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-HOME = tempfile.mkdtemp(prefix="bf-page301-")
+HOME = tempfile.mkdtemp(prefix="bf-page310-")
 os.environ.update(HOME=HOME, APPDATA=HOME, BOOKFORGE_NO_UPDATE_CHECK="1", BOOKFORGE_NO_OPEN="1")
 import faulthandler  # noqa: E402
 

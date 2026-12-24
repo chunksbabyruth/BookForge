@@ -417,7 +417,7 @@ _DROP_CAP = re.compile("^([\"'\u2018\u201c\u201e\u00ab(\u00bf\u00a1]*)([^\\W\\d_
 
 
 def _join_drop_caps(pages, body):
-    """(3.0.1) A drop cap goes back to the word it starts: a big letter alone, with a line of the text right beside it. It was
+    """(3.1.0) A drop cap goes back to the word it starts: a big letter alone, with a line of the text right beside it. It was
     read as a heading of its own (even as the book's chapters), and the word after it lost its first letter."""
     words, joined = None, 0
 

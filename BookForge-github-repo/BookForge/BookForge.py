@@ -5317,7 +5317,7 @@ class App(tk.Tk):
         self._ui()
         bf_i18n.translate_tree(self)
         self.load_settings(os.path.join(app_dir(), "settings.json"), quiet=True, skip_book=True)
-        self._remembered = {k: self._raw(k) for k in bf_forge.MARGINS}       # (3.0.1: see _page_as_remembered)
+        self._remembered = {k: self._raw(k) for k in bf_forge.MARGINS}       # (3.1.0: see _page_as_remembered)
         bf_fonts.set_user_fonts_dir(self.var("fonts_dir").get())
         self.var("dark_mode").set(self.dark)
         self._mode_changed()
@@ -5325,7 +5325,7 @@ class App(tk.Tk):
         self.bind("<Configure>", self._window_moved, add="+")
         self._poll_id = self.after(120, self.poll)
         shell.clean_in_window(self)
-        # (3.0.1) While a book is being made, everything the window does waits for its turn - up to 5 ms for every label it
+        # (3.1.0) While a book is being made, everything the window does waits for its turn - up to 5 ms for every label it
         # changes: with a very long book it stood still for many seconds. Shorter turns keep it quick; the book takes no longer.
         sys.setswitchinterval(0.0005)
         self._warm_pages_soon()
@@ -6824,7 +6824,7 @@ class App(tk.Tk):
         # Linux (X11) reports the mouse wheel as buttons 4 and 5
         self.bind_all("<Button-4>", lambda e: self._wheel(e, 120))
         self.bind_all("<Button-5>", lambda e: self._wheel(e, -120))
-        # (3.0.1) the wheel scrolls the page, also over a number box or a dropdown: Tk turns their value up or down with it,
+        # (3.1.0) the wheel scrolls the page, also over a number box or a dropdown: Tk turns their value up or down with it,
         # so scrolling past them changed margins, fonts and paper sizes without a word
         for cls in ("TSpinbox", "TCombobox"):
             for seq in ("<MouseWheel>", "<Shift-MouseWheel>", "<Button-4>", "<Button-5>", "<Shift-Button-4>", "<Shift-Button-5>"):
@@ -14267,7 +14267,7 @@ class App(tk.Tk):
         threading.Thread(target=work, daemon=True).start()
 
     def _page_as_remembered(self):
-        """(3.0.1) A new book starts with the settings BookForge remembers from the last one. When the margins among them leave
+        """(3.1.0) A new book starts with the settings BookForge remembers from the last one. When the margins among them leave
         only a narrow block of text (and nobody set them for this book), ask once whether to use the standard page instead."""
         if self.__dict__.get("_asked_page") or self.project_path or getattr(self.book, "fixed_pdf", ""):
             return

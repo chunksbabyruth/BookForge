@@ -537,7 +537,7 @@ for name in sorted(want):
     diff = [k for k in exp if got.get(k) != exp[k]]
     b = exp.get("book") or {}
     if name == "detect_unusual_mode3":
-        # (3.0.1, on purpose: the prologue - ten paragraphs under a heading that isn't in capitals - was left out without a word)
+        # (3.1.0, on purpose: the prologue - ten paragraphs under a heading that isn't in capitals - was left out without a word)
         now = (got.get("book") or {}).get("chapters", [])
         check(now[:1] and now[0][2:5] == ["Prologue", True, 10] and now[1:] == b["chapters"] and set(diff) <= {"book", "pdf"},
               f"{name}: as 2.0.0, with the prologue it lost ({len(now)} chapters)")

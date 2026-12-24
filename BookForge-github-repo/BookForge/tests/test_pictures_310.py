@@ -1,4 +1,4 @@
-"""BookForge 3.0.1: every picture on the live page can be taken hold of, and letting one go always does something or says why not.
+"""BookForge 3.1.0: every picture on the live page can be taken hold of, and letting one go always does something or says why not.
 
 3.0.0 lost track of some pictures on the page ("Top of the chapter" in chapters that run on, "Text beside it" with no text after
 it, a picture across two pages, a frame round the pages): they couldn't be clicked, dragged or opened.
@@ -16,7 +16,7 @@ In the real window (needs a display), with the mouse's own events:
 - a picture behind the text: the first click takes the picture, the second goes to the words;
 - the picture's window says at the top when a type can't have its own place.
 
-Run: python tests/test_pictures_301.py"""
+Run: python tests/test_pictures_310.py"""
 import dataclasses
 import io
 import os
@@ -26,7 +26,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-HOME = tempfile.mkdtemp(prefix="bf-pic301-")
+HOME = tempfile.mkdtemp(prefix="bf-pic310-")
 os.environ.update(HOME=HOME, APPDATA=HOME, BOOKFORGE_NO_UPDATE_CHECK="1", BOOKFORGE_NO_OPEN="1")
 import faulthandler  # noqa: E402
 
@@ -498,7 +498,7 @@ import threading  # noqa: E402
 import bf_ui_shell as shell  # noqa: E402
 pump(1.0)
 gc.collect()
-ring = [tk.StringVar(app, name="bf_test_301")]
+ring = [tk.StringVar(app, name="bf_test_310")]
 ring.append(ring)
 del ring
 t0 = time.time()
@@ -508,7 +508,7 @@ th_.join(20)
 kept = len(shell._LATER)
 check(not th_.is_alive() and time.time() - t0 < 15 and kept >= 1, "another thread lets a closed window's variables be: it never waits for the window")
 pump(1.2)
-check(not shell._LATER and not app.tk.getboolean(app.tk.call("info", "exists", "bf_test_301")), "the window lets them go itself")
+check(not shell._LATER and not app.tk.getboolean(app.tk.call("info", "exists", "bf_test_310")), "the window lets them go itself")
 check(not errs, f"no error in the window {errs[:3]}")
 app.destroy()
 print(f"\n{len(fails)} failure(s)")

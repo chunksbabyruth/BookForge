@@ -749,7 +749,7 @@ for name, ch in CHANGES.items():
           f"{name}: 2.0.0's {old_pdf.get('pages')} pages without its empty pages {ch['removed_empty_pages']} are "
           f"2.5.0's {ch['pdf']['pages']}")
     want[name]["pdf"] = ch["pdf"]
-# (3.0.1, on purpose: 2.0.0 left an empty line beside this drop cap; without it a line of the next page moves up. The rest of
+# (3.1.0, on purpose: 2.0.0 left an empty line beside this drop cap; without it a line of the next page moves up. The rest of
 # the book's settings and its pages are the same)
 old_pdf, new_pdf = want["drop_cap_5"]["pdf"], (RESULTS.get("drop_cap_5") or {}).get("pdf") or {}
 if new_pdf.get("drawing") != old_pdf["drawing"]:

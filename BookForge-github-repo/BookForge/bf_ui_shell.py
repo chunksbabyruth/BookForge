@@ -29,11 +29,11 @@ _WIDTHS = {}         # (2.2.0) text widths already measured: (the font's descrip
 
 
 # ---------------------------------------------------------------- only the window's thread speaks to the window
-_LATER = collections.deque()      # (3.0.1) what another thread found unused: [(its class's __del__, the object)]
+_LATER = collections.deque()      # (3.1.0) what another thread found unused: [(its class's __del__, the object)]
 
 
 def clean_in_window(app):
-    """(3.0.1) Python lets go of unused things in whatever thread happens to run then. The variables, pictures and fonts of a
+    """(3.1.0) Python lets go of unused things in whatever thread happens to run then. The variables, pictures and fonts of a
     window that was closed tell the window as they go; from the thread that makes the pages that call waits for the window,
     and when the window was waiting for that thread (to draw a page) BookForge stood still for good. They are kept here instead
     until the window's own thread lets them go."""

@@ -48,7 +48,7 @@ def job(book, s, chapter, blocks=None, lines=None, title=None, front=False, star
         s.update(title_page=False, bookplate="None", dedication="")
     parts = sum(1 for c in before if c.level == 0)
     s["_counted"] = (len(before) - parts, parts)
-    s["_later"] = bool(before)                    # (3.0.1: not the book's first chapter, though it is made alone here)
+    s["_later"] = bool(before)                    # (3.1.0: not the book's first chapter, though it is made alone here)
     b = dataclasses.replace(book, chapters=[ch], toc=[], fic_meta=[], fic_summary=[], fic_notes=[],
                             front_blocks=[], matter=dict(book.matter) if front else {})
     if front:

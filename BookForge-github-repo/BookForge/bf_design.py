@@ -516,7 +516,7 @@ class Fonts:
         return fam[(1 if bold else 0) + (2 if italic else 0)]
 
     def digits(self, name, bold=False, italic=False):
-        """(3.0.1) pick, for a number: a font that has digits (one for another script may have none)."""
+        """(3.1.0) pick, for a number: a font that has digits (one for another script may have none)."""
         font = self.pick(name, bold, italic)
         if font not in self.numbers:
             from bf_pdf import Coverage

@@ -168,7 +168,7 @@ def build_cover(book, s, out_path, n_pages):
             c.line(x, 0, x, H)
     c.setDash()
 
-    drawn = DrawnWords(book, s, R)                        # (3.0.1: every character in a font that has it)
+    drawn = DrawnWords(book, s, R)                        # (3.1.0: every character in a font that has it)
 
     def fit(text, font, maxsize, maxw):
         sz = maxsize
@@ -188,7 +188,7 @@ def build_cover(book, s, out_path, n_pages):
     s2 = fit(book.subtitle, I, 16, tw * 72 - 2 * pad) if book.subtitle else 0
     s3 = fit(book.author, R, 18, tw * 72 - 2 * pad) if book.author else 0
     room, more = tw * 72 - 2 * pad, 0.0
-    if room > 0 and drawn.width(t, B, sz) > room:         # (3.0.1: a title too long for one line at 8 pt left the cover)
+    if room > 0 and drawn.width(t, B, sz) > room:         # (3.1.0: a title too long for one line at 8 pt left the cover)
         for sz in range(20, 7, -1):
             p = drawn.para(t, B, sz)
             more = p.wrap(room, 1e5)[1] - sz * 1.2        # its other lines, above the title line
@@ -211,7 +211,7 @@ def build_cover(book, s, out_path, n_pages):
         label = book.title + (f"    {book.author}" if book.author else "")
         ssz = min(spine * 72 * 0.55, 14)
         ssz = fit(label, B, ssz, H - 72)
-        if drawn.width(label, B, ssz) > H - 36:           # (3.0.1: too long even at 8 pt - it ran off both ends)
+        if drawn.width(label, B, ssz) > H - 36:           # (3.1.0: too long even at 8 pt - it ran off both ends)
             label = book.title
             while len(label) > 4 and drawn.width(label, B, ssz) > H - 72:
                 label = label[:-1].rstrip(" .,;:-")

@@ -1,4 +1,4 @@
-"""BookForge 3.0.1: no word and no picture of a book gets lost when it is read (found by making messy files and following every
+"""BookForge 3.1.0: no word and no picture of a book gets lost when it is read (found by making messy files and following every
 word, 2026-12-23, before the release). Each part failed in 3.0.0 and before.
 
 - e-books: chapters and pictures whose file names have a space or letters of another alphabet (part%2001.html), pictures made
@@ -8,7 +8,7 @@ word, 2026-12-23, before the release). Each part failed in 3.0.0 and before.
 - a prologue whose heading is of another size than the chapters' is a chapter; other text left out before chapter 1 is said;
 - Word: text in content controls (templates, cover pages), in the body and in tables; not Word's own table of contents.
 
-Run: python tests/test_import_301.py"""
+Run: python tests/test_import_310.py"""
 import io
 import os
 import sys
@@ -22,7 +22,7 @@ except Exception:                                           # noqa: BLE001
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-HOME = tempfile.mkdtemp(prefix="bf-import301-")
+HOME = tempfile.mkdtemp(prefix="bf-import310-")
 os.environ.update(HOME=HOME, APPDATA=HOME, BOOKFORGE_NO_UPDATE_CHECK="1", BOOKFORGE_NO_OPEN="1")
 import faulthandler  # noqa: E402
 

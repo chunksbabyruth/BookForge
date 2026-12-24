@@ -18,10 +18,10 @@ Forgemaster's record in projects and its flow fixes on any book (bf_core, bf_edi
 In 3.0.0 (2026-12-23, GitHub issue #12, the plan Robert approved): the picture types and looks (bf_pictures, bf_picflow,
 bf_pdf, bf_export, bf_design, bf_edit), the open chapter's live pages (bf_live, bf_pdf) and the print kit (bf_kit,
 bf_build, bf_impose); bf_picflow, bf_live and bf_kit are new and recorded from then on.
-In 3.0.1 (2026-12-23, Robert's report on 3.0.0: pictures that couldn't be dragged, freezes): every picture's place for the live
+In 3.1.0 (2026-12-23, Robert's report on 3.0.0: pictures that couldn't be dragged, freezes): every picture's place for the live
 page (bf_picflow, bf_live), "Top of the chapter" in the first chapter of a book whose chapters run on (bf_pdf), pages made
 only for the screen without ReportLab's ASCII 85 step (bf_pdf, bf_live); the version; and, from testing thousands of random
-books (tests/test_bughunt_301.py): endless words, titles taller than a page, running heads, letters a font hasn't got (drop
+books (tests/test_bughunt_310.py): endless words, titles taller than a page, running heads, letters a font hasn't got (drop
 cap, cover, page numbers, bold and italic), shaped pictures with a wide indent, half-saved fonts (bf_pdf, bf_picflow,
 bf_design, bf_export, bf_script, bf_fonts).
 Run: python tests/test_ui_freeze.py"""

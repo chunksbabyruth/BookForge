@@ -469,7 +469,7 @@ def embeddable(path, index=0):
         raise ValueError("variable OpenType (CFF2) fonts aren't supported; use a static font file")
     if "CFF " in ft:
         _otf_to_ttf(ft)
-    part = f"{out}.{os.getpid()}-{threading.get_ident()}.part"    # (3.0.1: whole or not at all - BookForge may be closed meanwhile)
+    part = f"{out}.{os.getpid()}-{threading.get_ident()}.part"    # (3.1.0: whole or not at all - BookForge may be closed meanwhile)
     try:
         ft.save(part)
         os.replace(part, out)

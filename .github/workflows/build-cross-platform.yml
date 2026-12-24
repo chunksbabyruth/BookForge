@@ -510,7 +510,7 @@ jobs:
             mac_note="The macOS app is not yet signed with a paid Apple Developer ID, so the first time you open it macOS asks you to allow it: open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app is \"damaged\", run \`xattr -dr com.apple.quarantine /Applications/BookForge.app\` in Terminal once. The DMG includes a *How to open BookForge* note with these steps."
           fi
           cat > release-notes.md <<EOF
-          **BookForge v3.0.1 — a big clean-up: nothing gets lost, pictures you can always pick up, and freezes fixed**
+          **BookForge v3.1 — a big clean-up: nothing gets lost, pictures you can always pick up, and freezes fixed**
 
           A fix for 3.0, and for a lot of older problems. BookForge was tested with thousands of random books and messy files in every format, following every word, in both layouts. Most of what turned up had been there for a long time. Please update.
 

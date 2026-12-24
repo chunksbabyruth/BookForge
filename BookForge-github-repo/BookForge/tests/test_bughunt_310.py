@@ -1,4 +1,4 @@
-"""BookForge 3.0.1: the bugs found by making thousands of random books with random settings (2026-12-23, before the release).
+"""BookForge 3.1.0: the bugs found by making thousands of random books with random settings (2026-12-23, before the release).
 Each part failed in 3.0.0; most of them in every version before it.
 
 - a word longer than a line near the foot of a page stopped the whole book ("Splitting error");
@@ -12,7 +12,7 @@ Each part failed in 3.0.0; most of them in every version before it.
 - a very long title ran off the cover;
 - a converted font that was only half saved broke that font for good.
 
-Run: python tests/test_bughunt_301.py"""
+Run: python tests/test_bughunt_310.py"""
 import io
 import os
 import random
@@ -29,7 +29,7 @@ except Exception:                                           # noqa: BLE001
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-HOME = tempfile.mkdtemp(prefix="bf-hunt301-")
+HOME = tempfile.mkdtemp(prefix="bf-hunt310-")
 os.environ.update(HOME=HOME, APPDATA=HOME, BOOKFORGE_NO_UPDATE_CHECK="1", BOOKFORGE_NO_OPEN="1")
 import faulthandler  # noqa: E402
 

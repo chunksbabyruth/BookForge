@@ -231,7 +231,7 @@ class EditorPage:
 
     # ---- moving and adding pictures
     def drop(self, source, spot):
-        """A picture let go on the page: it goes there, and what happened is said (3.0.1). One behind or in front of the text is
+        """A picture let go on the page: it goes there, and what happened is said (3.1.0). One behind or in front of the text is
         put exactly there; one beside the text takes the side it was let go on, one in the text left, middle or right; one
         that has a place of its own (at the top of the chapter, at its end, on the page before it) prints in the text now."""
         import bf_ui_pictures
@@ -579,7 +579,7 @@ class Tray:
             self.refresh_soon()
 
     def follow(self):
-        """(3.0.1) The text changed (Undo, a picture put in, taken out or replaced): the strip shows the pictures there are now."""
+        """(3.1.0) The text changed (Undo, a picture put in, taken out or replaced): the strip shows the pictures there are now."""
         if [(it[4], id(it[3].image)) for it in self.items] != [(k, id(b.image)) for _n, b, k in self.pictures()]:
             self.refresh_soon()
 
@@ -659,7 +659,7 @@ class Tray:
         self.go(it)
 
     def _hold(self, it):
-        """(3.0.1) The picture goes along under the mouse, as big as it prints."""
+        """(3.1.0) The picture goes along under the mouse, as big as it prints."""
         lp, b = self.view.lp, it[3]
         im = bf_pictures.thumbnail(b.image, 400, 400)
         w, h = im.size if im is not None else (90, 60)
@@ -674,7 +674,7 @@ class Tray:
         lp.hold(place, w, h, im=im)
 
     def open(self, e, menu=False):
-        """(3.0.1) A double-click: the picture's settings. A right click: its menu. (Also for one that is hard to get at on the
+        """(3.1.0) A double-click: the picture's settings. A right click: its menu. (Also for one that is hard to get at on the
         page: behind the text, or a frame.)"""
         it, self.press = self._at(e), None
         if it is not None:
@@ -697,7 +697,7 @@ class Tray:
             ed.select(i)
             key = next((k for _i, k in ed._pics() if ed.images[k].image is b.image), None)
         ln = ed.picture_line_of(key) if key is not None else None
-        if ln is None:                                           # (3.0.1: the strip is a moment behind the text)
+        if ln is None:                                           # (3.1.0: the strip is a moment behind the text)
             now = [k for _i, k in ed._pics() if ed.images[k].image is b.image]
             ln = ed.picture_line_of(now[0]) if now else None
         if ln is None:

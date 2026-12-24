@@ -1443,7 +1443,9 @@ answers them.
         test_ui_forgemaster_250.py (the page checks stay listed, greyed after a change, the preview made again
         after a Fix, two fixes for one setting in a run). 8 new texts and the Help paragraph in the 10 languages.
 
-**3.0.1 (Robert, 2026-12-23, the published 3.0.0 on his PC)**
+**3.1.0 (Robert, 2026-12-23, the published 3.0.0 on his PC)**
+
+(Called 3.0.1 until 2026-12-24; Robert then chose 3.1 for the release. The branch keeps the name fix/3.0.1.)
 - [x] "doesnt look like i can drag anything around"; "some of the picture changes and settings they just froze and I cant
       do anything with the picture now". Seen on his PC: a "Top of the chapter" picture in a book whose chapters run on.
       - The live page lost track of every picture that printed in the text because its type couldn't be used
@@ -1460,7 +1462,7 @@ answers them.
         for the window while the window waited for it (bf_ui_shell.clean_in_window keeps them for the window's thread);
         (2) a big photo held the window up to 2 s for each change: pages made only for the screen leave out ReportLab's
         ASCII 85 step (bf_pdf._PdfConfig). The files you get are byte for byte as in 3.0.0.
-      - Tests: tests/test_pictures_301.py. 8 texts in the 10 languages (machine-drafted).
+      - Tests: tests/test_pictures_310.py. 8 texts in the 10 languages (machine-drafted).
 - [x] "The books kinda looked different in the last update ... off center & off to the right". His remembered settings: margins
       3.4 in inside, 1.87 in outside / top / bottom, 9 pt text; paper Legal and a sheet margin (Advanced output settings, Top) of
       400 pt. The sheet margin prints the pages at 27 %; Forgemaster made the book's margins big enough on paper at that size
@@ -1470,7 +1472,7 @@ answers them.
       - A new book with remembered margins like those: asked once whether to use the standard page (App._page_as_remembered).
       - The mouse wheel no longer changes a number box or a dropdown it passes over (Tk's own behaviour; every version so far):
         it scrolls the page.
-      - Tests: tests/test_page_301.py. 15 texts in the 10 languages (machine-drafted).
+      - Tests: tests/test_page_310.py. 15 texts in the 10 languages (machine-drafted).
 - [x] "I need you to test for every kind of bug before we do the next release test everything on both legacy and experimental
       mode." Random books x random settings through every output with each word followed; messy files in six formats; every
       imposition layout; projects of 2.5.0 and 3.0.0; random editing with layout swaps; huge books; 11 languages at two window
@@ -1488,4 +1490,4 @@ answers them.
         cover), fonts whose letters are empty; converted fonts saved whole (bf_fonts).
       - The window with long books: shorter turns for the page-making thread (sys.setswitchinterval), the chapter cards read
         the list in one call, the contents estimate is remembered.
-      - Tests: tests/test_bughunt_301.py, tests/test_import_301.py. 8 texts in the 10 languages (machine-drafted).
+      - Tests: tests/test_bughunt_310.py, tests/test_import_310.py. 8 texts in the 10 languages (machine-drafted).

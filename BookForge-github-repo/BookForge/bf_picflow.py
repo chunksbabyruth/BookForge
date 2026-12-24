@@ -103,7 +103,7 @@ class SpreadHalf(Flowable):
         canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(self.b, max(w, h) / 72))), x0, (H - h) / 2, w, h,
                        mask="auto")
         canv.restoreState()
-        if doc.places is not None:                           # (3.0.1, the live page: what shows of it on this page)
+        if doc.places is not None:                           # (3.1.0, the live page: what shows of it on this page)
             a, z, lo, hi = max(0.0, x0), min(W, x0 + w), max(0.0, (H - h) / 2), min(H, (H + h) / 2)
             doc.places.append((p, a, lo, z - a, hi - lo, ("pic", self.b)))
         if not self.left:
@@ -244,7 +244,7 @@ def plain(b, fw, fh, W, H):
     side = look(b, "side") if b.img_place in ("beside", "shape") else b.align
     img.hAlign = {"left": "LEFT", "right": "RIGHT"}.get(side, "CENTER")
     from bf_pdf import Gap, noted
-    noted(img, ("pic", b))                               # (3.0.1: the live page knows this one too)
+    noted(img, ("pic", b))                               # (3.1.0: the live page knows this one too)
     return [Spacer(1, 6), img, Gap(1, 8)]
 
 
@@ -496,7 +496,7 @@ def round_shape(doc, b, took, w, h, side, gap):
         spots = [free(y + i * lead, y + (i + 1) * lead) for i in range(n)]
         least = 60.0
         widths = [z[1] - st.leftIndent - st.rightIndent - (st.firstLineIndent if not i else 0) for i, z in enumerate(spots)]
-        if min(widths) < least:                                  # (3.0.1: a wide first-line indent counts too - an empty line stopped the book)
+        if min(widths) < least:                                  # (3.1.0: a wide first-line indent counts too - an empty line stopped the book)
             return None                                          # (hardly a word fits there: beside its box)
         widths.append(aw - st.leftIndent - st.rightIndent)
         bl = g.breakLines(widths)
@@ -574,7 +574,7 @@ def draw_layer(canv, doc, p, layer):
         if fb is not None:
             draw_frame(canv, fb, W, H)
             d = look(fb, "inset") * 72
-            if doc.places is not None and W - 2 * d > 0 and H - 2 * d > 0:       # (3.0.1, the live page)
+            if doc.places is not None and W - 2 * d > 0 and H - 2 * d > 0:       # (3.1.0, the live page)
                 doc.places.append((p, d, d, W - 2 * d, H - 2 * d, ("pic", fb)))
     for kind, b in doc.bf.get("pics_" + layer, {}).get(p, []):
         iw, ih = pixels(b)
