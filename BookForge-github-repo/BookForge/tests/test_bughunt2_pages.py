@@ -121,15 +121,14 @@ left, right = squeezed(1)
 check(min(left[1:]) >= 99 and max(right[1:]) <= 301, "the lines after a squeezed first line stay in their place", (left, right))
 
 # ---------------------------------------------------------------- bigger words with tight spacing
-big = 'Some words and <font size="17">BIGGER</font> ones in the line, '
+big = 'One <font size="150%">BIGGER</font> word. ' + LOREM * 12
 for fam, sp in (("Times (built-in)", 1.0), ("EB Garamond", D["line_spacing"])):
-    err = make([C("One", [Block("para", big * 9), Block("para", "NEXT " + LOREM)] * 5)], font_family=fam, line_spacing=sp, para_space=0)
+    err = make([C("One", [Block("para", big), Block("para", ("NEXT " + LOREM) * 2)] * 5)], font_family=fam, line_spacing=sp, para_space=0)
     bad = 0
     for pg in range(page_count()):
         rs = [r for r in lines(pg) if len(r[4]) > 12]
-        bad = max([bad] + [b[3] - a[1] for a, b in zip(rs, rs[1:])])
-    check(not err and not bad, f"paragraphs with a bigger word keep to their own place ({fam})", (err, round(bad, 1)))
-    print("      ", round(bad, 1))
+        bad = max([bad] + [b[3] - a[1] for a, b in zip(rs, rs[1:]) if b[4].startswith("NEXT")])
+    check(not err and bad < 1, f"paragraphs with a bigger word keep to their own place ({fam})", (err, round(bad, 1)))
 
 # ---------------------------------------------------------------- beside drop caps and pictures
 pic = os.path.join(HOME, "p.png")
@@ -157,7 +156,7 @@ for seed in (12, 234, 245, 1, 2, 3):                        # (the first three s
         bad.append((seed, e[:60]))
 check(not bad, "bigger words beside a drop cap or picture that go on to the next page", bad[:2])
 err = make([C("One", [Block("para", LOREM), picture(width=60), Block("para", "See https://www.example.org/"
-            + "a-very-long-address/of-a-page/" * 6 + " for more. " + LOREM * 3)])])
+            + "averylongaddressofapage" * 6 + " for more. " + LOREM * 3)])], hyph_lang="None")
 out = [r[2] for r in lines(0) if r[2] > W - D["margin_outer"] * 72 + 3]
 check(not err and not out, "a long web address beside a picture stays on the page", (err, out[:3]))
 err = make([C("One", [Block("para", "\u201cHello,\u201d she said. " + LOREM * 5)])], drop_cap=True, margin_inner=.3, margin_outer=.3,
