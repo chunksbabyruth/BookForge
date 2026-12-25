@@ -925,6 +925,9 @@ class Gap(Flowable):
     def wrap(self, aw, ah):                 # (only used when something measures it)
         return self.width, max(0.0, min(self.height, ah))
 
+    def draw(self):                         # (beside a picture it is drawn like any other part: nothing to draw. It
+        pass                                # stopped the whole book: an author's note after "Text beside it")
+
     def frameAction(self, frame):           # placed by the frame itself: it can never move to another page
         if not frame._atTop:
             frame._y -= min(self.height, max(0.0, frame._y - frame._y1p))
@@ -1111,7 +1114,11 @@ class DropLetter(Flowable):
                 c.drawString(0, self.height - self.body * 0.95, self.quote)
                 x = self.qw + 1
             else:                           # hang in the margin, top-aligned with the letter
-                c.drawString(-self.qw - 1, top - self.qsize * 0.7, self.quote)
+                room = c.absolutePosition(0, 0)[0] - 4         # (a narrow margin: smaller, or it is cut off at the paper's edge)
+                k = min(1.0, max(0.2, room / (self.qw + 1)))
+                if k < 1:
+                    c.setFont(self.qfont, self.qsize * k)
+                c.drawString(-(self.qw + 1) * k, top - self.qsize * k * 0.7, self.quote)
         c.setFont(self.font, self.size)
         c.drawString(x, base, self.letter)
 
@@ -1362,6 +1369,37 @@ class BookParagraph(Paragraph):
                     ln.wordCount = "".join(texts).rstrip(" ").count(" ") + 1
         return lines
 
+    def _drawn_lines(self):
+        """In a paragraph with bigger words (autoLeading "max") ReportLab draws the lines further apart than it counts them, when
+        the line spacing is tight or the font's letters are tall: the paragraph was higher than its place, and its last lines
+        were printed over the next paragraph. [(line, ascent, descent) as drawn], or [] for any other paragraph."""
+        lines = getattr(self, "blPara", None)
+        if getattr(lines, "kind", 0) != 1 or getattr(self, "autoLeading", getattr(self.style, "autoLeading", "")) != "max":
+            return []
+        lead = self.style.leading
+        return [(ln, max(lead * 5 / 6, ln.ascent), min(-lead / 6, ln.descent)) for ln in lines.lines]
+
+    def wrap(self, availWidth, availHeight):
+        w, h = Paragraph.wrap(self, availWidth, availHeight)
+        tall = sum(a - d for _ln, a, d in self._drawn_lines())
+        if tall > h:
+            h = self.height = tall
+        return w, h
+
+    def _split_as_drawn(self, availWidth, availHeight):
+        """Paragraph.split, counting the lines as high as they are drawn."""
+        if not hasattr(self, "blPara"):
+            self.wrap(availWidth, availHeight)
+        rows = self._drawn_lines()
+        was = [(ln.ascent, ln.descent) for ln, _a, _d in rows]
+        for ln, a, d in rows:
+            ln.ascent, ln.descent = a, d
+        try:
+            return Paragraph.split(self, availWidth, availHeight)
+        finally:
+            for (ln, _a, _d), (a, d) in zip(rows, was):
+                ln.ascent, ln.descent = a, d
+
     _beside = False
 
     def splitOn(self, canv, availWidth, availHeight):
@@ -1382,7 +1420,7 @@ class BookParagraph(Paragraph):
             saved = {k: self.__dict__[k] for k in ("allowWidows", "allowOrphans") if k in self.__dict__}
             self.allowWidows = self.allowOrphans = 1
             try:
-                parts = Paragraph.split(self, availWidth, availHeight)
+                parts = self._split_as_drawn(availWidth, availHeight)
             finally:
                 for k in ("allowWidows", "allowOrphans"):
                     if k in saved:
@@ -1393,20 +1431,20 @@ class BookParagraph(Paragraph):
                 # the paragraph goes on in the next frame of this page: no paragraph space between its parts
                 parts[0].getSpaceAfter = lambda: 0.0
         else:
-            parts = Paragraph.split(self, availWidth, availHeight)
+            parts = self._split_as_drawn(availWidth, availHeight)
             # (3.1.0) a word longer than a line (a web address) is broken again when the first part is laid out on its own,
             # and can take a line more than there was: ReportLab stopped the whole book there ("Splitting error"). A line
             # less then goes on this page, or the paragraph goes to the next one.
             room = availHeight
             while len(parts) == 2 and parts[0] is not self and parts[0].wrap(availWidth, 1e6)[1] > availHeight + 1e-4:
                 room -= max(1.0, self.style.leading)
-                parts = Paragraph.split(self, availWidth, room) if room > 0 else []
+                parts = self._split_as_drawn(availWidth, room) if room > 0 else []
             if not parts and getattr(fr, "_atTop", 0) and self.style.leading <= availHeight:
                 # (type so big that only a line fits on a page: the rule against single lines would never let it be printed)
                 saved = self.style
                 self.style = ParagraphStyle(saved.name, parent=saved, allowWidows=1, allowOrphans=1)
                 try:
-                    parts = Paragraph.split(self, availWidth, availHeight)
+                    parts = self._split_as_drawn(availWidth, availHeight)
                 finally:
                     self.style = saved
         if len(parts) == 2 and parts[1].frags and _break_word(parts[1].frags[0]):
@@ -2274,7 +2312,8 @@ def contents_entries(book, s):
         elif tn == "Number (1.)":
             text = f"{chap_no}. {tt}"
         elif tn == "Chapter N:":
-            text = f"{up('Chapter')} {chap_no}: {tt}"
+            # (in the book's chosen language, like the chapter number lines: it stayed English)
+            text = f"{up(auto_label('Chapter 1', chap_no, bf_core.label_language(s)))}: {tt}"
         else:
             text = tt
         out.append({"uid": ch.uid, "level": 1 if (has_parts and seen_part) else 0, "text": text})
@@ -3265,8 +3304,12 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             kw = {}
             if b.align in al:
                 kw["alignment"] = al[b.align]
+            if b.align == "center" and style.firstLineIndent > 0:
+                kw["firstLineIndent"] = 0            # (the first line was centred in what the indent leaves: off centre)
             if b.indent:
                 kw["leftIndent"] = style.leftIndent + 0.25 * inch * max(0, min(int(b.indent), 8))
+                if b.kind == "item":                 # (its mark moves with it)
+                    kw["bulletIndent"] = (style.bulletIndent or 0) + kw["leftIndent"] - style.leftIndent
             if b.space:
                 kw["spaceBefore"] = style.spaceBefore + max(0, min(int(b.space), 72))
             styled[key] = ParagraphStyle(f"{style.name}_f{len(styled)}", parent=style, **kw)

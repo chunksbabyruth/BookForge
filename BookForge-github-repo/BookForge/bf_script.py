@@ -185,6 +185,19 @@ def _width(f, s):
     return pdfmetrics.stringWidth(s, f.fontName, f.fontSize)
 
 
+def _no_joiner_gaps(w):
+    """A shaped word without the empty glyphs HarfBuzz leaves for U+200C / U+200D: ReportLab holds them as spaces of no width, and
+    a right-to-left word was cut in two there, its halves changing places."""
+    for i in range(1, len(w)):
+        f, s = w[i]
+        if isinstance(s, _rlttf.ShapedStr) and " " in s:
+            data = s.__shapeData__
+            keep = [k for k, c in enumerate(s) if c != " " or abs(data[k].x_advance) > 1e-6]
+            if len(keep) < len(s):
+                w[i] = (f, _rlttf.ShapedStr("".join(s[k] for k in keep), [data[k] for k in keep]))
+    return w
+
+
 def _shape_word(w, *args, **kwargs):
     """Shape only the words in a script that needs it (Latin words keep ReportLab's unshaped spacing), each run of
     one font with that font. (ReportLab shapes a whole word with its first font: a full stop or a bracket in
@@ -203,13 +216,13 @@ def _shape_word(w, *args, **kwargs):
             else:
                 groups.append((key, [(f, s)]))
         if len(groups) == 1:
-            return _orig_shape_word(w, *args, **kwargs)
+            return _no_joiner_gaps(_orig_shape_word(w, *args, **kwargs))
         out, total, changed = [], 0.0, False
         for key, g in groups:
             gw = sum(_width(f, s) for f, s in g)
             if key is not None and any(isinstance(s, str) and COMPLEX.search(s) for _f, s in g):
                 piece = w.__class__([gw] + g)
-                sh = _orig_shape_word(piece, *args, **kwargs)
+                sh = _no_joiner_gaps(_orig_shape_word(piece, *args, **kwargs))
                 if sh is not piece:
                     changed = True
                     out.extend(sh[1:])
@@ -447,6 +460,21 @@ def _justify_line_x(tx, offset, line, last=0):
     return _orig_justify_x(tx, offset, line, last)
 
 
+def _from_its_place(orig):
+    """ReportLab's centred / right-aligned line, when it has to be squeezed to fit, forgets to move to where the line starts - and
+    moves back from there afterwards: every following line of the paragraph was too far left by the first-line indent, off the
+    paper with a big one."""
+    def draw(tx, offset, line, last=0):
+        if abs(offset) > 1e-6 and line.extraSpace <= -1e-8 and not getattr(line, "preformatted", False):
+            gaps = line.wordCount + sum(_rlp._nbspCount(w.text) for w in line.words if not hasattr(w, "cbDefn")) - 1
+            if gaps > 0:
+                _rlp.setXPos(tx, offset)
+        return orig(tx, offset, line, last)
+    return draw
+
+
+_center_line_x = _from_its_place(_rlp._centerDrawParaLineX)
+_right_line_x = _from_its_place(_rlp._rightDrawParaLineX)
 _orig_draw_para = _rlp.Paragraph.drawPara
 
 
@@ -478,6 +506,8 @@ def install():
     _rlp.cjkFragSplit = cjkFragSplit
     _rlp.Paragraph.drawPara = _draw_para
     _rlp._justifyDrawParaLineX = _justify_line_x
+    _rlp._centerDrawParaLineX = _center_line_x
+    _rlp._rightDrawParaLineX = _right_line_x
     _rlp.Paragraph.breakLinesCJK = _break_lines_cjk
 
 

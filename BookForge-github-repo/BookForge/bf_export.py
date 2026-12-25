@@ -9,11 +9,12 @@ import uuid
 import zipfile
 from datetime import datetime, timezone
 
-from bf_core import PAPERS, page_size_inches, plain, esc
+from bf_core import PAPERS, page_size_inches, plain, esc, esc_attr, clean_chars
 import bf_core
 from bf_pdf import font_roles, apply_case, auto_label, LABELISH, title_layout, _num
 import bf_folio
 import bf_matter
+import bf_script
 
 
 def edited(book, s, key):
@@ -347,7 +348,7 @@ def _font_span(m):
     a = dict(re.findall(r'(\w+)="([^"]*)"', m.group(0)))
     css = []
     if a.get("face"):
-        css.append(f"font-family:'{a['face']}'")
+        css.append(f"font-family:'{WORD_FONT.get(html.unescape(a['face']), a['face'])}'")
     if a.get("size"):
         css.append(f"font-size:{a['size']}" + ("" if a["size"].endswith("%") else "pt"))
     if a.get("color"):
@@ -360,8 +361,12 @@ def para_style(b):
     css = []
     if getattr(b, "align", ""):
         css.append(f"text-align:{b.align}")
+        if b.align == "center" and b.kind == "para":
+            css.append("text-indent:0")              # (the first line was off centre by half the indent)
     if getattr(b, "indent", 0):
-        css.append(f"margin-left:{0.25 * int(b.indent):g}in")
+        # (a quotation or a note is indented already, 2em: this goes on top of it, as in the PDF - it took its place)
+        css.append(f"margin-left:{2 + 1.5 * int(b.indent):g}em" if b.kind in ("quote", "anote") else
+                   f"margin-left:{0.25 * int(b.indent):g}in")
     if getattr(b, "space", 0):
         css.append(f"margin-top:{int(b.space)}pt")
     if getattr(b, "page_before", False):           # (2.5.0) a new page before it (e-book readers that page)
@@ -521,8 +526,13 @@ def picture_html(b, src):
     return f'<p class="img"{ps}><img src="{src}" alt=""{ims} /></p>'
 
 
+def xml_text(t):
+    """Text without the characters e-books and Word files can't hold (control characters, half an emoji)."""
+    return re.sub("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", "", t or "")
+
+
 def to_xhtml(markup):
-    m = markup.replace("<super>", "<sup>").replace("</super>", "</sup>").replace("<br/>", "<br />")
+    m = xml_text(markup).replace("<super>", "<sup>").replace("</super>", "</sup>").replace("<br/>", "<br />")
     m = m.replace("<strike>", "<s>").replace("</strike>", "</s>")
     m = re.sub(r"<font\b[^>]*>", _font_span, m).replace("</font>", "</span>")
     return m.replace("&nbsp;", "&#160;")
@@ -547,9 +557,9 @@ def RTL_DIR(lang):
         (lang or "").lower().startswith("pa-arab") else ""
 
 
+BIDI_CSS = "p,h1,h2,h3,li,blockquote{unicode-bidi:plaintext;}\n"
 CSS = """body{font-family:Georgia,'Times New Roman',serif;line-height:1.55;margin:0 6%;}
-p,h1,h2,h3,li,blockquote{unicode-bidi:plaintext;}
-p{text-indent:1.5em;margin:0 0 .45em;text-align:justify;}
+""" + BIDI_CSS + """p{text-indent:1.5em;margin:0 0 .45em;text-align:justify;}
 .label{text-align:center;margin:3em 0 .3em;font-size:1.1em;letter-spacing:.05em;}
 h1,h2{text-align:center;margin:.3em 0 1.2em;}
 h3{text-align:center;margin:1.5em 0 .8em;}
@@ -623,7 +633,9 @@ def blocks_html(blocks, imgmap, s=None):
         elif b.kind == "item":
             ind = 1.5 * (b.depth + 1)
             bullet = esc(b.bullet) + "&#160;" if b.bullet else ""
-            out.append(f'<p class="item" style="margin-left:{ind}em">{bullet}{to_xhtml(b.text)}</p>')
+            mine = para_style(dataclasses.replace(b, indent=0))[len(' style="'):-1]
+            out.append(f'<p class="item" style="margin-left:{ind + 1.5 * int(b.indent or 0):g}em{";" + mine if mine else ""}">'
+                       f'{bullet}{to_xhtml(b.text)}</p>')
         elif b.kind == "para":
             out.append(f"<p{para_style(b)}>{to_xhtml(b.text)}</p>")
         elif b.kind == "quote":
@@ -631,12 +643,12 @@ def blocks_html(blocks, imgmap, s=None):
         elif b.kind == "subtitle":
             out.append(f'<p class="subtitle"{para_style(b)}>{to_xhtml(b.text)}</p>')
         elif b.kind == "verse":
-            out.append('<p class="verse">' + "<br />".join(to_xhtml(l) if l else "&#160;"
+            out.append(f'<p class="verse"{para_style(b)}>' + "<br />".join(to_xhtml(l) if l else "&#160;"
                                                           for l in b.lines) + "</p>")
         elif b.kind == "head":
             out.append(f"<h3{para_style(b)}>{to_xhtml(b.text)}</h3>")
         elif b.kind == "scene":
-            out.append(f'<p class="scene">{esc(scene_text(b, s)) or "&#160;"}</p>')
+            out.append(f'<p class="scene"{para_style(b)}>{esc(scene_text(b, s)) or "&#160;"}</p>')
         elif b.kind == "image" and id(b) in imgmap:
             out.append(picture_html(b, imgmap[id(b)]))
         elif b.kind in MATTER_CSS:                 # title page and other front/back page styles
@@ -712,9 +724,14 @@ def build_epub(book, s, out_path):
     heads = list(chapter_heads(book, s))
 
     def page(title, body):
+        # a paragraph takes the direction of its own first letter: dir="auto" where a page has right-to-left letters (the EPUB
+        # rules don't allow the web page's CSS for it - every e-book was refused by the EPUB checker that shops use)
+        if RTL_DIR(lang) or bf_script.RTL_STRONG.search(body):
+            body = re.sub(r"<(p|h[1-3]|li)(?=[ >])", r'<\1 dir="auto"', body)
+        title = title if (title or "").strip() else (book.title or "Untitled")
         return ('<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n'
                 f'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" '
-                f'xml:lang="{lang}" lang="{lang}"{RTL_DIR(lang)}><head><meta charset="utf-8" /><title>{esc(title)}</title>'
+                f'xml:lang="{esc_attr(lang)}" lang="{esc_attr(lang)}"{RTL_DIR(lang)}><head><meta charset="utf-8" /><title>{esc(title)}</title>'
                 '<link rel="stylesheet" type="text/css" href="style.css" /></head>'
                 f"<body>\n{body}\n</body></html>")
 
@@ -746,7 +763,7 @@ def build_epub(book, s, out_path):
         manifest.append(f'<item id="cover-image" href="images/cover.{ext}" media-type="{mt}" '
                         'properties="cover-image"/>')
         files["OEBPS/cover.xhtml"] = page(book.title, '<div style="text-align:center;margin:0;padding:0">'
-                                          f'<img src="images/cover.{ext}" alt="{esc(book.title)}" '
+                                          f'<img src="images/cover.{ext}" alt="{esc_attr(book.title)}" '
                                           'style="max-width:100%;max-height:100vh" /></div>')
         manifest.append('<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>')
         spine.append("cover")
@@ -757,7 +774,7 @@ def build_epub(book, s, out_path):
         files["OEBPS/images/titlepage.png"] = designed
         manifest.append('<item id="titlepage-image" href="images/titlepage.png" media-type="image/png"/>')
         tp = ['<div style="text-align:center;margin:0;padding:0">'
-              f'<img src="images/titlepage.png" alt="{esc(book.title)}" style="max-width:100%;max-height:100vh" />'
+              f'<img src="images/titlepage.png" alt="{esc_attr(book.title)}" style="max-width:100%;max-height:100vh" />'
               "</div>"]
     elif title_ed is not None:
         tp = ['<div class="titlepage">', blocks_html(title_ed, imgmap, s), "</div>"]
@@ -840,7 +857,7 @@ def build_epub(book, s, out_path):
         manifest.append(f'<item id="c{i}" href="{fn}" media-type="application/xhtml+xml"/>')
         spine.append(f"c{i}")
         disp = f"{lbl} \u2014 {title}" if lbl and title else (title or lbl)
-        navitems.append((fn, disp))
+        navitems.append((fn, disp if disp.strip() else book.title))
     appendix = bf_matter.notes_appendix(book, s)
     if appendix is not None:
         files["OEBPS/authornotes.xhtml"] = page(appendix[0], f"<h2>{esc(appendix[0])}</h2>" +
@@ -855,10 +872,12 @@ def build_epub(book, s, out_path):
                                              blocks_html(xm, imgmap, s))
         manifest.append('<item id="endpages" href="endpages.xhtml" media-type="application/xhtml+xml"/>')
         spine.append("endpages")
+    # (an entry without words - a chapter without a title - can't be in an e-book's list: a list with nothing else has the book)
+    listed = [x for x in contents_list(book, s, heads) if x[1].strip()] or [(1, book.title)]
     nav = ("<nav epub:type=\"toc\" id=\"toc\"><h2>" + esc(bf_core.setting_word(s, "toc_title") or bf_core.book_word(s, "Contents")) + "</h2><ol>" +
            "".join(f'<li><a href="authornotes.xhtml">{esc(t)}</a></li>' if n == NOTES else
                    f'<li><a href="{navitems[n - 1][0]}">{esc(t)}</a></li>' if n else f"<li><span>{esc(t)}</span></li>"
-                   for n, t in contents_list(book, s, heads)) + "</ol></nav>")
+                   for n, t in listed) + "</ol></nav>")
     files["OEBPS/nav.xhtml"] = page(bf_core.book_word(s, "Contents"), nav)
     manifest.append('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>')
     if s.get("toc"):
@@ -871,7 +890,7 @@ def build_epub(book, s, out_path):
            "</navMap></ncx>")
     files["OEBPS/toc.ncx"] = ncx
     manifest.append('<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>')
-    files["OEBPS/style.css"] = CSS + title_css(s)
+    files["OEBPS/style.css"] = CSS.replace(BIDI_CSS, "") + title_css(s)
     manifest.append('<item id="css" href="style.css" media-type="text/css"/>')
     mod = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     opf = ('<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" '
@@ -1083,7 +1102,7 @@ def build_docx(book, s, out_path):
         p.paragraph_format.first_line_indent = Inches(0)
         p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(before), Pt(after)
         p.paragraph_format.page_break_before = brk
-        r = p.add_run(text)
+        r = p.add_run(xml_text(text))
         r.bold, r.italic = bold, italic
         if sz:
             r.font.size = Pt(sz)
@@ -1096,7 +1115,7 @@ def build_docx(book, s, out_path):
         if getattr(b, "align", "") in al:
             p.alignment = al[b.align]
         if getattr(b, "indent", 0):
-            p.paragraph_format.left_indent = Inches(0.25 * int(b.indent))
+            p.paragraph_format.left_indent = (p.paragraph_format.left_indent or 0) + Inches(0.25 * int(b.indent))
         if getattr(b, "space", 0):
             p.paragraph_format.space_before = Pt(int(b.space))
         if getattr(b, "page_before", False):       # (2.5.0) "Start a new page before this paragraph"
@@ -1122,7 +1141,7 @@ def build_docx(book, s, out_path):
                     else:
                         fonts.append(dict(re.findall(r'(\w+)="([^"]*)"', tok)))
                 continue
-            r = p.add_run(html.unescape(tok))
+            r = p.add_run(xml_text(html.unescape(tok)))
             for f in fonts:
                 if f.get("face"):
                     r.font.name = html.unescape(f["face"]).replace(" (built-in)", "")
@@ -1187,6 +1206,8 @@ def build_docx(book, s, out_path):
                 fmt_para(p, b)
             elif b.kind == "para":
                 p = d.add_paragraph()
+                if b.align == "center":
+                    p.paragraph_format.first_line_indent = Inches(0)
                 add_markup(p, b.text)
                 fmt_para(p, b)
             elif b.kind == "subtitle":                   # (chapter subtitles: the chapter title alignment)
@@ -1209,12 +1230,13 @@ def build_docx(book, s, out_path):
                     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                     p.paragraph_format.left_indent = Inches(0.5)
                     add_markup(p, "<br/>".join(b.lines))
+                fmt_para(p, b)
             elif b.kind == "head":
                 p = center("", bold=True, before=12, after=8)
                 add_markup(p, f"<b>{b.text}</b>")
                 fmt_para(p, b)
             elif b.kind == "scene":
-                center(scene_text(b, s))
+                fmt_para(center(scene_text(b, s)), b)
             elif b.kind == "image" and b.image:
                 try:
                     add_docx_picture(d, b, s, pw, ph)
@@ -1437,13 +1459,13 @@ def build_docx(book, s, out_path):
             bm_start.set(qn("w:name"), mark(ch.uid))
             h._p.append(bm_start)
         if lbl:
-            rl = h.add_run(lbl)
+            rl = h.add_run(xml_text(lbl))
             rl.bold = False
             rl.font.size = Pt(float(s["sub_size"]))
             if title:
                 rl.add_break()
         if title:
-            h.add_run(title)
+            h.add_run(xml_text(title))
         if linked:
             bm_end = OxmlElement("w:bookmarkEnd")
             bm_end.set(qn("w:id"), str(i + 1))
@@ -1498,8 +1520,8 @@ def build_docx(book, s, out_path):
                 el = OxmlElement("w:fldChar")
                 el.set(qn("w:fldCharType"), kind)
             r._r.append(el)
-    d.core_properties.title = book.title
-    d.core_properties.author = book.author
+    d.core_properties.title = clean_chars(book.title)[:255]       # (Word's own limit: a longer title stopped the document)
+    d.core_properties.author = clean_chars(book.author)[:255]
     d.save(out_path)
 
 
@@ -1637,19 +1659,19 @@ def build_html(book, s, out_path):
         ext, mt = img_type(b.image)
         if ext:
             imgmap[id(b)] = f"data:{mt};base64," + base64.b64encode(b.image).decode()
-    out = [f'<!DOCTYPE html><html lang="{book.language or "en"}"{RTL_DIR(book.language)}><head><meta charset="utf-8">'
+    out = [f'<!DOCTYPE html><html lang="{esc_attr(book.language or "en")}"{RTL_DIR(book.language)}><head><meta charset="utf-8">'
            f"<title>{esc(book.title)}</title><style>{CSS}{title_css(s)}"
            " body{max-width:40em;margin:0 auto;padding:2em}"
            "</style></head><body>"]
     art = front_art(book, s) if s.get("cover_art_in_book") else None
     if art and img_type(art)[0]:
         out.append(f'<p class="img"><img src="data:{img_type(art)[1]};base64,{base64.b64encode(art).decode()}" '
-                   f'alt="{esc(book.title)}" style="max-width:100%" /></p>')
+                   f'alt="{esc_attr(book.title)}" style="max-width:100%" /></p>')
     title_ed = edited(book, s, "title")
     designed = designed_title_png(book, s)
     if designed:                                   # (2.2.0) the designed title page, as a picture
         out.append(f'<p class="img"><img src="data:image/png;base64,{base64.b64encode(designed).decode()}" '
-                   f'alt="{esc(book.title)}" style="max-width:100%" /></p>')
+                   f'alt="{esc_attr(book.title)}" style="max-width:100%" /></p>')
     elif title_ed is not None:
         out += ['<div class="titlepage">', blocks_html(title_ed, imgmap, s), "</div>"]
     else:
@@ -1676,6 +1698,8 @@ def build_html(book, s, out_path):
     if s["toc"]:
         out.append(f"<h2>{esc(bf_core.setting_word(s, 'toc_title'))}</h2><ol>")
         for i, disp in contents_list(book, s, heads):
+            if not disp.strip():
+                continue                                   # (a chapter without a title: an empty line)
             out.append(f'<li><a href="#authornotes">{esc(disp)}</a></li>' if i == NOTES else
                        f'<li><a href="#c{i}">{esc(disp)}</a></li>' if i else f"<li>{esc(disp)}</li>")
         out.append("</ol>")
@@ -1745,7 +1769,8 @@ def build_txt(book, s, out_path):
     if s["toc"]:
         out.append(bf_core.setting_word(s, "toc_title"))
         for _i, disp in contents_list(book, s, heads, sep=" - "):
-            out.append("  " + disp)
+            if disp.strip():
+                out.append("  " + disp)
         out.append("")
     if s.get("note_place") != "Before contents":
         note()

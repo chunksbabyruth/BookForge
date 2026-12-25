@@ -383,6 +383,9 @@ _INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff\ufe0e\ufe0f\
 _INVISIBLE.update({ord(c): " " for c in "\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u205f"})
 _INVISIBLE[0x202F] = "\u00a0"                 # (a narrow no-break space: norm_ws keeps it where it holds two words together)
 _INVISIBLE[0x2011] = "-"
+# Control characters (the end mark of old DOS text files, rubbish from a copy): no letters, and one of them made the Word
+# document fail and the e-book unreadable
+_INVISIBLE.update(dict.fromkeys([*range(0x00, 0x09), *range(0x0E, 0x20), 0x7F, 0xFFFE, 0xFFFF]))
 # The joiners U+200C / U+200D inside Persian, Urdu, Hindi, Bengali... words are part of the spelling (they were removed,
 # which joined letters that stand apart or built another letter group)
 _JOINERS = re.compile("(?<=[\u0620-\u06ff\u0750-\u08ff\u0900-\u0dff])[\u200c\u200d](?=[\u0620-\u06ff\u0750-\u08ff\u0900-\u0dff])")
@@ -425,6 +428,11 @@ def clean_chars(t):
 
 def esc(t):
     return html.escape(clean_chars(t), quote=False)
+
+
+def esc_attr(t):
+    """Text for a value in quotes (alt="...")."""
+    return html.escape(clean_chars(t), quote=True)
 
 
 # A no-break space that holds a mark to its word (French "Oui !", a dash, 10 000, 50 %) stays; any other is an ordinary
@@ -3195,6 +3203,7 @@ CHAPTER_LINE_RE = re.compile(r"^\s*(chapter|part)\s+([ivxlcdm]+|\d+|" + NUM_WORD
 
 def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\ufeff", "")
+    text = re.sub("[\x00-\x08\x0e-\x1f\x7f]", "", text)
     s = with_language(s, text, meta, log)       # the book's content language and its chapter words (BF-002)
     lines = text.split("\n")
     if s.get("strip_gutenberg"):
@@ -3705,8 +3714,12 @@ def apply_info(book, s):
 
 
 def safe_name(t):
-    t = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", t).strip().rstrip(".")
-    return t[:80] or "Book"
+    """A title as the name of a file or folder. Windows can't use a folder whose name ends in a space or a dot (a title cut at 80
+    letters right after a word, "What If . . ."), nor one called CON, NUL, COM1...: the files couldn't be saved."""
+    t = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", t).strip()[:80].rstrip(". ")
+    if re.fullmatch(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", t, re.I):
+        t = "Book " + t
+    return t or "Book"
 
 
 def source_file(s):
