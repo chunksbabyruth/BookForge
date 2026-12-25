@@ -26,6 +26,9 @@ step with Ctrl+number (the edits are kept); Preview this chapter (the preview op
 
 Then the new screen's own checks (not run with --app): see the second half of this file.
 
+One printed page isn't 2.0.0's any more (the bug hunt of 2026-12-25): "06 the five alignment buttons" - a centred paragraph's
+first line is in the middle now, not half the first-line indent to the right of it; nothing else on the page moved.
+
 Run:    python tests/test_ui_book_editor.py                      (needs a display; skips without one)
 Record: python tests/test_ui_book_editor.py --app DIR --record OUT.json   (DIR: a BookForge 2.0.0 copy)"""
 import faulthandler

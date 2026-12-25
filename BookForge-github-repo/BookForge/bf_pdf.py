@@ -1397,12 +1397,14 @@ class BookParagraph(Paragraph):
     def _drawn_lines(self):
         """In a paragraph with bigger words (autoLeading "max") ReportLab draws the lines further apart than it counts them, when
         the line spacing is tight or the font's letters are tall: the paragraph was higher than its place, and its last lines
-        were printed over the next paragraph. [(line, ascent, descent) as drawn], or [] for any other paragraph."""
+        were printed over the next paragraph. [(line, ascent, descent) as drawn], or [] for any other paragraph - and for one
+        that is less than 2 pt higher (it prints exactly as it always did)."""
         lines = getattr(self, "blPara", None)
         if getattr(lines, "kind", 0) != 1 or getattr(self, "autoLeading", getattr(self.style, "autoLeading", "")) != "max":
             return []
         lead = self.style.leading
-        return [(ln, max(lead * 5 / 6, ln.ascent), min(-lead / 6, ln.descent)) for ln in lines.lines]
+        rows = [(ln, max(lead * 5 / 6, ln.ascent), min(-lead / 6, ln.descent)) for ln in lines.lines]
+        return rows if sum(a - d - max(lead, ln.ascent - ln.descent) for ln, a, d in rows) >= 2 else []
 
     def wrap(self, availWidth, availHeight):
         w, h = Paragraph.wrap(self, availWidth, availHeight)
