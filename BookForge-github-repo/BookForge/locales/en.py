@@ -71,1536 +71,1536 @@ STRINGS = {
     's31c6eaf210': '- Interface language: Settings & storage > Interface language (also File >\n  Interface language...). The translations are machine-drafted and need\n  checking by native speakers; texts not translated yet stay in English.',  # BookForge.py:HELP
     'sf5430b04b0': '- Colours: Settings & storage > Appearance has Dark mode and Light mode\n  (BookForge\'s own colours) and Custom colours. "Customize colours..." changes\n  the ten colours of the window, each from 15 swatches or your own HEX value,\n  shows every change at once and has a picture of what each colour changes.\n  Custom colours keeps one set built on dark and one on light; "Reset to\n  Default Colors" puts a set back. Your colours are kept for next time and\n  never change your book.',  # BookForge.py:HELP
     's9bc2bcad52': '- Invisible typesetting characters (word joiners, hair spaces) and the little\n  return-arrows after e-book footnotes are left out; note numbers are printed\n  as superscripts. The words themselves are never changed.',  # BookForge.py:HELP
-    's372df70e2f': 'Width × height of your printer paper, in the display unit above.',  # BookForge.py:93
-    'sf15e94dd6e': "Margins keep white space inside each page's space on the sheet; offsets then move every page (points, 72 pt = 1 inch).",  # BookForge.py:95
-    'sc8283858bc': '(default)',  # BookForge.py:601
-    's9c135094cc': 'Preview this chapter',  # BookForge.py:628
-    'sbbac0b0b5a': 'Pages & chapters',  # BookForge.py:645
-    's485650f713': 'Find a page or chapter',  # BookForge.py:646
-    'sddbcecdeae': "The book's pages and chapters are listed here once a book is imported.",  # BookForge.py:664
-    'sa8432a6dbd': 'Add chapter',  # BookForge.py:673
-    'se20d805f8b': 'Delete chapter',  # BookForge.py:673
-    'sb4f57cd0cd': 'Move up',  # BookForge.py:673
-    's260ff8ae71': 'Move down',  # BookForge.py:673
-    's0da5a4db32': 'Paragraph style',  # BookForge.py:750
-    'sb97c4d4cdd': 'Font',  # BookForge.py:755
-    's6172a16ff2': 'Size (points)',  # BookForge.py:762
-    's022c0ea138': 'Bold (Ctrl+B)',  # BookForge.py:764
-    's48bead0bf9': 'Italic (Ctrl+I)',  # BookForge.py:764
-    'sa39b550582': 'Underline (Ctrl+U)',  # BookForge.py:765
-    'sa93b9a6808': 'Strikethrough',  # BookForge.py:765
-    'scea3f59bbd': 'Superscript',  # BookForge.py:766
-    'sb1bd6eaaf0': 'Subscript',  # BookForge.py:766
-    'sf28563a477': 'Colour',  # BookForge.py:768
-    'sd160595fcf': 'Text colour',  # BookForge.py:768
-    's719ea396ad': 'Clear',  # BookForge.py:769
-    's8354b5214c': 'Clear character formatting',  # BookForge.py:769
-    's39fc721248': 'Undo',  # BookForge.py:771
-    's26039c72ad': 'Undo (Ctrl+Z)',  # BookForge.py:771
-    's471b94d402': 'Redo',  # BookForge.py:772
-    's2280ef91f6': 'Redo (Ctrl+Y)',  # BookForge.py:772
-    's5ce33c78ba': 'Insert picture...',  # BookForge.py:774
-    'se6b6f646fc': 'Find & replace',  # BookForge.py:775
-    's3ad0a3ddb1': 'Find & replace (Ctrl+F)',  # BookForge.py:775
-    's05058e0b63': 'Paragraph',  # BookForge.py:779
-    's8ae1c34bd3': 'Left',  # BookForge.py:780
-    's16e5447a80': 'Centre',  # BookForge.py:780
-    's954daa8b00': 'Right',  # BookForge.py:780
-    's536d2746f7': 'Justify',  # BookForge.py:780
-    'sb442b455b6': 'Align left',  # BookForge.py:780
-    's9bb446b31d': 'Align right',  # BookForge.py:781
-    'sc614ba7c45': 'Auto',  # BookForge.py:783
-    's3696d72511': 'Alignment of the paragraph style',  # BookForge.py:785
-    'sa65d4de91b': 'Indent −',  # BookForge.py:786
-    'scd64ca1566': 'Indent +',  # BookForge.py:787
-    'saff9e4c250': 'Space above',  # BookForge.py:788
-    's95802daab3': 'Insert',  # BookForge.py:794
-    's2f1f95db39': 'Section break',  # BookForge.py:795
-    's781ae9bc2d': 'Line break',  # BookForge.py:796
-    's324f45340c': 'New page before',  # BookForge.py:798
-    'sc860cab1e8': 'Start a new page before this paragraph (the print PDF; Word and e-books too)',  # BookForge.py:799
-    's1a80824f23': 'Save project...',  # BookForge.py:802
-    's386ef7563c': 'Save project... (Ctrl+S)',  # BookForge.py:802
-    's4af7c1ea7e': 'Open project...',  # BookForge.py:803
-    's3d930bb009': 'Chapter title',  # BookForge.py:815
-    's03845bc470': 'Back to automatic',  # BookForge.py:821
-    's3857eef7fc': 'Pick a source on the Import Book step, then edit its chapters here.',  # BookForge.py:857
-    's7d4395652d': 'Import a book to begin editing',  # BookForge.py:997
-    's0c2298d903': 'Its chapters, and the pages BookForge makes for it (title page, contents, THE END...), are edited here.',  # BookForge.py:998
-    's3bfae2dea5': 'This PDF is printed as it is',  # BookForge.py:1000
-    's782fa7eb14': 'Its pages are printed as they are, so there is no text to edit here. Choose “Rebuild as an editable book” for PDF files on the Import Book step to edit it.',  # BookForge.py:1001
-    's96ad4ccb6d': 'This book has no chapters',  # BookForge.py:1003
-    's65f2ce30ce': 'Add a chapter to start writing, or read the source again on the Import Book step.',  # BookForge.py:1004
-    'sf3951fc1c1': 'Go to Import Book',  # BookForge.py:1009
-    'se07c8d1e03': 'Go to Book Details',  # BookForge.py:1009
-    's2269326782': 'Go to Book Structure',  # BookForge.py:1009
-    's99a25d9b6b': 'Go to Print & Export',  # BookForge.py:1010
-    's58619523c7': 'This page is empty',  # BookForge.py:1071
-    'sf802052ac6': 'This chapter is empty',  # BookForge.py:1071
-    's86f781c8d4': 'Type its text here, or paste it in.',  # BookForge.py:1072
-    'scfafbc8dde': "While it has no text, it isn't printed.",  # BookForge.py:1075
-    'sffe60ee2e8': 'Start writing',  # BookForge.py:1076
-    's19467f48ce': 'Book page {0}',  # BookForge.py:1123
-    's0c360cb3ce': '1 picture',  # BookForge.py:1127
-    'sfc38302a25': '{0} pictures',  # BookForge.py:1127
-    'sef46aa40cf': 'FRONT PAGES',  # BookForge.py:1152
-    's84ff9e32c0': 'CHAPTERS',  # BookForge.py:1153
-    's056d31a90b': 'BACK PAGES',  # BookForge.py:1154
-    'sddb021ccd5': '(left out)',  # BookForge.py:1164
-    's8d682cff75': 'left out',  # BookForge.py:1179
-    'sd8445b3390': "This PDF's pages are printed as they are, so there is no text to edit here. Choose “Rebuild as an editable book” for PDF files on the Import Book step to edit it.",  # BookForge.py:1217
-    's0a621dc94b': 'Page heading',  # BookForge.py:1373
-    's7eb8eca8df': 'Page heading (this page has none)',  # BookForge.py:1373
-    's000e5baa68': 'Preview the book',  # BookForge.py:1383
-    's428b454b35': 'This also undoes the changes made in Edit contents (renamed, hidden or added entries and typed page numbers).',  # BookForge.py:1417
-    's59fde28023': 'New chapter',  # BookForge.py:1437
-    's0607ab4c1f': 'Type the new chapter here.',  # BookForge.py:1437
-    's5301648dcf': 'Edit',  # BookForge.py:1671
-    's190ecda7eb': "Pictures can't go on this page, so the picture was left out.",  # BookForge.py:1700
-    's26eb517410': 'The contents are open in the Edit contents window: change them there, or close it to edit them here.',  # BookForge.py:1730
-    's40ea4cb59e': 'new entry',  # BookForge.py:1754
-    's1f5427617d': 'p. auto',  # BookForge.py:1758
-    's4337ce89f9': 'no page',  # BookForge.py:1758
-    's78fc6919a3': 'Click a page number to type the number printed for that entry (the chapter stays where it is in the book).',  # BookForge.py:1765
-    'sea49691a16': '1 entry was taken off the contents page. Chapters stay in the book; Edit contents... (Book Structure) can show them again.',  # BookForge.py:1852
-    's4f007e2c4f': 'This is a new entry: its page number can be typed once the page has been saved (switch to another page or preview the book first).',  # BookForge.py:1885
-    's8b08ca4222': 'Page number',  # BookForge.py:1888
-    'sef23e0d9fd': "Page number to print beside this entry on the contents page (it doesn't move the chapter). Leave it empty to use the number worked out from the layout.",  # BookForge.py:1888
-    's35cc201947': 'Times (built-in)',  # BookForge.py:1906
-    's00a3a0f6cf': 'Helvetica (built-in)',  # BookForge.py:1906
-    'sf3001df6fa': 'Courier (built-in)',  # BookForge.py:1907
-    's4b0f911f6c': 'Times',  # BookForge.py:1909
-    's9a66002afb': 'changed by you',  # BookForge.py:1973
-    'sd1514c899e': 'automatic: made from your settings and the source',  # BookForge.py:1973
-    's73fedf8690': 'automatic: made from your settings',  # BookForge.py:1973
-    's4f8770e8dc': 'insert linestart',  # BookForge.py:1988
-    'saf9224ca3e': 'Normal text',  # BookForge.py:1991
-    's0b63db8c19': 'Picture: double-click it to change its size, alignment or placement.',  # BookForge.py:1993
-    's753c1b19fc': '(default font)',  # BookForge.py:1994
-    's5453a96795': 'Select some text first, then choose the formatting.',  # BookForge.py:2070
-    's09c2e44454': 'Contents entries are always left-aligned, with their page numbers on the right.',  # BookForge.py:2207
-    's56ba85656c': "A new page before a paragraph is for the chapters' text.",  # BookForge.py:2227
-    's17dd30a434': 'This paragraph no longer starts a new page.',  # BookForge.py:2231
-    'se4963de853': 'This paragraph starts a new page in the print PDF (unless it is at the top of a page already).',  # BookForge.py:2231
-    's4464cda7e6': 'To add a picture, click Insert picture... (double-click a picture to change it).',  # BookForge.py:2237
-    's55b325facc': 'Heading: printed in the Titles & headings font chosen on the Page Design step.',  # BookForge.py:2257
-    's8481d02661': 'insert lineend',  # BookForge.py:2283
-    'sec7346a156': 'A picture keeps a line of its own. Double-click it to change or remove it (or select its whole line and press Delete).',  # BookForge.py:2431
-    's8327d60724': 'Picture removed (Undo brings it back).',  # BookForge.py:2472
-    's8c6fdba46c': 'The page number belongs to its entry: to take an entry off the contents page, delete its whole line.',  # BookForge.py:2536
-    's295c583dd6': 'Pick a chapter first.',  # BookForge.py:2676
-    's924580f144': 'Pictures can go in chapters, the extra front page, the text before chapter 1 and the end pages - not on this page.',  # BookForge.py:2679
-    's8f73a83ba8': 'Insert picture',  # BookForge.py:2684
-    's07fabd0c91': 'Picture added. Double-click it to change its size, alignment or placement.',  # BookForge.py:2708
-    'sda4b09d241': 'Click a picture first (or use Insert picture...).',  # BookForge.py:2717
-    'sdf251b06ee': 'Find',  # BookForge.py:2782
-    'sdde4069f73': 'Replace with',  # BookForge.py:2782
-    's0f15c59435': 'Match capitals',  # BookForge.py:2788
-    's891395d457': 'Not found in this chapter.',  # BookForge.py:2818
-    'sececaefe16': 'Find next',  # BookForge.py:2864
-    'sa7cf7b25a7': 'Replace',  # BookForge.py:2864
-    's606bf0a890': 'Replace all',  # BookForge.py:2864
-    'saac8efc597': 'Fit page',  # BookForge.py:2892
-    's0071b9d89d': 'Fit width',  # BookForge.py:2892
-    'se18d1468cf': 'Actual size',  # BookForge.py:2892
-    'sf1fbb2b43d': 'Preview',  # BookForge.py:2897
-    's9b3cbed5c4': 'Zoom',  # BookForge.py:2930
-    's15de33a388': 'Two pages side by side',  # BookForge.py:2934
-    's074a00c2f6': '◀  Previous',  # BookForge.py:2944
-    's3098602cff': 'Next  ▶',  # BookForge.py:2952
-    'sbac8ad129b': 'Check this book...',  # BookForge.py:2966
-    'sf5d1e21feb': 'Edit this page...',  # BookForge.py:2967
-    'sb53a753103': '✎  Edit this chapter',  # BookForge.py:2969
-    'sb11746f8f5': '◀  Back to settings',  # BookForge.py:2971
-    's319543c20d': '↻  Update preview',  # BookForge.py:2973
-    'sf906023248': 'Generate printing files  ▶',  # BookForge.py:2975
-    's42decf6d33': 'wraparound cover (back, spine, front)',  # BookForge.py:3044
-    'sb59996a3d8': 'Printing sheets show how pages are arranged and folded.',  # BookForge.py:3053
-    's8b656a5dd9': 'Cover',  # BookForge.py:3077
-    'saf691a65cc': 'pages {0}-{1} of the book',  # BookForge.py:3194
-    's49b24e858d': 'page {0} of the book',  # BookForge.py:3195
-    's5eae06db7f': 'Out of date',  # BookForge.py:3243
-    's6c14a4b09e': 'Preview — out of date',  # BookForge.py:3253
-    's0f693398dd': 'Edit contents',  # BookForge.py:3355
-    's7b3e419ff9': 'Edit table of contents',  # BookForge.py:3375
-    'sa6d65de89e': "Rename, reorder, hide and add entries, and type your own page numbers. The chapters themselves don't change, and a typed number doesn't move a chapter.",  # BookForge.py:3376
-    'sfd4c6daed3': 'Contents entries',  # BookForge.py:3382
-    's3f94d8ba89': 'Add entry...',  # BookForge.py:3392
-    's6691687d4e': 'Rename...',  # BookForge.py:3392
-    's26a413ed99': 'Page number...',  # BookForge.py:3392
-    's240e45e395': 'Show / hide',  # BookForge.py:3392
-    'sf048921737': 'Indent / outdent',  # BookForge.py:3392
-    's18ffc873a1': 'Remove entry',  # BookForge.py:3392
-    's7e3bfd255d': 'Undo all changes',  # BookForge.py:3392
-    'se43ec14e94': 'Keys: F2 rename, F3 page number, Space show / hide, Alt+↑ / Alt+↓ move, Alt+→ / Alt+← indent / outdent, Insert add, Delete remove. Double-click an entry or its page number to type in the list.',  # BookForge.py:3406
-    'sd97d1ee339': 'Show',  # BookForge.py:3418
-    's5f3097d9be': 'Entry on the contents page',  # BookForge.py:3418
-    'sfb06270f7c': 'Page',  # BookForge.py:3419
-    's6801ffa385': 'Contents page preview',  # BookForge.py:3447
-    's58fabfa708': 'Sample',  # BookForge.py:3447
-    'sfa82d84ee7': 'Your entries',  # BookForge.py:3458
-    'sf47f69b790': 'Last preview',  # BookForge.py:3458
-    's08ca22e481': 'Update preview',  # BookForge.py:3471
-    's9b09680877': 'Preview book',  # BookForge.py:3482
-    's77dfd2135f': 'Cancel',  # BookForge.py:3482
-    'scfea419c3b': 'Apply',  # BookForge.py:3482
-    's0d612c12d2': 'auto',  # BookForge.py:3584
-    's020a8bae0f': 'Page numbers shown are from the last preview or build.',  # BookForge.py:3603
-    'sc80f10b250': 'Page numbers appear here after you preview the book.',  # BookForge.py:3603
-    's384847079f': 'Italic = changed by you.',  # BookForge.py:3605
-    'sffafe38ee2': '“(typed)”: a page number you typed - it stays as it is. The others are worked out from the finished layout each time the book is made.',  # BookForge.py:3610
-    's0b42019022': '{0} typed.',  # BookForge.py:3612
-    's0b7e9edadb': 'Rename entry',  # BookForge.py:3700
-    'sbcfebe4447': "Text on the contents page (leave it empty to use the chapter's own title):",  # BookForge.py:3700
-    'sc46adada76': "Page number to print beside this entry in the contents (it doesn't move the chapter). Leave it empty to use the number worked out from the layout.",  # BookForge.py:3711
-    's61be878ab6': 'Add an entry',  # BookForge.py:3795
-    'sa483361f0c': 'Text of the new entry (for example “Map” or “Afterword”):',  # BookForge.py:3795
-    'sa6853d4933': 'Page number to show (optional):',  # BookForge.py:3799
-    's8720975b25': 'Chapters stay in the book, so their entry is hidden from the contents instead (Show / hide brings it back). To take a chapter out of the book, untick it on the Chapters & Contents step.',  # BookForge.py:3814
-    'sd27de0796f': 'Go back to the automatic contents?',  # BookForge.py:3832
-    'sa198a26356': 'Throw away the changes made in this window?',  # BookForge.py:3899
-    's4a6b05ac14': 'Keep the changes you made to the contents?',  # BookForge.py:3909
-    's65ac08d30b': 'Exact page',  # BookForge.py:3973
-    's55f1407482': 'The contents page of your last preview, as it printed.',  # BookForge.py:3974
-    'sf740f57a05': 'Changed since your last preview: click Update preview to see it again.',  # BookForge.py:3974
-    'sc31ae71cbc': 'No preview yet. Click Update preview to make the contents page.',  # BookForge.py:3979
-    'sb182626b41': 'No preview yet',  # BookForge.py:3984
-    'sce6fa91e1c': 'The page as it prints appears here after a preview.',  # BookForge.py:3985
-    's207ea24265': 'the contents page is off (Book Structure)',  # BookForge.py:4006
-    'sd95a937840': 'Turn the contents page on in the Book Structure step.',  # BookForge.py:4008
-    's39ce74b8d1': '… and {0} more entries',  # BookForge.py:4043
-    'sd67ee40e13': 'Your entries as edited here (fonts and spacing are close, not exact).',  # BookForge.py:4046
-    's01ec03e50e': 'Numbers: typed ones and those from your last preview.',  # BookForge.py:4047
-    'sdbf06e3f4b': 'Only typed numbers are shown until you preview the book.',  # BookForge.py:4048
-    'sde7dea7173': 'Letter (8.5 x 11 in)',  # BookForge.py:4073
-    'scca9f899a9': 'US Letter paper: prints on a home printer with nothing to trim. Often used for workbooks, manuals and large-print books.',  # BookForge.py:4073
-    's5562bf1983': 'Half Letter / Digest (5.5 x 8.5 in)',  # BookForge.py:4075
-    's679ac412b5': 'Half a Letter sheet. Often used for digests, booklets and small paperbacks.',  # BookForge.py:4075
-    's6626471067': 'Trade Paperback (6 x 9 in)',  # BookForge.py:4077
-    'sa7521a0945': 'The most common trade paperback size: novels, memoirs and non-fiction.',  # BookForge.py:4077
-    's5226f05ce8': 'Paperback (5 x 8 in)',  # BookForge.py:4078
-    'sefa169164b': 'A compact paperback size, often used for novels.',  # BookForge.py:4078
-    'sbbcd539bad': 'Mass Market (4.25 x 6.87 in)',  # BookForge.py:4079
-    's0c76e2a2ef': 'The small pocket paperback sold in supermarkets and airports.',  # BookForge.py:4079
-    's3a31bbc9d2': 'The standard sheet outside North America. Often used for workbooks and manuals.',  # BookForge.py:4080
-    's86cf2f754f': 'Half an A4 sheet. Often used for novels, notebooks and booklets, especially in Europe.',  # BookForge.py:4081
-    's468f2d8b68': 'Legal (8.5 x 14 in)',  # BookForge.py:4083
-    's5f242ac9f3': 'US Legal paper: tall pages, seldom used for books.',  # BookForge.py:4083
-    's69020b6be6': 'Pocket (4 x 6 in)',  # BookForge.py:4084
-    's6786ea010e': 'A small pocket book: journals, poetry, gifts.',  # BookForge.py:4084
-    'sbd5556df85': 'Trade (5.25 x 8 in)',  # BookForge.py:4085
-    's5ca52cdc48': 'A slim trade paperback size, often used for fiction.',  # BookForge.py:4085
-    'sc0c83df6e4': 'Textbook (7 x 10 in)',  # BookForge.py:4086
-    's7592d813e9': 'Often used for textbooks, workbooks and manuals.',  # BookForge.py:4086
-    's0877a8110d': 'Large (8 x 10 in)',  # BookForge.py:4087
-    's990295fc2e': "Large pages: photo, art and children's books.",  # BookForge.py:4087
-    's3f24cbc9cf': 'Square (8 x 8 in)',  # BookForge.py:4088
-    's83c6cdf954': "Square pages: picture, photo and children's books.",  # BookForge.py:4088
-    'scd4fbd48a0': 'Square (8.5 x 8.5 in)',  # BookForge.py:4089
-    's53a1c9e7a3': 'A print-on-demand size close to the UK B-format paperback, often used for fiction.',  # BookForge.py:4090
-    's47831bb71c': 'A print-on-demand size (170 × 244 mm), often used for non-fiction.',  # BookForge.py:4091
-    'se7b3c796aa': 'A print-on-demand size, often used for cookbooks, textbooks and workbooks.',  # BookForge.py:4092
-    's80c03d0bbd': 'A print-on-demand size a little narrower than Letter: workbooks and manuals.',  # BookForge.py:4093
-    's171a60ccdc': 'Postcard size: a small pocket book.',  # BookForge.py:4094
-    's759aa3ab84': 'A large ISO size between A4 and A3: art books and portfolios.',  # BookForge.py:4095
-    'sa6a81bc7b1': 'An ISO size between A5 and A4: textbooks, journals and notebooks.',  # BookForge.py:4096
-    'sf3037c4987': 'An ISO size between A6 and A5: small paperbacks.',  # BookForge.py:4097
-    'sb7efba1db6': 'The Japanese B5: magazines, textbooks and notebooks in Japan.',  # BookForge.py:4098
-    's4badf8b7d6': 'The Japanese B6: paperbacks and manga in Japan.',  # BookForge.py:4099
-    's4e7bd3373d': 'A-format Paperback (111 x 178 mm)',  # BookForge.py:4100
-    'sdff613fb4c': 'The UK mass-market paperback.',  # BookForge.py:4100
-    'sc3cf74557a': 'Penguin Small Paperback (111 x 181 mm)',  # BookForge.py:4101
-    's0c7529c1fd': 'The classic small Penguin paperback.',  # BookForge.py:4101
-    'sd8c9bba3ec': 'Crown Octavo (123 x 186 mm)',  # BookForge.py:4102
-    's7417579bcb': 'A traditional British book size, often used for fiction.',  # BookForge.py:4102
-    'sfa3dbcd0ec': 'Large Crown Octavo / B-format (129 x 198 mm)',  # BookForge.py:4103
-    'sfb0194d72d': 'The UK B-format paperback: literary fiction and non-fiction.',  # BookForge.py:4103
-    's8edd9b241f': 'Demy Octavo (138 x 216 mm)',  # BookForge.py:4105
-    's885d20a6fa': 'A traditional British size, often used for hardback fiction and non-fiction.',  # BookForge.py:4105
-    's767264f6a9': 'Royal Octavo (156 x 234 mm, 6.14 x 9.21 in)',  # BookForge.py:4107
-    'sd75904198f': 'A traditional British size, often used for hardbacks and non-fiction.',  # BookForge.py:4107
-    'sf225a2aef2': 'Crown Quarto (189 x 246 mm, 7.44 x 9.69 in)',  # BookForge.py:4109
-    'sd267c088aa': 'A large traditional British size: illustrated books.',  # BookForge.py:4109
-    's6cad1c5b96': 'Large Crown Quarto (201 x 258 mm)',  # BookForge.py:4110
-    'sc6675b3ff4': 'Demy Quarto (219 x 276 mm)',  # BookForge.py:4111
-    's297d22080a': 'A large traditional British size: art and illustrated books.',  # BookForge.py:4111
-    's0d765749f3': 'Royal Quarto (237 x 312 mm)',  # BookForge.py:4112
-    's8794768d00': 'The largest traditional British size here: art books and portfolios.',  # BookForge.py:4112
-    's329fd99785': 'Your own size: type its width and height in inches (each from 0.1 to 200).',  # BookForge.py:4113
-    's322b3d62bb': 'Dedication Preview',  # BookForge.py:4124
-    'sa33dbd7dfe': 'Extra Page Preview',  # BookForge.py:4125
-    'se820559c59': 'Bigger view',  # BookForge.py:4140
-    's1cf6a7eb9f': 'Not printed: a PDF kept as it is gets no added pages.',  # BookForge.py:4306
-    'sa2964ae790': 'No dedication page: type one in Dedication to add it.',  # BookForge.py:4306
-    's7a2cef5fec': 'No extra page: give it a heading or some text to add it.',  # BookForge.py:4306
-    's49255110e3': 'Click Update preview to see this page as it will print.',  # BookForge.py:4306
-    'sf781f6ed55': 'Not printed',  # BookForge.py:4313
-    'sa2d05a1d8b': 'To add pages, choose “Rebuild as an editable book” on the Import Book step.',  # BookForge.py:4314
-    's9ffeec3e74': 'Only printed when it has words.',  # BookForge.py:4314
-    'sf17631716b': 'This page is shown as it prints once a preview has been made.',  # BookForge.py:4314
-    's49954e7a89': 'The page as it will print, from your last preview.',  # BookForge.py:4327
-    's7fa869f6d7': 'Click Update preview to see your changes.',  # BookForge.py:4331
-    's76eee94b6b': 'A sample drawn from your settings. Update preview makes the exact page.',  # BookForge.py:4335
-    'sb6c31c22eb': 'One page',  # BookForge.py:4369
-    's2bde101117': 'Spread',  # BookForge.py:4369
-    's42fe00aa46': 'Pages {0}-{1} of {2}',  # BookForge.py:4453
-    'sc10e74900e': 'Page {0} of {1}',  # BookForge.py:4454
-    'safb43a8e7c': 'Pages: after a preview',  # BookForge.py:4458
-    'sbbfa773e5a': 'Close',  # BookForge.py:4573
-    's226bf0d00b': 'Designed in the page designer (Book Structure). Preview book shows it as it prints.',  # BookForge.py:4705
-    's92185e8a6b': 'Title page is off (Book Structure)',  # BookForge.py:4711
-    's88031cfd77': "Your book's title",  # BookForge.py:4714
-    'sa8342b2a29': 'Number (1.)',  # BookForge.py:4768
-    'sf24cd1d8fc': 'Chapter N:',  # BookForge.py:4768
-    's24c4f19c0d': "Your book's text will appear here, set in the font, size and line spacing you choose. Pick a source on the Import Book step to see your own pages here.",  # BookForge.py:4832
-    'se3c6bf0555': 'Bottom center',  # BookForge.py:4877
-    's7065cbf3f1': 'Hide ⌃',  # BookForge.py:4980
-    'sa7f6df4c6f': 'Show ⌄',  # BookForge.py:4980
-    'sd10c5d4f3f': 'First side',  # BookForge.py:4999
-    's0e7ac7a638': 'Second side',  # BookForge.py:4999
-    's43272d17ae': 'Front (fronts file)',  # BookForge.py:5000
-    'se223385389': 'Back (backs file)',  # BookForge.py:5000
-    's6184d6847d': 'blank',  # BookForge.py:5041
-    's6da13addb0': 'Source',  # BookForge.py:5070
-    's923a993483': 'Chapters to print',  # BookForge.py:5070
-    's66db6a3945': 'Book pages',  # BookForge.py:5070
-    's178df22a0e': 'Files to make',  # BookForge.py:5071
-    's7f0043e684': 'Binding',  # BookForge.py:5071
-    'sef5e4f6258': 'Printer sheets',  # BookForge.py:5071
-    'sf16eadab2a': 'Printing',  # BookForge.py:5072
-    'se1023970a4': 'Cover spine',  # BookForge.py:5072
-    's2b08d14eee': 'Saved in',  # BookForge.py:5072
-    's9e7c0f331d': 'Print preview',  # BookForge.py:5079
-    's9d8e74ed47': 'Previous sheet',  # BookForge.py:5094
-    's924e048d6c': 'Next sheet',  # BookForge.py:5100
-    's744396d085': 'Open the full preview, made with your current settings:',  # BookForge.py:5104
-    's5a09e525c2': 'Printing sheets',  # BookForge.py:5112
-    'sf71a56142c': 'Ready to generate',  # BookForge.py:5120
-    's5630540c7e': 'Generate printing files',  # BookForge.py:5132
-    's2ef18353ba': '⚠ Check a setting',  # BookForge.py:5163
-    's4ce934f685': 'Almost ready',  # BookForge.py:5166
-    's513ebee86e': 'The source is read when you preview or generate the files.',  # BookForge.py:5167
-    's1b05b38a42': '✓ Ready for output',  # BookForge.py:5169
-    'se06f112cf8': 'No blocking problems found in your settings.',  # BookForge.py:5170
-    'sdceb542ff4': 'two-sided',  # BookForge.py:5181
-    's61a69489fe': 'one-sided',  # BookForge.py:5181
-    'sb415231e90': 'Small layout',  # BookForge.py:5182
-    's1aa36787e2': 'Reading order',  # BookForge.py:5184
-    's495768f49b': "Imposed PDF for binding isn't ticked: the pages print in reading order.",  # BookForge.py:5200
-    's6853f5d685': 'Preview the book to see its printing sheets.',  # BookForge.py:5202
-    's2b697b0db6': 'An example: a 32-page book with your settings. Preview your book to see its own sheets.',  # BookForge.py:5222
-    's34173d74a0': '(Counted in your last preview: settings changed since.)',  # BookForge.py:5226
-    's1e7ec16ee4': 'The innermost sheet of its signature: it prints first and goes in the middle.',  # BookForge.py:5233
-    'se0783ef96e': 'The outermost sheet of its signature: it prints last and goes outside.',  # BookForge.py:5235
-    's811928345a': 'Each folded sheet is a signature of its own.',  # BookForge.py:5239
-    'sfe2c78819f': 'Numbers upside down print upside down: folding brings those pages the right way up.',  # BookForge.py:5241
-    'sd3bf0cdd53': 'Blank pages at beginning',  # BookForge.py:5471
-    's82f2dacaa8': 'Blank pages at end',  # BookForge.py:5471
-    's82bb36c47e': 'When the source has been read, this says whether the contents fit on one page.',  # BookForge.py:5584
-    's51014c6672': ' Tick to fit them on one page.',  # BookForge.py:5594
-    'sc6ce62fae5': ' They are too long to fit on one page at a readable size.',  # BookForge.py:5595
-    's3c286e5338': 'The contents fit on one page as they are.',  # BookForge.py:5598
-    's62493fd7b9': 'The book was changed',  # BookForge.py:5617
-    'sf082c6fe52': 'Settings were changed',  # BookForge.py:5619
-    'sdf5880a00e': 'The custom page-number position is inside the text area, so the numbers would print over the text. Move it into a margin, or choose how the text meets it under “When the number is inside the text area”: it goes through the number, or flows around it.\n\n(Page Design → Page numbers & headers)',  # BookForge.py:5683
-    'sbbf94ac253': 'Configure ⌄',  # BookForge.py:5892
-    's60fb512f07': 'Import your book',  # BookForge.py:6014
-    'sbf1199aae9': 'Choose your source file and let BookForge prepare the text, images and chapters.',  # BookForge.py:6014
-    's3a3020a4bf': 'Book Details',  # BookForge.py:6016
-    's69a1cf20e6': 'Set the title, author, credits and optional introductory pages.',  # BookForge.py:6016
-    's45350a0243': 'Book Structure',  # BookForge.py:6017
-    's22af189899': 'Choose which pages come before and after the chapters, and how the contents page looks.',  # BookForge.py:6017
-    's9b151788f2': 'Chapters & Contents',  # BookForge.py:6019
-    's6fbb8afa2b': 'Review chapter detection, organize your text and customize the table of contents.',  # BookForge.py:6019
-    's6250748b77': 'Page Design',  # BookForge.py:6021
-    's7aff2b8356': 'Set your trim size, margins, typefaces, chapter headings and page numbering.',  # BookForge.py:6021
-    's97a408f0f4': 'Book Editor',  # BookForge.py:6023
-    's4dae64cb18': 'Edit individual chapters and special pages without losing the original book structure.',  # BookForge.py:6023
-    's40a5c108ac': 'Print & Export',  # BookForge.py:6025
-    's77958204d2': 'Create reading-order PDFs, imposed sheets for binding, covers or digital files.',  # BookForge.py:6025
-    's8ccd329984': 'New book',  # BookForge.py:6032
-    's5151bb3fa2': 'Ctrl+S',  # BookForge.py:6034
-    's77c9fa015f': 'Open source file...',  # BookForge.py:6036
-    'sa30f662027': 'Ctrl+P',  # BookForge.py:6038
-    'sa85363cb78': '▶  Generate printing files',  # BookForge.py:6039
-    's3732a5aeec': 'Ctrl+G',  # BookForge.py:6039
-    'sf5946a0aed': 'Forgemaster: check and finish the book...',  # BookForge.py:6040
-    'sb5797bbc49': 'Save settings as preset...',  # BookForge.py:6048
-    's4d1483155b': 'Load preset...',  # BookForge.py:6049
-    's3eb3a2ae33': 'Save typography preset...',  # BookForge.py:6050
-    'scf83f6d490': 'Apply typography preset...',  # BookForge.py:6051
-    's4112b7fbba': 'Reset all settings to defaults',  # BookForge.py:6052
-    's3e3e2df882': 'Settings & storage...',  # BookForge.py:6053
-    's9e51932ea7': 'Interface language...',  # BookForge.py:6054
-    'sf83b6fe3ae': 'Exit',  # BookForge.py:6056
-    's2c3cafa4db': 'File',  # BookForge.py:6057
-    's6c1c962b26': 'How to use, print and bind',  # BookForge.py:6059
-    's791b4a5f90': 'First book walkthrough',  # BookForge.py:6060
-    'saf6ec4905a': 'Bookbinding terms…',  # BookForge.py:6061
-    's266695479a': 'Keyboard shortcuts',  # BookForge.py:6062
-    's065d9ea5cb': 'Fonts & licences',  # BookForge.py:6064
-    's0184bbf0b2': 'Check for updates...',  # BookForge.py:6065
-    's6b21fb791a': 'About',  # BookForge.py:6066
-    'sc47ae15370': 'Help',  # BookForge.py:6067
-    'se6a9c51d03': 'Guided mode: the main settings of each step; Configure opens the others. Nothing was changed.',  # BookForge.py:6193
-    's62b43891dd': 'Advanced mode: every setting of each step is shown. Nothing was changed.',  # BookForge.py:6197
-    's90b6ff312b': "Choose your book's file, or drop it on this page. BookForge reads the text and finds the chapters; for most books nothing else on this step is needed.",  # BookForge.py:6203
-    'sb6d5d6ab2f': 'Check the title, subtitle and author: they go on the title page and the cover. Leave a box empty to use what the file says.',  # BookForge.py:6205
-    'sfb2ceac514': 'Choose the pages before and after the story: title page, bookplate, contents. The standard choices suit most books, so you can skip this step.',  # BookForge.py:6207
-    's42c3014a65': 'Check the chapters BookForge found. If one is missing or split in the wrong place, change how chapters are found, or rename and join them here.',  # BookForge.py:6209
-    's3bcd812e31': 'Choose the book page size and look at the page preview beside the settings. A good start: 5.5 × 8.5 in (Digest), which prints two pages on each side of a Letter sheet in folio.',  # BookForge.py:6211
-    'sbc2f626d91': 'Change the words, styles or fonts of a chapter if you need to. Skip this step when the text is fine.',  # BookForge.py:6214
-    's6347ee24a1': 'Tick the files you want, set Binding & imposition and your printer, then click Generate printing files. Not sure which layout? Click Help me choose… in Binding & imposition.',  # BookForge.py:6216
-    'seed6bfb410': 'Required',  # BookForge.py:6220
-    's9ef937556e': 'Recommended',  # BookForge.py:6220
-    's0c6c4102d4': 'Optional',  # BookForge.py:6220
-    's69a52c6de6': 'Next:',  # BookForge.py:6241
-    's48a7b8889e': 'optional',  # BookForge.py:6241
-    's3f8558f95c': "Choose your book's file: EPUB, PDF, Word, text, Markdown or a web page. BookForge reads the text and finds the chapters. Your file itself is never changed.",  # BookForge.py:6268
-    's09a6281cb5': 'Choose a file…',  # BookForge.py:6270
-    's565014ba29': "Check the book's details",  # BookForge.py:6271
-    's255fcb76b9': 'The title, subtitle and author print on the title page and the cover. An empty box uses what the file says.',  # BookForge.py:6272
-    'sb658842568': 'Front and back pages',  # BookForge.py:6274
-    'sb3fef1ef0e': 'Choose what comes before and after the story: a title page, a bookplate (“This book belongs to”), a dedication, the contents page. The standard choices suit most books.',  # BookForge.py:6275
-    's251298e232': 'Check the chapters',  # BookForge.py:6278
-    's4b55801558': 'Check that each chapter was found where it really starts. If not, change how chapters are found, or rename and join chapters in the list.',  # BookForge.py:6279
-    's4270a67ef8': 'Page size and typography',  # BookForge.py:6281
-    'se8904f7c7f': 'The book page size is the size of each finished page: its trim size. Then choose the fonts, text size and margins; the page beside the settings shows a sample.',  # BookForge.py:6282
-    'sac57ee5b7c': 'Preview book shows every page exactly as it will print. Nothing is saved, so preview as often as you like, then go back and change anything.',  # BookForge.py:6286
-    's6727f88828': 'Choose how to print',  # BookForge.py:6289
-    's3be7a0a765': 'Choose how the pages go on the printer paper. Folio, the simplest, folds each sheet once; folded sheets nested together make a signature. Then say whether your printer prints on both sides.',  # BookForge.py:6290
-    'sc163a2449f': 'Help me choose…',  # BookForge.py:6292
-    's5de0a9ebeb': 'Generate the printing files',  # BookForge.py:6293
-    's604b9eeb65': 'Generate printing files saves the PDFs and a “READ ME - printing notes” file with the folding steps, all in one folder. Print one test sheet first and fold it: the page numbers should run in order.',  # BookForge.py:6294
-    's88b08baa84': 'The walkthrough is closed. Help > First book walkthrough carries on from where you stopped.',  # BookForge.py:6351
-    's2b06bc6b8c': 'No book chosen yet.',  # BookForge.py:6361
-    's06d4ba02ca': 'Your book: the text you pasted.',  # BookForge.py:6363
-    's503becfc6b': 'Your book:',  # BookForge.py:6364
-    's74eb12bc14': 'Import a book first.',  # BookForge.py:6366
-    's7698df7c32': 'Title:',  # BookForge.py:6370
-    's844550ab73': 'Author:',  # BookForge.py:6370
-    'sfb360f9c09': 'yes',  # BookForge.py:6372
-    'sfd12863535': 'no',  # BookForge.py:6372
-    'sacfe7df810': 'Title page:',  # BookForge.py:6373
-    's8484e364ad': 'Contents page:',  # BookForge.py:6373
-    's48da004592': 'Bookplate:',  # BookForge.py:6374
-    's6eef664840': 'None',  # BookForge.py:6374
-    's6eef245e17': '1 chapter found.',  # BookForge.py:6377
-    's0a39cb0cb3': 'No preview yet.',  # BookForge.py:6381
-    's1434817b04': 'Settings changed since then.',  # BookForge.py:6382
-    'sde671cc51c': 'Book page size:',  # BookForge.py:6389
-    's181b6cbc1c': "“Imposed PDF for binding” isn't ticked (Output formats): no pages are arranged on sheets.",  # BookForge.py:6393
-    's5294caa137': 'Ready to generate.',  # BookForge.py:6397
-    'sa4324398b3': 'Close the walkthrough. Help > First book walkthrough carries on from here.',  # BookForge.py:6422
-    'sa61d4e2999': 'Now:',  # BookForge.py:6438
-    'sffdc125294': 'Terms:',  # BookForge.py:6443
-    'sb52b36b726': 'Back',  # BookForge.py:6457
-    'sb6fffc5ab7': 'Start again',  # BookForge.py:6458
-    'sb74bdee9c3': 'Finish',  # BookForge.py:6461
-    'sbc981983e7': 'Next',  # BookForge.py:6461
-    's223cd4fa9d': "Settings in this section that are not BookForge's standard values. Click to open it and see them.",  # BookForge.py:6561
-    'sdab5f1e686': 'BOOKMAKING • TYPESETTING • IMPOSITION',  # BookForge.py:6595
-    's6403f2b7eb': 'New',  # BookForge.py:6602
-    'scf9b77061f': 'Open',  # BookForge.py:6602
-    'sefc007a393': 'Save',  # BookForge.py:6602
-    'sc7f73bb54d': 'Settings',  # BookForge.py:6602
-    's3936e77082': '☀  Light mode',  # BookForge.py:6610
-    's69a05da825': '☾  Dark mode',  # BookForge.py:6610
-    's8bf95ea372': 'Log',  # BookForge.py:6658
-    's2e02623966': 'Continue',  # BookForge.py:6665
-    'sc529ad7020': 'Ready. Pick a source, check the chapters, then click Preview book.',  # BookForge.py:6673
-    'sd60ec603d8': 'YOUR WORKSPACE',  # BookForge.py:6711
-    's563dc64477': 'Expand the sidebar',  # BookForge.py:6716
-    'sd9d308c043': 'Collapse the sidebar',  # BookForge.py:6717
-    's70f8bb9a8a': 'Home',  # BookForge.py:6718
-    's21ab114259': 'EXPERIENCE',  # BookForge.py:6722
-    'sffb8f24360': 'Guided',  # BookForge.py:6724
-    's4d06472695': 'Advanced',  # BookForge.py:6724
-    's11649e4743': 'New to bookbinding?',  # BookForge.py:6730
-    's43e8296d36': 'A short walkthrough shows the way through your first book, and the ? beside a setting explains it. Click here for the full guide.',  # BookForge.py:6737
-    's627f5eabb4': 'Walkthrough',  # BookForge.py:6749
-    's3977de4ad5': 'Front pages',  # BookForge.py:6980
-    's034e273304': 'Chapters',  # BookForge.py:6981
-    'scd7fda5317': 'Back pages',  # BookForge.py:6983
-    's176fd17feb': 'Recent projects',  # BookForge.py:7341
-    'se5bcbe241f': 'New project',  # BookForge.py:7344
-    's3e74cdf5d0': '1 chapter',  # BookForge.py:7549
-    's443ddb01f4': '{0} pages',  # BookForge.py:7551
-    'sb8b2998eda': 'Untitled book',  # BookForge.py:7554
-    'seebfb4f727': 'No book yet',  # BookForge.py:7564
-    'sc0ae8f6ea8': 'Saved',  # BookForge.py:7566
-    's29267269c0': 'Unsaved changes',  # BookForge.py:7568
-    's3d56409d02': 'Not saved',  # BookForge.py:7570
-    's69cc4a3fe0': 'Not saved as a project yet',  # BookForge.py:7575
-    'sa7e3e6ccb5': 'EPUB e-book',  # BookForge.py:7621
-    'sf593629ddc': 'Word document',  # BookForge.py:7621
-    's3ad1b6c4e3': 'Web page (HTML)',  # BookForge.py:7622
-    's53e6c66fca': 'Markdown text',  # BookForge.py:7623
-    's9580fcbce0': 'Plain text',  # BookForge.py:7624
-    'sf8e514464e': 'PDF document',  # BookForge.py:7625
-    'sbbae80e2f5': 'Rich text: headings, italics, bold, pictures',  # BookForge.py:7626
-    's3bc3ed4412': 'Markdown: # headings, *italics*, **bold**',  # BookForge.py:7627
-    'sae3cb9cda0': 'Plain text: no formatting',  # BookForge.py:7628
-    's6faef5f275': 'Fixed pages, printed as they are',  # BookForge.py:7629
-    's4db7eccf7e': "Text read from the PDF's pages",  # BookForge.py:7630
-    'sc2296b096d': 'Plain text, or Markdown when it uses # headings',  # BookForge.py:7631
-    's6e20b668b6': 'Step 1 of 7',  # BookForge.py:7636
-    's9e497a6997': "Pick your book's file, or paste its text.",  # BookForge.py:7639
-    'scdb7187a37': 'Choose a source',  # BookForge.py:7639
-    's555dd27a72': 'A file (EPUB, PDF, Word .docx, TXT, Markdown, HTML)',  # BookForge.py:7645
-    's181d13516d': 'Text I paste or type below',  # BookForge.py:7648
-    's7d7f408d7c': 'Browse...',  # BookForge.py:7658
-    's4a7a5587e6': 'Browse... reads the file straight away, and so does dropping a file on this step. A path you type here is read when you go on, or when you press Re-read source.',  # BookForge.py:7666
-    's470ec473c5': 'Browse... reads the file straight away. A path you type here is read when you go on, or when you press Re-read source.',  # BookForge.py:7666
-    'sf8cdb1d820': 'Mark chapters with “Chapter 1” lines or # headings. BookForge reads the text when you go on, or when you press Re-read source.',  # BookForge.py:7673
-    'sed22e94b9c': '↻  Re-read source',  # BookForge.py:7683
-    'sdf0c5b6fd6': 'How BookForge uses a PDF, and what it brings over from the source besides the words.',  # BookForge.py:7700
-    's4139acebf8': 'Source options',  # BookForge.py:7700
-    'sef13ef4602': 'PDF files:',  # BookForge.py:7707
-    's0884dff6b3': "BookForge prints the PDF's own pages exactly as they look, scanned pages too. The text can't be edited or restyled. Use it when the PDF already looks right.",  # BookForge.py:7713
-    's257b666186': 'BookForge reads the text out of the PDF, so you can edit it and change its fonts, sizes and page size like any other book. PDFs keep lines, not paragraphs: check the chapters and text afterwards.',  # BookForge.py:7715
-    's13a33a94e7': 'Recognize text in scanned pages (OCR)',  # BookForge.py:7730
-    'sc7206476b1': 'Language:',  # BookForge.py:7732
-    's9482714640': 'Include pictures from the source',  # BookForge.py:7741
-    's872af312ae': "Prints the source's pictures where they are in the text (EPUB, Word, web pages, Markdown and rebuilt PDFs). Off: the words only.",  # BookForge.py:7741
-    'sba738e7562': "Keep the source's own fonts, sizes, colours and alignment",  # BookForge.py:7744
-    's63847f18db': "Keeping the source's look: words the source set in another font, size or colour, and centred, right-aligned or indented paragraphs, look that way in the book too. Normal text follows your Page Design settings. Works for Word, EPUB/HTML and rebuilt PDF files.",  # BookForge.py:7744
-    's560a7e09a9': 'Show options ⌄',  # BookForge.py:7750
-    'sb732230d98': 'What BookForge leaves out or keeps while it reads the source. The file itself is never changed. A change is used the next time the source is read.',  # BookForge.py:7750
-    'se8120fd8cd': 'Text cleanup & section breaks',  # BookForge.py:7750
-    's52f0933758': 'Text cleanup',  # BookForge.py:7755
-    's6df0ed4355': 'Remove Gutenberg / Standard Ebooks / AO3 boilerplate',  # BookForge.py:7758
-    'se1b806822c': 'Leaves out the licence and notes that Project Gutenberg and Standard Ebooks add, and the AO3 site around a saved work page.',  # BookForge.py:7759
-    'se9f7c25067': "Skip the source's own contents list",  # BookForge.py:7761
-    's67a419c940': "Leaves out the book's own contents page. BookForge makes its own (Book Structure step).",  # BookForge.py:7762
-    's49ddeeb3de': 'Skip cover-image page',  # BookForge.py:7763
-    's242da18c20': 'EPUB: leaves out the first page when it holds only a picture (usually the cover).',  # BookForge.py:7764
-    'sb43bf4b22b': 'Keep text before the first chapter',  # BookForge.py:7765
-    'sd23a755383': 'Keeps text that comes before chapter 1, such as a note with no chapter heading. Off: it is left out.',  # BookForge.py:7766
-    'sfb5d316b0b': 'Drop empty chapters',  # BookForge.py:7767
-    's32a056fabe': 'Leaves out chapters that have a heading but no text.',  # BookForge.py:7768
-    's4f9d76c096': 'Keep line breaks inside paragraphs (poetry)',  # BookForge.py:7769
-    'se6422bf2c7': 'Text files and pasted text: keeps each line of a poem or song on its own line instead of joining them into one paragraph.',  # BookForge.py:7770
-    'sf6aae619c5': 'Section breaks',  # BookForge.py:7779
-    'sa1ffa1b80e': 'A section break is the gap between two scenes. How it looks in the book is set on the Page Design step (“Section breaks print as”).',  # BookForge.py:7781
-    's975091b848': 'Markers this text uses',  # BookForge.py:7786
-    's4b86ea0878': 'Comma-separated. Any paragraph that is just one of these becomes a centred section break.',  # BookForge.py:7787
-    's2c1df60275': 'Also treat lines made only of symbols (~~~, ***, •••) as section breaks',  # BookForge.py:7791
-    'scae336956e': 'How a text file is split into paragraphs, and how chapters are found, are set on the Chapters & Contents step.',  # BookForge.py:7796
-    's252d9226be': 'Chapters & Contents →',  # BookForge.py:7801
-    's81a855f817': "File types, chapters, the source's look and PDF files, in plain words.",  # BookForge.py:7806
-    'sa747de6ecc': 'How importing works',  # BookForge.py:7806
-    's754c3bef92': 'What happens when you import',  # BookForge.py:7811
-    'sd67923c3e8': 'BookForge reads your file and finds its chapters, keeping the text word for word. Your file is never changed. Then you check the details and chapters, design the pages, preview and print.',  # BookForge.py:7812
-    's006ebffcb1': 'Which files keep their formatting',  # BookForge.py:7814
-    's9883f8e84b': 'Word (.docx), EPUB and web pages (HTML) bring their headings, italics, bold and pictures. Markdown brings # headings, *italics* and **bold**. A plain text file has no formatting. A PDF either keeps its pages exactly, or is rebuilt from its text.',  # BookForge.py:7815
-    's5e88d53cea': 'Finding chapters',  # BookForge.py:7818
-    's3a76276993': 'BookForge starts a new chapter at each chapter heading: a heading in the file, or a line such as “Chapter 1” or “Part One”. Check the result on Chapters & Contents, where you can also change how chapters are found.',  # BookForge.py:7819
-    's63db1e8ee6': "When to keep the source's look",  # BookForge.py:7822
-    'sf4524ce20a': "Tick “Keep the source's own fonts, sizes, colours and alignment” when special fonts, colours or centred lines matter (a letter, a poem, a fan work's skin). Leave it off for an even look made from your Page Design settings.",  # BookForge.py:7823
-    's6d958de2d6': 'PDF: keep the pages, or rebuild',  # BookForge.py:7826
-    's697ed397a0': 'Keep the pages when the PDF already looks the way it should print, or it is a scan. Rebuild when you want to change its text, fonts or page size, then check the chapters.',  # BookForge.py:7827
-    'sd6e5a4a152': 'What the cleanup settings change',  # BookForge.py:7829
-    's7b99f34443': "They decide what is left out or kept while the source is read: publishers' notes, a contents page, a cover page, text before chapter 1, empty chapters, line breaks and section breaks. They never change your file.",  # BookForge.py:7830
-    's4ef9217b54': 'What happens next?',  # BookForge.py:7840
-    'sdd45465ea1': 'BookForge reads the file and finds the chapters.',  # BookForge.py:7843
-    's0a0c6ccfe2': 'You check the book details, structure and chapters.',  # BookForge.py:7843
-    's07cb1ab496': 'You design the pages, preview the book, then print or export.',  # BookForge.py:7843
-    'sfc347d4cb9': 'What BookForge found in your source',  # BookForge.py:7899
-    's2f1bd454f3': 'Import summary',  # BookForge.py:7899
-    'sa505fac880': 'Detected chapters',  # BookForge.py:7914
-    's935edbe91f': 'Pictures',  # BookForge.py:7914
-    'sd26d55c7f8': 'Words',  # BookForge.py:7914
-    's177951e22a': 'Formatting in the file',  # BookForge.py:7915
-    's4b3d63c33e': 'Text formatting',  # BookForge.py:7915
-    's20dbc0e5fe': 'Drop it to read this file',  # BookForge.py:7949
-    'sc1874b3416': 'Drop your book file here',  # BookForge.py:7949
-    'see8e2494e1': 'Choose your book file',  # BookForge.py:7950
-    's31f2ff0d12': "Or click Browse, or type the file's path below. Or paste your own text.",  # BookForge.py:7952
-    'sae446f024d': "Click Browse, or type the file's path below. Or paste your own text.",  # BookForge.py:7953
-    's99d8a70bd5': 'Pasted text',  # BookForge.py:7968
-    'sb3a27300b9': 'Read as plain text',  # BookForge.py:7975
-    's1a5cf48f2c': 'The paste box is empty',  # BookForge.py:7991
-    'sa22e9c3b6a': 'File not found',  # BookForge.py:8000
-    's4f930f1195': 'No file chosen yet',  # BookForge.py:8002
-    'sd29da184bf': 'EPUB, PDF, Word, TXT, Markdown or HTML',  # BookForge.py:8002
-    's7709a9d861': 'Not included (Source options)',  # BookForge.py:8018
-    's50870290a2': '(kept as pages)',  # BookForge.py:8020
-    's6438924615': 'Kept from the source',  # BookForge.py:8025
-    'sd9387cc252': 'Your Page Design settings',  # BookForge.py:8025
-    's0a8f61198c': 'Nothing chosen yet',  # BookForge.py:8028
-    's2b4d99ccf1': 'Reading the source…',  # BookForge.py:8030
-    'sfe8bb3e589': 'This takes a moment (longer for a PDF read with OCR).',  # BookForge.py:8030
-    's1814371018': "Can't read the source yet",  # BookForge.py:8032
-    's2c30fc8ac3': "The source couldn't be read",  # BookForge.py:8034
-    's3189cf83ad': 'Scanned pages',  # BookForge.py:8036
-    's0f790407a5': 'Reading was cancelled',  # BookForge.py:8038
-    'sbf2b563610': "The book wasn't changed.",  # BookForge.py:8038
-    's6c71ab9484': 'Nothing read yet',  # BookForge.py:8040
-    's6a147f0729': 'BookForge reads the source when you continue, or press Re-read source.',  # BookForge.py:8040
-    's13f60c5af7': 'The source has changed',  # BookForge.py:8043
-    'sb54dcfb7dc': 'Your edited book is kept until you choose: Re-read source starts again from the source.',  # BookForge.py:8043
-    's4bbbd3cb99': 'It will be read again when you go on.',  # BookForge.py:8046
-    's496c0cb644': '✓ Source read',  # BookForge.py:8048
-    's239f0b4618': 'Your chapters and text are ready for review.',  # BookForge.py:8050
-    's15899cb771': "BookForge doesn't know this kind of file, so it reads it as plain text.",  # BookForge.py:8053
-    'se464a3a13a': 'This source has no fonts, sizes or colours of its own to keep, so its text uses your Page Design settings.',  # BookForge.py:8055
-    'sac11700cc4': 'Every chapter is left out: bring chapters back on the Chapters & Contents step.',  # BookForge.py:8058
-    's837b4ee414': 'No chapter has any text or pictures, so there is nothing to print.',  # BookForge.py:8060
-    's1d1e07e795': 'Notes from reading the source:',  # BookForge.py:8066
-    'sa8506cb3e9': 'No source yet',  # BookForge.py:8089
-    's52bab9ac29': "Used on the title page and in the e-book, Word and web page files. Leave a box blank to use the source's own.",  # BookForge.py:8092
-    'sf04474eb0c': 'Book information',  # BookForge.py:8092
-    's768e0c1c69': 'Title',  # BookForge.py:8097
-    'se159d05a12': 'Subtitle',  # BookForge.py:8097
-    's79379b32cb': 'Author line',  # BookForge.py:8097
-    's59c31a2034': 'Extra credit line',  # BookForge.py:8098
-    's38393d62cd': 'Edit the title page with formatting...',  # BookForge.py:8110
-    's83f0d23f69': 'Add ⌄',  # BookForge.py:8120
-    's59a3e46f5d': 'Dedication',  # BookForge.py:8120
-    's783b97fcac': 'Type it here. A blank line starts a new paragraph. Leave the box empty and there is no dedication page.',  # BookForge.py:8125
-    's4e65e12fe0': 'Additional front page',  # BookForge.py:8129
-    'sa3089b7fae': 'Heading',  # BookForge.py:8134
-    's2c08017e9a': 'Place it',  # BookForge.py:8135
-    'sc324549597': 'After contents',  # BookForge.py:8135
-    's996e725756': 'Before contents',  # BookForge.py:8135
-    's006448c6c4': 'Before contents: just before the contents page. After contents: just after it, before chapter 1. The page is printed when it has a heading or text.',  # BookForge.py:8136
-    's3942b275c9': 'Book Editor lists it as “Extra front page”.',  # BookForge.py:8138
-    's0af581031f': 'The title page on or off, the bookplate and the contents page: Book Structure step.',  # BookForge.py:8141
-    's31f820710f': 'Title page',  # BookForge.py:8149
-    'sdc457361aa': 'Extra page',  # BookForge.py:8149
-    's96b2140b53': 'Title Page Preview',  # BookForge.py:8150
-    'sc2be56d7e5': 'Your title page and the optional pages, as they will print',  # BookForge.py:8150
-    's78c877fbce': 'Optional. A short personal message, on a page of its own after the title page.',  # BookForge.py:8167
-    's3b81814df7': 'Optional. An introduction, a note about the author or this edition... with its own heading.',  # BookForge.py:8168
-    'se9eb7ffd28': 'Source imported',  # BookForge.py:8172
-    's2ccb6793fd': 'Filled in from your source. Type to change it.',  # BookForge.py:8188
-    's4fa8abb0b2': "Blank: the source's own is used:",  # BookForge.py:8192
-    's6190c423f5': 'e.g. "Translated by Edgar Taylor"  or  "Illustrated by ..."',  # BookForge.py:8194
-    's6acba46a2a': 'Blank: the book is called “Untitled”.',  # BookForge.py:8196
-    'sa4149a55fc': 'Optional.',  # BookForge.py:8198
-    's4b50f3d8b5': "This PDF's pages are printed as they are: BookForge adds no title page, dedication or extra page to it.",  # BookForge.py:8206
-    's955c33b71f': 'The title page is off (Book Structure step): these lines are still used in the e-book, Word and web page files.',  # BookForge.py:8209
-    's093946913d': 'Formatted in Book Editor: these boxes still set its words, and Book Editor keeps their fonts, sizes and alignment.',  # BookForge.py:8212
-    's3a68db0325': 'Opens the title page in Book Editor, for fonts, sizes, bold, italics and alignment.',  # BookForge.py:8215
-    's7587de6573': 'Not added: no dedication page is printed.',  # BookForge.py:8237
-    's87ebca9aab': 'Not added: no extra page is printed.',  # BookForge.py:8237
-    's0656663df6': 'Added: it is printed.',  # BookForge.py:8240
-    'sd92d798bc5': 'Added: printed before the contents.',  # BookForge.py:8242
-    's58ad6f1515': 'Added: printed after the contents.',  # BookForge.py:8242
-    's387d2cb1f3': 'Front matter + Back matter',  # BookForge.py:8253
-    's4d411d2d56': 'In print order',  # BookForge.py:8258
-    's26351e8521': 'Beginning of the book',  # BookForge.py:8258
-    's9d0fe7b8c3': 'Bookplate (“This book belongs to”)',  # BookForge.py:8264
-    's508309eb44': 'Where it is printed',  # BookForge.py:8269
-    's3a2ab90534': 'On title page',  # BookForge.py:8269
-    's5cb63f5c5e': 'Separate page',  # BookForge.py:8269
-    's3f786886a4': 'Bookplate wording',  # BookForge.py:8271
-    's072a5a0999': 'Contents page',  # BookForge.py:8276
-    's352565ad41': 'Text before chapter 1',  # BookForge.py:8279
-    'sce269b587d': 'Edit in Book Editor...',  # BookForge.py:8280
-    's2ea8b47ca3': 'Blank pages at the beginning',  # BookForge.py:8282
-    's2323747bc3': 'How the contents page looks. Its entries come from the chapters; Edit contents changes them one by one.',  # BookForge.py:8285
-    's17c24ca303': 'Edit contents...',  # BookForge.py:8291
-    's6940523f47': 'Contents heading',  # BookForge.py:8297
-    'sa1a46f970b': 'Numbers in front of titles',  # BookForge.py:8298
-    'sd47e629c42': 'Contents title case',  # BookForge.py:8300
-    'sc17ef03e42': 'As written',  # BookForge.py:8300
-    's7b2b69bfe1': 'Title Case',  # BookForge.py:8300
-    's7ad1e7b093': 'UPPERCASE',  # BookForge.py:8300
-    'sc91082e505': 'Contents spacing',  # BookForge.py:8301
-    's8bea48ebe2': '0 = automatic',  # BookForge.py:8304
-    'sfbd68dfdc7': 'Entry text size (pt)',  # BookForge.py:8304
-    's39bb38e556': 'Page number size (pt)',  # BookForge.py:8306
-    's2c929df07a': 'Dot leaders ( ........ 12 )',  # BookForge.py:8308
-    's345ee07004': 'Fit contents on one page',  # BookForge.py:8309
-    's5c53355307': 'Your own look (the PDF and its preview). 0 and “Same as...” keep the automatic look.',  # BookForge.py:8317
-    's1cb2f89697': 'Entry font',  # BookForge.py:8319
-    's3ba204ca97': 'Page number font',  # BookForge.py:8321
-    's6eba6d9d1e': '0 = from Contents spacing',  # BookForge.py:8323
-    'sd656fc844a': 'Space between entries (pt)',  # BookForge.py:8323
-    's5e05dc3ea5': '0 = 0.3 in',  # BookForge.py:8325
-    's96131e29e4': 'Indent for each level (in)',  # BookForge.py:8325
-    'sd7519b2f25': 'Heading font',  # BookForge.py:8326
-    's16a0fd3a40': '0 = chapter title size',  # BookForge.py:8328
-    'sfe5802fa24': 'Heading size (pt)',  # BookForge.py:8328
-    's5451d65c0c': '0 = 20 pt',  # BookForge.py:8330
-    's0a8bf1de4b': 'Space under the heading (pt)',  # BookForge.py:8330
-    's145bd5099b': 'Page number place',  # BookForge.py:8331
-    'sd9c8311c92': 'Leader (with Dot leaders on)',  # BookForge.py:8332
-    'sb385609e8a': 'My own leader character',  # BookForge.py:8333
-    's549ff26de4': 'End of the book',  # BookForge.py:8336
-    'sab2f54e297': '“THE END”',  # BookForge.py:8338
-    'sffd07d52d5': 'End pages (afterword, thanks, notes...)',  # BookForge.py:8340
-    's30c34dcc07': 'Write in Book Editor...',  # BookForge.py:8341
-    's319ae7c84d': 'Lined “Notes” pages',  # BookForge.py:8343
-    'sff90ebe84d': 'Blank pages at the end',  # BookForge.py:8348
-    'sf47d08cd2b': 'Back-cover text',  # BookForge.py:8349
-    's2649d5ae73': "For AO3 and FanFicFare downloads: their work info, summary and author's notes. Ordinary books aren't affected.",  # BookForge.py:8353
-    's8a501b9b84': 'Special source options',  # BookForge.py:8353
-    's50c81589f7': 'Work info (rating, fandom, tags...)',  # BookForge.py:8360
-    's145a9fc897': 'Leave out',  # BookForge.py:8360
-    's24e12b8bd4': 'Add a work info page',  # BookForge.py:8360
-    's7de22c2286': 'Story summary',  # BookForge.py:8362
-    's41da92a607': 'Add a summary page',  # BookForge.py:8362
-    'sf46dfe30f7': "Author's notes",  # BookForge.py:8363
-    'sa9532a8b2a': 'Set apart (smaller, indented)',  # BookForge.py:8363
-    's35d9f7ddd8': 'Keep as written',  # BookForge.py:8363
-    'sb9c47c74ac': 'Also removes AO3\'s "Please drop by the Archive and comment" line. Ordinary books aren\'t affected.',  # BookForge.py:8365
-    'sf52940ba22': 'Work info is printed on a page of its own; the summary and the notes for the whole work share the next page. Notes inside chapters stay in their chapter, unless they are collected at the end or left out.',  # BookForge.py:8369
-    's98ac45ecec': 'Text & formatting of these pages',  # BookForge.py:8374
-    's6c137b3f10': "Opens the page in Book Editor, to change its words, fonts, sizes, bold, italics, colours and alignment. A page you haven't changed there is made from the settings here and on Book Details, as always. Dedication and the extra front page: Book Details; back-cover text: Print & Export.",  # BookForge.py:8375
-    's02208e2c0a': "“changed”: formatted in Book Editor. Turning a page off here doesn't lose those changes: they are used again when it is back.",  # BookForge.py:8389
-    'sf53947202f': 'The parts of your book in the order they are printed',  # BookForge.py:8397
-    's0c82067146': 'Book structure overview',  # BookForge.py:8397
-    'sa12a342128': 'The exact pages: Preview book.',  # BookForge.py:8404
-    's4769831342': 'Your contents page with the settings on this step',  # BookForge.py:8411
-    's890965166e': 'Before everything else.',  # BookForge.py:8482
-    's4be50e4866': 'After everything else.',  # BookForge.py:8482
-    's48007be7cb': 'No page numbers or running heads.',  # BookForge.py:8483
-    's03af4b5ada': 'A PDF kept as it is gets no added pages.',  # BookForge.py:8498
-    's8c1462b5e6': 'On: designed (the page designer).',  # BookForge.py:8510
-    's430d6f51cc': 'On: the title, subtitle, author and credit lines from Book Details.',  # BookForge.py:8511
-    's82a687340a': 'Off: the book starts with the next page.',  # BookForge.py:8512
-    's944d37d691': 'Not printed: it goes on the title page, which is off.',  # BookForge.py:8515
-    's2a76c2cc47': 'Not printed: the title page is designed. Put its words in the design, or choose Separate page.',  # BookForge.py:8517
-    's3c25efbe0f': "A line for the owner's name, with a rule under it. Now: on the title page, under the author.",  # BookForge.py:8519
-    'sd94730a9af': "A line for the owner's name, with a rule under it. Now: on a page of its own after the title page.",  # BookForge.py:8521
-    'se05cd569b1': 'None: no bookplate is printed.',  # BookForge.py:8522
-    's57cab69d56': 'Added: on a page of its own after the title page.',  # BookForge.py:8523
-    's86c6896aef': 'Not added (Book Details).',  # BookForge.py:8524
-    's446f356f58': "On: designed (the page designer), with Edit contents' entries.",  # BookForge.py:8528
-    's1c2b18c2fe': 'On: settings and Edit contents below.',  # BookForge.py:8530
-    's72bf7cdfc9': 'Off: no contents page. Its settings below are kept for when it is back.',  # BookForge.py:8531
-    's54382d4883': 'Printed after the contents, before chapter 1.',  # BookForge.py:8532
-    's401825b185': 'None in this book. Text typed in Book Editor is printed here.',  # BookForge.py:8533
-    's44158159f8': "On: after the last chapter's text, on the same page.",  # BookForge.py:8534
-    's8d08eafe00': 'On, but emptied in Book Editor: nothing is printed.',  # BookForge.py:8535
-    'sf4d4f25ddc': 'Off.',  # BookForge.py:8536
-    's4ca8210c04': 'Added: after the last chapter and THE END.',  # BookForge.py:8537
-    's8a2957c860': 'Not added. Written in Book Editor, it is printed after the last chapter.',  # BookForge.py:8538
-    's013276204e': '1 page with a “Notes” heading and lines to write on.',  # BookForge.py:8542
-    's66ec66bd23': '{0} pages with a “Notes” heading and lines to write on.',  # BookForge.py:8543
-    's7d048bbf30': 'None. Pages with a “Notes” heading and lines to write on, after the last chapter.',  # BookForge.py:8544
-    's11305cfbde': 'On the printable cover only, not a page of the book: added.',  # BookForge.py:8545
-    's77f34a1e25': 'On the printable cover only, not a page of the book: none yet.',  # BookForge.py:8547
-    's293ca1e6a4': 'Rename, reorder, hide or add entries and fix page numbers.',  # BookForge.py:8552
-    'se39dc1041c': 'Your changes to the entries are kept.',  # BookForge.py:8553
-    's0313c694f8': 'No entries changed yet.',  # BookForge.py:8553
-    's8db3368970': 'The contents page is off (Beginning of the book): these settings are kept for when it is back.',  # BookForge.py:8555
-    's6a29d5c19d': 'The contents page is designed (the page designer): these settings are kept for the Automatic page.',  # BookForge.py:8555
-    's9af8d88f0f': 'Read a source first (Import Book step).',  # BookForge.py:8565
-    's835de67cb6': 'work info',  # BookForge.py:8567
-    's733359415d': 'a summary',  # BookForge.py:8567
-    's133899557f': "author's notes",  # BookForge.py:8568
-    's24a67d0d62': 'This book has: {0}.',  # BookForge.py:8571
-    's13f7423b25': 'This book has none of these: the settings below change nothing for it.',  # BookForge.py:8572
-    'sefe4799012': '1 page',  # BookForge.py:8622
-    'sdd19f98875': 'Front',  # BookForge.py:8625
-    's83b5f7f80c': 'Blank pages',  # BookForge.py:8625
-    'sc3328c39b0': 'Text',  # BookForge.py:8627
-    's6dc3c0621b': "The PDF's own pages",  # BookForge.py:8627
-    's754e0b98e2': 'Front cover picture',  # BookForge.py:8636
-    'sa8d35a42b4': 'designed',  # BookForge.py:8639
-    'sa62d1f6ae3': 'with the bookplate',  # BookForge.py:8640
-    's46315d319d': 'Bookplate',  # BookForge.py:8642
-    's868b561340': 'Work info',  # BookForge.py:8647
-    's12b71c3e0f': 'Summary',  # BookForge.py:8648
-    'sf5cbdf6bfb': 'Contents',  # BookForge.py:8655
-    'se4850ba447': 'Chapter 1',  # BookForge.py:8663
-    's7f7f88e421': 'THE END',  # BookForge.py:8672
-    'se797c11070': 'after the last chapter',  # BookForge.py:8672
-    'sef83cceac9': "Author's notes (collected)",  # BookForge.py:8674
-    's84c41375d0': 'End pages',  # BookForge.py:8676
-    's019a66ffab': 'Notes pages',  # BookForge.py:8679
-    's6d5444157f': 'Front matter',  # BookForge.py:8698
-    's19259aa07f': 'Main text',  # BookForge.py:8698
-    's3be5e70fe8': 'Back matter',  # BookForge.py:8698
-    's706401b7de': 'Find them automatically (recommended)',  # BookForge.py:8721
-    'sa620ee4f55': 'Lines that start with Chapter, Part, Prologue...',  # BookForge.py:8721
-    'sabcada621d': 'Lines that start with # (Markdown)',  # BookForge.py:8721
-    'sfaac2c161e': 'Short lines written in CAPITAL LETTERS',  # BookForge.py:8721
-    'sbfe055c86a': 'Headings in the file - biggest size (level 1)',  # BookForge.py:8721
-    's5aa9442845': 'Headings in the file - level 2',  # BookForge.py:8721
-    'sae7caf6c5d': 'Headings in the file - level 3',  # BookForge.py:8721
-    'sca681fab82': 'My own pattern (advanced)',  # BookForge.py:8721
-    's8900fd8b07': "Don't split - the whole text is one chapter",  # BookForge.py:8721
-    'se265d0c3d8': 'Chapter / Part lines',  # BookForge.py:8721
-    's5287aec98e': 'Markdown # headings',  # BookForge.py:8721
-    's4d51dbd7ee': 'ALL-CAPS lines',  # BookForge.py:8721
-    'sd0d76b0228': 'Heading level 1',  # BookForge.py:8721
-    's12d122bab8': 'Heading level 2',  # BookForge.py:8721
-    's0b26eb1f17': 'Heading level 3',  # BookForge.py:8721
-    's5d279b0a4a': 'Custom pattern',  # BookForge.py:8721
-    'sb12e0da1f8': 'No chapters',  # BookForge.py:8721
-    's9fe35de3bf': 'No chapters yet',  # BookForge.py:8736
-    's08912c53e9': 'Adjust when needed',  # BookForge.py:8743
-    's6484cb4407': 'Chapter detection',  # BookForge.py:8743
-    'scd2fe8d020': 'How chapters are marked in your text',  # BookForge.py:8748
-    'sd534b16a23': 'Find chapters again',  # BookForge.py:8756
-    'sbfd045182a': 'The first choice finds chapters by themselves: headings in the file, or lines such as “Chapter 1”, “Part One” or “Prologue”. Choosing another way finds the chapters again at once.',  # BookForge.py:8759
-    'sd17ecbec39': 'In text files, a new paragraph starts at',  # BookForge.py:8762
-    'sade909162b': 'Blank line between paragraphs',  # BookForge.py:8762
-    's4b3020f3ab': 'Each line is a paragraph',  # BookForge.py:8762
-    's1d425e8725': '(e.g. ^Part \\d+)',  # BookForge.py:8764
-    'saa6a401662': 'My own pattern',  # BookForge.py:8764
-    's38b96c4c9a': '“My own pattern” is only used with the choice “My own pattern (advanced)”. A changed paragraph setting is used when you click Find chapters again.',  # BookForge.py:8766
-    's8e47f68da7': 'For books in other languages, or with their own words for chapters and parts.',  # BookForge.py:8770
-    's45c342fa8b': "Chapter words and the book's language",  # BookForge.py:8770
-    'saa1ae496fa': 'Book language',  # BookForge.py:8774
-    's7dbcac7224': 'Auto-detect',  # BookForge.py:8777
-    's1dec4b3139': 'use its chapter words',  # BookForge.py:8785
-    's8bfcde5063': 'My chapter words',  # BookForge.py:8792
-    's12a7f6ae2a': 'My part words',  # BookForge.py:8793
-    's394603af21': "Copy the language's words here",  # BookForge.py:8796
-    's0d06160f66': 'Any language, separated by commas (e.g. Глава, Capítulo, Chapitre). A line of its own that starts with one - and then a number, a word or a title - starts a chapter or a part; # stands for the number (第#章, #. Kapitel), * for a word in front (* Bölüm). Then click Find chapters again.',  # BookForge.py:8798
-    's58dcf84365': 'No chapters yet - pick a source on the Import Book step.',  # BookForge.py:8813
-    's4ae57de183': 'Click a chapter to see how it starts. Double-click a title to rename it. Click the tick to leave a chapter out.',  # BookForge.py:8817
-    's6ace259b84': 'Find a chapter: type part of a title or its first words',  # BookForge.py:8834
-    's5b221e9c2a': 'Print',  # BookForge.py:8839
-    'sa39be98a6c': 'Starts with...',  # BookForge.py:8841
-    'sd3f4cb898f': 'Rename',  # BookForge.py:8868
-    's83775b5305': 'Skip / include',  # BookForge.py:8868
-    'sb56fa362a9': 'Merge into previous',  # BookForge.py:8868
-    'sa97e39bf3f': 'Keys in the list: Space = skip / include, F2 or Enter = rename, Alt+↑ / Alt+↓ = move, Ctrl+click or Shift+click = choose several.',  # BookForge.py:8879
-    'sd7ff61d87d': 'Its entries come from these chapters. Edit contents renames, hides, reorders and adds entries and takes your own page numbers, without changing the chapters.',  # BookForge.py:8883
-    's1a428989bd': 'Table of contents',  # BookForge.py:8883
-    's2559a4b80d': 'Contents page settings',  # BookForge.py:8892
-    's7beee5d1d4': 'Selected chapter',  # BookForge.py:8905
-    's8a16b8e748': "Wrong split? Select the chapter that shouldn't exist and click “Merge into previous”. Missing chapters? Change “How chapters are marked in your text” under Chapter detection.",  # BookForge.py:8926
-    's687a4a17af': 'No chapter matches',  # BookForge.py:8970
-    's7388d66750': '{0} of {1}',  # BookForge.py:8978
-    's0c73e1741d': 'The first chapter has no chapter before it to merge into.',  # BookForge.py:8986
-    'safdd6aedc5': '{0} entries on the contents page',  # BookForge.py:9012
-    'sfccaeea8ae': '1 renamed',  # BookForge.py:9013
-    'sd7b112a022': '{0} renamed',  # BookForge.py:9013
-    's527bdaa785': '1 hidden',  # BookForge.py:9013
-    's7dd8971de4': '{0} hidden',  # BookForge.py:9014
-    's0b2fdac322': '1 added',  # BookForge.py:9015
-    's3f289bed83': '{0} added',  # BookForge.py:9015
-    's7860df8898': '1 typed page number',  # BookForge.py:9016
-    's969f175766': '{0} typed page numbers',  # BookForge.py:9016
-    'se4effedcf3': 'The contents page is off (Book Structure step): these entries are kept for when it is back.',  # BookForge.py:9021
-    'se955346a4a': 'PDF kept as pages',  # BookForge.py:9032
-    's8eb09df6c6': '1 chapter detected',  # BookForge.py:9035
-    's2a06a842a9': 'No chapter open',  # BookForge.py:9046
-    'sdd24795c24': 'The words are the Title, Subtitle, Author and credit lines on Book Details (changing one here changes it there). Position: Page Design → Title alignment & position.',  # BookForge.py:9088
-    'sd5835da027': 'Its words are the Bookplate wording (Book Structure), which also says where it prints. A print page: in the print PDF and Word, not in the EPUB, web page or text file.',  # BookForge.py:9090
-    's8fb8016afd': 'Printed on a page of its own after the title page.',  # BookForge.py:9092
-    's72fa1e2e5d': 'Heading and place (before or after the contents): Book Details. Pictures can go here.',  # BookForge.py:9093
-    'sa97a9b4079': 'Read from the source (reading it again brings back the original). Printed or not: Book Structure.',  # BookForge.py:9094
-    's64f71f57eb': "Notes for the whole work, read from the source (a chapter's own notes are in that chapter). Printed or not: Book Structure.",  # BookForge.py:9097
-    'sab660b4cef': 'One line per entry: a new line adds an entry, removing a line hides one. Move up / down move an entry, Indent + makes a sub-entry. Click a page number to type your own.',  # BookForge.py:9099
-    'sacbf90a55b': 'Text before the first chapter, read from the source (“Keep text before the first chapter”, Import Book step), or typed here. Printed after the contents. Pictures can go here.',  # BookForge.py:9101
-    's765eb52759': 'Printed after the last chapter when “THE END” is on (Book Structure → End of the book).',  # BookForge.py:9103
-    's0ba47bcdce': 'Pages after the last chapter and THE END: an afterword, thanks, notes... Printed when it has text. Pictures can go here.',  # BookForge.py:9105
-    'se9a3c47923': 'Heading and a short text above the lines of the lined Notes pages (how many: Book Structure). Pages for printing: not in the EPUB, Word, web page or text file.',  # BookForge.py:9107
-    's1c82846c49': 'The text on the back cover (Print & Export → Book cover).',  # BookForge.py:9109
-    'sd338c8c92a': 'the bookplate is set to None (Book Structure)',  # BookForge.py:9141
-    's9a15978610': 'it has no text',  # BookForge.py:9141
-    's2e6babae78': 'Work info is set to Leave out (Book Structure)',  # BookForge.py:9141
-    's5ac5e2ae1d': 'Story summary is set to Leave out (Book Structure)',  # BookForge.py:9141
-    's0e2486021a': "Author's notes are set to Leave out (Book Structure)",  # BookForge.py:9141
-    's7d09f6534f': '“THE END” is off (Book Structure → End of the book)',  # BookForge.py:9141
-    'sd482be1028': 'there are 0 Notes pages (Book Structure)',  # BookForge.py:9141
-    's37c6c57bed': 'changed',  # BookForge.py:9160
-    'sa28100fa6a': 'cover',  # BookForge.py:9163
-    'sad87109bff': 'empty',  # BookForge.py:9165
-    'sda7a687343': 'off',  # BookForge.py:9165
-    's08a97b3cb5': 'Edit the page',  # BookForge.py:9228
-    's1bf6709340': 'Pick a source first (Import Book step): the front and back pages are edited together with the book.',  # BookForge.py:9228
-    's334c426a1e': "This PDF's pages are printed as they are, so BookForge doesn't add pages to it.",  # BookForge.py:9228
-    's21da60bc35': 'Formatted in Book Editor, so it is changed there (Back to automatic there lets you type it here again).',  # BookForge.py:9262
-    's54dab880df': 'Plain text. For bold, italics, fonts, sizes or alignment use Edit with formatting.',  # BookForge.py:9262
-    's2dd80239e1': 'Save project',  # BookForge.py:9285
-    's814763db58': "There's no book to save yet - pick a source first.",  # BookForge.py:9285
-    's221fd8797a': 'BookForge project',  # BookForge.py:9289
-    's6f387f7612': "That file is the book's source, so saving the project there would replace it. The source is never changed by BookForge: save the project under another name.",  # BookForge.py:9293
-    'saf03fbef32': 'Stop and open',  # BookForge.py:9325
-    's6902b083a9': 'Keep going',  # BookForge.py:9325
-    's7e715a2d10': 'Open when finished',  # BookForge.py:9326
-    'se457149073': 'Not now',  # BookForge.py:9326
-    's10f95772b8': 'BookForge is making the preview. Stop it and open a project?',  # BookForge.py:9330
-    'sdc522fba3f': 'Nothing has been saved yet, so nothing is lost: click Preview book again any time.',  # BookForge.py:9330
-    's7e14974d4b': 'BookForge is making the printing files. Stop making them and open a project?',  # BookForge.py:9334
-    's65e3de183c': "Nothing is saved when they are stopped: the output folder isn't changed.",  # BookForge.py:9334
-    's6145027fad': "BookForge is finishing the preview (this can't be stopped). Open a project as soon as it has finished?",  # BookForge.py:9337
-    's60e593293c': "BookForge is saving the finished printing files (this can't be stopped). Open a project as soon as they are saved?",  # BookForge.py:9340
-    's36dd2e3313': "BookForge is reading the book (this can't be stopped). Open a project as soon as it has finished?",  # BookForge.py:9343
-    's3a6a04642e': 'Open project',  # BookForge.py:9452
-    's908a819e6e': 'Open another project? Unsaved edits to the current book will be lost.',  # BookForge.py:9455
-    'sf7857dcc71': 'All files',  # BookForge.py:9458
-    's31b509dd6a': 'Not allowed: keep it in a margin',  # BookForge.py:9508
-    's94bf951fc3': 'The text goes through it (the number prints over the text)',  # BookForge.py:9509
-    'seb4a6e5f8a': 'The text flows around it',  # BookForge.py:9510
-    's41e88fa0ac': 'Custom position: put the number anywhere on the page, even inside the text - the text can flow around it or go through it.',  # BookForge.py:9547
-    's99e21f8206': 'Across (% from the spine)',  # BookForge.py:9554
-    's9036f4b210': '0 = spine, 100 = outside',  # BookForge.py:9554
-    's336ed78673': 'Down (% from the top)',  # BookForge.py:9555
-    's5cc0750182': '0 = top, 100 = bottom',  # BookForge.py:9555
-    'se7e4bbf9bb': 'Mirror on facing pages',  # BookForge.py:9556
-    'sdf8f8ed10e': 'When the number is inside the text area:',  # BookForge.py:9557
-    'sccd6903a1a': 'Clearance around the number (pt)',  # BookForge.py:9574
-    's8ffd78ad2f': 'Narrowest text beside it (in)',  # BookForge.py:9575
-    's6f42f4b78d': 'less: the text goes below it',  # BookForge.py:9575
-    'sc540ae6903': 'Page number, across',  # BookForge.py:9608
-    's9e47a0b638': 'Page number, down',  # BookForge.py:9609
-    's0009ad097f': 'left page',  # BookForge.py:9681
-    'se7793c8f21': 'right page',  # BookForge.py:9682
-    's03cc796b88': 'Percent of the whole finished page (not of the text area); the middle of the number sits on the point. Mirror off: measured from the left edge of every page.',  # BookForge.py:9686
-    'sffc5b470b0': 'This is inside the text area (grey): the text flows around the numbers - it runs beside them on the wider side and at full width above and below them.',  # BookForge.py:9691
-    's08fef9f574': 'This is inside the text area (grey): the numbers would print over the text, so the preview and the printing files are not made. Move it into a margin, or choose how the text meets it under “When the number is inside the text area”.',  # BookForge.py:9695
-    'sb0ba215aab': 'This is inside the text area (grey): the numbers print over the text. BookForge does not move the text out of their way.',  # BookForge.py:9700
-    's02bfbdc65d': 'It is at the very edge of the page: part of the number may be cut off.',  # BookForge.py:9704
-    'sccc892dad3': 'The running headers are at the top of the page too and may overlap the numbers.',  # BookForge.py:9707
-    's1f77e83907': 'Choose...',  # BookForge.py:9732
-    'sbc474b2b22': 'Digit pictures folder',  # BookForge.py:9734
-    'sdc5cb59a57': 'Number pictures folder',  # BookForge.py:9735
-    'sc4bb047317': 'File names',  # BookForge.py:9736
-    's386fbb173d': 'Picture height (pt)',  # BookForge.py:9742
-    's141b8e3ee1': 'Space between digits (pt)',  # BookForge.py:9743
-    's65168f3fd0': 'The pages before chapter 1 keep i, ii, iii (Numbering: Roman front matter); these numerals are for chapter 1 on.',  # BookForge.py:9789
-    'se476437f7c': 'Top center',  # BookForge.py:9793
-    's36d5a84f47': 'The running headers sit at the top centre too, so they would overlap the numbers: choose another position or turn the running headers off.',  # BookForge.py:9794
-    's51caee386a': 'Middle outside edge: halfway down the outside margin - on the left of left-hand pages, on the right of right-hand pages.',  # BookForge.py:9797
-    'sefcddd6d10': ' The copies saved in the project will be used.',  # BookForge.py:9818
-    'sc6f649ece7': ' Until then the numbers print as 1, 2, 3.',  # BookForge.py:9820
-    'sf69757661c': 'All ten digit pictures can be used. Sample: 128 and 3,047.',  # BookForge.py:9822
-    'sb53677c457': 'Folder with the digit pictures 0-9',  # BookForge.py:9860
-    's71941b2d6c': 'Digit pictures',  # BookForge.py:9865
-    'sa87a3d9de0': 'Folder with a picture for each page number',  # BookForge.py:9878
-    'sec1cfec792': 'Number pictures',  # BookForge.py:9884
-    's38d06c5389': 'Edit with formatting...',  # BookForge.py:9906
-    's0265b9e6e0': 'Page designs',  # BookForge.py:9915
-    's87f8fde71c': 'Book size & pages',  # BookForge.py:9916
-    's122f69f25b': 'Margins & spacing',  # BookForge.py:9916
-    'sf57e08951a': 'Fonts & typography',  # BookForge.py:9917
-    'sadc2063e94': 'Chapter styling',  # BookForge.py:9917
-    's1e2f64357c': 'Page numbers & headers',  # BookForge.py:9918
-    's9aebe70804': 'Hyphenation & line breaks',  # BookForge.py:9919
-    'sbfa9af5de7': 'Title alignment & position',  # BookForge.py:9920
-    's7ba4cf924d': 'Additional settings',  # BookForge.py:9921
-    'se412f77e45': 'A5 (5.83 x 8.27 in)',  # BookForge.py:9923
-    's081ae3fdc4': 'Custom',  # BookForge.py:9923
-    'see14050617': 'Letter',  # BookForge.py:9923
-    's4abe90338e': 'Trade paperback',  # BookForge.py:9924
-    's47fdd58bee': 'Digest',  # BookForge.py:9925
-    's29698b6ec8': 'Paperback',  # BookForge.py:9926
-    'sc40e0e2351': 'A5',  # BookForge.py:9927
-    's6d28fe88a1': 'Any size',  # BookForge.py:9928
-    's1bcd002c06': "Lay out the page each chapter starts on and the book's odd and even pages once each - the page number anywhere, the chapter's title, words, pictures and lines - and every page uses its design.",  # BookForge.py:9951
-    'sbe57fceb4b': 'Book page size',  # BookForge.py:9973
-    's3d4cf60dad': 'Custom width',  # BookForge.py:9974
-    'safb7f5be03': 'Custom height',  # BookForge.py:9975
-    's48f6c57052': 'Inches. The inside margin leaves extra room for the spine and glue.',  # BookForge.py:9986
-    's47923ffc25': 'Top margin',  # BookForge.py:9990
-    's0ec594ca7b': 'Bottom margin',  # BookForge.py:9991
-    's9bb8986f6c': 'Inside (spine) margin',  # BookForge.py:9992
-    'sbbfcda57fc': 'Outside margin',  # BookForge.py:9993
-    's7811ba31d7': 'Inside (spine) margin: the edge that goes into the binding. Give it more room than the outside, so no words disappear into the fold - thick books need more.',  # BookForge.py:9994
-    'sc790931084': 'Paragraph indent (in)',  # BookForge.py:9997
-    'sad5e360995': 'Space between paragraphs (pt)',  # BookForge.py:9998
-    's7326bab5b4': 'Body text font',  # BookForge.py:10005
-    'sccd863bb48': 'Body size (pt)',  # BookForge.py:10006
-    's85814ec5f6': 'x font size',  # BookForge.py:10007
-    's18f550e350': 'Line spacing',  # BookForge.py:10007
-    's8dd7faf5b6': 'Titles & headings font',  # BookForge.py:10008
-    's2db2873c88': 'Drop cap font',  # BookForge.py:10010
-    's7f8c5176c3': 'Alignment',  # BookForge.py:10012
-    's27e40dfc3a': 'Justified',  # BookForge.py:10012
-    'sd4ecd8691b': 'Poems / verse',  # BookForge.py:10013
-    's7d7df75f30': 'Centered italic',  # BookForge.py:10013
-    's02a586186a': 'Indented',  # BookForge.py:10013
-    's0c2ca79822': 'My fonts...',  # BookForge.py:10016
-    's0c4a9cae02': 'use any font files, e.g. Medium + Medium Italic',  # BookForge.py:10018
-    's74a93d270e': 'Bold titles and headings',  # BookForge.py:10021
-    's60d13a2c53': 'Indent the first paragraph of each chapter',  # BookForge.py:10025
-    's869412edbf': 'Looking for fonts...',  # BookForge.py:10027
-    's095bd8e3b2': 'Each chapter starts on',  # BookForge.py:10034
-    's9eb767b926': 'New page',  # BookForge.py:10034
-    's4551aca04a': 'Right-hand page',  # BookForge.py:10034
-    's04f2ccda19': 'Continuous',  # BookForge.py:10034
-    's96a33d03ea': 'Chapter number line',  # BookForge.py:10036
-    'sc56fd60167': 'Chapter One',  # BookForge.py:10036
-    'sd6d4458ffe': 'CHAPTER I',  # BookForge.py:10036
-    'sca73ab6556': 'I',  # BookForge.py:10036
-    's6f5272a076': 'Chapter title case',  # BookForge.py:10038
-    's932282256f': 'Chapter title size (pt)',  # BookForge.py:10039
-    's863220870d': 'Sub-heading size (pt)',  # BookForge.py:10040
-    's650b6d1073': 'Ornament under chapter titles',  # BookForge.py:10041
-    'sd26101f029': 'Drop cap (large first letter) in each chapter',  # BookForge.py:10042
-    's35d95269ea': 'Drop cap height (lines)',  # BookForge.py:10043
-    'sa1e8a278df': 'Chapter opens with a quote',  # BookForge.py:10044
-    's4e311d31df': 'Hang the quote in the margin',  # BookForge.py:10044
-    'se8f93333e8': 'Quote at text size before the letter',  # BookForge.py:10044
-    's30dedd75b9': 'Make the quote big too',  # BookForge.py:10044
-    'sfd5d53537b': 'No drop cap when a chapter opens with a quote',  # BookForge.py:10044
-    'sfa712710a5': 'Section breaks print as',  # BookForge.py:10047
-    'sf77f751eaa': "Keep the source's own",  # BookForge.py:10047
-    'scf2f974d43': 'Blank space',  # BookForge.py:10047
-    'sd3a298c2cb': 'A drop cap is a big first letter that sinks into the first lines (its font: Fonts & typography). Section breaks are the gaps between scenes inside a chapter (*** or a blank line in the text). Alignment and position of chapter titles: Title alignment & position.',  # BookForge.py:10049
-    's5d3d8affdd': 'Chapters start on designed pages (Page designs): the page designer places their number line, title, sub-heading and ornament. The number line and title case here still give their words; the sizes, the ornament and the alignment still apply to parts, the contents title and other headings.',  # BookForge.py:10054
-    'scf1c85adba': 'Position',  # BookForge.py:10067
-    's99a0efc6cf': 'Style',  # BookForge.py:10069
-    's05006d45de': 'Rule above',  # BookForge.py:10069
-    's34118050b2': 'Plain',  # BookForge.py:10069
-    's626d6c5532': 'Dashes',  # BookForge.py:10069
-    'sa1f9a66402': 'Numerals',  # BookForge.py:10070
-    'sbdebc9e24a': 'Numbering',  # BookForge.py:10072
-    'sf481744392': 'Every page (title page = 1)',  # BookForge.py:10072
-    's90bb6e16c9': 'Start at 1 on first chapter',  # BookForge.py:10072
-    's79c4cdbc8e': 'Roman front matter, 1 on first chapter',  # BookForge.py:10072
-    'sd3d5d84375': 'Hide number on chapter opening pages',  # BookForge.py:10075
-    's6ff701f6ed': 'Hide number on blank pages',  # BookForge.py:10076
-    'sdbb9fe4b1f': 'Hide number on the title page',  # BookForge.py:10077
-    's428711f835': 'Running headers (book title / chapter title)',  # BookForge.py:10078
-    'sad5336abd7': "Running headers: a small line at the top of the pages - the book's title on left-hand pages, the chapter's title on right-hand pages (not on chapter openings or blank pages).",  # BookForge.py:10079
-    's88704ac644': "The odd and even pages are designed (Page designs): the number's place, style and hide ticks and the running headers are set in the page designer. Numerals and Numbering still apply.",  # BookForge.py:10086
-    's309af5bd18': 'Hyphenate words',  # BookForge.py:10097
-    's30db804038': 'Shortest word to hyphenate',  # BookForge.py:10098
-    'sbef21e9bfc': 'letters',  # BookForge.py:10098
-    's3fd6c58b84': "Avoid a single short word alone on a paragraph's last line",  # BookForge.py:10099
-    's1db5b397c9': 'Hyphenation splits long words at the end of a line (by the rules of the language chosen), so justified lines have smaller gaps between words. Off: words are never split.',  # BookForge.py:10100
-    'scc05a7cbe0': 'Your hyphenation dictionary  (one word per line; hyphens show where it may break, e.g. Ka-la-din.  A word with no hyphens is never split.)',  # BookForge.py:10103
-    's92033db42b': 'Title page alignment',  # BookForge.py:10115
-    's8a40253a77': 'Title page position',  # BookForge.py:10116
-    'sfcf3095b5f': 'Book title size (pt)',  # BookForge.py:10117
-    's52f78201d2': '0 = auto',  # BookForge.py:10117
-    's2b7f3fa55b': 'Chapter title alignment',  # BookForge.py:10118
-    's6fff0f8a6f': 'Drop chapter start down (in)',  # BookForge.py:10119
-    's5dc002e3e1': '0 = top',  # BookForge.py:10119
-    's3096b10c6f': 'Part title alignment',  # BookForge.py:10121
-    'sdc3402804b': 'Part title position',  # BookForge.py:10122
-    'sd3f07e6697': 'Part title size (pt)',  # BookForge.py:10123
-    'sf2396685be': "Position % = how far down the text area the title starts (standard: title page 20, parts 30). Title page: title, subtitle, author and credit line move together (the bookplate stays centred). Chapter titles: the number line, title, subtitle and ornament, and the headings BookForge adds (Contents, Work info, Notes). Headings inside the text keep their own alignment from Book Editor. Drop chapter start down: when the page has less room, the title goes only as low as still leaves room for the chapter's first lines (or its opening picture) below it. Fonts: Titles & headings font and Bold titles (Fonts & typography); chapter title size: Chapter styling. Used by the PDFs, the Word document (same places on its pages), and the EPUB and web page (alignment, the sizes set here, and space above for positions: a screen has no fixed page). Cover title: Print & Export → Book cover.",  # BookForge.py:10124
-    's5863d5341d': 'Fonts for missing characters',  # BookForge.py:10142
-    's653a60b60d': 'Add a font...',  # BookForge.py:10147
-    's7656beaeba': 'Emoji in the PDF',  # BookForge.py:10153
-    's80cf6ca179': 'Footnotes (Word and PDF sources)',  # BookForge.py:10154
-    's0f2c5903cb': "Fonts tried in this order for characters your fonts don't have (other alphabets, symbols, Chinese...), before the computer's own; your fonts still draw everything they have. Emoji: Automatic keeps one-colour emoji from fonts unless some need colour pictures (joined emoji, flags, skin tones) - then all are pictures.",  # BookForge.py:10155
-    's6eaf5c73c3': 'Typography presets',  # BookForge.py:10164
-    'sa3cc6289bd': 'Keep your fonts, sizes, spacing, drop caps and headings in a file, and use them again in another book. Applying one changes only those settings - nothing else - and asks first.',  # BookForge.py:10166
-    's7751722f3b': 'Page preview',  # BookForge.py:10185
-    'sc256853cf2': 'Your pages with these fonts, sizes and margins',  # BookForge.py:10185
-    's8be24f5c0d': 'Chapter opening',  # BookForge.py:10186
-    's34af1dfb20': 'Text page',  # BookForge.py:10186
-    'scc79a90e44': 'Final trimmed size: {0} × {1} in ({2})',  # BookForge.py:10333
-    's6ba0c42446': 'Text area inside the margins: {0} × {1} in.',  # BookForge.py:10341
-    'sd385bd60ef': 'The margins leave no room for the text on this page size.',  # BookForge.py:10343
-    'sb4c9da7d61': 'Pages: {0} in your last preview.',  # BookForge.py:10348
-    'seebd6d1c85': 'Pages: counted when you preview the book.',  # BookForge.py:10349
-    's778ee64cac': 'Apply typography preset',  # BookForge.py:10356
-    'sde12a61154': 'BookForge typography preset',  # BookForge.py:10357
-    'sfe4e636053': 'Typography preset',  # BookForge.py:10369
-    's9b81cffa3d': "That preset's typography settings are the ones you already have: nothing to change.",  # BookForge.py:10369
-    's012f65bddf': "Apply “{0}”? It replaces {1} of your typography settings (fonts, sizes, spacing, drop caps, headings) with the preset's. Nothing else changes.",  # BookForge.py:10372
-    'sf1c5b31196': 'Folio - 2 pages per side',  # BookForge.py:10393
-    's6c2a944a53': 'Quarto - 4 pages per side',  # BookForge.py:10393
-    's7770ec31fa': 'Octavo - 8 pages per side',  # BookForge.py:10393
-    's079e2d1b1e': 'Sextodecimo - 16 pages per side',  # BookForge.py:10393
-    's800f824868': 'Folio',  # BookForge.py:10393
-    's6d79d512aa': '2 pages/side',  # BookForge.py:10393
-    's4b5c78369f': 'Quarto',  # BookForge.py:10394
-    'sf0598445f1': '4 pages/side',  # BookForge.py:10394
-    'sa69dcc6b82': 'Octavo',  # BookForge.py:10395
-    's98a697343f': '8 pages/side',  # BookForge.py:10395
-    's53e8cc1987': 'Sextodecimo',  # BookForge.py:10396
-    's5d655abeb0': '16 pages/side',  # BookForge.py:10396
-    's6677bdd8d5': 'Output formats',  # BookForge.py:10397
-    's7c66216a16': 'Binding & imposition',  # BookForge.py:10397
-    'se1fdca1b91': 'Printer & paper',  # BookForge.py:10398
-    's85e2033935': 'Book cover',  # BookForge.py:10398
-    's81bd836abf': 'Advanced output settings',  # BookForge.py:10399
-    'se5c4740071': 'Save location',  # BookForge.py:10399
-    'sbc9e10099c': 'Print-ready PDF (pages in reading order)',  # BookForge.py:10400
-    's667a916a69': "Your pages one after another, at the book's page size: to print as they are or send to a print shop.",  # BookForge.py:10401
-    's12ab0fc2c4': 'Imposed PDF for binding (pages arranged on sheets to fold)',  # BookForge.py:10403
-    's64af767d4f': 'Several pages on each sheet of printer paper, in the order that comes out right when the sheets are folded.',  # BookForge.py:10404
-    's65546f5ec6': 'Wraparound cover template PDF (front, spine, back)',  # BookForge.py:10406
-    's02f8cb57bd': 'Back, spine and front on one sheet, with the spine sized for your page count.',  # BookForge.py:10407
-    'sa42a1215c6': 'For e-readers and reading apps.',  # BookForge.py:10408
-    's51850d3bf3': 'Word document (.docx, editable)',  # BookForge.py:10409
-    's537e3b34d7': 'To keep editing in a word processor.',  # BookForge.py:10409
-    's55a3bac03b': 'Web page (.html)',  # BookForge.py:10410
-    's29fdc61b57': 'One page to read in a web browser.',  # BookForge.py:10410
-    's2723bcfc70': 'Plain text (.txt)',  # BookForge.py:10411
-    's56a45949eb': 'The words only, without formatting.',  # BookForge.py:10411
-    'sc79c4e4dcf': 'Print PDF',  # BookForge.py:10412
-    'scd3569577a': 'Imposed PDF',  # BookForge.py:10412
-    's4f7c58904d': 'Cover PDF',  # BookForge.py:10412
-    's7f464ff72d': 'EPUB',  # BookForge.py:10413
-    's44363ccb82': 'Word',  # BookForge.py:10413
-    's154cf59860': 'Web page',  # BookForge.py:10413
-    's6de85f08e2': 'Tick every file you want BookForge to make.',  # BookForge.py:10440
-    's4f9dda572b': 'Physical book printing',  # BookForge.py:10447
-    'sf901554a3a': 'Fold & bind sheets',  # BookForge.py:10447
-    'se90b1b7a91': 'Digital export',  # BookForge.py:10450
-    's6f686cbb35': 'E-books & documents',  # BookForge.py:10450
-    'sabb77a381d': 'For printing',  # BookForge.py:10465
-    'sd3aa4bb7b2': 'Digital files',  # BookForge.py:10465
-    'sa3f59380f5': 'How your pages are arranged on the printer paper, so the printed sheets can be folded and bound in order.',  # BookForge.py:10486
-    's1dd6a17cb4': 'How it works',  # BookForge.py:10495
-    's0f332e1c7b': 'Other layouts',  # BookForge.py:10501
-    'se027887933': 'Zine, small books',  # BookForge.py:10501
-    'sa15e751500': 'Page layout',  # BookForge.py:10517
-    's2e4aaf9b27': 'Signature format',  # BookForge.py:10519
-    'se970b0b55c': 'standard signatures',  # BookForge.py:10520
-    'sb30a403340': 'Sheets per signature',  # BookForge.py:10520
-    'se55cd7eb5c': 'Flyleafs (blank leaves each end)',  # BookForge.py:10521
-    's1b1bb1d5c4': 'Custom signature sizes, part of the book only, turned pages and separate files per signature.',  # BookForge.py:10522
-    'saa21a1aa72': 'More binding options',  # BookForge.py:10522
-    's7db4369486': 'Custom signature sizes',  # BookForge.py:10526
-    'sd344d3f638': 'sheets per signature, in order, e.g. 4, 4, 6, 6 (only as many as the book needs)',  # BookForge.py:10527
-    's57245e3aaf': 'Page range',  # BookForge.py:10531
-    's1dad24a1a8': 'blank = all pages; e.g. 1-8, 10, 12-',  # BookForge.py:10532
-    's0e5b39b331': 'Rotate source pages',  # BookForge.py:10534
-    'sd054359910': 'Aggregated file only',  # BookForge.py:10535
-    's7596ab35b7': 'Both aggregated & per-signature files',  # BookForge.py:10535
-    's2ff75d0b59': 'Signature files only',  # BookForge.py:10535
-    'sdeed98107e': 'The paper in your printer and how it prints the second side.',  # BookForge.py:10540
-    's0740245f50': 'Printer paper size',  # BookForge.py:10546
-    's058303c8cf': 'Printer',  # BookForge.py:10547
-    's9d52a9d44d': 'Duplex (two-sided printer)',  # BookForge.py:10547
-    'se7a67729f8': 'Single-sided (fronts and backs files)',  # BookForge.py:10547
-    's626f50f815': 'Single-sided, backs in reverse order',  # BookForge.py:10547
-    'sc2d9052765': 'Rotate back sides 180° (flip on the other edge)',  # BookForge.py:10555
-    's37f61a6c1d': 'Turn the paper, the unit for paper sizes, or a paper size of your own.',  # BookForge.py:10556
-    's6758c9115f': 'More printer options',  # BookForge.py:10556
-    's39312fa08d': 'Rotate paper 90°',  # BookForge.py:10558
-    's6f5852859d': 'Display unit for paper selection',  # BookForge.py:10559
-    'sa4610f8aba': 'Use a custom printer paper size',  # BookForge.py:10568
-    's37fa7ba5da': 'Custom printer paper size',  # BookForge.py:10571
-    'saa7c493537': 'Spine',  # BookForge.py:10595
-    's29b95930cb': 'Paper weight (sets spine width)',  # BookForge.py:10596
-    's1d2e3fb5f6': 'Paper thickness (one sheet)',  # BookForge.py:10598
-    's24394689e8': 'ten sheets measured together ÷ 10',  # BookForge.py:10607
-    's9ca0e2d157': 'Spine width (inches)',  # BookForge.py:10611
-    's369f51f3a9': '0 = estimate it',  # BookForge.py:10611
-    'sefe0f0beb9': 'For the best fit, measure the thickness of your printed pages and type it here.',  # BookForge.py:10612
-    's1a34d3076b': 'Pictures and title',  # BookForge.py:10615
-    's34b8a714c4': 'Back cover picture',  # BookForge.py:10618
-    's53f91d404f': 'Print the title and author over the front picture',  # BookForge.py:10634
-    's72b782d3b3': 'Cover title alignment',  # BookForge.py:10636
-    'sd362572b73': 'Cover title position',  # BookForge.py:10637
-    'scb03cae6af': '% down',  # BookForge.py:10637
-    'sdeab9ad4a9': 'Also print the front picture as the first page of the book',  # BookForge.py:10638
-    'scf6f8917cb': 'Preview cover',  # BookForge.py:10641
-    's266852ee65': '  real size, with the spine for your page count',  # BookForge.py:10646
-    's7e8c63c531': 'Back cover text',  # BookForge.py:10648
-    'scc801f77cb': 'Back cover text (optional):',  # BookForge.py:10649
-    'sc2126f844a': 'Where the pages sit on each sheet, and the marks printed for folding, cutting and sewing. The standard settings suit most books.',  # BookForge.py:10660
-    's6f2abac03e': 'Page placement',  # BookForge.py:10665
-    's41b5d0beec': 'Only for the imposed PDF: the space each page gets on the sheet.',  # BookForge.py:10665
-    'sac52a77d1e': 'Page scaling',  # BookForge.py:10667
-    's3789de0cae': 'Page position',  # BookForge.py:10668
-    's33fb5ac0d8': 'Fore-edge margin (pt)',  # BookForge.py:10670
-    's34df5337f6': '72 pt = 1 inch',  # BookForge.py:10670
-    's737207e299': 'Binding margin (pt)',  # BookForge.py:10671
-    's3fc372bf1c': 'at the spine',  # BookForge.py:10671
-    's83ad5b8bf3': 'Top margin (pt)',  # BookForge.py:10672
-    's6886535f1b': 'Bottom margin (pt)',  # BookForge.py:10673
-    's02bcaa3adf': 'Offset toward fore-edge (pt)',  # BookForge.py:10674
-    'se8c24f2daf': 'negative = toward the spine',  # BookForge.py:10674
-    'sc06302780e': 'Offset toward top (pt)',  # BookForge.py:10675
-    's4716dbf300': 'negative = toward the bottom',  # BookForge.py:10675
-    's3d5b38b577': 'Adjust page placement…',  # BookForge.py:10684
-    's28c46e6147': '  live view of a sheet; drag the pages',  # BookForge.py:10686
-    's1f852acabf': 'Small layouts: spacing',  # BookForge.py:10687
-    'sac9f7c9888': 'Packed',  # BookForge.py:10687
-    's5d214280cb': 'Distributed space',  # BookForge.py:10687
-    'sfcc0ec3490': 'Small layouts: fore-edge padding (pt)',  # BookForge.py:10688
-    'sa7ec830c76': 'Folding and cutting marks',  # BookForge.py:10690
-    's96bcc7db8b': 'Lines and ticks printed on the imposed sheets to fold and trim by.',  # BookForge.py:10690
-    's955ae10fc1': 'Fold lines',  # BookForge.py:10692
-    's786c48a5f3': 'Fold lines printed on',  # BookForge.py:10693
-    'scee800e95c': 'Inside = the side you see while folding',  # BookForge.py:10694
-    's49f2ee00cb': 'Cut lines / crop marks',  # BookForge.py:10696
-    's10df355f09': 'Page edge marks at the spine',  # BookForge.py:10697
-    's6a9d7cd4de': 'Guillotine marks (furthest safe cut)',  # BookForge.py:10698
-    's8d1299f852': 'Clearance from the ink (pt)',  # BookForge.py:10699
-    'se3bd830f57': 'of every page',  # BookForge.py:10699
-    's8da85d86bd': 'Page edge marks at the fore-edge',  # BookForge.py:10700
-    's8f5537eba3': 'Head and tail cut lines across the sheet',  # BookForge.py:10701
-    's9787d2ab1b': 'Signature and sewing marks',  # BookForge.py:10702
-    's4cc94597e0': 'Marks that keep the signatures in order and show where to sew.',  # BookForge.py:10702
-    'sd2fcf66c02': 'Signature order marks on the spine',  # BookForge.py:10704
-    'scaab0532e0': 'Sewing marks',  # BookForge.py:10705
-    'sa01dfa96ef': 'Sewing marks on',  # BookForge.py:10706
-    's51cf7b3aee': 'Distance from ends (pt)',  # BookForge.py:10707
-    's479f47efa4': 'kettle stitch',  # BookForge.py:10707
-    's43becb05be': 'Sewing stations',  # BookForge.py:10708
-    's9a2d12566c': 'Tape width (pt)',  # BookForge.py:10709
-    's7c9c3c2562': '0 = single holes',  # BookForge.py:10709
-    'sde9cc93f91': 'BookForge makes a folder named after the book inside this folder.',  # BookForge.py:10712
-    's0acff44ff6': 'Open the folder when finished',  # BookForge.py:10724
-    's232ff1e340': 'Booklet (one signature)',  # BookForge.py:10875
-    'scc2807720b': 'One printer sheet, both sides, as BookForge arranges it: the numbers are the book pages it carries, the dashed lines are the folds.',  # BookForge.py:10945
-    's8552ceb1d2': 'Standard signatures',  # BookForge.py:10961
-    'sc35418dc5f': 'Tick at least one format on the Print & Export step.',  # BookForge.py:10987
-    'se5d4a79872': 'Check a setting',  # BookForge.py:11112
-    'sdde0369deb': 'Not read yet',  # BookForge.py:11135
-    'se6ce48316d': 'PDF, pages kept as they are',  # BookForge.py:11135
-    's143e958c02': 'after a preview',  # BookForge.py:11144
-    'sa404679772': 'none ticked',  # BookForge.py:11145
-    's22f37b9449': 'not imposed',  # BookForge.py:11149
-    's03563d03fb': 'Duplex',  # BookForge.py:11171
-    's06b6ba160b': 'flip on the short edge',  # BookForge.py:11171
-    's01f97c5590': 'flip on the long edge',  # BookForge.py:11172
-    'seb975d9740': 'Single-sided',  # BookForge.py:11175
-    'sd723873600': 'fronts, then backs',  # BookForge.py:11175
-    's7a164e90ac': 'no cover PDF',  # BookForge.py:11178
-    's41fbe0ff17': 'see Book cover',  # BookForge.py:11182
-    's5057266911': 'a folder named after the book',  # BookForge.py:11186
-    'sc937ac3527': '⚠ Earlier files will be replaced',  # BookForge.py:11193
-    'sd7ee083508': '⚠ Cover picture',  # BookForge.py:11198
-    's99f629f785': '⚠ Pages left out',  # BookForge.py:11202
-    's4a7d1cf427': '⚠ Page placement',  # BookForge.py:11204
-    'sde46e70417': 'Each printed sheet is folded once, then holds 4 pages.',  # BookForge.py:11226
-    'sa2fecf9551': 'Perfect bound: every folded sheet stays separate; the stack is glued at the spine.',  # BookForge.py:11237
-    's9e3244f92c': 'Booklet: all the folded sheets are nested into one signature.',  # BookForge.py:11239
-    's98d89fa1a6': 'Custom signature sizes: the sizes typed under More binding options, in order.',  # BookForge.py:11241
-    'scec0fdded3': "Imposed PDF for binding isn't ticked, so no imposed PDF is made.",  # BookForge.py:11246
-    's9f56fb189f': "Your book's sheets and signatures are counted when you preview the book.",  # BookForge.py:11250
-    'sfea35419da': 'Printing the print-ready PDF',  # BookForge.py:11271
-    's2650838ce0': "Only the imposed PDF needs a particular way of printing; it isn't being made. Print the print-ready PDF at Actual size / 100%.",  # BookForge.py:11272
-    's29fe1d8545': 'Printing the imposed PDF',  # BookForge.py:11276
-    'sd064bde069': 'Preview the book first: the sheets are worked out from its pages.',  # BookForge.py:11276
-    's1b3648869b': "Single-sided printer: print the 'fronts' file, put the printed stack back in the tray (turned over so the blank sides print), then print the 'backs' file. Print one test sheet first.",  # BookForge.py:11280
-    'sdbad03921c': 'The backs file has its sheets in reverse order.',  # BookForge.py:11284
-    's0795c7d6a1': 'Fronts first, then backs',  # BookForge.py:11285
-    's9c65e41b1d': 'Two-sided: flip on the SHORT edge',  # BookForge.py:11287
-    'sf856fd87da': 'Two-sided: flip on the LONG edge',  # BookForge.py:11287
-    's606d50cd7b': 'The sheets print landscape (wider than tall).',  # BookForge.py:11288
-    's1f361a7aa0': 'The sheets print portrait (taller than wide).',  # BookForge.py:11289
-    's2eb6b42796': 'Print at Actual size / 100%. If your printer only offers the other flip, tick Rotate back sides 180°. Print one test sheet first.',  # BookForge.py:11290
-    's94558bdc6a': 'Rotate back sides 180° is ticked: the second sides are turned for a printer that flips on the other edge.',  # BookForge.py:11293
-    'sf1726e474e': "The cover PDF isn't ticked",  # BookForge.py:11301
-    'sdc7b9c27d6': "Tick it under Output formats to make the cover. The pictures below are also used for the EPUB and, when ticked, the book's first page.",  # BookForge.py:11302
-    's46339230c8': 'Spine: after a preview',  # BookForge.py:11309
-    's748d48a44d': 'The spine width is worked out from your page count when you preview the book (or type the width you measured).',  # BookForge.py:11310
-    's495f0295b9': 'Your files will be saved in:',  # BookForge.py:11331
-    's77e247045b': "(the book's title)",  # BookForge.py:11332
-    's0c5660d549': '⚠ Files from an earlier build are in this folder',  # BookForge.py:11338
-    's2160d213cc': 'Nothing else in the folder is changed.',  # BookForge.py:11341
-    'sd1b17fc7af': 'Just the pages',  # BookForge.py:11348
-    'sb015647eff': 'No folding',  # BookForge.py:11348
-    's304fcd14f7': "Your book's pages one after another at its page size, to print like any document or to send to a print shop or print-on-demand service. No imposed PDF is made.",  # BookForge.py:11350
-    's345a7ca402': 'Folded booklet',  # BookForge.py:11352
-    'se45d58ddcc': 'One signature',  # BookForge.py:11352
-    'sca226320f0': 'Every sheet is folded once and all of them are nested into one booklet, which is stapled or sewn through the fold. Suits short books: the more sheets, the thicker the fold.',  # BookForge.py:11354
-    'se832f3e14a': 'Sewn signatures',  # BookForge.py:11356
-    's59c8c89674': 'Groups of sheets',  # BookForge.py:11356
-    'seaaece95aa': 'The folded sheets are nested in small groups (signatures) that are sewn together at the spine: the traditional binding for a hardcover or a lasting softcover. Sheets per signature stays as you set it.',  # BookForge.py:11358
-    's8cb8b81753': 'Glued spine',  # BookForge.py:11360
-    's341f0d20cf': 'Every sheet separate',  # BookForge.py:11360
-    's558660c190': 'Perfect bound (every sheet separate)',  # BookForge.py:11362
-    'sd32eecb692': 'Every sheet is folded once and kept separate; the folded sheets are stacked and glued at the spine, as a paperback is (perfect binding).',  # BookForge.py:11363
-    's607e85b454': 'Print-ready PDF',  # BookForge.py:11365
-    's334e0027d0': 'Imposed PDF for binding',  # BookForge.py:11365
-    'sdb3d405b10': 'on',  # BookForge.py:11379
-    'sc3f7145d82': 'Help me choose a binding',  # BookForge.py:11395
-    'sc47a010be5': 'What are you making?',  # BookForge.py:11405
-    's7d4feaba4d': 'Choose the closest. A setup changes only the settings listed with it, and only when you click Use this setup; every setting can still be changed afterwards.',  # BookForge.py:11406
-    's52ec042a6f': 'What this setup changes:',  # BookForge.py:11431
-    's83b357359e': 'Use this setup',  # BookForge.py:11446
-    's64a2143883': 'Click one of the setups above to see what it makes of your book.',  # BookForge.py:11462
-    's8228a94190': 'Pages in reading order: nothing is arranged on sheets.',  # BookForge.py:11475
-    's3079df1381': 'Your sheets and signatures are counted when you preview the book.',  # BookForge.py:11482
-    'sef9d5b9a65': 'Folding:',  # BookForge.py:11484
-    'sdb7d30b18f': 'Nothing: your settings already match this setup.',  # BookForge.py:11486
-    'sc9bc849a96': 'now',  # BookForge.py:11487
-    's1fbeb0312a': 'No printing sheets: the pages print in reading order.',  # BookForge.py:11500
-    's243a54e6f6': 'The first sheet that prints, worked out by the imposition engine for a 32-page example.',  # BookForge.py:11506
-    'sd5bbedd4d3': 'Use this setup?',  # BookForge.py:11525
-    'sca64d18a39': 'These settings will change:',  # BookForge.py:11525
-    'sbba8c04876': 'Everything else stays as it is.',  # BookForge.py:11526
-    's863186065f': 'Welcome to BookForge',  # BookForge.py:11549
-    's58ac7e391d': 'Everything you need to turn a digital book into a professional print-ready edition.',  # BookForge.py:11550
-    'se2cc31d3df': 'Start a new book',  # BookForge.py:11553
-    's9b3b00a297': 'DIGITAL BOOKS → PRINT-READY BOOKS',  # BookForge.py:11565
-    's0f1dc0be39': 'From manuscript to a book you can hold.',  # BookForge.py:11567
-    'sd0a4ff3ea9': 'Import a file, organize its chapters, design the pages, and create accurate PDFs for folding and binding — without having to learn every technical term first.',  # BookForge.py:11571
-    'safdc96962e': 'Start another book',  # BookForge.py:11589
-    'sd85087330c': 'Guided mode',  # BookForge.py:11591
-    'sf57f4e533b': 'Make your book step by step, with the main settings of each step, clear explanations and live previews. Every other setting stays one click away.',  # BookForge.py:11591
-    's0debe5fc89': 'Start a guided project',  # BookForge.py:11591
-    's36ee3c1fd5': 'Advanced mode',  # BookForge.py:11594
-    'sb08ce905cd': 'Full access to page design, typography, chapter structure, imposition, signature settings and detailed printing tools.',  # BookForge.py:11594
-    's45fe3a9ef3': 'Start an advanced project',  # BookForge.py:11594
-    'sc770ea12ec': 'Your first book',  # BookForge.py:11609
-    'sa3b1edc9ba': 'A short walkthrough from your file to the printing files, and a guide to folding, sewing and gluing.',  # BookForge.py:11610
-    's571ca58440': 'Start the walkthrough',  # BookForge.py:11614
-    'sc42f41cbc2': 'Open beginner guide',  # BookForge.py:11616
-    'sdf1bdc5f44': 'Supported formats',  # BookForge.py:11621
-    's5c480edb53': 'EPUB · PDF · DOCX · TXT · MD · HTML',  # BookForge.py:11622
-    's064f239f5c': 'Print PDFs · Imposed PDFs · Covers · EPUB, Word and web page',  # BookForge.py:11624
-    'sfe2d8685df': 'Continue where you left off',  # BookForge.py:11628
-    's4ecfa7f412': 'Your book',  # BookForge.py:11629
-    's82800c4f92': 'The seven steps',  # BookForge.py:11630
-    'saf3f4e9b9d': 'Forgemaster',  # BookForge.py:11665
-    'sa9229ce48f': 'the text you pasted',  # BookForge.py:11691
-    'se15404619a': 'Read from {0}.',  # BookForge.py:11694
-    'scc2ba69eaa': '{0} has changed since it was read: open this step to read it again.',  # BookForge.py:11695
-    's1e85f696b8': 'No pages added before or after the chapters.',  # BookForge.py:11701
-    's120a55df33': 'A PDF printed as it is: no chapters to check.',  # BookForge.py:11704
-    'sc71ad28371': 'contents edited',  # BookForge.py:11707
-    's789bb10c81': 'Edited by you.',  # BookForge.py:11711
-    'sb5e626ea9b': 'No edits (optional).',  # BookForge.py:11711
-    'sb640b00d72': 'No imposed PDF',  # BookForge.py:11713
-    'sc1e6ea26fb': 'Printing files made from these settings.',  # BookForge.py:11715
-    's880e38d390': 'Changed since the printing files were made.',  # BookForge.py:11717
-    's7c176bef5e': 'Printing files not made yet.',  # BookForge.py:11719
-    's52ed9fd997': 'Pick up where you left off, see every step at a glance, or start another book.',  # BookForge.py:11744
-    'sdefe77b6ee': 'You were on step {0} of 7: {1}.',  # BookForge.py:11759
-    's1c254f87e3': 'Next: step {0} of 7, {1}.',  # BookForge.py:11761
-    's9a4716621e': 'Continue: {0}',  # BookForge.py:11763
-    's5fda23d620': 'Author',  # BookForge.py:11771
-    's600584c2d5': 'Pages',  # BookForge.py:11782
-    'sebcf998a39': 'settings changed since the preview',  # BookForge.py:11782
-    'sd9476b1d7f': 'Book flow',  # BookForge.py:11793
-    's06c8434be3': '{0} flow check(s)',  # BookForge.py:11793
-    's279fe7a477': 'no flow checks',  # BookForge.py:11794
-    'sf6f4da8d93': 'Project',  # BookForge.py:11797
-    's4ddb15c053': 'Saved as {0}',  # BookForge.py:11797
-    's66450f6dd5': '{0} - not saved since your last changes',  # BookForge.py:11799
-    's9452eaccbc': 'No projects yet. Save one with Save (top right) and it is listed here.',  # BookForge.py:11872
-    's9409c1e4df': 'Settings were changed after the last preview.',  # BookForge.py:12000
-    's76beba8700': 'This book has no contents page.',  # BookForge.py:12035
-    's7115a23231': 'This book has no title page.',  # BookForge.py:12036
-    's8fe3907694': 'This page was not in the last preview.',  # BookForge.py:12037
-    's8b7b6ba869': "Couldn't load",  # BookForge.py:12196
-    's82889739ca': 'Save preset',  # BookForge.py:12199
-    'sc216ff29df': 'BookForge preset',  # BookForge.py:12200
-    'sc2b0f02ba8': 'Load preset',  # BookForge.py:12209
-    's8b4d6a53db': 'Save typography preset',  # BookForge.py:12216
-    's0a98d8d5cf': 'That file has no typography settings in it.',  # BookForge.py:12256
-    's44c57abd88': 'Reset',  # BookForge.py:12264
-    'sb65b2c82c1': 'Put every setting back to its default?',  # BookForge.py:12264
-    's41def7a0fe': 'Appearance',  # BookForge.py:12303
-    'sf60633e8f8': 'Wait until the preview or the printing files are made, then choose the colours again.',  # BookForge.py:12303
-    's9fb77a6ac6': 'Design the title page...',  # BookForge.py:12356
-    'sfc297c2595': 'Design the contents page...',  # BookForge.py:12356
-    's92aaaec1e8': 'Page designer',  # BookForge.py:12362
-    'sf10ab7b07b': "Pick a source first (Import Book): the designer shows your book's own page.",  # BookForge.py:12362
-    's7830d36b96': "This PDF's pages are printed as they are, so BookForge adds no title or contents page to it.",  # BookForge.py:12366
-    'sf6a9fd2eef': "This PDF's pages are printed as they are, so BookForge adds nothing to them.",  # BookForge.py:12366
-    'se975b8a0c3': "Finish the other page's design first (Done or Cancel).",  # BookForge.py:12373
-    's6ff9aad1d8': 'Save a copy first',  # BookForge.py:12594
-    's908dbf577b': 'Book flow: preview the book to see its pages, signatures and flow checks.',  # BookForge.py:12743
-    's240c527756': 'Single pages: {0} page change(s)',  # BookForge.py:12758
-    's4e8cf5435e': "Single pages: go through the book's pages and change any one of them.",  # BookForge.py:12759
-    'safc641437e': '{0} need(s) a look',  # BookForge.py:12761
-    's65d2e535f8': 'Chapter title pages:',  # BookForge.py:12776
-    's91be27a12a': 'Odd and even pages:',  # BookForge.py:12777
-    'sac9041e768': 'Automatic',  # BookForge.py:12789
-    'sba0805800c': 'Designed',  # BookForge.py:12789
-    's1ea6fd898a': 'Open the page designer...',  # BookForge.py:12790
-    's71b2315dee': 'Book flow...',  # BookForge.py:12814
-    's11ff021f39': 'Forgemaster...',  # BookForge.py:12815
-    'sf1314afeaa': 'Go through the pages...',  # BookForge.py:12821
-    's55eb8aa02f': 'Chapter title page',  # BookForge.py:12827
-    's2bbc2db1bf': 'Odd pages',  # BookForge.py:12827
-    's9b4cac253b': 'Even pages',  # BookForge.py:12828
-    'sf2d28361cb': 'Designed, but chapters run on in Continuous mode, so they have no title page of their own: their headings are automatic (Chapter styling → Each chapter starts on).',  # BookForge.py:12872
-    'sb13d8237e9': "Designed: the page each chapter starts on is printed with its design from the page designer, with that chapter's words.",  # BookForge.py:12875
-    's2668a396f2': 'Automatic. Your design is kept: choose Designed to print it.',  # BookForge.py:12878
-    'sc34366244c': 'Automatic: the chapter headings come from Chapter styling and Title alignment & position. Designed: lay out the page each chapter starts on in the page designer.',  # BookForge.py:12880
-    'see740f8c46': 'Designed: every odd and every even page is printed with its design from the page designer.',  # BookForge.py:12883
-    'saf4fc814db': 'Automatic. Your designs are kept: choose Designed to print them.',  # BookForge.py:12886
-    's2940928ce4': 'Automatic: the page numbers and running headers come from Page numbers & headers. Designed: lay out the odd and even pages yourself in the page designer.',  # BookForge.py:12888
-    's895013676f': "Designed: printed as you laid it out in the designer. The settings for this page don't apply to it.",  # BookForge.py:13044
-    'se92d2c5aff': 'Designed: printed as you laid it out in the designer. Edit contents and the contents title case still change its entries.',  # BookForge.py:13045
-    's6bd4438629': 'Automatic: made from the settings. Designed: lay the page out yourself - text, pictures and lines anywhere, or one picture over the whole page.',  # BookForge.py:13051
-    's9407e9ca65': 'Interface language',  # BookForge.py:13075
-    's5a97999d2b': 'Wait until the preview or the printing files are made, then choose the language again.',  # BookForge.py:13075
-    's30baa24967': 'Folder',  # BookForge.py:13173
-    'sf84e1d744d': '↻  Check for updates',  # BookForge.py:13182
-    's736b9062b3': 'Check for updates',  # BookForge.py:13202
-    'sdb1ea38835': 'Checking GitHub for the newest BookForge...',  # BookForge.py:13212
-    'sbbb3b3a5fe': 'Open the releases page',  # BookForge.py:13229
-    's1c6953c91c': "Couldn't check for updates",  # BookForge.py:13260
-    's54b6d27fc9': 'You can also look for new versions on the releases page:',  # BookForge.py:13262
-    's92dfd13345': 'Open the download page',  # BookForge.py:13273
-    's56560c0f88': 'BookForge is up to date',  # BookForge.py:13275
-    's20a342124a': '(no notes)',  # BookForge.py:13278
-    'sd2de1a2831': 'Open link',  # BookForge.py:13288
-    's79b3e4ab79': 'Settings & storage',  # BookForge.py:13349
-    'seb499b2ffc': 'The interface language, light or dark, where BookForge keeps its own files and your fonts, and the update check.',  # BookForge.py:13352
-    's5523d687ad': "BookForge's own language.",  # BookForge.py:13366
-    'sceee9f9535': 'Machine-drafted translation - it needs checking by a native speaker.',  # BookForge.py:13368
-    's0a6b354c12': "Changes BookForge's own menus and controls, not your book (its language is chosen on the Chapters & Contents step). Saved for next time; projects and presets never change it. Texts not translated yet are shown in English.",  # BookForge.py:13371
-    's972ad8d8a5': 'Layout',  # BookForge.py:13398
-    's804329195e': 'The Experimental layout is new and still being tried out. Both use the same books, settings and projects, and you can swap at any time without restarting.',  # BookForge.py:13416
-    's9cf83d1f40': 'Dark mode',  # BookForge.py:13439
-    's3d3791aae5': 'Light mode',  # BookForge.py:13439
-    's134d207372': 'Custom colours',  # BookForge.py:13439
-    's0fe096e33d': 'Customize colours...',  # BookForge.py:13442
-    's0a3020a2b1': "Dark mode and Light mode are BookForge's own colours. Custom colours are your own: choose them with Customize colours... (one set built on dark, one on light).",  # BookForge.py:13445
-    'scab3ae0ee7': 'Where BookForge keeps its own files',  # BookForge.py:13450
-    's821c0d0a0e': 'Your remembered settings (settings.json), the font list cache, fonts prepared for printing (fontcache) and the last error report. Deleting this folder is safe: BookForge starts fresh with default settings.',  # BookForge.py:13456
-    's7cf0d568c4': 'Clear remembered settings',  # BookForge.py:13479
-    'sdc02ba4c99': 'remembered settings',  # BookForge.py:13480
-    's9b42bf4e8d': 'Clear prepared fonts',  # BookForge.py:13481
-    's3432c65291': 'prepared fonts',  # BookForge.py:13482
-    's2a5992c298': 'Your fonts folder',  # BookForge.py:13484
-    'sca9cc203d5': 'Choose a folder for your fonts',  # BookForge.py:13490
-    's687a7d6271': 'Change...',  # BookForge.py:13498
-    'sd7c9a7ca75': 'Open fonts folder',  # BookForge.py:13499
-    's879826f7e2': 'Put any .ttf / .otf / .ttc font files in this folder and they appear in every font list (after restarting BookForge, or after choosing the folder here). Fonts installed in Windows work too, and "My fonts..." on the Page Design step builds a family from any font files.',  # BookForge.py:13501
-    'sffe688a501': 'Fonts',  # BookForge.py:13505
-    's08c3229a99': 'still looking...',  # BookForge.py:13511
-    's189800bce3': 'Font report',  # BookForge.py:13527
-    'sdcdc88b558': 'Rescan fonts',  # BookForge.py:13534
-    'sf82705f15a': 'Font report...',  # BookForge.py:13535
-    's6e4e52c7c5': 'Fonts & licences...',  # BookForge.py:13536
-    'sc76d18079a': 'Updates',  # BookForge.py:13538
-    'se00876cd93': 'Check for a new version when BookForge starts',  # BookForge.py:13539
-    's75f54c848e': 'Check now...',  # BookForge.py:13542
-    's7c038f7f84': 'BookForge only asks GitHub for the newest version number and its notes. Nothing is downloaded or installed - if there is a new version, you get a link to its download page.',  # BookForge.py:13544
-    'sc33c2bb7d9': 'The fonts that come with BookForge and their licences.',  # BookForge.py:13557
-    's1787aa4099': 'Included fonts',  # BookForge.py:13560
-    'sf6968073f2': '— not included —',  # BookForge.py:13567
-    's28790f36e0': 'Licence file missing from this copy of BookForge.',  # BookForge.py:13581
-    's6fb9612c01': "These fonts are commercial or come with Windows / Microsoft Office, so they can't be shipped with BookForge:",  # BookForge.py:13583
-    's7a847b97b1': 'If they are installed on your PC (or put in your fonts folder) they appear in the font lists automatically.',  # BookForge.py:13585
-    's28bbe06803': 'Open that folder',  # BookForge.py:13611
-    'sf60bdc17e4': "Start a new book? Your changes to the current book (chapters, text, front and back pages) will be lost if you haven't saved them as a project.",  # BookForge.py:13620
-    'sa901255fdb': 'New book: there is nothing to preview yet. Pick a source, then click Update preview.',  # BookForge.py:13642
-    's2be63b876c': 'New book. Pick a source, check the chapters, then click Preview book.',  # BookForge.py:13653
-    'sa5bec880c1': 'Save your edits?',  # BookForge.py:13659
-    's2714b8653b': "You've edited this book. Save your edits as a BookForge project before closing?\n\nYes = save   No = close without saving   Cancel = keep working",  # BookForge.py:13659
-    's61d8394277': 'No included fonts were found in this copy of BookForge - see Settings & storage > Font report.',  # BookForge.py:13698
-    'sc0b1f8ceba': 'looking for installed fonts...',  # BookForge.py:13702
-    's97706b2eb3': 'Bold Italic',  # BookForge.py:13737
-    's25d4c1faad': 'My fonts',  # BookForge.py:13748
-    'sfc8194bfee': 'Font families you make from your own font files, for every font list.',  # BookForge.py:13752
-    's3f9e7daea1': 'Choose a font file',  # BookForge.py:13777
-    's13810a2cdd': 'Font files',  # BookForge.py:13777
-    's926ad41d80': 'Family name',  # BookForge.py:13809
-    's8d4e4ef3ea': 'Regular',  # BookForge.py:13809
-    's1616e2e540': 'Italic',  # BookForge.py:13809
-    's19e07430ee': 'Bold',  # BookForge.py:13809
-    's488c5a79ce': 'Bold italic',  # BookForge.py:13809
-    'sdb5cf4959d': 'Give the family a name and choose at least the Regular file.',  # BookForge.py:13822
-    's8c015ec367': 'Add / update family',  # BookForge.py:13848
-    'sf38b8091a8': 'Remove selected',  # BookForge.py:13849
-    's584c62d19f': 'Choose a book or text file',  # BookForge.py:13854
-    's1241319f35': 'Books and text',  # BookForge.py:13854
-    's199adfaf4d': "Only a file can be dropped here: drop the book's file (EPUB, PDF, Word, TXT, Markdown or HTML).",  # BookForge.py:13906
-    'sd2a492e180': "BookForge is busy, so the dropped file wasn't read yet: it is read when you go on, or press Re-read source.",  # BookForge.py:13913
-    'sdfef6ef18a': "For “Rebuild as an editable book”: Tesseract reads the words of scanned pages. Automatic = the book's language.",  # BookForge.py:13925
-    's154585248c': "Needs Tesseract, a free OCR program, which isn't installed on this computer (see Help for how to install it).",  # BookForge.py:13928
-    's1ae2c1dc99': 'Printer paper size:',  # BookForge.py:13979
-    's37c5a0a89e': 'turned 90° when printed',  # BookForge.py:13983
-    'sd84b553b27': 'Cover picture',  # BookForge.py:14075
-    's48ef24cdab': '  (file not found - using the copy saved in the project)',  # BookForge.py:14103
-    's8db0d7b92a': '  File not found.',  # BookForge.py:14103
-    'sf6653387a3': "  This file isn't a picture BookForge can read.",  # BookForge.py:14115
-    'sbee4572b01': 'Where should books be saved?',  # BookForge.py:14134
-    'sf498a5f03a': 'Cancelling...',  # BookForge.py:14217
-    's15ddae287a': 'Cancelling... (BookForge stops at the next page)',  # BookForge.py:14218
-    's904ad2d94a': 'Find chapters again?',  # BookForge.py:14236
-    's0b0df33e7f': 'Reading the source...',  # BookForge.py:14247
-    'sad04e2859a': 'BookForge started this book with the page settings it remembered from last time. They leave the text only a small part of the page.',  # BookForge.py:14288
-    's50414f806d': 'The margins now: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.',  # BookForge.py:14290
-    'sa37dc1d633': 'The standard margins: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.',  # BookForge.py:14292
-    's5672eab2e0': 'The text is set back too, from {0} pt to {1} pt.',  # BookForge.py:14295
-    's5bd6979520': "The printing sheets' own margins shrink every page to {0} % of its size, so they are set to 0 too.",  # BookForge.py:14299
-    's42c82631db': 'Use the standard page for this book?',  # BookForge.py:14301
-    's41e465a783': 'Your page settings',  # BookForge.py:14302
-    's240c23182f': 'The standard page is set. Page Design changes it at any time.',  # BookForge.py:14310
-    's8c78f55b9e': "Auto: the book's own language (an EPUB says it) or a guess from its letters; that language's chapter words are used too. English books are read as before.",  # BookForge.py:14334
-    's8db9274921': "English: BookForge's own Chapter / Part finding, as before.",  # BookForge.py:14337
-    'sdebdad849f': 'Its chapter words:',  # BookForge.py:14341
-    's48b1d6a3af': 'Part words:',  # BookForge.py:14341
-    'sb2d0e41376': "Its chapter words aren't used (only yours below).",  # BookForge.py:14343
-    's4b75bc7f56': 'Chapter number lines are written in this language too (Page Design → Chapter styling).',  # BookForge.py:14344
-    'sf57d5adcef': 'Chapter words',  # BookForge.py:14354
-    's4b6df4402e': "Choose the book's language first (not Auto-detect or English).",  # BookForge.py:14354
-    'se80bd9a7b6': '• chapter changes (renamed, left out, moved, merged, added or deleted chapters)',  # BookForge.py:14384
-    'seeb2b8ff50': '• text, formatting and pictures changed in Book Editor',  # BookForge.py:14384
-    'sf2defcc503': '• your Edit contents changes (renamed entries, typed page numbers...)',  # BookForge.py:14387
-    's22ba943419': '(Your own pages - title page, dedication, end pages... - are kept.)',  # BookForge.py:14392
-    'sf392fa268f': "The paste box is empty. Paste or type the book's text there, or choose a file instead.",  # BookForge.py:14399
-    'seefa2b335e': "No file is chosen. Click Browse... and pick the book's file, or paste its text instead.",  # BookForge.py:14403
-    's427c70fce6': 'Re-read source',  # BookForge.py:14418
-    'sae8e21aeb3': 'Re-read source?',  # BookForge.py:14421
-    'sf8fb5868f2': 'Not read yet: BookForge reads the source when you open the next steps, or press Re-read source.',  # BookForge.py:14448
-    's304737813b': '  The source has changed since then: press Re-read source.',  # BookForge.py:14450
-    's869f8fab4b': 'The source changed after you edited the book. Your edits are kept in the book until you choose: Preview will ask, or press Re-read source to start again from the source (your edits will be lost).',  # BookForge.py:14453
-    's3982d1f854': 'The book has your changes (Chapters & Contents, Book Editor, Edit contents). They are kept in the book and never written into this source; Re-read source starts again from the source.',  # BookForge.py:14456
-    's2bff8046b4': 'The source has changed since it was read: it will be read again when you go on, or press Re-read source.',  # BookForge.py:14459
-    'sfaebc896f0': 'Read: 1 chapter. After changing the text or the file, press Re-read source.',  # BookForge.py:14462
-    's8bd9bf6c64': 'Each starts on a new page and is listed in the Contents.',  # BookForge.py:14506
-    's6ff4396bd5': 'Each starts on a new page.',  # BookForge.py:14506
-    's14887c9074': 'Each starts on a right-hand page and is listed in the Contents.',  # BookForge.py:14508
-    's677a16a55a': 'Each starts on a right-hand page.',  # BookForge.py:14508
-    's879e49da94': 'Each follows straight on and is listed in the Contents.',  # BookForge.py:14510
-    's67ed981c29': 'Each follows straight on.',  # BookForge.py:14510
-    's0e779bc42b': '1 chapter will be printed.',  # BookForge.py:14517
-    's811da19351': "  (You've made changes - they'll be used when you build.)",  # BookForge.py:14520
-    'see29e0a1b8': 'Choose a chapter in the list to see how it starts.',  # BookForge.py:14575
-    'sbdef20fe9e': '{0} chapters chosen: Skip / include works on all of them.',  # BookForge.py:14577
-    's3b232c810a': 'A part heading',  # BookForge.py:14581
-    'see19a16b3b': 'Printed',  # BookForge.py:14581
-    's2665c0f669': 'Left out: not printed',  # BookForge.py:14581
-    'sab59fac2c4': 'Starts on a right-hand page',  # BookForge.py:14586
-    'sffa90a7235': 'Follows straight on',  # BookForge.py:14587
-    's6a56068b8e': 'Starts on a new page',  # BookForge.py:14588
-    's6b4d87df28': 'Chapter {0}',  # BookForge.py:14589
-    's2b84555075': 'Heading found in your text:',  # BookForge.py:14591
-    's2c924e3088': 'Note',  # BookForge.py:14600
-    'sdb70f8c2ee': '[picture]',  # BookForge.py:14606
-    's25e5417f3c': 'Chapter moved. “Undo all changes” puts the chapters back as they were found.',  # BookForge.py:14764
-    's554b5b8839': 'the chapter before it',  # BookForge.py:14801
-    's95aef60d9a': 'Merge cancelled - nothing was changed.',  # BookForge.py:14819
-    's619f24f0d8': 'Keep your chapter changes?',  # BookForge.py:14865
-    'se46b303845': "This PDF's pages are printed as they are, so BookForge doesn't add a contents page to it. Choose “Rebuild as an editable book” for PDF files on the Import Book step to make a new contents page.",  # BookForge.py:14886
-    'sa7ac8e37d8': 'Pick a source and check the chapters first (Import Book and Chapters & Contents steps). The contents can be edited once BookForge knows the chapters.',  # BookForge.py:14891
-    's7eb44d2d3d': "Reading the book's source",  # BookForge.py:14945
-    's9e1d07fb03': 'Checking the book and its settings',  # BookForge.py:14945
-    's82e07ddeef': 'Typesetting the pages',  # BookForge.py:14946
-    'sd6c45c82f7': 'Imposing the pages for binding',  # BookForge.py:14946
-    's32fadf3b14': 'Making the cover',  # BookForge.py:14946
-    's539de2d60c': 'Writing the EPUB e-book',  # BookForge.py:14947
-    's3f359add84': 'Writing the Word document',  # BookForge.py:14947
-    's0ec1375c88': 'Writing the web page',  # BookForge.py:14947
-    's36f141dcf7': 'Writing the plain text file',  # BookForge.py:14948
-    'sed70bc7f5b': 'Writing the printing notes',  # BookForge.py:14948
-    's8d6d397057': 'Checking the finished files',  # BookForge.py:14949
-    'sfe206f1988': 'Putting the finished files in the folder',  # BookForge.py:14949
-    's3aa91ad15a': "Nothing was made: the files in the folder weren't changed.",  # BookForge.py:14976
-    's711106f72b': 'Choose another folder for the printing files',  # BookForge.py:14984
-    's62e447f755': "Cancelled. No files were made: the output folder wasn't changed.",  # BookForge.py:15005
-    's4a805b1fa6': "The files couldn't be saved - see the message.",  # BookForge.py:15012
-    'sd9523a4a7e': "A file in the folder couldn't be replaced (it may be open in another program, such as a PDF viewer):",  # BookForge.py:15016
-    'saf02f3887a': "A file couldn't be put in the folder:",  # BookForge.py:15019
-    'sfdf419e800': 'Nothing in the folder was changed. Close the file and generate again, or choose another folder.',  # BookForge.py:15021
-    's1b3de7633d': 'Replace existing files?',  # BookForge.py:15032
-    'sf7474f5280': 'These printing files from an earlier build are in the folder. Generating again replaces them; nothing else in the folder is changed.',  # BookForge.py:15036
-    's57cb579c18': 'Folder:',  # BookForge.py:15042
-    's69992f1747': 'removed',  # BookForge.py:15044
-    's647b27f413': "The files marked “removed” are signature files of an earlier build that this build doesn't make. They are removed, so the Signatures folder has only this build's signatures.",  # BookForge.py:15064
-    'sa647c8d60d': 'Replace existing files',  # BookForge.py:15076
-    'saf3575d789': 'Choose another folder',  # BookForge.py:15078
-    's546dd41b10': 'Nothing to print',  # BookForge.py:15124
-    's099876b3df': 'Making the preview...',  # BookForge.py:15129
-    'sc9eff683b7': 'Nothing to make',  # BookForge.py:15165
-    's6819fd8fd5': 'Building your book...',  # BookForge.py:15188
-    'sae7e887517': 'Saving...',  # BookForge.py:15241
-    's332c48c90d': "The pages were already finished, so the files are being saved (this can't be cancelled now)...",  # BookForge.py:15243
-    'sd3e4142ff7': 'Cancelled.',  # BookForge.py:15249
-    's6909e159b6': 'Preview cancelled. Nothing was saved.',  # BookForge.py:15253
-    's7739468e79': 'The source changed, so this preview showed the previous book. It is being made again…',  # BookForge.py:15294
-    's9370a339c0': 'Book finished',  # BookForge.py:15362
-    'saa19f88b3a': 'Nothing to print — see the message.',  # BookForge.py:15368
-    's8c16036980': "Cancelled. The book wasn't changed.",  # BookForge.py:15373
-    'se1a593adc2': 'This PDF is scanned pages — see the message.',  # BookForge.py:15378
-    's48b9487373': 'Recognize the text?',  # BookForge.py:15381
-    's2974d207d3': "Read the words of the scanned pages with Tesseract now? It takes a few seconds a page; the PDF itself isn't changed. OCR can misread letters, so check the text afterwards.",  # BookForge.py:15381
-    'sd136f517f5': 'Something went wrong — see the message.',  # BookForge.py:15392
-    's1baa06b4c8': 'Problem',  # BookForge.py:15408
-    'sefdb55bab7': 'FAIL: no printing sheets in the preview',  # BookForge.py:15557
+    's372df70e2f': 'Width × height of your printer paper, in the display unit above.',  # BookForge.py:94
+    'sf15e94dd6e': "Margins keep white space inside each page's space on the sheet; offsets then move every page (points, 72 pt = 1 inch).",  # BookForge.py:96
+    'sc8283858bc': '(default)',  # BookForge.py:604
+    's9c135094cc': 'Preview this chapter',  # BookForge.py:631
+    'sbbac0b0b5a': 'Pages & chapters',  # BookForge.py:648
+    's485650f713': 'Find a page or chapter',  # BookForge.py:649
+    'sddbcecdeae': "The book's pages and chapters are listed here once a book is imported.",  # BookForge.py:667
+    'sa8432a6dbd': 'Add chapter',  # BookForge.py:676
+    'se20d805f8b': 'Delete chapter',  # BookForge.py:676
+    'sb4f57cd0cd': 'Move up',  # BookForge.py:676
+    's260ff8ae71': 'Move down',  # BookForge.py:676
+    's0da5a4db32': 'Paragraph style',  # BookForge.py:753
+    'sb97c4d4cdd': 'Font',  # BookForge.py:758
+    's6172a16ff2': 'Size (points)',  # BookForge.py:765
+    's022c0ea138': 'Bold (Ctrl+B)',  # BookForge.py:767
+    's48bead0bf9': 'Italic (Ctrl+I)',  # BookForge.py:767
+    'sa39b550582': 'Underline (Ctrl+U)',  # BookForge.py:768
+    'sa93b9a6808': 'Strikethrough',  # BookForge.py:768
+    'scea3f59bbd': 'Superscript',  # BookForge.py:769
+    'sb1bd6eaaf0': 'Subscript',  # BookForge.py:769
+    'sf28563a477': 'Colour',  # BookForge.py:771
+    'sd160595fcf': 'Text colour',  # BookForge.py:771
+    's719ea396ad': 'Clear',  # BookForge.py:772
+    's8354b5214c': 'Clear character formatting',  # BookForge.py:772
+    's39fc721248': 'Undo',  # BookForge.py:774
+    's26039c72ad': 'Undo (Ctrl+Z)',  # BookForge.py:774
+    's471b94d402': 'Redo',  # BookForge.py:775
+    's2280ef91f6': 'Redo (Ctrl+Y)',  # BookForge.py:775
+    's5ce33c78ba': 'Insert picture...',  # BookForge.py:777
+    'se6b6f646fc': 'Find & replace',  # BookForge.py:778
+    's3ad0a3ddb1': 'Find & replace (Ctrl+F)',  # BookForge.py:778
+    's05058e0b63': 'Paragraph',  # BookForge.py:782
+    's8ae1c34bd3': 'Left',  # BookForge.py:783
+    's16e5447a80': 'Centre',  # BookForge.py:783
+    's954daa8b00': 'Right',  # BookForge.py:783
+    's536d2746f7': 'Justify',  # BookForge.py:783
+    'sb442b455b6': 'Align left',  # BookForge.py:783
+    's9bb446b31d': 'Align right',  # BookForge.py:784
+    'sc614ba7c45': 'Auto',  # BookForge.py:786
+    's3696d72511': 'Alignment of the paragraph style',  # BookForge.py:788
+    'sa65d4de91b': 'Indent −',  # BookForge.py:789
+    'scd64ca1566': 'Indent +',  # BookForge.py:790
+    'saff9e4c250': 'Space above',  # BookForge.py:791
+    's95802daab3': 'Insert',  # BookForge.py:797
+    's2f1f95db39': 'Section break',  # BookForge.py:798
+    's781ae9bc2d': 'Line break',  # BookForge.py:799
+    's324f45340c': 'New page before',  # BookForge.py:801
+    'sc860cab1e8': 'Start a new page before this paragraph (the print PDF; Word and e-books too)',  # BookForge.py:802
+    's1a80824f23': 'Save project...',  # BookForge.py:805
+    's386ef7563c': 'Save project... (Ctrl+S)',  # BookForge.py:805
+    's4af7c1ea7e': 'Open project...',  # BookForge.py:806
+    's3d930bb009': 'Chapter title',  # BookForge.py:818
+    's03845bc470': 'Back to automatic',  # BookForge.py:824
+    's3857eef7fc': 'Pick a source on the Import Book step, then edit its chapters here.',  # BookForge.py:860
+    's7d4395652d': 'Import a book to begin editing',  # BookForge.py:1000
+    's0c2298d903': 'Its chapters, and the pages BookForge makes for it (title page, contents, THE END...), are edited here.',  # BookForge.py:1001
+    's3bfae2dea5': 'This PDF is printed as it is',  # BookForge.py:1003
+    's782fa7eb14': 'Its pages are printed as they are, so there is no text to edit here. Choose “Rebuild as an editable book” for PDF files on the Import Book step to edit it.',  # BookForge.py:1004
+    's96ad4ccb6d': 'This book has no chapters',  # BookForge.py:1006
+    's65f2ce30ce': 'Add a chapter to start writing, or read the source again on the Import Book step.',  # BookForge.py:1007
+    'sf3951fc1c1': 'Go to Import Book',  # BookForge.py:1012
+    'se07c8d1e03': 'Go to Book Details',  # BookForge.py:1012
+    's2269326782': 'Go to Book Structure',  # BookForge.py:1012
+    's99a25d9b6b': 'Go to Print & Export',  # BookForge.py:1013
+    's58619523c7': 'This page is empty',  # BookForge.py:1074
+    'sf802052ac6': 'This chapter is empty',  # BookForge.py:1074
+    's86f781c8d4': 'Type its text here, or paste it in.',  # BookForge.py:1075
+    'scfafbc8dde': "While it has no text, it isn't printed.",  # BookForge.py:1078
+    'sffe60ee2e8': 'Start writing',  # BookForge.py:1079
+    's19467f48ce': 'Book page {0}',  # BookForge.py:1126
+    's0c360cb3ce': '1 picture',  # BookForge.py:1130
+    'sfc38302a25': '{0} pictures',  # BookForge.py:1130
+    'sef46aa40cf': 'FRONT PAGES',  # BookForge.py:1155
+    's84ff9e32c0': 'CHAPTERS',  # BookForge.py:1156
+    's056d31a90b': 'BACK PAGES',  # BookForge.py:1157
+    'sddb021ccd5': '(left out)',  # BookForge.py:1167
+    's8d682cff75': 'left out',  # BookForge.py:1182
+    'sd8445b3390': "This PDF's pages are printed as they are, so there is no text to edit here. Choose “Rebuild as an editable book” for PDF files on the Import Book step to edit it.",  # BookForge.py:1220
+    's0a621dc94b': 'Page heading',  # BookForge.py:1376
+    's7eb8eca8df': 'Page heading (this page has none)',  # BookForge.py:1376
+    's000e5baa68': 'Preview the book',  # BookForge.py:1386
+    's428b454b35': 'This also undoes the changes made in Edit contents (renamed, hidden or added entries and typed page numbers).',  # BookForge.py:1420
+    's59fde28023': 'New chapter',  # BookForge.py:1440
+    's0607ab4c1f': 'Type the new chapter here.',  # BookForge.py:1440
+    's5301648dcf': 'Edit',  # BookForge.py:1674
+    's190ecda7eb': "Pictures can't go on this page, so the picture was left out.",  # BookForge.py:1703
+    's26eb517410': 'The contents are open in the Edit contents window: change them there, or close it to edit them here.',  # BookForge.py:1733
+    's40ea4cb59e': 'new entry',  # BookForge.py:1757
+    's1f5427617d': 'p. auto',  # BookForge.py:1761
+    's4337ce89f9': 'no page',  # BookForge.py:1761
+    's78fc6919a3': 'Click a page number to type the number printed for that entry (the chapter stays where it is in the book).',  # BookForge.py:1768
+    'sea49691a16': '1 entry was taken off the contents page. Chapters stay in the book; Edit contents... (Book Structure) can show them again.',  # BookForge.py:1855
+    's4f007e2c4f': 'This is a new entry: its page number can be typed once the page has been saved (switch to another page or preview the book first).',  # BookForge.py:1888
+    's8b08ca4222': 'Page number',  # BookForge.py:1891
+    'sef23e0d9fd': "Page number to print beside this entry on the contents page (it doesn't move the chapter). Leave it empty to use the number worked out from the layout.",  # BookForge.py:1891
+    's35cc201947': 'Times (built-in)',  # BookForge.py:1909
+    's00a3a0f6cf': 'Helvetica (built-in)',  # BookForge.py:1909
+    'sf3001df6fa': 'Courier (built-in)',  # BookForge.py:1910
+    's4b0f911f6c': 'Times',  # BookForge.py:1912
+    's9a66002afb': 'changed by you',  # BookForge.py:1976
+    'sd1514c899e': 'automatic: made from your settings and the source',  # BookForge.py:1976
+    's73fedf8690': 'automatic: made from your settings',  # BookForge.py:1976
+    's4f8770e8dc': 'insert linestart',  # BookForge.py:1991
+    'saf9224ca3e': 'Normal text',  # BookForge.py:1994
+    's0b63db8c19': 'Picture: double-click it to change its size, alignment or placement.',  # BookForge.py:1996
+    's753c1b19fc': '(default font)',  # BookForge.py:1997
+    's5453a96795': 'Select some text first, then choose the formatting.',  # BookForge.py:2073
+    's09c2e44454': 'Contents entries are always left-aligned, with their page numbers on the right.',  # BookForge.py:2210
+    's56ba85656c': "A new page before a paragraph is for the chapters' text.",  # BookForge.py:2230
+    's17dd30a434': 'This paragraph no longer starts a new page.',  # BookForge.py:2234
+    'se4963de853': 'This paragraph starts a new page in the print PDF (unless it is at the top of a page already).',  # BookForge.py:2234
+    's4464cda7e6': 'To add a picture, click Insert picture... (double-click a picture to change it).',  # BookForge.py:2240
+    's55b325facc': 'Heading: printed in the Titles & headings font chosen on the Page Design step.',  # BookForge.py:2260
+    's8481d02661': 'insert lineend',  # BookForge.py:2286
+    'sec7346a156': 'A picture keeps a line of its own. Double-click it to change or remove it (or select its whole line and press Delete).',  # BookForge.py:2434
+    's8327d60724': 'Picture removed (Undo brings it back).',  # BookForge.py:2475
+    's8c6fdba46c': 'The page number belongs to its entry: to take an entry off the contents page, delete its whole line.',  # BookForge.py:2539
+    's295c583dd6': 'Pick a chapter first.',  # BookForge.py:2679
+    's924580f144': 'Pictures can go in chapters, the extra front page, the text before chapter 1 and the end pages - not on this page.',  # BookForge.py:2682
+    's8f73a83ba8': 'Insert picture',  # BookForge.py:2687
+    's07fabd0c91': 'Picture added. Double-click it to change its size, alignment or placement.',  # BookForge.py:2711
+    'sda4b09d241': 'Click a picture first (or use Insert picture...).',  # BookForge.py:2720
+    'sdf251b06ee': 'Find',  # BookForge.py:2785
+    'sdde4069f73': 'Replace with',  # BookForge.py:2785
+    's0f15c59435': 'Match capitals',  # BookForge.py:2791
+    's891395d457': 'Not found in this chapter.',  # BookForge.py:2821
+    'sececaefe16': 'Find next',  # BookForge.py:2867
+    'sa7cf7b25a7': 'Replace',  # BookForge.py:2867
+    's606bf0a890': 'Replace all',  # BookForge.py:2867
+    'saac8efc597': 'Fit page',  # BookForge.py:2895
+    's0071b9d89d': 'Fit width',  # BookForge.py:2895
+    'se18d1468cf': 'Actual size',  # BookForge.py:2895
+    'sf1fbb2b43d': 'Preview',  # BookForge.py:2900
+    's9b3cbed5c4': 'Zoom',  # BookForge.py:2933
+    's15de33a388': 'Two pages side by side',  # BookForge.py:2937
+    's074a00c2f6': '◀  Previous',  # BookForge.py:2947
+    's3098602cff': 'Next  ▶',  # BookForge.py:2955
+    'sbac8ad129b': 'Check this book...',  # BookForge.py:2969
+    'sf5d1e21feb': 'Edit this page...',  # BookForge.py:2970
+    'sb53a753103': '✎  Edit this chapter',  # BookForge.py:2972
+    'sb11746f8f5': '◀  Back to settings',  # BookForge.py:2974
+    's319543c20d': '↻  Update preview',  # BookForge.py:2976
+    'sf906023248': 'Generate printing files  ▶',  # BookForge.py:2978
+    's42decf6d33': 'wraparound cover (back, spine, front)',  # BookForge.py:3047
+    'sb59996a3d8': 'Printing sheets show how pages are arranged and folded.',  # BookForge.py:3056
+    's8b656a5dd9': 'Cover',  # BookForge.py:3080
+    'saf691a65cc': 'pages {0}-{1} of the book',  # BookForge.py:3197
+    's49b24e858d': 'page {0} of the book',  # BookForge.py:3198
+    's5eae06db7f': 'Out of date',  # BookForge.py:3246
+    's6c14a4b09e': 'Preview — out of date',  # BookForge.py:3256
+    's0f693398dd': 'Edit contents',  # BookForge.py:3358
+    's7b3e419ff9': 'Edit table of contents',  # BookForge.py:3378
+    'sa6d65de89e': "Rename, reorder, hide and add entries, and type your own page numbers. The chapters themselves don't change, and a typed number doesn't move a chapter.",  # BookForge.py:3379
+    'sfd4c6daed3': 'Contents entries',  # BookForge.py:3385
+    's3f94d8ba89': 'Add entry...',  # BookForge.py:3395
+    's6691687d4e': 'Rename...',  # BookForge.py:3395
+    's26a413ed99': 'Page number...',  # BookForge.py:3395
+    's240e45e395': 'Show / hide',  # BookForge.py:3395
+    'sf048921737': 'Indent / outdent',  # BookForge.py:3395
+    's18ffc873a1': 'Remove entry',  # BookForge.py:3395
+    's7e3bfd255d': 'Undo all changes',  # BookForge.py:3395
+    'se43ec14e94': 'Keys: F2 rename, F3 page number, Space show / hide, Alt+↑ / Alt+↓ move, Alt+→ / Alt+← indent / outdent, Insert add, Delete remove. Double-click an entry or its page number to type in the list.',  # BookForge.py:3409
+    'sd97d1ee339': 'Show',  # BookForge.py:3421
+    's5f3097d9be': 'Entry on the contents page',  # BookForge.py:3421
+    'sfb06270f7c': 'Page',  # BookForge.py:3422
+    's6801ffa385': 'Contents page preview',  # BookForge.py:3450
+    's58fabfa708': 'Sample',  # BookForge.py:3450
+    'sfa82d84ee7': 'Your entries',  # BookForge.py:3461
+    'sf47f69b790': 'Last preview',  # BookForge.py:3461
+    's08ca22e481': 'Update preview',  # BookForge.py:3474
+    's9b09680877': 'Preview book',  # BookForge.py:3485
+    's77dfd2135f': 'Cancel',  # BookForge.py:3485
+    'scfea419c3b': 'Apply',  # BookForge.py:3485
+    's0d612c12d2': 'auto',  # BookForge.py:3587
+    's020a8bae0f': 'Page numbers shown are from the last preview or build.',  # BookForge.py:3606
+    'sc80f10b250': 'Page numbers appear here after you preview the book.',  # BookForge.py:3606
+    's384847079f': 'Italic = changed by you.',  # BookForge.py:3608
+    'sffafe38ee2': '“(typed)”: a page number you typed - it stays as it is. The others are worked out from the finished layout each time the book is made.',  # BookForge.py:3613
+    's0b42019022': '{0} typed.',  # BookForge.py:3615
+    's0b7e9edadb': 'Rename entry',  # BookForge.py:3703
+    'sbcfebe4447': "Text on the contents page (leave it empty to use the chapter's own title):",  # BookForge.py:3703
+    'sc46adada76': "Page number to print beside this entry in the contents (it doesn't move the chapter). Leave it empty to use the number worked out from the layout.",  # BookForge.py:3714
+    's61be878ab6': 'Add an entry',  # BookForge.py:3798
+    'sa483361f0c': 'Text of the new entry (for example “Map” or “Afterword”):',  # BookForge.py:3798
+    'sa6853d4933': 'Page number to show (optional):',  # BookForge.py:3802
+    's8720975b25': 'Chapters stay in the book, so their entry is hidden from the contents instead (Show / hide brings it back). To take a chapter out of the book, untick it on the Chapters & Contents step.',  # BookForge.py:3817
+    'sd27de0796f': 'Go back to the automatic contents?',  # BookForge.py:3835
+    'sa198a26356': 'Throw away the changes made in this window?',  # BookForge.py:3902
+    's4a6b05ac14': 'Keep the changes you made to the contents?',  # BookForge.py:3912
+    's65ac08d30b': 'Exact page',  # BookForge.py:3976
+    's55f1407482': 'The contents page of your last preview, as it printed.',  # BookForge.py:3977
+    'sf740f57a05': 'Changed since your last preview: click Update preview to see it again.',  # BookForge.py:3977
+    'sc31ae71cbc': 'No preview yet. Click Update preview to make the contents page.',  # BookForge.py:3982
+    'sb182626b41': 'No preview yet',  # BookForge.py:3987
+    'sce6fa91e1c': 'The page as it prints appears here after a preview.',  # BookForge.py:3988
+    's207ea24265': 'the contents page is off (Book Structure)',  # BookForge.py:4009
+    'sd95a937840': 'Turn the contents page on in the Book Structure step.',  # BookForge.py:4011
+    's39ce74b8d1': '… and {0} more entries',  # BookForge.py:4046
+    'sd67ee40e13': 'Your entries as edited here (fonts and spacing are close, not exact).',  # BookForge.py:4049
+    's01ec03e50e': 'Numbers: typed ones and those from your last preview.',  # BookForge.py:4050
+    'sdbf06e3f4b': 'Only typed numbers are shown until you preview the book.',  # BookForge.py:4051
+    'sde7dea7173': 'Letter (8.5 x 11 in)',  # BookForge.py:4076
+    'scca9f899a9': 'US Letter paper: prints on a home printer with nothing to trim. Often used for workbooks, manuals and large-print books.',  # BookForge.py:4076
+    's5562bf1983': 'Half Letter / Digest (5.5 x 8.5 in)',  # BookForge.py:4078
+    's679ac412b5': 'Half a Letter sheet. Often used for digests, booklets and small paperbacks.',  # BookForge.py:4078
+    's6626471067': 'Trade Paperback (6 x 9 in)',  # BookForge.py:4080
+    'sa7521a0945': 'The most common trade paperback size: novels, memoirs and non-fiction.',  # BookForge.py:4080
+    's5226f05ce8': 'Paperback (5 x 8 in)',  # BookForge.py:4081
+    'sefa169164b': 'A compact paperback size, often used for novels.',  # BookForge.py:4081
+    'sbbcd539bad': 'Mass Market (4.25 x 6.87 in)',  # BookForge.py:4082
+    's0c76e2a2ef': 'The small pocket paperback sold in supermarkets and airports.',  # BookForge.py:4082
+    's3a31bbc9d2': 'The standard sheet outside North America. Often used for workbooks and manuals.',  # BookForge.py:4083
+    's86cf2f754f': 'Half an A4 sheet. Often used for novels, notebooks and booklets, especially in Europe.',  # BookForge.py:4084
+    's468f2d8b68': 'Legal (8.5 x 14 in)',  # BookForge.py:4086
+    's5f242ac9f3': 'US Legal paper: tall pages, seldom used for books.',  # BookForge.py:4086
+    's69020b6be6': 'Pocket (4 x 6 in)',  # BookForge.py:4087
+    's6786ea010e': 'A small pocket book: journals, poetry, gifts.',  # BookForge.py:4087
+    'sbd5556df85': 'Trade (5.25 x 8 in)',  # BookForge.py:4088
+    's5ca52cdc48': 'A slim trade paperback size, often used for fiction.',  # BookForge.py:4088
+    'sc0c83df6e4': 'Textbook (7 x 10 in)',  # BookForge.py:4089
+    's7592d813e9': 'Often used for textbooks, workbooks and manuals.',  # BookForge.py:4089
+    's0877a8110d': 'Large (8 x 10 in)',  # BookForge.py:4090
+    's990295fc2e': "Large pages: photo, art and children's books.",  # BookForge.py:4090
+    's3f24cbc9cf': 'Square (8 x 8 in)',  # BookForge.py:4091
+    's83c6cdf954': "Square pages: picture, photo and children's books.",  # BookForge.py:4091
+    'scd4fbd48a0': 'Square (8.5 x 8.5 in)',  # BookForge.py:4092
+    's53a1c9e7a3': 'A print-on-demand size close to the UK B-format paperback, often used for fiction.',  # BookForge.py:4093
+    's47831bb71c': 'A print-on-demand size (170 × 244 mm), often used for non-fiction.',  # BookForge.py:4094
+    'se7b3c796aa': 'A print-on-demand size, often used for cookbooks, textbooks and workbooks.',  # BookForge.py:4095
+    's80c03d0bbd': 'A print-on-demand size a little narrower than Letter: workbooks and manuals.',  # BookForge.py:4096
+    's171a60ccdc': 'Postcard size: a small pocket book.',  # BookForge.py:4097
+    's759aa3ab84': 'A large ISO size between A4 and A3: art books and portfolios.',  # BookForge.py:4098
+    'sa6a81bc7b1': 'An ISO size between A5 and A4: textbooks, journals and notebooks.',  # BookForge.py:4099
+    'sf3037c4987': 'An ISO size between A6 and A5: small paperbacks.',  # BookForge.py:4100
+    'sb7efba1db6': 'The Japanese B5: magazines, textbooks and notebooks in Japan.',  # BookForge.py:4101
+    's4badf8b7d6': 'The Japanese B6: paperbacks and manga in Japan.',  # BookForge.py:4102
+    's4e7bd3373d': 'A-format Paperback (111 x 178 mm)',  # BookForge.py:4103
+    'sdff613fb4c': 'The UK mass-market paperback.',  # BookForge.py:4103
+    'sc3cf74557a': 'Penguin Small Paperback (111 x 181 mm)',  # BookForge.py:4104
+    's0c7529c1fd': 'The classic small Penguin paperback.',  # BookForge.py:4104
+    'sd8c9bba3ec': 'Crown Octavo (123 x 186 mm)',  # BookForge.py:4105
+    's7417579bcb': 'A traditional British book size, often used for fiction.',  # BookForge.py:4105
+    'sfa3dbcd0ec': 'Large Crown Octavo / B-format (129 x 198 mm)',  # BookForge.py:4106
+    'sfb0194d72d': 'The UK B-format paperback: literary fiction and non-fiction.',  # BookForge.py:4106
+    's8edd9b241f': 'Demy Octavo (138 x 216 mm)',  # BookForge.py:4108
+    's885d20a6fa': 'A traditional British size, often used for hardback fiction and non-fiction.',  # BookForge.py:4108
+    's767264f6a9': 'Royal Octavo (156 x 234 mm, 6.14 x 9.21 in)',  # BookForge.py:4110
+    'sd75904198f': 'A traditional British size, often used for hardbacks and non-fiction.',  # BookForge.py:4110
+    'sf225a2aef2': 'Crown Quarto (189 x 246 mm, 7.44 x 9.69 in)',  # BookForge.py:4112
+    'sd267c088aa': 'A large traditional British size: illustrated books.',  # BookForge.py:4112
+    's6cad1c5b96': 'Large Crown Quarto (201 x 258 mm)',  # BookForge.py:4113
+    'sc6675b3ff4': 'Demy Quarto (219 x 276 mm)',  # BookForge.py:4114
+    's297d22080a': 'A large traditional British size: art and illustrated books.',  # BookForge.py:4114
+    's0d765749f3': 'Royal Quarto (237 x 312 mm)',  # BookForge.py:4115
+    's8794768d00': 'The largest traditional British size here: art books and portfolios.',  # BookForge.py:4115
+    's329fd99785': 'Your own size: type its width and height in inches (each from 0.1 to 200).',  # BookForge.py:4116
+    's322b3d62bb': 'Dedication Preview',  # BookForge.py:4127
+    'sa33dbd7dfe': 'Extra Page Preview',  # BookForge.py:4128
+    'se820559c59': 'Bigger view',  # BookForge.py:4143
+    's1cf6a7eb9f': 'Not printed: a PDF kept as it is gets no added pages.',  # BookForge.py:4309
+    'sa2964ae790': 'No dedication page: type one in Dedication to add it.',  # BookForge.py:4309
+    's7a2cef5fec': 'No extra page: give it a heading or some text to add it.',  # BookForge.py:4309
+    's49255110e3': 'Click Update preview to see this page as it will print.',  # BookForge.py:4309
+    'sf781f6ed55': 'Not printed',  # BookForge.py:4316
+    'sa2d05a1d8b': 'To add pages, choose “Rebuild as an editable book” on the Import Book step.',  # BookForge.py:4317
+    's9ffeec3e74': 'Only printed when it has words.',  # BookForge.py:4317
+    'sf17631716b': 'This page is shown as it prints once a preview has been made.',  # BookForge.py:4317
+    's49954e7a89': 'The page as it will print, from your last preview.',  # BookForge.py:4330
+    's7fa869f6d7': 'Click Update preview to see your changes.',  # BookForge.py:4334
+    's76eee94b6b': 'A sample drawn from your settings. Update preview makes the exact page.',  # BookForge.py:4338
+    'sb6c31c22eb': 'One page',  # BookForge.py:4372
+    's2bde101117': 'Spread',  # BookForge.py:4372
+    's42fe00aa46': 'Pages {0}-{1} of {2}',  # BookForge.py:4456
+    'sc10e74900e': 'Page {0} of {1}',  # BookForge.py:4457
+    'safb43a8e7c': 'Pages: after a preview',  # BookForge.py:4461
+    'sbbfa773e5a': 'Close',  # BookForge.py:4576
+    's226bf0d00b': 'Designed in the page designer (Book Structure). Preview book shows it as it prints.',  # BookForge.py:4708
+    's92185e8a6b': 'Title page is off (Book Structure)',  # BookForge.py:4714
+    's88031cfd77': "Your book's title",  # BookForge.py:4717
+    'sa8342b2a29': 'Number (1.)',  # BookForge.py:4771
+    'sf24cd1d8fc': 'Chapter N:',  # BookForge.py:4771
+    's24c4f19c0d': "Your book's text will appear here, set in the font, size and line spacing you choose. Pick a source on the Import Book step to see your own pages here.",  # BookForge.py:4835
+    'se3c6bf0555': 'Bottom center',  # BookForge.py:4880
+    's7065cbf3f1': 'Hide ⌃',  # BookForge.py:4983
+    'sa7f6df4c6f': 'Show ⌄',  # BookForge.py:4983
+    'sd10c5d4f3f': 'First side',  # BookForge.py:5002
+    's0e7ac7a638': 'Second side',  # BookForge.py:5002
+    's43272d17ae': 'Front (fronts file)',  # BookForge.py:5003
+    'se223385389': 'Back (backs file)',  # BookForge.py:5003
+    's6184d6847d': 'blank',  # BookForge.py:5044
+    's6da13addb0': 'Source',  # BookForge.py:5073
+    's923a993483': 'Chapters to print',  # BookForge.py:5073
+    's66db6a3945': 'Book pages',  # BookForge.py:5073
+    's178df22a0e': 'Files to make',  # BookForge.py:5074
+    's7f0043e684': 'Binding',  # BookForge.py:5074
+    'sef5e4f6258': 'Printer sheets',  # BookForge.py:5074
+    'sf16eadab2a': 'Printing',  # BookForge.py:5075
+    'se1023970a4': 'Cover spine',  # BookForge.py:5075
+    's2b08d14eee': 'Saved in',  # BookForge.py:5075
+    's9e7c0f331d': 'Print preview',  # BookForge.py:5082
+    's9d8e74ed47': 'Previous sheet',  # BookForge.py:5097
+    's924e048d6c': 'Next sheet',  # BookForge.py:5103
+    's744396d085': 'Open the full preview, made with your current settings:',  # BookForge.py:5107
+    's5a09e525c2': 'Printing sheets',  # BookForge.py:5115
+    'sf71a56142c': 'Ready to generate',  # BookForge.py:5123
+    's5630540c7e': 'Generate printing files',  # BookForge.py:5135
+    's2ef18353ba': '⚠ Check a setting',  # BookForge.py:5166
+    's4ce934f685': 'Almost ready',  # BookForge.py:5169
+    's513ebee86e': 'The source is read when you preview or generate the files.',  # BookForge.py:5170
+    's1b05b38a42': '✓ Ready for output',  # BookForge.py:5172
+    'se06f112cf8': 'No blocking problems found in your settings.',  # BookForge.py:5173
+    'sdceb542ff4': 'two-sided',  # BookForge.py:5184
+    's61a69489fe': 'one-sided',  # BookForge.py:5184
+    'sb415231e90': 'Small layout',  # BookForge.py:5185
+    's1aa36787e2': 'Reading order',  # BookForge.py:5187
+    's495768f49b': "Imposed PDF for binding isn't ticked: the pages print in reading order.",  # BookForge.py:5203
+    's6853f5d685': 'Preview the book to see its printing sheets.',  # BookForge.py:5205
+    's2b697b0db6': 'An example: a 32-page book with your settings. Preview your book to see its own sheets.',  # BookForge.py:5225
+    's34173d74a0': '(Counted in your last preview: settings changed since.)',  # BookForge.py:5229
+    's1e7ec16ee4': 'The innermost sheet of its signature: it prints first and goes in the middle.',  # BookForge.py:5236
+    'se0783ef96e': 'The outermost sheet of its signature: it prints last and goes outside.',  # BookForge.py:5238
+    's811928345a': 'Each folded sheet is a signature of its own.',  # BookForge.py:5242
+    'sfe2c78819f': 'Numbers upside down print upside down: folding brings those pages the right way up.',  # BookForge.py:5244
+    'sd3bf0cdd53': 'Blank pages at beginning',  # BookForge.py:5498
+    's82f2dacaa8': 'Blank pages at end',  # BookForge.py:5498
+    's82bb36c47e': 'When the source has been read, this says whether the contents fit on one page.',  # BookForge.py:5611
+    's51014c6672': ' Tick to fit them on one page.',  # BookForge.py:5621
+    'sc6ce62fae5': ' They are too long to fit on one page at a readable size.',  # BookForge.py:5622
+    's3c286e5338': 'The contents fit on one page as they are.',  # BookForge.py:5625
+    's62493fd7b9': 'The book was changed',  # BookForge.py:5644
+    'sf082c6fe52': 'Settings were changed',  # BookForge.py:5646
+    'sdf5880a00e': 'The custom page-number position is inside the text area, so the numbers would print over the text. Move it into a margin, or choose how the text meets it under “When the number is inside the text area”: it goes through the number, or flows around it.\n\n(Page Design → Page numbers & headers)',  # BookForge.py:5713
+    'sbbf94ac253': 'Configure ⌄',  # BookForge.py:5922
+    's60fb512f07': 'Import your book',  # BookForge.py:6044
+    'sbf1199aae9': 'Choose your source file and let BookForge prepare the text, images and chapters.',  # BookForge.py:6044
+    's3a3020a4bf': 'Book Details',  # BookForge.py:6046
+    's69a1cf20e6': 'Set the title, author, credits and optional introductory pages.',  # BookForge.py:6046
+    's45350a0243': 'Book Structure',  # BookForge.py:6047
+    's22af189899': 'Choose which pages come before and after the chapters, and how the contents page looks.',  # BookForge.py:6047
+    's9b151788f2': 'Chapters & Contents',  # BookForge.py:6049
+    's6fbb8afa2b': 'Review chapter detection, organize your text and customize the table of contents.',  # BookForge.py:6049
+    's6250748b77': 'Page Design',  # BookForge.py:6051
+    's7aff2b8356': 'Set your trim size, margins, typefaces, chapter headings and page numbering.',  # BookForge.py:6051
+    's97a408f0f4': 'Book Editor',  # BookForge.py:6053
+    's4dae64cb18': 'Edit individual chapters and special pages without losing the original book structure.',  # BookForge.py:6053
+    's40a5c108ac': 'Print & Export',  # BookForge.py:6055
+    's77958204d2': 'Create reading-order PDFs, imposed sheets for binding, covers or digital files.',  # BookForge.py:6055
+    's8ccd329984': 'New book',  # BookForge.py:6062
+    's5151bb3fa2': 'Ctrl+S',  # BookForge.py:6064
+    's77c9fa015f': 'Open source file...',  # BookForge.py:6066
+    'sa30f662027': 'Ctrl+P',  # BookForge.py:6068
+    'sa85363cb78': '▶  Generate printing files',  # BookForge.py:6069
+    's3732a5aeec': 'Ctrl+G',  # BookForge.py:6069
+    'sf5946a0aed': 'Forgemaster: check and finish the book...',  # BookForge.py:6070
+    'sb5797bbc49': 'Save settings as preset...',  # BookForge.py:6078
+    's4d1483155b': 'Load preset...',  # BookForge.py:6079
+    's3eb3a2ae33': 'Save typography preset...',  # BookForge.py:6080
+    'scf83f6d490': 'Apply typography preset...',  # BookForge.py:6081
+    's4112b7fbba': 'Reset all settings to defaults',  # BookForge.py:6082
+    's3e3e2df882': 'Settings & storage...',  # BookForge.py:6083
+    's9e51932ea7': 'Interface language...',  # BookForge.py:6084
+    'sf83b6fe3ae': 'Exit',  # BookForge.py:6086
+    's2c3cafa4db': 'File',  # BookForge.py:6087
+    's6c1c962b26': 'How to use, print and bind',  # BookForge.py:6089
+    's791b4a5f90': 'First book walkthrough',  # BookForge.py:6090
+    'saf6ec4905a': 'Bookbinding terms…',  # BookForge.py:6091
+    's266695479a': 'Keyboard shortcuts',  # BookForge.py:6092
+    's065d9ea5cb': 'Fonts & licences',  # BookForge.py:6094
+    's0184bbf0b2': 'Check for updates...',  # BookForge.py:6095
+    's6b21fb791a': 'About',  # BookForge.py:6096
+    'sc47ae15370': 'Help',  # BookForge.py:6097
+    'se6a9c51d03': 'Guided mode: the main settings of each step; Configure opens the others. Nothing was changed.',  # BookForge.py:6223
+    's62b43891dd': 'Advanced mode: every setting of each step is shown. Nothing was changed.',  # BookForge.py:6227
+    's90b6ff312b': "Choose your book's file, or drop it on this page. BookForge reads the text and finds the chapters; for most books nothing else on this step is needed.",  # BookForge.py:6233
+    'sb6d5d6ab2f': 'Check the title, subtitle and author: they go on the title page and the cover. Leave a box empty to use what the file says.',  # BookForge.py:6235
+    'sfb2ceac514': 'Choose the pages before and after the story: title page, bookplate, contents. The standard choices suit most books, so you can skip this step.',  # BookForge.py:6237
+    's42c3014a65': 'Check the chapters BookForge found. If one is missing or split in the wrong place, change how chapters are found, or rename and join them here.',  # BookForge.py:6239
+    's3bcd812e31': 'Choose the book page size and look at the page preview beside the settings. A good start: 5.5 × 8.5 in (Digest), which prints two pages on each side of a Letter sheet in folio.',  # BookForge.py:6241
+    'sbc2f626d91': 'Change the words, styles or fonts of a chapter if you need to. Skip this step when the text is fine.',  # BookForge.py:6244
+    's6347ee24a1': 'Tick the files you want, set Binding & imposition and your printer, then click Generate printing files. Not sure which layout? Click Help me choose… in Binding & imposition.',  # BookForge.py:6246
+    'seed6bfb410': 'Required',  # BookForge.py:6250
+    's9ef937556e': 'Recommended',  # BookForge.py:6250
+    's0c6c4102d4': 'Optional',  # BookForge.py:6250
+    's69a52c6de6': 'Next:',  # BookForge.py:6271
+    's48a7b8889e': 'optional',  # BookForge.py:6271
+    's3f8558f95c': "Choose your book's file: EPUB, PDF, Word, text, Markdown or a web page. BookForge reads the text and finds the chapters. Your file itself is never changed.",  # BookForge.py:6298
+    's09a6281cb5': 'Choose a file…',  # BookForge.py:6300
+    's565014ba29': "Check the book's details",  # BookForge.py:6301
+    's255fcb76b9': 'The title, subtitle and author print on the title page and the cover. An empty box uses what the file says.',  # BookForge.py:6302
+    'sb658842568': 'Front and back pages',  # BookForge.py:6304
+    'sb3fef1ef0e': 'Choose what comes before and after the story: a title page, a bookplate (“This book belongs to”), a dedication, the contents page. The standard choices suit most books.',  # BookForge.py:6305
+    's251298e232': 'Check the chapters',  # BookForge.py:6308
+    's4b55801558': 'Check that each chapter was found where it really starts. If not, change how chapters are found, or rename and join chapters in the list.',  # BookForge.py:6309
+    's4270a67ef8': 'Page size and typography',  # BookForge.py:6311
+    'se8904f7c7f': 'The book page size is the size of each finished page: its trim size. Then choose the fonts, text size and margins; the page beside the settings shows a sample.',  # BookForge.py:6312
+    'sac57ee5b7c': 'Preview book shows every page exactly as it will print. Nothing is saved, so preview as often as you like, then go back and change anything.',  # BookForge.py:6316
+    's6727f88828': 'Choose how to print',  # BookForge.py:6319
+    's3be7a0a765': 'Choose how the pages go on the printer paper. Folio, the simplest, folds each sheet once; folded sheets nested together make a signature. Then say whether your printer prints on both sides.',  # BookForge.py:6320
+    'sc163a2449f': 'Help me choose…',  # BookForge.py:6322
+    's5de0a9ebeb': 'Generate the printing files',  # BookForge.py:6323
+    's604b9eeb65': 'Generate printing files saves the PDFs and a “READ ME - printing notes” file with the folding steps, all in one folder. Print one test sheet first and fold it: the page numbers should run in order.',  # BookForge.py:6324
+    's88b08baa84': 'The walkthrough is closed. Help > First book walkthrough carries on from where you stopped.',  # BookForge.py:6381
+    's2b06bc6b8c': 'No book chosen yet.',  # BookForge.py:6391
+    's06d4ba02ca': 'Your book: the text you pasted.',  # BookForge.py:6393
+    's503becfc6b': 'Your book:',  # BookForge.py:6394
+    's74eb12bc14': 'Import a book first.',  # BookForge.py:6396
+    's7698df7c32': 'Title:',  # BookForge.py:6400
+    's844550ab73': 'Author:',  # BookForge.py:6400
+    'sfb360f9c09': 'yes',  # BookForge.py:6402
+    'sfd12863535': 'no',  # BookForge.py:6402
+    'sacfe7df810': 'Title page:',  # BookForge.py:6403
+    's8484e364ad': 'Contents page:',  # BookForge.py:6403
+    's48da004592': 'Bookplate:',  # BookForge.py:6404
+    's6eef664840': 'None',  # BookForge.py:6404
+    's6eef245e17': '1 chapter found.',  # BookForge.py:6407
+    's0a39cb0cb3': 'No preview yet.',  # BookForge.py:6411
+    's1434817b04': 'Settings changed since then.',  # BookForge.py:6412
+    'sde671cc51c': 'Book page size:',  # BookForge.py:6419
+    's181b6cbc1c': "“Imposed PDF for binding” isn't ticked (Output formats): no pages are arranged on sheets.",  # BookForge.py:6423
+    's5294caa137': 'Ready to generate.',  # BookForge.py:6427
+    'sa4324398b3': 'Close the walkthrough. Help > First book walkthrough carries on from here.',  # BookForge.py:6452
+    'sa61d4e2999': 'Now:',  # BookForge.py:6468
+    'sffdc125294': 'Terms:',  # BookForge.py:6473
+    'sb52b36b726': 'Back',  # BookForge.py:6487
+    'sb6fffc5ab7': 'Start again',  # BookForge.py:6488
+    'sb74bdee9c3': 'Finish',  # BookForge.py:6491
+    'sbc981983e7': 'Next',  # BookForge.py:6491
+    's223cd4fa9d': "Settings in this section that are not BookForge's standard values. Click to open it and see them.",  # BookForge.py:6591
+    'sdab5f1e686': 'BOOKMAKING • TYPESETTING • IMPOSITION',  # BookForge.py:6625
+    's6403f2b7eb': 'New',  # BookForge.py:6632
+    'scf9b77061f': 'Open',  # BookForge.py:6632
+    'sefc007a393': 'Save',  # BookForge.py:6632
+    'sc7f73bb54d': 'Settings',  # BookForge.py:6632
+    's3936e77082': '☀  Light mode',  # BookForge.py:6640
+    's69a05da825': '☾  Dark mode',  # BookForge.py:6640
+    's8bf95ea372': 'Log',  # BookForge.py:6688
+    's2e02623966': 'Continue',  # BookForge.py:6695
+    'sc529ad7020': 'Ready. Pick a source, check the chapters, then click Preview book.',  # BookForge.py:6703
+    'sd60ec603d8': 'YOUR WORKSPACE',  # BookForge.py:6741
+    's563dc64477': 'Expand the sidebar',  # BookForge.py:6746
+    'sd9d308c043': 'Collapse the sidebar',  # BookForge.py:6747
+    's70f8bb9a8a': 'Home',  # BookForge.py:6748
+    's21ab114259': 'EXPERIENCE',  # BookForge.py:6752
+    'sffb8f24360': 'Guided',  # BookForge.py:6754
+    's4d06472695': 'Advanced',  # BookForge.py:6754
+    's11649e4743': 'New to bookbinding?',  # BookForge.py:6760
+    's43e8296d36': 'A short walkthrough shows the way through your first book, and the ? beside a setting explains it. Click here for the full guide.',  # BookForge.py:6767
+    's627f5eabb4': 'Walkthrough',  # BookForge.py:6779
+    's3977de4ad5': 'Front pages',  # BookForge.py:7010
+    's034e273304': 'Chapters',  # BookForge.py:7011
+    'scd7fda5317': 'Back pages',  # BookForge.py:7013
+    's176fd17feb': 'Recent projects',  # BookForge.py:7371
+    'se5bcbe241f': 'New project',  # BookForge.py:7374
+    's3e74cdf5d0': '1 chapter',  # BookForge.py:7579
+    's443ddb01f4': '{0} pages',  # BookForge.py:7581
+    'sb8b2998eda': 'Untitled book',  # BookForge.py:7584
+    'seebfb4f727': 'No book yet',  # BookForge.py:7594
+    'sc0ae8f6ea8': 'Saved',  # BookForge.py:7596
+    's29267269c0': 'Unsaved changes',  # BookForge.py:7598
+    's3d56409d02': 'Not saved',  # BookForge.py:7600
+    's69cc4a3fe0': 'Not saved as a project yet',  # BookForge.py:7605
+    'sa7e3e6ccb5': 'EPUB e-book',  # BookForge.py:7651
+    'sf593629ddc': 'Word document',  # BookForge.py:7651
+    's3ad1b6c4e3': 'Web page (HTML)',  # BookForge.py:7652
+    's53e6c66fca': 'Markdown text',  # BookForge.py:7653
+    's9580fcbce0': 'Plain text',  # BookForge.py:7654
+    'sf8e514464e': 'PDF document',  # BookForge.py:7655
+    'sbbae80e2f5': 'Rich text: headings, italics, bold, pictures',  # BookForge.py:7656
+    's3bc3ed4412': 'Markdown: # headings, *italics*, **bold**',  # BookForge.py:7657
+    'sae3cb9cda0': 'Plain text: no formatting',  # BookForge.py:7658
+    's6faef5f275': 'Fixed pages, printed as they are',  # BookForge.py:7659
+    's4db7eccf7e': "Text read from the PDF's pages",  # BookForge.py:7660
+    'sc2296b096d': 'Plain text, or Markdown when it uses # headings',  # BookForge.py:7661
+    's6e20b668b6': 'Step 1 of 7',  # BookForge.py:7666
+    's9e497a6997': "Pick your book's file, or paste its text.",  # BookForge.py:7669
+    'scdb7187a37': 'Choose a source',  # BookForge.py:7669
+    's555dd27a72': 'A file (EPUB, PDF, Word .docx, TXT, Markdown, HTML)',  # BookForge.py:7675
+    's181d13516d': 'Text I paste or type below',  # BookForge.py:7678
+    's7d7f408d7c': 'Browse...',  # BookForge.py:7688
+    's4a7a5587e6': 'Browse... reads the file straight away, and so does dropping a file on this step. A path you type here is read when you go on, or when you press Re-read source.',  # BookForge.py:7696
+    's470ec473c5': 'Browse... reads the file straight away. A path you type here is read when you go on, or when you press Re-read source.',  # BookForge.py:7696
+    'sf8cdb1d820': 'Mark chapters with “Chapter 1” lines or # headings. BookForge reads the text when you go on, or when you press Re-read source.',  # BookForge.py:7703
+    'sed22e94b9c': '↻  Re-read source',  # BookForge.py:7713
+    'sdf0c5b6fd6': 'How BookForge uses a PDF, and what it brings over from the source besides the words.',  # BookForge.py:7730
+    's4139acebf8': 'Source options',  # BookForge.py:7730
+    'sef13ef4602': 'PDF files:',  # BookForge.py:7737
+    's0884dff6b3': "BookForge prints the PDF's own pages exactly as they look, scanned pages too. The text can't be edited or restyled. Use it when the PDF already looks right.",  # BookForge.py:7743
+    's257b666186': 'BookForge reads the text out of the PDF, so you can edit it and change its fonts, sizes and page size like any other book. PDFs keep lines, not paragraphs: check the chapters and text afterwards.',  # BookForge.py:7745
+    's13a33a94e7': 'Recognize text in scanned pages (OCR)',  # BookForge.py:7760
+    'sc7206476b1': 'Language:',  # BookForge.py:7762
+    's9482714640': 'Include pictures from the source',  # BookForge.py:7771
+    's872af312ae': "Prints the source's pictures where they are in the text (EPUB, Word, web pages, Markdown and rebuilt PDFs). Off: the words only.",  # BookForge.py:7771
+    'sba738e7562': "Keep the source's own fonts, sizes, colours and alignment",  # BookForge.py:7774
+    's63847f18db': "Keeping the source's look: words the source set in another font, size or colour, and centred, right-aligned or indented paragraphs, look that way in the book too. Normal text follows your Page Design settings. Works for Word, EPUB/HTML and rebuilt PDF files.",  # BookForge.py:7774
+    's560a7e09a9': 'Show options ⌄',  # BookForge.py:7780
+    'sb732230d98': 'What BookForge leaves out or keeps while it reads the source. The file itself is never changed. A change is used the next time the source is read.',  # BookForge.py:7780
+    'se8120fd8cd': 'Text cleanup & section breaks',  # BookForge.py:7780
+    's52f0933758': 'Text cleanup',  # BookForge.py:7785
+    's6df0ed4355': 'Remove Gutenberg / Standard Ebooks / AO3 boilerplate',  # BookForge.py:7788
+    'se1b806822c': 'Leaves out the licence and notes that Project Gutenberg and Standard Ebooks add, and the AO3 site around a saved work page.',  # BookForge.py:7789
+    'se9f7c25067': "Skip the source's own contents list",  # BookForge.py:7791
+    's67a419c940': "Leaves out the book's own contents page. BookForge makes its own (Book Structure step).",  # BookForge.py:7792
+    's49ddeeb3de': 'Skip cover-image page',  # BookForge.py:7793
+    's242da18c20': 'EPUB: leaves out the first page when it holds only a picture (usually the cover).',  # BookForge.py:7794
+    'sb43bf4b22b': 'Keep text before the first chapter',  # BookForge.py:7795
+    'sd23a755383': 'Keeps text that comes before chapter 1, such as a note with no chapter heading. Off: it is left out.',  # BookForge.py:7796
+    'sfb5d316b0b': 'Drop empty chapters',  # BookForge.py:7797
+    's32a056fabe': 'Leaves out chapters that have a heading but no text.',  # BookForge.py:7798
+    's4f9d76c096': 'Keep line breaks inside paragraphs (poetry)',  # BookForge.py:7799
+    'se6422bf2c7': 'Text files and pasted text: keeps each line of a poem or song on its own line instead of joining them into one paragraph.',  # BookForge.py:7800
+    'sf6aae619c5': 'Section breaks',  # BookForge.py:7809
+    'sa1ffa1b80e': 'A section break is the gap between two scenes. How it looks in the book is set on the Page Design step (“Section breaks print as”).',  # BookForge.py:7811
+    's975091b848': 'Markers this text uses',  # BookForge.py:7816
+    's4b86ea0878': 'Comma-separated. Any paragraph that is just one of these becomes a centred section break.',  # BookForge.py:7817
+    's2c1df60275': 'Also treat lines made only of symbols (~~~, ***, •••) as section breaks',  # BookForge.py:7821
+    'scae336956e': 'How a text file is split into paragraphs, and how chapters are found, are set on the Chapters & Contents step.',  # BookForge.py:7826
+    's252d9226be': 'Chapters & Contents →',  # BookForge.py:7831
+    's81a855f817': "File types, chapters, the source's look and PDF files, in plain words.",  # BookForge.py:7836
+    'sa747de6ecc': 'How importing works',  # BookForge.py:7836
+    's754c3bef92': 'What happens when you import',  # BookForge.py:7841
+    'sd67923c3e8': 'BookForge reads your file and finds its chapters, keeping the text word for word. Your file is never changed. Then you check the details and chapters, design the pages, preview and print.',  # BookForge.py:7842
+    's006ebffcb1': 'Which files keep their formatting',  # BookForge.py:7844
+    's9883f8e84b': 'Word (.docx), EPUB and web pages (HTML) bring their headings, italics, bold and pictures. Markdown brings # headings, *italics* and **bold**. A plain text file has no formatting. A PDF either keeps its pages exactly, or is rebuilt from its text.',  # BookForge.py:7845
+    's5e88d53cea': 'Finding chapters',  # BookForge.py:7848
+    's3a76276993': 'BookForge starts a new chapter at each chapter heading: a heading in the file, or a line such as “Chapter 1” or “Part One”. Check the result on Chapters & Contents, where you can also change how chapters are found.',  # BookForge.py:7849
+    's63db1e8ee6': "When to keep the source's look",  # BookForge.py:7852
+    'sf4524ce20a': "Tick “Keep the source's own fonts, sizes, colours and alignment” when special fonts, colours or centred lines matter (a letter, a poem, a fan work's skin). Leave it off for an even look made from your Page Design settings.",  # BookForge.py:7853
+    's6d958de2d6': 'PDF: keep the pages, or rebuild',  # BookForge.py:7856
+    's697ed397a0': 'Keep the pages when the PDF already looks the way it should print, or it is a scan. Rebuild when you want to change its text, fonts or page size, then check the chapters.',  # BookForge.py:7857
+    'sd6e5a4a152': 'What the cleanup settings change',  # BookForge.py:7859
+    's7b99f34443': "They decide what is left out or kept while the source is read: publishers' notes, a contents page, a cover page, text before chapter 1, empty chapters, line breaks and section breaks. They never change your file.",  # BookForge.py:7860
+    's4ef9217b54': 'What happens next?',  # BookForge.py:7870
+    'sdd45465ea1': 'BookForge reads the file and finds the chapters.',  # BookForge.py:7873
+    's0a0c6ccfe2': 'You check the book details, structure and chapters.',  # BookForge.py:7873
+    's07cb1ab496': 'You design the pages, preview the book, then print or export.',  # BookForge.py:7873
+    'sfc347d4cb9': 'What BookForge found in your source',  # BookForge.py:7929
+    's2f1bd454f3': 'Import summary',  # BookForge.py:7929
+    'sa505fac880': 'Detected chapters',  # BookForge.py:7944
+    's935edbe91f': 'Pictures',  # BookForge.py:7944
+    'sd26d55c7f8': 'Words',  # BookForge.py:7944
+    's177951e22a': 'Formatting in the file',  # BookForge.py:7945
+    's4b3d63c33e': 'Text formatting',  # BookForge.py:7945
+    's20dbc0e5fe': 'Drop it to read this file',  # BookForge.py:7979
+    'sc1874b3416': 'Drop your book file here',  # BookForge.py:7979
+    'see8e2494e1': 'Choose your book file',  # BookForge.py:7980
+    's31f2ff0d12': "Or click Browse, or type the file's path below. Or paste your own text.",  # BookForge.py:7982
+    'sae446f024d': "Click Browse, or type the file's path below. Or paste your own text.",  # BookForge.py:7983
+    's99d8a70bd5': 'Pasted text',  # BookForge.py:7998
+    'sb3a27300b9': 'Read as plain text',  # BookForge.py:8005
+    's1a5cf48f2c': 'The paste box is empty',  # BookForge.py:8021
+    'sa22e9c3b6a': 'File not found',  # BookForge.py:8030
+    's4f930f1195': 'No file chosen yet',  # BookForge.py:8032
+    'sd29da184bf': 'EPUB, PDF, Word, TXT, Markdown or HTML',  # BookForge.py:8032
+    's7709a9d861': 'Not included (Source options)',  # BookForge.py:8048
+    's50870290a2': '(kept as pages)',  # BookForge.py:8050
+    's6438924615': 'Kept from the source',  # BookForge.py:8055
+    'sd9387cc252': 'Your Page Design settings',  # BookForge.py:8055
+    's0a8f61198c': 'Nothing chosen yet',  # BookForge.py:8058
+    's2b4d99ccf1': 'Reading the source…',  # BookForge.py:8060
+    'sfe8bb3e589': 'This takes a moment (longer for a PDF read with OCR).',  # BookForge.py:8060
+    's1814371018': "Can't read the source yet",  # BookForge.py:8062
+    's2c30fc8ac3': "The source couldn't be read",  # BookForge.py:8064
+    's3189cf83ad': 'Scanned pages',  # BookForge.py:8066
+    's0f790407a5': 'Reading was cancelled',  # BookForge.py:8068
+    'sbf2b563610': "The book wasn't changed.",  # BookForge.py:8068
+    's6c71ab9484': 'Nothing read yet',  # BookForge.py:8070
+    's6a147f0729': 'BookForge reads the source when you continue, or press Re-read source.',  # BookForge.py:8070
+    's13f60c5af7': 'The source has changed',  # BookForge.py:8073
+    'sb54dcfb7dc': 'Your edited book is kept until you choose: Re-read source starts again from the source.',  # BookForge.py:8073
+    's4bbbd3cb99': 'It will be read again when you go on.',  # BookForge.py:8076
+    's496c0cb644': '✓ Source read',  # BookForge.py:8078
+    's239f0b4618': 'Your chapters and text are ready for review.',  # BookForge.py:8080
+    's15899cb771': "BookForge doesn't know this kind of file, so it reads it as plain text.",  # BookForge.py:8083
+    'se464a3a13a': 'This source has no fonts, sizes or colours of its own to keep, so its text uses your Page Design settings.',  # BookForge.py:8085
+    'sac11700cc4': 'Every chapter is left out: bring chapters back on the Chapters & Contents step.',  # BookForge.py:8088
+    's837b4ee414': 'No chapter has any text or pictures, so there is nothing to print.',  # BookForge.py:8090
+    's1d1e07e795': 'Notes from reading the source:',  # BookForge.py:8096
+    'sa8506cb3e9': 'No source yet',  # BookForge.py:8119
+    's52bab9ac29': "Used on the title page and in the e-book, Word and web page files. Leave a box blank to use the source's own.",  # BookForge.py:8122
+    'sf04474eb0c': 'Book information',  # BookForge.py:8122
+    's768e0c1c69': 'Title',  # BookForge.py:8127
+    'se159d05a12': 'Subtitle',  # BookForge.py:8127
+    's79379b32cb': 'Author line',  # BookForge.py:8127
+    's59c31a2034': 'Extra credit line',  # BookForge.py:8128
+    's38393d62cd': 'Edit the title page with formatting...',  # BookForge.py:8140
+    's83f0d23f69': 'Add ⌄',  # BookForge.py:8150
+    's59a3e46f5d': 'Dedication',  # BookForge.py:8150
+    's783b97fcac': 'Type it here. A blank line starts a new paragraph. Leave the box empty and there is no dedication page.',  # BookForge.py:8155
+    's4e65e12fe0': 'Additional front page',  # BookForge.py:8159
+    'sa3089b7fae': 'Heading',  # BookForge.py:8164
+    's2c08017e9a': 'Place it',  # BookForge.py:8165
+    'sc324549597': 'After contents',  # BookForge.py:8165
+    's996e725756': 'Before contents',  # BookForge.py:8165
+    's006448c6c4': 'Before contents: just before the contents page. After contents: just after it, before chapter 1. The page is printed when it has a heading or text.',  # BookForge.py:8166
+    's3942b275c9': 'Book Editor lists it as “Extra front page”.',  # BookForge.py:8168
+    's0af581031f': 'The title page on or off, the bookplate and the contents page: Book Structure step.',  # BookForge.py:8171
+    's31f820710f': 'Title page',  # BookForge.py:8179
+    'sdc457361aa': 'Extra page',  # BookForge.py:8179
+    's96b2140b53': 'Title Page Preview',  # BookForge.py:8180
+    'sc2be56d7e5': 'Your title page and the optional pages, as they will print',  # BookForge.py:8180
+    's78c877fbce': 'Optional. A short personal message, on a page of its own after the title page.',  # BookForge.py:8197
+    's3b81814df7': 'Optional. An introduction, a note about the author or this edition... with its own heading.',  # BookForge.py:8198
+    'se9eb7ffd28': 'Source imported',  # BookForge.py:8202
+    's2ccb6793fd': 'Filled in from your source. Type to change it.',  # BookForge.py:8218
+    's4fa8abb0b2': "Blank: the source's own is used:",  # BookForge.py:8222
+    's6190c423f5': 'e.g. "Translated by Edgar Taylor"  or  "Illustrated by ..."',  # BookForge.py:8224
+    's6acba46a2a': 'Blank: the book is called “Untitled”.',  # BookForge.py:8226
+    'sa4149a55fc': 'Optional.',  # BookForge.py:8228
+    's4b50f3d8b5': "This PDF's pages are printed as they are: BookForge adds no title page, dedication or extra page to it.",  # BookForge.py:8236
+    's955c33b71f': 'The title page is off (Book Structure step): these lines are still used in the e-book, Word and web page files.',  # BookForge.py:8239
+    's093946913d': 'Formatted in Book Editor: these boxes still set its words, and Book Editor keeps their fonts, sizes and alignment.',  # BookForge.py:8242
+    's3a68db0325': 'Opens the title page in Book Editor, for fonts, sizes, bold, italics and alignment.',  # BookForge.py:8245
+    's7587de6573': 'Not added: no dedication page is printed.',  # BookForge.py:8267
+    's87ebca9aab': 'Not added: no extra page is printed.',  # BookForge.py:8267
+    's0656663df6': 'Added: it is printed.',  # BookForge.py:8270
+    'sd92d798bc5': 'Added: printed before the contents.',  # BookForge.py:8272
+    's58ad6f1515': 'Added: printed after the contents.',  # BookForge.py:8272
+    's387d2cb1f3': 'Front matter + Back matter',  # BookForge.py:8283
+    's4d411d2d56': 'In print order',  # BookForge.py:8288
+    's26351e8521': 'Beginning of the book',  # BookForge.py:8288
+    's9d0fe7b8c3': 'Bookplate (“This book belongs to”)',  # BookForge.py:8294
+    's508309eb44': 'Where it is printed',  # BookForge.py:8299
+    's3a2ab90534': 'On title page',  # BookForge.py:8299
+    's5cb63f5c5e': 'Separate page',  # BookForge.py:8299
+    's3f786886a4': 'Bookplate wording',  # BookForge.py:8301
+    's072a5a0999': 'Contents page',  # BookForge.py:8306
+    's352565ad41': 'Text before chapter 1',  # BookForge.py:8309
+    'sce269b587d': 'Edit in Book Editor...',  # BookForge.py:8310
+    's2ea8b47ca3': 'Blank pages at the beginning',  # BookForge.py:8312
+    's2323747bc3': 'How the contents page looks. Its entries come from the chapters; Edit contents changes them one by one.',  # BookForge.py:8315
+    's17c24ca303': 'Edit contents...',  # BookForge.py:8321
+    's6940523f47': 'Contents heading',  # BookForge.py:8327
+    'sa1a46f970b': 'Numbers in front of titles',  # BookForge.py:8328
+    'sd47e629c42': 'Contents title case',  # BookForge.py:8330
+    'sc17ef03e42': 'As written',  # BookForge.py:8330
+    's7b2b69bfe1': 'Title Case',  # BookForge.py:8330
+    's7ad1e7b093': 'UPPERCASE',  # BookForge.py:8330
+    'sc91082e505': 'Contents spacing',  # BookForge.py:8331
+    's8bea48ebe2': '0 = automatic',  # BookForge.py:8334
+    'sfbd68dfdc7': 'Entry text size (pt)',  # BookForge.py:8334
+    's39bb38e556': 'Page number size (pt)',  # BookForge.py:8336
+    's2c929df07a': 'Dot leaders ( ........ 12 )',  # BookForge.py:8338
+    's345ee07004': 'Fit contents on one page',  # BookForge.py:8339
+    's5c53355307': 'Your own look (the PDF and its preview). 0 and “Same as...” keep the automatic look.',  # BookForge.py:8347
+    's1cb2f89697': 'Entry font',  # BookForge.py:8349
+    's3ba204ca97': 'Page number font',  # BookForge.py:8351
+    's6eba6d9d1e': '0 = from Contents spacing',  # BookForge.py:8353
+    'sd656fc844a': 'Space between entries (pt)',  # BookForge.py:8353
+    's5e05dc3ea5': '0 = 0.3 in',  # BookForge.py:8355
+    's96131e29e4': 'Indent for each level (in)',  # BookForge.py:8355
+    'sd7519b2f25': 'Heading font',  # BookForge.py:8356
+    's16a0fd3a40': '0 = chapter title size',  # BookForge.py:8358
+    'sfe5802fa24': 'Heading size (pt)',  # BookForge.py:8358
+    's5451d65c0c': '0 = 20 pt',  # BookForge.py:8360
+    's0a8bf1de4b': 'Space under the heading (pt)',  # BookForge.py:8360
+    's145bd5099b': 'Page number place',  # BookForge.py:8361
+    'sd9c8311c92': 'Leader (with Dot leaders on)',  # BookForge.py:8362
+    'sb385609e8a': 'My own leader character',  # BookForge.py:8363
+    's549ff26de4': 'End of the book',  # BookForge.py:8366
+    'sab2f54e297': '“THE END”',  # BookForge.py:8368
+    'sffd07d52d5': 'End pages (afterword, thanks, notes...)',  # BookForge.py:8370
+    's30c34dcc07': 'Write in Book Editor...',  # BookForge.py:8371
+    's319ae7c84d': 'Lined “Notes” pages',  # BookForge.py:8373
+    'sff90ebe84d': 'Blank pages at the end',  # BookForge.py:8378
+    'sf47d08cd2b': 'Back-cover text',  # BookForge.py:8379
+    's2649d5ae73': "For AO3 and FanFicFare downloads: their work info, summary and author's notes. Ordinary books aren't affected.",  # BookForge.py:8383
+    's8a501b9b84': 'Special source options',  # BookForge.py:8383
+    's50c81589f7': 'Work info (rating, fandom, tags...)',  # BookForge.py:8390
+    's145a9fc897': 'Leave out',  # BookForge.py:8390
+    's24e12b8bd4': 'Add a work info page',  # BookForge.py:8390
+    's7de22c2286': 'Story summary',  # BookForge.py:8392
+    's41da92a607': 'Add a summary page',  # BookForge.py:8392
+    'sf46dfe30f7': "Author's notes",  # BookForge.py:8393
+    'sa9532a8b2a': 'Set apart (smaller, indented)',  # BookForge.py:8393
+    's35d9f7ddd8': 'Keep as written',  # BookForge.py:8393
+    'sb9c47c74ac': 'Also removes AO3\'s "Please drop by the Archive and comment" line. Ordinary books aren\'t affected.',  # BookForge.py:8395
+    'sf52940ba22': 'Work info is printed on a page of its own; the summary and the notes for the whole work share the next page. Notes inside chapters stay in their chapter, unless they are collected at the end or left out.',  # BookForge.py:8399
+    's98ac45ecec': 'Text & formatting of these pages',  # BookForge.py:8404
+    's6c137b3f10': "Opens the page in Book Editor, to change its words, fonts, sizes, bold, italics, colours and alignment. A page you haven't changed there is made from the settings here and on Book Details, as always. Dedication and the extra front page: Book Details; back-cover text: Print & Export.",  # BookForge.py:8405
+    's02208e2c0a': "“changed”: formatted in Book Editor. Turning a page off here doesn't lose those changes: they are used again when it is back.",  # BookForge.py:8419
+    'sf53947202f': 'The parts of your book in the order they are printed',  # BookForge.py:8427
+    's0c82067146': 'Book structure overview',  # BookForge.py:8427
+    'sa12a342128': 'The exact pages: Preview book.',  # BookForge.py:8434
+    's4769831342': 'Your contents page with the settings on this step',  # BookForge.py:8441
+    's890965166e': 'Before everything else.',  # BookForge.py:8512
+    's4be50e4866': 'After everything else.',  # BookForge.py:8512
+    's48007be7cb': 'No page numbers or running heads.',  # BookForge.py:8513
+    's03af4b5ada': 'A PDF kept as it is gets no added pages.',  # BookForge.py:8528
+    's8c1462b5e6': 'On: designed (the page designer).',  # BookForge.py:8540
+    's430d6f51cc': 'On: the title, subtitle, author and credit lines from Book Details.',  # BookForge.py:8541
+    's82a687340a': 'Off: the book starts with the next page.',  # BookForge.py:8542
+    's944d37d691': 'Not printed: it goes on the title page, which is off.',  # BookForge.py:8545
+    's2a76c2cc47': 'Not printed: the title page is designed. Put its words in the design, or choose Separate page.',  # BookForge.py:8547
+    's3c25efbe0f': "A line for the owner's name, with a rule under it. Now: on the title page, under the author.",  # BookForge.py:8549
+    'sd94730a9af': "A line for the owner's name, with a rule under it. Now: on a page of its own after the title page.",  # BookForge.py:8551
+    'se05cd569b1': 'None: no bookplate is printed.',  # BookForge.py:8552
+    's57cab69d56': 'Added: on a page of its own after the title page.',  # BookForge.py:8553
+    's86c6896aef': 'Not added (Book Details).',  # BookForge.py:8554
+    's446f356f58': "On: designed (the page designer), with Edit contents' entries.",  # BookForge.py:8558
+    's1c2b18c2fe': 'On: settings and Edit contents below.',  # BookForge.py:8560
+    's72bf7cdfc9': 'Off: no contents page. Its settings below are kept for when it is back.',  # BookForge.py:8561
+    's54382d4883': 'Printed after the contents, before chapter 1.',  # BookForge.py:8562
+    's401825b185': 'None in this book. Text typed in Book Editor is printed here.',  # BookForge.py:8563
+    's44158159f8': "On: after the last chapter's text, on the same page.",  # BookForge.py:8564
+    's8d08eafe00': 'On, but emptied in Book Editor: nothing is printed.',  # BookForge.py:8565
+    'sf4d4f25ddc': 'Off.',  # BookForge.py:8566
+    's4ca8210c04': 'Added: after the last chapter and THE END.',  # BookForge.py:8567
+    's8a2957c860': 'Not added. Written in Book Editor, it is printed after the last chapter.',  # BookForge.py:8568
+    's013276204e': '1 page with a “Notes” heading and lines to write on.',  # BookForge.py:8572
+    's66ec66bd23': '{0} pages with a “Notes” heading and lines to write on.',  # BookForge.py:8573
+    's7d048bbf30': 'None. Pages with a “Notes” heading and lines to write on, after the last chapter.',  # BookForge.py:8574
+    's11305cfbde': 'On the printable cover only, not a page of the book: added.',  # BookForge.py:8575
+    's77f34a1e25': 'On the printable cover only, not a page of the book: none yet.',  # BookForge.py:8577
+    's293ca1e6a4': 'Rename, reorder, hide or add entries and fix page numbers.',  # BookForge.py:8582
+    'se39dc1041c': 'Your changes to the entries are kept.',  # BookForge.py:8583
+    's0313c694f8': 'No entries changed yet.',  # BookForge.py:8583
+    's8db3368970': 'The contents page is off (Beginning of the book): these settings are kept for when it is back.',  # BookForge.py:8585
+    's6a29d5c19d': 'The contents page is designed (the page designer): these settings are kept for the Automatic page.',  # BookForge.py:8585
+    's9af8d88f0f': 'Read a source first (Import Book step).',  # BookForge.py:8595
+    's835de67cb6': 'work info',  # BookForge.py:8597
+    's733359415d': 'a summary',  # BookForge.py:8597
+    's133899557f': "author's notes",  # BookForge.py:8598
+    's24a67d0d62': 'This book has: {0}.',  # BookForge.py:8601
+    's13f7423b25': 'This book has none of these: the settings below change nothing for it.',  # BookForge.py:8602
+    'sefe4799012': '1 page',  # BookForge.py:8652
+    'sdd19f98875': 'Front',  # BookForge.py:8655
+    's83b5f7f80c': 'Blank pages',  # BookForge.py:8655
+    'sc3328c39b0': 'Text',  # BookForge.py:8657
+    's6dc3c0621b': "The PDF's own pages",  # BookForge.py:8657
+    's754e0b98e2': 'Front cover picture',  # BookForge.py:8666
+    'sa8d35a42b4': 'designed',  # BookForge.py:8669
+    'sa62d1f6ae3': 'with the bookplate',  # BookForge.py:8670
+    's46315d319d': 'Bookplate',  # BookForge.py:8672
+    's868b561340': 'Work info',  # BookForge.py:8677
+    's12b71c3e0f': 'Summary',  # BookForge.py:8678
+    'sf5cbdf6bfb': 'Contents',  # BookForge.py:8685
+    'se4850ba447': 'Chapter 1',  # BookForge.py:8693
+    's7f7f88e421': 'THE END',  # BookForge.py:8702
+    'se797c11070': 'after the last chapter',  # BookForge.py:8702
+    'sef83cceac9': "Author's notes (collected)",  # BookForge.py:8704
+    's84c41375d0': 'End pages',  # BookForge.py:8706
+    's019a66ffab': 'Notes pages',  # BookForge.py:8709
+    's6d5444157f': 'Front matter',  # BookForge.py:8728
+    's19259aa07f': 'Main text',  # BookForge.py:8728
+    's3be5e70fe8': 'Back matter',  # BookForge.py:8728
+    's706401b7de': 'Find them automatically (recommended)',  # BookForge.py:8751
+    'sa620ee4f55': 'Lines that start with Chapter, Part, Prologue...',  # BookForge.py:8751
+    'sabcada621d': 'Lines that start with # (Markdown)',  # BookForge.py:8751
+    'sfaac2c161e': 'Short lines written in CAPITAL LETTERS',  # BookForge.py:8751
+    'sbfe055c86a': 'Headings in the file - biggest size (level 1)',  # BookForge.py:8751
+    's5aa9442845': 'Headings in the file - level 2',  # BookForge.py:8751
+    'sae7caf6c5d': 'Headings in the file - level 3',  # BookForge.py:8751
+    'sca681fab82': 'My own pattern (advanced)',  # BookForge.py:8751
+    's8900fd8b07': "Don't split - the whole text is one chapter",  # BookForge.py:8751
+    'se265d0c3d8': 'Chapter / Part lines',  # BookForge.py:8751
+    's5287aec98e': 'Markdown # headings',  # BookForge.py:8751
+    's4d51dbd7ee': 'ALL-CAPS lines',  # BookForge.py:8751
+    'sd0d76b0228': 'Heading level 1',  # BookForge.py:8751
+    's12d122bab8': 'Heading level 2',  # BookForge.py:8751
+    's0b26eb1f17': 'Heading level 3',  # BookForge.py:8751
+    's5d279b0a4a': 'Custom pattern',  # BookForge.py:8751
+    'sb12e0da1f8': 'No chapters',  # BookForge.py:8751
+    's9fe35de3bf': 'No chapters yet',  # BookForge.py:8766
+    's08912c53e9': 'Adjust when needed',  # BookForge.py:8773
+    's6484cb4407': 'Chapter detection',  # BookForge.py:8773
+    'scd2fe8d020': 'How chapters are marked in your text',  # BookForge.py:8778
+    'sd534b16a23': 'Find chapters again',  # BookForge.py:8786
+    'sbfd045182a': 'The first choice finds chapters by themselves: headings in the file, or lines such as “Chapter 1”, “Part One” or “Prologue”. Choosing another way finds the chapters again at once.',  # BookForge.py:8789
+    'sd17ecbec39': 'In text files, a new paragraph starts at',  # BookForge.py:8792
+    'sade909162b': 'Blank line between paragraphs',  # BookForge.py:8792
+    's4b3020f3ab': 'Each line is a paragraph',  # BookForge.py:8792
+    's1d425e8725': '(e.g. ^Part \\d+)',  # BookForge.py:8794
+    'saa6a401662': 'My own pattern',  # BookForge.py:8794
+    's38b96c4c9a': '“My own pattern” is only used with the choice “My own pattern (advanced)”. A changed paragraph setting is used when you click Find chapters again.',  # BookForge.py:8796
+    's8e47f68da7': 'For books in other languages, or with their own words for chapters and parts.',  # BookForge.py:8800
+    's45c342fa8b': "Chapter words and the book's language",  # BookForge.py:8800
+    'saa1ae496fa': 'Book language',  # BookForge.py:8804
+    's7dbcac7224': 'Auto-detect',  # BookForge.py:8807
+    's1dec4b3139': 'use its chapter words',  # BookForge.py:8815
+    's8bfcde5063': 'My chapter words',  # BookForge.py:8822
+    's12a7f6ae2a': 'My part words',  # BookForge.py:8823
+    's394603af21': "Copy the language's words here",  # BookForge.py:8826
+    's0d06160f66': 'Any language, separated by commas (e.g. Глава, Capítulo, Chapitre). A line of its own that starts with one - and then a number, a word or a title - starts a chapter or a part; # stands for the number (第#章, #. Kapitel), * for a word in front (* Bölüm). Then click Find chapters again.',  # BookForge.py:8828
+    's58dcf84365': 'No chapters yet - pick a source on the Import Book step.',  # BookForge.py:8843
+    's4ae57de183': 'Click a chapter to see how it starts. Double-click a title to rename it. Click the tick to leave a chapter out.',  # BookForge.py:8847
+    's6ace259b84': 'Find a chapter: type part of a title or its first words',  # BookForge.py:8864
+    's5b221e9c2a': 'Print',  # BookForge.py:8869
+    'sa39be98a6c': 'Starts with...',  # BookForge.py:8871
+    'sd3f4cb898f': 'Rename',  # BookForge.py:8898
+    's83775b5305': 'Skip / include',  # BookForge.py:8898
+    'sb56fa362a9': 'Merge into previous',  # BookForge.py:8898
+    'sa97e39bf3f': 'Keys in the list: Space = skip / include, F2 or Enter = rename, Alt+↑ / Alt+↓ = move, Ctrl+click or Shift+click = choose several.',  # BookForge.py:8909
+    'sd7ff61d87d': 'Its entries come from these chapters. Edit contents renames, hides, reorders and adds entries and takes your own page numbers, without changing the chapters.',  # BookForge.py:8913
+    's1a428989bd': 'Table of contents',  # BookForge.py:8913
+    's2559a4b80d': 'Contents page settings',  # BookForge.py:8922
+    's7beee5d1d4': 'Selected chapter',  # BookForge.py:8935
+    's8a16b8e748': "Wrong split? Select the chapter that shouldn't exist and click “Merge into previous”. Missing chapters? Change “How chapters are marked in your text” under Chapter detection.",  # BookForge.py:8956
+    's687a4a17af': 'No chapter matches',  # BookForge.py:9000
+    's7388d66750': '{0} of {1}',  # BookForge.py:9008
+    's0c73e1741d': 'The first chapter has no chapter before it to merge into.',  # BookForge.py:9016
+    'safdd6aedc5': '{0} entries on the contents page',  # BookForge.py:9042
+    'sfccaeea8ae': '1 renamed',  # BookForge.py:9043
+    'sd7b112a022': '{0} renamed',  # BookForge.py:9043
+    's527bdaa785': '1 hidden',  # BookForge.py:9043
+    's7dd8971de4': '{0} hidden',  # BookForge.py:9044
+    's0b2fdac322': '1 added',  # BookForge.py:9045
+    's3f289bed83': '{0} added',  # BookForge.py:9045
+    's7860df8898': '1 typed page number',  # BookForge.py:9046
+    's969f175766': '{0} typed page numbers',  # BookForge.py:9046
+    'se4effedcf3': 'The contents page is off (Book Structure step): these entries are kept for when it is back.',  # BookForge.py:9051
+    'se955346a4a': 'PDF kept as pages',  # BookForge.py:9062
+    's8eb09df6c6': '1 chapter detected',  # BookForge.py:9065
+    's2a06a842a9': 'No chapter open',  # BookForge.py:9076
+    'sdd24795c24': 'The words are the Title, Subtitle, Author and credit lines on Book Details (changing one here changes it there). Position: Page Design → Title alignment & position.',  # BookForge.py:9118
+    'sd5835da027': 'Its words are the Bookplate wording (Book Structure), which also says where it prints. A print page: in the print PDF and Word, not in the EPUB, web page or text file.',  # BookForge.py:9120
+    's8fb8016afd': 'Printed on a page of its own after the title page.',  # BookForge.py:9122
+    's72fa1e2e5d': 'Heading and place (before or after the contents): Book Details. Pictures can go here.',  # BookForge.py:9123
+    'sa97a9b4079': 'Read from the source (reading it again brings back the original). Printed or not: Book Structure.',  # BookForge.py:9124
+    's64f71f57eb': "Notes for the whole work, read from the source (a chapter's own notes are in that chapter). Printed or not: Book Structure.",  # BookForge.py:9127
+    'sab660b4cef': 'One line per entry: a new line adds an entry, removing a line hides one. Move up / down move an entry, Indent + makes a sub-entry. Click a page number to type your own.',  # BookForge.py:9129
+    'sacbf90a55b': 'Text before the first chapter, read from the source (“Keep text before the first chapter”, Import Book step), or typed here. Printed after the contents. Pictures can go here.',  # BookForge.py:9131
+    's765eb52759': 'Printed after the last chapter when “THE END” is on (Book Structure → End of the book).',  # BookForge.py:9133
+    's0ba47bcdce': 'Pages after the last chapter and THE END: an afterword, thanks, notes... Printed when it has text. Pictures can go here.',  # BookForge.py:9135
+    'se9a3c47923': 'Heading and a short text above the lines of the lined Notes pages (how many: Book Structure). Pages for printing: not in the EPUB, Word, web page or text file.',  # BookForge.py:9137
+    's1c82846c49': 'The text on the back cover (Print & Export → Book cover).',  # BookForge.py:9139
+    'sd338c8c92a': 'the bookplate is set to None (Book Structure)',  # BookForge.py:9171
+    's9a15978610': 'it has no text',  # BookForge.py:9171
+    's2e6babae78': 'Work info is set to Leave out (Book Structure)',  # BookForge.py:9171
+    's5ac5e2ae1d': 'Story summary is set to Leave out (Book Structure)',  # BookForge.py:9171
+    's0e2486021a': "Author's notes are set to Leave out (Book Structure)",  # BookForge.py:9171
+    's7d09f6534f': '“THE END” is off (Book Structure → End of the book)',  # BookForge.py:9171
+    'sd482be1028': 'there are 0 Notes pages (Book Structure)',  # BookForge.py:9171
+    's37c6c57bed': 'changed',  # BookForge.py:9190
+    'sa28100fa6a': 'cover',  # BookForge.py:9193
+    'sad87109bff': 'empty',  # BookForge.py:9195
+    'sda7a687343': 'off',  # BookForge.py:9195
+    's08a97b3cb5': 'Edit the page',  # BookForge.py:9258
+    's1bf6709340': 'Pick a source first (Import Book step): the front and back pages are edited together with the book.',  # BookForge.py:9258
+    's334c426a1e': "This PDF's pages are printed as they are, so BookForge doesn't add pages to it.",  # BookForge.py:9258
+    's21da60bc35': 'Formatted in Book Editor, so it is changed there (Back to automatic there lets you type it here again).',  # BookForge.py:9292
+    's54dab880df': 'Plain text. For bold, italics, fonts, sizes or alignment use Edit with formatting.',  # BookForge.py:9292
+    's2dd80239e1': 'Save project',  # BookForge.py:9315
+    's814763db58': "There's no book to save yet - pick a source first.",  # BookForge.py:9315
+    's221fd8797a': 'BookForge project',  # BookForge.py:9319
+    's6f387f7612': "That file is the book's source, so saving the project there would replace it. The source is never changed by BookForge: save the project under another name.",  # BookForge.py:9323
+    'saf03fbef32': 'Stop and open',  # BookForge.py:9355
+    's6902b083a9': 'Keep going',  # BookForge.py:9355
+    's7e715a2d10': 'Open when finished',  # BookForge.py:9356
+    'se457149073': 'Not now',  # BookForge.py:9356
+    's10f95772b8': 'BookForge is making the preview. Stop it and open a project?',  # BookForge.py:9360
+    'sdc522fba3f': 'Nothing has been saved yet, so nothing is lost: click Preview book again any time.',  # BookForge.py:9360
+    's7e14974d4b': 'BookForge is making the printing files. Stop making them and open a project?',  # BookForge.py:9364
+    's65e3de183c': "Nothing is saved when they are stopped: the output folder isn't changed.",  # BookForge.py:9364
+    's6145027fad': "BookForge is finishing the preview (this can't be stopped). Open a project as soon as it has finished?",  # BookForge.py:9367
+    's60e593293c': "BookForge is saving the finished printing files (this can't be stopped). Open a project as soon as they are saved?",  # BookForge.py:9370
+    's36dd2e3313': "BookForge is reading the book (this can't be stopped). Open a project as soon as it has finished?",  # BookForge.py:9373
+    's3a6a04642e': 'Open project',  # BookForge.py:9482
+    's908a819e6e': 'Open another project? Unsaved edits to the current book will be lost.',  # BookForge.py:9485
+    'sf7857dcc71': 'All files',  # BookForge.py:9488
+    's31b509dd6a': 'Not allowed: keep it in a margin',  # BookForge.py:9537
+    's94bf951fc3': 'The text goes through it (the number prints over the text)',  # BookForge.py:9538
+    'seb4a6e5f8a': 'The text flows around it',  # BookForge.py:9539
+    's41e88fa0ac': 'Custom position: put the number anywhere on the page, even inside the text - the text can flow around it or go through it.',  # BookForge.py:9576
+    's99e21f8206': 'Across (% from the spine)',  # BookForge.py:9583
+    's9036f4b210': '0 = spine, 100 = outside',  # BookForge.py:9583
+    's336ed78673': 'Down (% from the top)',  # BookForge.py:9584
+    's5cc0750182': '0 = top, 100 = bottom',  # BookForge.py:9584
+    'se7e4bbf9bb': 'Mirror on facing pages',  # BookForge.py:9585
+    'sdf8f8ed10e': 'When the number is inside the text area:',  # BookForge.py:9586
+    'sccd6903a1a': 'Clearance around the number (pt)',  # BookForge.py:9603
+    's8ffd78ad2f': 'Narrowest text beside it (in)',  # BookForge.py:9604
+    's6f42f4b78d': 'less: the text goes below it',  # BookForge.py:9604
+    'sc540ae6903': 'Page number, across',  # BookForge.py:9637
+    's9e47a0b638': 'Page number, down',  # BookForge.py:9638
+    's0009ad097f': 'left page',  # BookForge.py:9710
+    'se7793c8f21': 'right page',  # BookForge.py:9711
+    's03cc796b88': 'Percent of the whole finished page (not of the text area); the middle of the number sits on the point. Mirror off: measured from the left edge of every page.',  # BookForge.py:9715
+    'sffc5b470b0': 'This is inside the text area (grey): the text flows around the numbers - it runs beside them on the wider side and at full width above and below them.',  # BookForge.py:9720
+    's08fef9f574': 'This is inside the text area (grey): the numbers would print over the text, so the preview and the printing files are not made. Move it into a margin, or choose how the text meets it under “When the number is inside the text area”.',  # BookForge.py:9724
+    'sb0ba215aab': 'This is inside the text area (grey): the numbers print over the text. BookForge does not move the text out of their way.',  # BookForge.py:9729
+    's02bfbdc65d': 'It is at the very edge of the page: part of the number may be cut off.',  # BookForge.py:9733
+    'sccc892dad3': 'The running headers are at the top of the page too and may overlap the numbers.',  # BookForge.py:9736
+    's1f77e83907': 'Choose...',  # BookForge.py:9761
+    'sbc474b2b22': 'Digit pictures folder',  # BookForge.py:9763
+    'sdc5cb59a57': 'Number pictures folder',  # BookForge.py:9764
+    'sc4bb047317': 'File names',  # BookForge.py:9765
+    's386fbb173d': 'Picture height (pt)',  # BookForge.py:9771
+    's141b8e3ee1': 'Space between digits (pt)',  # BookForge.py:9772
+    's65168f3fd0': 'The pages before chapter 1 keep i, ii, iii (Numbering: Roman front matter); these numerals are for chapter 1 on.',  # BookForge.py:9818
+    'se476437f7c': 'Top center',  # BookForge.py:9822
+    's94a3d163c8': 'The running headers have the top centre, so the numbers are printed at the top outside edge.',  # BookForge.py:9823
+    's51caee386a': 'Middle outside edge: halfway down the outside margin - on the left of left-hand pages, on the right of right-hand pages.',  # BookForge.py:9825
+    'sefcddd6d10': ' The copies saved in the project will be used.',  # BookForge.py:9846
+    'sc6f649ece7': ' Until then the numbers print as 1, 2, 3.',  # BookForge.py:9848
+    'sf69757661c': 'All ten digit pictures can be used. Sample: 128 and 3,047.',  # BookForge.py:9850
+    'sb53677c457': 'Folder with the digit pictures 0-9',  # BookForge.py:9888
+    's71941b2d6c': 'Digit pictures',  # BookForge.py:9893
+    'sa87a3d9de0': 'Folder with a picture for each page number',  # BookForge.py:9906
+    'sec1cfec792': 'Number pictures',  # BookForge.py:9912
+    's38d06c5389': 'Edit with formatting...',  # BookForge.py:9934
+    's0265b9e6e0': 'Page designs',  # BookForge.py:9943
+    's87f8fde71c': 'Book size & pages',  # BookForge.py:9944
+    's122f69f25b': 'Margins & spacing',  # BookForge.py:9944
+    'sf57e08951a': 'Fonts & typography',  # BookForge.py:9945
+    'sadc2063e94': 'Chapter styling',  # BookForge.py:9945
+    's1e2f64357c': 'Page numbers & headers',  # BookForge.py:9946
+    's9aebe70804': 'Hyphenation & line breaks',  # BookForge.py:9947
+    'sbfa9af5de7': 'Title alignment & position',  # BookForge.py:9948
+    's7ba4cf924d': 'Additional settings',  # BookForge.py:9949
+    'se412f77e45': 'A5 (5.83 x 8.27 in)',  # BookForge.py:9951
+    's081ae3fdc4': 'Custom',  # BookForge.py:9951
+    'see14050617': 'Letter',  # BookForge.py:9951
+    's4abe90338e': 'Trade paperback',  # BookForge.py:9952
+    's47fdd58bee': 'Digest',  # BookForge.py:9953
+    's29698b6ec8': 'Paperback',  # BookForge.py:9954
+    'sc40e0e2351': 'A5',  # BookForge.py:9955
+    's6d28fe88a1': 'Any size',  # BookForge.py:9956
+    's1bcd002c06': "Lay out the page each chapter starts on and the book's odd and even pages once each - the page number anywhere, the chapter's title, words, pictures and lines - and every page uses its design.",  # BookForge.py:9979
+    'sbe57fceb4b': 'Book page size',  # BookForge.py:10001
+    's3d4cf60dad': 'Custom width',  # BookForge.py:10002
+    'safb7f5be03': 'Custom height',  # BookForge.py:10003
+    's48f6c57052': 'Inches. The inside margin leaves extra room for the spine and glue.',  # BookForge.py:10014
+    's47923ffc25': 'Top margin',  # BookForge.py:10018
+    's0ec594ca7b': 'Bottom margin',  # BookForge.py:10019
+    's9bb8986f6c': 'Inside (spine) margin',  # BookForge.py:10020
+    'sbbfcda57fc': 'Outside margin',  # BookForge.py:10021
+    's7811ba31d7': 'Inside (spine) margin: the edge that goes into the binding. Give it more room than the outside, so no words disappear into the fold - thick books need more.',  # BookForge.py:10022
+    'sc790931084': 'Paragraph indent (in)',  # BookForge.py:10025
+    'sad5e360995': 'Space between paragraphs (pt)',  # BookForge.py:10026
+    's7326bab5b4': 'Body text font',  # BookForge.py:10033
+    'sccd863bb48': 'Body size (pt)',  # BookForge.py:10034
+    's85814ec5f6': 'x font size',  # BookForge.py:10035
+    's18f550e350': 'Line spacing',  # BookForge.py:10035
+    's8dd7faf5b6': 'Titles & headings font',  # BookForge.py:10036
+    's2db2873c88': 'Drop cap font',  # BookForge.py:10038
+    's7f8c5176c3': 'Alignment',  # BookForge.py:10040
+    's27e40dfc3a': 'Justified',  # BookForge.py:10040
+    'sd4ecd8691b': 'Poems / verse',  # BookForge.py:10041
+    's7d7df75f30': 'Centered italic',  # BookForge.py:10041
+    's02a586186a': 'Indented',  # BookForge.py:10041
+    's0c2ca79822': 'My fonts...',  # BookForge.py:10044
+    's0c4a9cae02': 'use any font files, e.g. Medium + Medium Italic',  # BookForge.py:10046
+    's74a93d270e': 'Bold titles and headings',  # BookForge.py:10049
+    's60d13a2c53': 'Indent the first paragraph of each chapter',  # BookForge.py:10053
+    's869412edbf': 'Looking for fonts...',  # BookForge.py:10055
+    's095bd8e3b2': 'Each chapter starts on',  # BookForge.py:10062
+    's9eb767b926': 'New page',  # BookForge.py:10062
+    's4551aca04a': 'Right-hand page',  # BookForge.py:10062
+    's04f2ccda19': 'Continuous',  # BookForge.py:10062
+    's96a33d03ea': 'Chapter number line',  # BookForge.py:10064
+    'sc56fd60167': 'Chapter One',  # BookForge.py:10064
+    'sd6d4458ffe': 'CHAPTER I',  # BookForge.py:10064
+    'sca73ab6556': 'I',  # BookForge.py:10064
+    's6f5272a076': 'Chapter title case',  # BookForge.py:10066
+    's932282256f': 'Chapter title size (pt)',  # BookForge.py:10067
+    's863220870d': 'Sub-heading size (pt)',  # BookForge.py:10068
+    's650b6d1073': 'Ornament under chapter titles',  # BookForge.py:10069
+    'sd26101f029': 'Drop cap (large first letter) in each chapter',  # BookForge.py:10070
+    's35d95269ea': 'Drop cap height (lines)',  # BookForge.py:10071
+    'sa1e8a278df': 'Chapter opens with a quote',  # BookForge.py:10072
+    's4e311d31df': 'Hang the quote in the margin',  # BookForge.py:10072
+    'se8f93333e8': 'Quote at text size before the letter',  # BookForge.py:10072
+    's30dedd75b9': 'Make the quote big too',  # BookForge.py:10072
+    'sfd5d53537b': 'No drop cap when a chapter opens with a quote',  # BookForge.py:10072
+    'sfa712710a5': 'Section breaks print as',  # BookForge.py:10075
+    'sf77f751eaa': "Keep the source's own",  # BookForge.py:10075
+    'scf2f974d43': 'Blank space',  # BookForge.py:10075
+    'sd3a298c2cb': 'A drop cap is a big first letter that sinks into the first lines (its font: Fonts & typography). Section breaks are the gaps between scenes inside a chapter (*** or a blank line in the text). Alignment and position of chapter titles: Title alignment & position.',  # BookForge.py:10077
+    's5d3d8affdd': 'Chapters start on designed pages (Page designs): the page designer places their number line, title, sub-heading and ornament. The number line and title case here still give their words; the sizes, the ornament and the alignment still apply to parts, the contents title and other headings.',  # BookForge.py:10082
+    'scf1c85adba': 'Position',  # BookForge.py:10095
+    's99a0efc6cf': 'Style',  # BookForge.py:10097
+    's05006d45de': 'Rule above',  # BookForge.py:10097
+    's34118050b2': 'Plain',  # BookForge.py:10097
+    's626d6c5532': 'Dashes',  # BookForge.py:10097
+    'sa1f9a66402': 'Numerals',  # BookForge.py:10098
+    'sbdebc9e24a': 'Numbering',  # BookForge.py:10100
+    'sf481744392': 'Every page (title page = 1)',  # BookForge.py:10100
+    's90bb6e16c9': 'Start at 1 on first chapter',  # BookForge.py:10100
+    's79c4cdbc8e': 'Roman front matter, 1 on first chapter',  # BookForge.py:10100
+    'sd3d5d84375': 'Hide number on chapter opening pages',  # BookForge.py:10103
+    's6ff701f6ed': 'Hide number on blank pages',  # BookForge.py:10104
+    'sdbb9fe4b1f': 'Hide number on the title page',  # BookForge.py:10105
+    's428711f835': 'Running headers (book title / chapter title)',  # BookForge.py:10106
+    'sad5336abd7': "Running headers: a small line at the top of the pages - the book's title on left-hand pages, the chapter's title on right-hand pages (not on chapter openings or blank pages).",  # BookForge.py:10107
+    's88704ac644': "The odd and even pages are designed (Page designs): the number's place, style and hide ticks and the running headers are set in the page designer. Numerals and Numbering still apply.",  # BookForge.py:10114
+    's309af5bd18': 'Hyphenate words',  # BookForge.py:10125
+    's30db804038': 'Shortest word to hyphenate',  # BookForge.py:10126
+    'sbef21e9bfc': 'letters',  # BookForge.py:10126
+    's3fd6c58b84': "Avoid a single short word alone on a paragraph's last line",  # BookForge.py:10127
+    's1db5b397c9': 'Hyphenation splits long words at the end of a line (by the rules of the language chosen), so justified lines have smaller gaps between words. Off: words are never split.',  # BookForge.py:10128
+    'scc05a7cbe0': 'Your hyphenation dictionary  (one word per line; hyphens show where it may break, e.g. Ka-la-din.  A word with no hyphens is never split.)',  # BookForge.py:10131
+    's92033db42b': 'Title page alignment',  # BookForge.py:10143
+    's8a40253a77': 'Title page position',  # BookForge.py:10144
+    'sfcf3095b5f': 'Book title size (pt)',  # BookForge.py:10145
+    's52f78201d2': '0 = auto',  # BookForge.py:10145
+    's2b7f3fa55b': 'Chapter title alignment',  # BookForge.py:10146
+    's6fff0f8a6f': 'Drop chapter start down (in)',  # BookForge.py:10147
+    's5dc002e3e1': '0 = top',  # BookForge.py:10147
+    's3096b10c6f': 'Part title alignment',  # BookForge.py:10149
+    'sdc3402804b': 'Part title position',  # BookForge.py:10150
+    'sd3f07e6697': 'Part title size (pt)',  # BookForge.py:10151
+    'sf2396685be': "Position % = how far down the text area the title starts (standard: title page 20, parts 30). Title page: title, subtitle, author and credit line move together (the bookplate stays centred). Chapter titles: the number line, title, subtitle and ornament, and the headings BookForge adds (Contents, Work info, Notes). Headings inside the text keep their own alignment from Book Editor. Drop chapter start down: when the page has less room, the title goes only as low as still leaves room for the chapter's first lines (or its opening picture) below it. Fonts: Titles & headings font and Bold titles (Fonts & typography); chapter title size: Chapter styling. Used by the PDFs, the Word document (same places on its pages), and the EPUB and web page (alignment, the sizes set here, and space above for positions: a screen has no fixed page). Cover title: Print & Export → Book cover.",  # BookForge.py:10152
+    's5863d5341d': 'Fonts for missing characters',  # BookForge.py:10170
+    's653a60b60d': 'Add a font...',  # BookForge.py:10175
+    's7656beaeba': 'Emoji in the PDF',  # BookForge.py:10181
+    's80cf6ca179': 'Footnotes (Word and PDF sources)',  # BookForge.py:10182
+    's0f2c5903cb': "Fonts tried in this order for characters your fonts don't have (other alphabets, symbols, Chinese...), before the computer's own; your fonts still draw everything they have. Emoji: Automatic keeps one-colour emoji from fonts unless some need colour pictures (joined emoji, flags, skin tones) - then all are pictures.",  # BookForge.py:10183
+    's6eaf5c73c3': 'Typography presets',  # BookForge.py:10192
+    'sa3cc6289bd': 'Keep your fonts, sizes, spacing, drop caps and headings in a file, and use them again in another book. Applying one changes only those settings - nothing else - and asks first.',  # BookForge.py:10194
+    's7751722f3b': 'Page preview',  # BookForge.py:10213
+    'sc256853cf2': 'Your pages with these fonts, sizes and margins',  # BookForge.py:10213
+    's8be24f5c0d': 'Chapter opening',  # BookForge.py:10214
+    's34af1dfb20': 'Text page',  # BookForge.py:10214
+    'scc79a90e44': 'Final trimmed size: {0} × {1} in ({2})',  # BookForge.py:10361
+    's6ba0c42446': 'Text area inside the margins: {0} × {1} in.',  # BookForge.py:10369
+    'sd385bd60ef': 'The margins leave no room for the text on this page size.',  # BookForge.py:10371
+    'sb4c9da7d61': 'Pages: {0} in your last preview.',  # BookForge.py:10376
+    'seebd6d1c85': 'Pages: counted when you preview the book.',  # BookForge.py:10377
+    's778ee64cac': 'Apply typography preset',  # BookForge.py:10384
+    'sde12a61154': 'BookForge typography preset',  # BookForge.py:10385
+    'sfe4e636053': 'Typography preset',  # BookForge.py:10397
+    's9b81cffa3d': "That preset's typography settings are the ones you already have: nothing to change.",  # BookForge.py:10397
+    's012f65bddf': "Apply “{0}”? It replaces {1} of your typography settings (fonts, sizes, spacing, drop caps, headings) with the preset's. Nothing else changes.",  # BookForge.py:10400
+    'sf1c5b31196': 'Folio - 2 pages per side',  # BookForge.py:10421
+    's6c2a944a53': 'Quarto - 4 pages per side',  # BookForge.py:10421
+    's7770ec31fa': 'Octavo - 8 pages per side',  # BookForge.py:10421
+    's079e2d1b1e': 'Sextodecimo - 16 pages per side',  # BookForge.py:10421
+    's800f824868': 'Folio',  # BookForge.py:10421
+    's6d79d512aa': '2 pages/side',  # BookForge.py:10421
+    's4b5c78369f': 'Quarto',  # BookForge.py:10422
+    'sf0598445f1': '4 pages/side',  # BookForge.py:10422
+    'sa69dcc6b82': 'Octavo',  # BookForge.py:10423
+    's98a697343f': '8 pages/side',  # BookForge.py:10423
+    's53e8cc1987': 'Sextodecimo',  # BookForge.py:10424
+    's5d655abeb0': '16 pages/side',  # BookForge.py:10424
+    's6677bdd8d5': 'Output formats',  # BookForge.py:10425
+    's7c66216a16': 'Binding & imposition',  # BookForge.py:10425
+    'se1fdca1b91': 'Printer & paper',  # BookForge.py:10426
+    's85e2033935': 'Book cover',  # BookForge.py:10426
+    's81bd836abf': 'Advanced output settings',  # BookForge.py:10427
+    'se5c4740071': 'Save location',  # BookForge.py:10427
+    'sbc9e10099c': 'Print-ready PDF (pages in reading order)',  # BookForge.py:10428
+    's667a916a69': "Your pages one after another, at the book's page size: to print as they are or send to a print shop.",  # BookForge.py:10429
+    's12ab0fc2c4': 'Imposed PDF for binding (pages arranged on sheets to fold)',  # BookForge.py:10431
+    's64af767d4f': 'Several pages on each sheet of printer paper, in the order that comes out right when the sheets are folded.',  # BookForge.py:10432
+    's65546f5ec6': 'Wraparound cover template PDF (front, spine, back)',  # BookForge.py:10434
+    's02f8cb57bd': 'Back, spine and front on one sheet, with the spine sized for your page count.',  # BookForge.py:10435
+    'sa42a1215c6': 'For e-readers and reading apps.',  # BookForge.py:10436
+    's51850d3bf3': 'Word document (.docx, editable)',  # BookForge.py:10437
+    's537e3b34d7': 'To keep editing in a word processor.',  # BookForge.py:10437
+    's55a3bac03b': 'Web page (.html)',  # BookForge.py:10438
+    's29fdc61b57': 'One page to read in a web browser.',  # BookForge.py:10438
+    's2723bcfc70': 'Plain text (.txt)',  # BookForge.py:10439
+    's56a45949eb': 'The words only, without formatting.',  # BookForge.py:10439
+    'sc79c4e4dcf': 'Print PDF',  # BookForge.py:10440
+    'scd3569577a': 'Imposed PDF',  # BookForge.py:10440
+    's4f7c58904d': 'Cover PDF',  # BookForge.py:10440
+    's7f464ff72d': 'EPUB',  # BookForge.py:10441
+    's44363ccb82': 'Word',  # BookForge.py:10441
+    's154cf59860': 'Web page',  # BookForge.py:10441
+    's6de85f08e2': 'Tick every file you want BookForge to make.',  # BookForge.py:10468
+    's4f9dda572b': 'Physical book printing',  # BookForge.py:10475
+    'sf901554a3a': 'Fold & bind sheets',  # BookForge.py:10475
+    'se90b1b7a91': 'Digital export',  # BookForge.py:10478
+    's6f686cbb35': 'E-books & documents',  # BookForge.py:10478
+    'sabb77a381d': 'For printing',  # BookForge.py:10493
+    'sd3aa4bb7b2': 'Digital files',  # BookForge.py:10493
+    'sa3f59380f5': 'How your pages are arranged on the printer paper, so the printed sheets can be folded and bound in order.',  # BookForge.py:10514
+    's1dd6a17cb4': 'How it works',  # BookForge.py:10523
+    's0f332e1c7b': 'Other layouts',  # BookForge.py:10529
+    'se027887933': 'Zine, small books',  # BookForge.py:10529
+    'sa15e751500': 'Page layout',  # BookForge.py:10545
+    's2e4aaf9b27': 'Signature format',  # BookForge.py:10547
+    'se970b0b55c': 'standard signatures',  # BookForge.py:10548
+    'sb30a403340': 'Sheets per signature',  # BookForge.py:10548
+    'se55cd7eb5c': 'Flyleafs (blank leaves each end)',  # BookForge.py:10549
+    's1b1bb1d5c4': 'Custom signature sizes, part of the book only, turned pages and separate files per signature.',  # BookForge.py:10550
+    'saa21a1aa72': 'More binding options',  # BookForge.py:10550
+    's7db4369486': 'Custom signature sizes',  # BookForge.py:10554
+    'sd344d3f638': 'sheets per signature, in order, e.g. 4, 4, 6, 6 (only as many as the book needs)',  # BookForge.py:10555
+    's57245e3aaf': 'Page range',  # BookForge.py:10559
+    's1dad24a1a8': 'blank = all pages; e.g. 1-8, 10, 12-',  # BookForge.py:10560
+    's0e5b39b331': 'Rotate source pages',  # BookForge.py:10562
+    'sd054359910': 'Aggregated file only',  # BookForge.py:10563
+    's7596ab35b7': 'Both aggregated & per-signature files',  # BookForge.py:10563
+    's2ff75d0b59': 'Signature files only',  # BookForge.py:10563
+    'sdeed98107e': 'The paper in your printer and how it prints the second side.',  # BookForge.py:10568
+    's0740245f50': 'Printer paper size',  # BookForge.py:10574
+    's058303c8cf': 'Printer',  # BookForge.py:10575
+    's9d52a9d44d': 'Duplex (two-sided printer)',  # BookForge.py:10575
+    'se7a67729f8': 'Single-sided (fronts and backs files)',  # BookForge.py:10575
+    's626f50f815': 'Single-sided, backs in reverse order',  # BookForge.py:10575
+    'sc2d9052765': 'Rotate back sides 180° (flip on the other edge)',  # BookForge.py:10583
+    's37f61a6c1d': 'Turn the paper, the unit for paper sizes, or a paper size of your own.',  # BookForge.py:10584
+    's6758c9115f': 'More printer options',  # BookForge.py:10584
+    's39312fa08d': 'Rotate paper 90°',  # BookForge.py:10586
+    's6f5852859d': 'Display unit for paper selection',  # BookForge.py:10587
+    'sa4610f8aba': 'Use a custom printer paper size',  # BookForge.py:10596
+    's37fa7ba5da': 'Custom printer paper size',  # BookForge.py:10599
+    'saa7c493537': 'Spine',  # BookForge.py:10623
+    's29b95930cb': 'Paper weight (sets spine width)',  # BookForge.py:10624
+    's1d2e3fb5f6': 'Paper thickness (one sheet)',  # BookForge.py:10626
+    's24394689e8': 'ten sheets measured together ÷ 10',  # BookForge.py:10635
+    's9ca0e2d157': 'Spine width (inches)',  # BookForge.py:10639
+    's369f51f3a9': '0 = estimate it',  # BookForge.py:10639
+    'sefe0f0beb9': 'For the best fit, measure the thickness of your printed pages and type it here.',  # BookForge.py:10640
+    's1a34d3076b': 'Pictures and title',  # BookForge.py:10643
+    's34b8a714c4': 'Back cover picture',  # BookForge.py:10646
+    's53f91d404f': 'Print the title and author over the front picture',  # BookForge.py:10662
+    's72b782d3b3': 'Cover title alignment',  # BookForge.py:10664
+    'sd362572b73': 'Cover title position',  # BookForge.py:10665
+    'scb03cae6af': '% down',  # BookForge.py:10665
+    'sdeab9ad4a9': 'Also print the front picture as the first page of the book',  # BookForge.py:10666
+    'scf6f8917cb': 'Preview cover',  # BookForge.py:10669
+    's266852ee65': '  real size, with the spine for your page count',  # BookForge.py:10674
+    's7e8c63c531': 'Back cover text',  # BookForge.py:10676
+    'scc801f77cb': 'Back cover text (optional):',  # BookForge.py:10677
+    'sc2126f844a': 'Where the pages sit on each sheet, and the marks printed for folding, cutting and sewing. The standard settings suit most books.',  # BookForge.py:10688
+    's6f2abac03e': 'Page placement',  # BookForge.py:10693
+    's41b5d0beec': 'Only for the imposed PDF: the space each page gets on the sheet.',  # BookForge.py:10693
+    'sac52a77d1e': 'Page scaling',  # BookForge.py:10695
+    's3789de0cae': 'Page position',  # BookForge.py:10696
+    's33fb5ac0d8': 'Fore-edge margin (pt)',  # BookForge.py:10698
+    's34df5337f6': '72 pt = 1 inch',  # BookForge.py:10698
+    's737207e299': 'Binding margin (pt)',  # BookForge.py:10699
+    's3fc372bf1c': 'at the spine',  # BookForge.py:10699
+    's83ad5b8bf3': 'Top margin (pt)',  # BookForge.py:10700
+    's6886535f1b': 'Bottom margin (pt)',  # BookForge.py:10701
+    's02bcaa3adf': 'Offset toward fore-edge (pt)',  # BookForge.py:10702
+    'se8c24f2daf': 'negative = toward the spine',  # BookForge.py:10702
+    'sc06302780e': 'Offset toward top (pt)',  # BookForge.py:10703
+    's4716dbf300': 'negative = toward the bottom',  # BookForge.py:10703
+    's3d5b38b577': 'Adjust page placement…',  # BookForge.py:10712
+    's28c46e6147': '  live view of a sheet; drag the pages',  # BookForge.py:10714
+    's1f852acabf': 'Small layouts: spacing',  # BookForge.py:10715
+    'sac9f7c9888': 'Packed',  # BookForge.py:10715
+    's5d214280cb': 'Distributed space',  # BookForge.py:10715
+    'sfcc0ec3490': 'Small layouts: fore-edge padding (pt)',  # BookForge.py:10716
+    'sa7ec830c76': 'Folding and cutting marks',  # BookForge.py:10718
+    's96bcc7db8b': 'Lines and ticks printed on the imposed sheets to fold and trim by.',  # BookForge.py:10718
+    's955ae10fc1': 'Fold lines',  # BookForge.py:10720
+    's786c48a5f3': 'Fold lines printed on',  # BookForge.py:10721
+    'scee800e95c': 'Inside = the side you see while folding',  # BookForge.py:10722
+    's49f2ee00cb': 'Cut lines / crop marks',  # BookForge.py:10724
+    's10df355f09': 'Page edge marks at the spine',  # BookForge.py:10725
+    's6a9d7cd4de': 'Guillotine marks (furthest safe cut)',  # BookForge.py:10726
+    's8d1299f852': 'Clearance from the ink (pt)',  # BookForge.py:10727
+    'se3bd830f57': 'of every page',  # BookForge.py:10727
+    's8da85d86bd': 'Page edge marks at the fore-edge',  # BookForge.py:10728
+    's8f5537eba3': 'Head and tail cut lines across the sheet',  # BookForge.py:10729
+    's9787d2ab1b': 'Signature and sewing marks',  # BookForge.py:10730
+    's4cc94597e0': 'Marks that keep the signatures in order and show where to sew.',  # BookForge.py:10730
+    'sd2fcf66c02': 'Signature order marks on the spine',  # BookForge.py:10732
+    'scaab0532e0': 'Sewing marks',  # BookForge.py:10733
+    'sa01dfa96ef': 'Sewing marks on',  # BookForge.py:10734
+    's51cf7b3aee': 'Distance from ends (pt)',  # BookForge.py:10735
+    's479f47efa4': 'kettle stitch',  # BookForge.py:10735
+    's43becb05be': 'Sewing stations',  # BookForge.py:10736
+    's9a2d12566c': 'Tape width (pt)',  # BookForge.py:10737
+    's7c9c3c2562': '0 = single holes',  # BookForge.py:10737
+    'sde9cc93f91': 'BookForge makes a folder named after the book inside this folder.',  # BookForge.py:10740
+    's0acff44ff6': 'Open the folder when finished',  # BookForge.py:10752
+    's232ff1e340': 'Booklet (one signature)',  # BookForge.py:10903
+    'scc2807720b': 'One printer sheet, both sides, as BookForge arranges it: the numbers are the book pages it carries, the dashed lines are the folds.',  # BookForge.py:10973
+    's8552ceb1d2': 'Standard signatures',  # BookForge.py:10989
+    'sc35418dc5f': 'Tick at least one format on the Print & Export step.',  # BookForge.py:11015
+    'se5d4a79872': 'Check a setting',  # BookForge.py:11140
+    'sdde0369deb': 'Not read yet',  # BookForge.py:11163
+    'se6ce48316d': 'PDF, pages kept as they are',  # BookForge.py:11163
+    's143e958c02': 'after a preview',  # BookForge.py:11172
+    'sa404679772': 'none ticked',  # BookForge.py:11173
+    's22f37b9449': 'not imposed',  # BookForge.py:11177
+    's03563d03fb': 'Duplex',  # BookForge.py:11199
+    's06b6ba160b': 'flip on the short edge',  # BookForge.py:11199
+    's01f97c5590': 'flip on the long edge',  # BookForge.py:11200
+    'seb975d9740': 'Single-sided',  # BookForge.py:11203
+    'sd723873600': 'fronts, then backs',  # BookForge.py:11203
+    's7a164e90ac': 'no cover PDF',  # BookForge.py:11206
+    's41fbe0ff17': 'see Book cover',  # BookForge.py:11210
+    's5057266911': 'a folder named after the book',  # BookForge.py:11214
+    'sc937ac3527': '⚠ Earlier files will be replaced',  # BookForge.py:11221
+    'sd7ee083508': '⚠ Cover picture',  # BookForge.py:11226
+    's99f629f785': '⚠ Pages left out',  # BookForge.py:11230
+    's4a7d1cf427': '⚠ Page placement',  # BookForge.py:11232
+    'sde46e70417': 'Each printed sheet is folded once, then holds 4 pages.',  # BookForge.py:11254
+    'sa2fecf9551': 'Perfect bound: every folded sheet stays separate; the stack is glued at the spine.',  # BookForge.py:11265
+    's9e3244f92c': 'Booklet: all the folded sheets are nested into one signature.',  # BookForge.py:11267
+    's98d89fa1a6': 'Custom signature sizes: the sizes typed under More binding options, in order.',  # BookForge.py:11269
+    'scec0fdded3': "Imposed PDF for binding isn't ticked, so no imposed PDF is made.",  # BookForge.py:11274
+    's9f56fb189f': "Your book's sheets and signatures are counted when you preview the book.",  # BookForge.py:11278
+    'sfea35419da': 'Printing the print-ready PDF',  # BookForge.py:11299
+    's2650838ce0': "Only the imposed PDF needs a particular way of printing; it isn't being made. Print the print-ready PDF at Actual size / 100%.",  # BookForge.py:11300
+    's29fe1d8545': 'Printing the imposed PDF',  # BookForge.py:11304
+    'sd064bde069': 'Preview the book first: the sheets are worked out from its pages.',  # BookForge.py:11304
+    's1b3648869b': "Single-sided printer: print the 'fronts' file, put the printed stack back in the tray (turned over so the blank sides print), then print the 'backs' file. Print one test sheet first.",  # BookForge.py:11308
+    'sdbad03921c': 'The backs file has its sheets in reverse order.',  # BookForge.py:11312
+    's0795c7d6a1': 'Fronts first, then backs',  # BookForge.py:11313
+    's9c65e41b1d': 'Two-sided: flip on the SHORT edge',  # BookForge.py:11315
+    'sf856fd87da': 'Two-sided: flip on the LONG edge',  # BookForge.py:11315
+    's606d50cd7b': 'The sheets print landscape (wider than tall).',  # BookForge.py:11316
+    's1f361a7aa0': 'The sheets print portrait (taller than wide).',  # BookForge.py:11317
+    's2eb6b42796': 'Print at Actual size / 100%. If your printer only offers the other flip, tick Rotate back sides 180°. Print one test sheet first.',  # BookForge.py:11318
+    's94558bdc6a': 'Rotate back sides 180° is ticked: the second sides are turned for a printer that flips on the other edge.',  # BookForge.py:11321
+    'sf1726e474e': "The cover PDF isn't ticked",  # BookForge.py:11329
+    'sdc7b9c27d6': "Tick it under Output formats to make the cover. The pictures below are also used for the EPUB and, when ticked, the book's first page.",  # BookForge.py:11330
+    's46339230c8': 'Spine: after a preview',  # BookForge.py:11337
+    's748d48a44d': 'The spine width is worked out from your page count when you preview the book (or type the width you measured).',  # BookForge.py:11338
+    's495f0295b9': 'Your files will be saved in:',  # BookForge.py:11359
+    's77e247045b': "(the book's title)",  # BookForge.py:11360
+    's0c5660d549': '⚠ Files from an earlier build are in this folder',  # BookForge.py:11366
+    's2160d213cc': 'Nothing else in the folder is changed.',  # BookForge.py:11369
+    'sd1b17fc7af': 'Just the pages',  # BookForge.py:11376
+    'sb015647eff': 'No folding',  # BookForge.py:11376
+    's304fcd14f7': "Your book's pages one after another at its page size, to print like any document or to send to a print shop or print-on-demand service. No imposed PDF is made.",  # BookForge.py:11378
+    's345a7ca402': 'Folded booklet',  # BookForge.py:11380
+    'se45d58ddcc': 'One signature',  # BookForge.py:11380
+    'sca226320f0': 'Every sheet is folded once and all of them are nested into one booklet, which is stapled or sewn through the fold. Suits short books: the more sheets, the thicker the fold.',  # BookForge.py:11382
+    'se832f3e14a': 'Sewn signatures',  # BookForge.py:11384
+    's59c8c89674': 'Groups of sheets',  # BookForge.py:11384
+    'seaaece95aa': 'The folded sheets are nested in small groups (signatures) that are sewn together at the spine: the traditional binding for a hardcover or a lasting softcover. Sheets per signature stays as you set it.',  # BookForge.py:11386
+    's8cb8b81753': 'Glued spine',  # BookForge.py:11388
+    's341f0d20cf': 'Every sheet separate',  # BookForge.py:11388
+    's558660c190': 'Perfect bound (every sheet separate)',  # BookForge.py:11390
+    'sd32eecb692': 'Every sheet is folded once and kept separate; the folded sheets are stacked and glued at the spine, as a paperback is (perfect binding).',  # BookForge.py:11391
+    's607e85b454': 'Print-ready PDF',  # BookForge.py:11393
+    's334e0027d0': 'Imposed PDF for binding',  # BookForge.py:11393
+    'sdb3d405b10': 'on',  # BookForge.py:11407
+    'sc3f7145d82': 'Help me choose a binding',  # BookForge.py:11423
+    'sc47a010be5': 'What are you making?',  # BookForge.py:11433
+    's7d4feaba4d': 'Choose the closest. A setup changes only the settings listed with it, and only when you click Use this setup; every setting can still be changed afterwards.',  # BookForge.py:11434
+    's52ec042a6f': 'What this setup changes:',  # BookForge.py:11459
+    's83b357359e': 'Use this setup',  # BookForge.py:11474
+    's64a2143883': 'Click one of the setups above to see what it makes of your book.',  # BookForge.py:11490
+    's8228a94190': 'Pages in reading order: nothing is arranged on sheets.',  # BookForge.py:11503
+    's3079df1381': 'Your sheets and signatures are counted when you preview the book.',  # BookForge.py:11510
+    'sef9d5b9a65': 'Folding:',  # BookForge.py:11512
+    'sdb7d30b18f': 'Nothing: your settings already match this setup.',  # BookForge.py:11514
+    'sc9bc849a96': 'now',  # BookForge.py:11515
+    's1fbeb0312a': 'No printing sheets: the pages print in reading order.',  # BookForge.py:11528
+    's243a54e6f6': 'The first sheet that prints, worked out by the imposition engine for a 32-page example.',  # BookForge.py:11534
+    'sd5bbedd4d3': 'Use this setup?',  # BookForge.py:11553
+    'sca64d18a39': 'These settings will change:',  # BookForge.py:11553
+    'sbba8c04876': 'Everything else stays as it is.',  # BookForge.py:11554
+    's863186065f': 'Welcome to BookForge',  # BookForge.py:11577
+    's58ac7e391d': 'Everything you need to turn a digital book into a professional print-ready edition.',  # BookForge.py:11578
+    'se2cc31d3df': 'Start a new book',  # BookForge.py:11581
+    's9b3b00a297': 'DIGITAL BOOKS → PRINT-READY BOOKS',  # BookForge.py:11593
+    's0f1dc0be39': 'From manuscript to a book you can hold.',  # BookForge.py:11595
+    'sd0a4ff3ea9': 'Import a file, organize its chapters, design the pages, and create accurate PDFs for folding and binding — without having to learn every technical term first.',  # BookForge.py:11599
+    'safdc96962e': 'Start another book',  # BookForge.py:11617
+    'sd85087330c': 'Guided mode',  # BookForge.py:11619
+    'sf57f4e533b': 'Make your book step by step, with the main settings of each step, clear explanations and live previews. Every other setting stays one click away.',  # BookForge.py:11619
+    's0debe5fc89': 'Start a guided project',  # BookForge.py:11619
+    's36ee3c1fd5': 'Advanced mode',  # BookForge.py:11622
+    'sb08ce905cd': 'Full access to page design, typography, chapter structure, imposition, signature settings and detailed printing tools.',  # BookForge.py:11622
+    's45fe3a9ef3': 'Start an advanced project',  # BookForge.py:11622
+    'sc770ea12ec': 'Your first book',  # BookForge.py:11637
+    'sa3b1edc9ba': 'A short walkthrough from your file to the printing files, and a guide to folding, sewing and gluing.',  # BookForge.py:11638
+    's571ca58440': 'Start the walkthrough',  # BookForge.py:11642
+    'sc42f41cbc2': 'Open beginner guide',  # BookForge.py:11644
+    'sdf1bdc5f44': 'Supported formats',  # BookForge.py:11649
+    's5c480edb53': 'EPUB · PDF · DOCX · TXT · MD · HTML',  # BookForge.py:11650
+    's064f239f5c': 'Print PDFs · Imposed PDFs · Covers · EPUB, Word and web page',  # BookForge.py:11652
+    'sfe2d8685df': 'Continue where you left off',  # BookForge.py:11656
+    's4ecfa7f412': 'Your book',  # BookForge.py:11657
+    's82800c4f92': 'The seven steps',  # BookForge.py:11658
+    'saf3f4e9b9d': 'Forgemaster',  # BookForge.py:11693
+    'sa9229ce48f': 'the text you pasted',  # BookForge.py:11719
+    'se15404619a': 'Read from {0}.',  # BookForge.py:11722
+    'scc2ba69eaa': '{0} has changed since it was read: open this step to read it again.',  # BookForge.py:11723
+    's1e85f696b8': 'No pages added before or after the chapters.',  # BookForge.py:11729
+    's120a55df33': 'A PDF printed as it is: no chapters to check.',  # BookForge.py:11732
+    'sc71ad28371': 'contents edited',  # BookForge.py:11735
+    's789bb10c81': 'Edited by you.',  # BookForge.py:11739
+    'sb5e626ea9b': 'No edits (optional).',  # BookForge.py:11739
+    'sb640b00d72': 'No imposed PDF',  # BookForge.py:11741
+    'sc1e6ea26fb': 'Printing files made from these settings.',  # BookForge.py:11743
+    's880e38d390': 'Changed since the printing files were made.',  # BookForge.py:11745
+    's7c176bef5e': 'Printing files not made yet.',  # BookForge.py:11747
+    's52ed9fd997': 'Pick up where you left off, see every step at a glance, or start another book.',  # BookForge.py:11772
+    'sdefe77b6ee': 'You were on step {0} of 7: {1}.',  # BookForge.py:11787
+    's1c254f87e3': 'Next: step {0} of 7, {1}.',  # BookForge.py:11789
+    's9a4716621e': 'Continue: {0}',  # BookForge.py:11791
+    's5fda23d620': 'Author',  # BookForge.py:11799
+    's600584c2d5': 'Pages',  # BookForge.py:11810
+    'sebcf998a39': 'settings changed since the preview',  # BookForge.py:11810
+    'sd9476b1d7f': 'Book flow',  # BookForge.py:11821
+    's06c8434be3': '{0} flow check(s)',  # BookForge.py:11821
+    's279fe7a477': 'no flow checks',  # BookForge.py:11822
+    'sf6f4da8d93': 'Project',  # BookForge.py:11825
+    's4ddb15c053': 'Saved as {0}',  # BookForge.py:11825
+    's66450f6dd5': '{0} - not saved since your last changes',  # BookForge.py:11827
+    's9452eaccbc': 'No projects yet. Save one with Save (top right) and it is listed here.',  # BookForge.py:11900
+    's9409c1e4df': 'Settings were changed after the last preview.',  # BookForge.py:12028
+    's76beba8700': 'This book has no contents page.',  # BookForge.py:12063
+    's7115a23231': 'This book has no title page.',  # BookForge.py:12064
+    's8fe3907694': 'This page was not in the last preview.',  # BookForge.py:12065
+    's8b7b6ba869': "Couldn't load",  # BookForge.py:12243
+    's82889739ca': 'Save preset',  # BookForge.py:12246
+    'sc216ff29df': 'BookForge preset',  # BookForge.py:12247
+    'sc2b0f02ba8': 'Load preset',  # BookForge.py:12256
+    's8b4d6a53db': 'Save typography preset',  # BookForge.py:12263
+    's0a98d8d5cf': 'That file has no typography settings in it.',  # BookForge.py:12303
+    's44c57abd88': 'Reset',  # BookForge.py:12311
+    'sb65b2c82c1': 'Put every setting back to its default?',  # BookForge.py:12311
+    's41def7a0fe': 'Appearance',  # BookForge.py:12351
+    'sf60633e8f8': 'Wait until the preview or the printing files are made, then choose the colours again.',  # BookForge.py:12351
+    's9fb77a6ac6': 'Design the title page...',  # BookForge.py:12404
+    'sfc297c2595': 'Design the contents page...',  # BookForge.py:12404
+    's92aaaec1e8': 'Page designer',  # BookForge.py:12410
+    'sf10ab7b07b': "Pick a source first (Import Book): the designer shows your book's own page.",  # BookForge.py:12410
+    's7830d36b96': "This PDF's pages are printed as they are, so BookForge adds no title or contents page to it.",  # BookForge.py:12414
+    'sf6a9fd2eef': "This PDF's pages are printed as they are, so BookForge adds nothing to them.",  # BookForge.py:12414
+    'se975b8a0c3': "Finish the other page's design first (Done or Cancel).",  # BookForge.py:12421
+    's6ff9aad1d8': 'Save a copy first',  # BookForge.py:12642
+    's908dbf577b': 'Book flow: preview the book to see its pages, signatures and flow checks.',  # BookForge.py:12791
+    's240c527756': 'Single pages: {0} page change(s)',  # BookForge.py:12806
+    's4e8cf5435e': "Single pages: go through the book's pages and change any one of them.",  # BookForge.py:12807
+    'safc641437e': '{0} need(s) a look',  # BookForge.py:12809
+    's65d2e535f8': 'Chapter title pages:',  # BookForge.py:12824
+    's91be27a12a': 'Odd and even pages:',  # BookForge.py:12825
+    'sac9041e768': 'Automatic',  # BookForge.py:12837
+    'sba0805800c': 'Designed',  # BookForge.py:12837
+    's1ea6fd898a': 'Open the page designer...',  # BookForge.py:12838
+    's71b2315dee': 'Book flow...',  # BookForge.py:12862
+    's11ff021f39': 'Forgemaster...',  # BookForge.py:12863
+    'sf1314afeaa': 'Go through the pages...',  # BookForge.py:12869
+    's55eb8aa02f': 'Chapter title page',  # BookForge.py:12875
+    's2bbc2db1bf': 'Odd pages',  # BookForge.py:12875
+    's9b4cac253b': 'Even pages',  # BookForge.py:12876
+    'sf2d28361cb': 'Designed, but chapters run on in Continuous mode, so they have no title page of their own: their headings are automatic (Chapter styling → Each chapter starts on).',  # BookForge.py:12920
+    'sb13d8237e9': "Designed: the page each chapter starts on is printed with its design from the page designer, with that chapter's words.",  # BookForge.py:12923
+    's2668a396f2': 'Automatic. Your design is kept: choose Designed to print it.',  # BookForge.py:12926
+    'sc34366244c': 'Automatic: the chapter headings come from Chapter styling and Title alignment & position. Designed: lay out the page each chapter starts on in the page designer.',  # BookForge.py:12928
+    'see740f8c46': 'Designed: every odd and every even page is printed with its design from the page designer.',  # BookForge.py:12931
+    'saf4fc814db': 'Automatic. Your designs are kept: choose Designed to print them.',  # BookForge.py:12934
+    's2940928ce4': 'Automatic: the page numbers and running headers come from Page numbers & headers. Designed: lay out the odd and even pages yourself in the page designer.',  # BookForge.py:12936
+    's895013676f': "Designed: printed as you laid it out in the designer. The settings for this page don't apply to it.",  # BookForge.py:13092
+    'se92d2c5aff': 'Designed: printed as you laid it out in the designer. Edit contents and the contents title case still change its entries.',  # BookForge.py:13093
+    's6bd4438629': 'Automatic: made from the settings. Designed: lay the page out yourself - text, pictures and lines anywhere, or one picture over the whole page.',  # BookForge.py:13099
+    's9407e9ca65': 'Interface language',  # BookForge.py:13123
+    's5a97999d2b': 'Wait until the preview or the printing files are made, then choose the language again.',  # BookForge.py:13123
+    's30baa24967': 'Folder',  # BookForge.py:13221
+    'sf84e1d744d': '↻  Check for updates',  # BookForge.py:13230
+    's736b9062b3': 'Check for updates',  # BookForge.py:13250
+    'sdb1ea38835': 'Checking GitHub for the newest BookForge...',  # BookForge.py:13260
+    'sbbb3b3a5fe': 'Open the releases page',  # BookForge.py:13277
+    's1c6953c91c': "Couldn't check for updates",  # BookForge.py:13308
+    's54b6d27fc9': 'You can also look for new versions on the releases page:',  # BookForge.py:13310
+    's92dfd13345': 'Open the download page',  # BookForge.py:13321
+    's56560c0f88': 'BookForge is up to date',  # BookForge.py:13323
+    's20a342124a': '(no notes)',  # BookForge.py:13326
+    'sd2de1a2831': 'Open link',  # BookForge.py:13336
+    's79b3e4ab79': 'Settings & storage',  # BookForge.py:13397
+    'seb499b2ffc': 'The interface language, light or dark, where BookForge keeps its own files and your fonts, and the update check.',  # BookForge.py:13400
+    's5523d687ad': "BookForge's own language.",  # BookForge.py:13414
+    'sceee9f9535': 'Machine-drafted translation - it needs checking by a native speaker.',  # BookForge.py:13416
+    's0a6b354c12': "Changes BookForge's own menus and controls, not your book (its language is chosen on the Chapters & Contents step). Saved for next time; projects and presets never change it. Texts not translated yet are shown in English.",  # BookForge.py:13419
+    's972ad8d8a5': 'Layout',  # BookForge.py:13446
+    's804329195e': 'The Experimental layout is new and still being tried out. Both use the same books, settings and projects, and you can swap at any time without restarting.',  # BookForge.py:13464
+    's9cf83d1f40': 'Dark mode',  # BookForge.py:13487
+    's3d3791aae5': 'Light mode',  # BookForge.py:13487
+    's134d207372': 'Custom colours',  # BookForge.py:13487
+    's0fe096e33d': 'Customize colours...',  # BookForge.py:13490
+    's0a3020a2b1': "Dark mode and Light mode are BookForge's own colours. Custom colours are your own: choose them with Customize colours... (one set built on dark, one on light).",  # BookForge.py:13493
+    'scab3ae0ee7': 'Where BookForge keeps its own files',  # BookForge.py:13498
+    's821c0d0a0e': 'Your remembered settings (settings.json), the font list cache, fonts prepared for printing (fontcache) and the last error report. Deleting this folder is safe: BookForge starts fresh with default settings.',  # BookForge.py:13504
+    's7cf0d568c4': 'Clear remembered settings',  # BookForge.py:13527
+    'sdc02ba4c99': 'remembered settings',  # BookForge.py:13528
+    's9b42bf4e8d': 'Clear prepared fonts',  # BookForge.py:13529
+    's3432c65291': 'prepared fonts',  # BookForge.py:13530
+    's2a5992c298': 'Your fonts folder',  # BookForge.py:13532
+    'sca9cc203d5': 'Choose a folder for your fonts',  # BookForge.py:13538
+    's687a7d6271': 'Change...',  # BookForge.py:13546
+    'sd7c9a7ca75': 'Open fonts folder',  # BookForge.py:13547
+    's879826f7e2': 'Put any .ttf / .otf / .ttc font files in this folder and they appear in every font list (after restarting BookForge, or after choosing the folder here). Fonts installed in Windows work too, and "My fonts..." on the Page Design step builds a family from any font files.',  # BookForge.py:13549
+    'sffe688a501': 'Fonts',  # BookForge.py:13553
+    's08c3229a99': 'still looking...',  # BookForge.py:13559
+    's189800bce3': 'Font report',  # BookForge.py:13575
+    'sdcdc88b558': 'Rescan fonts',  # BookForge.py:13582
+    'sf82705f15a': 'Font report...',  # BookForge.py:13583
+    's6e4e52c7c5': 'Fonts & licences...',  # BookForge.py:13584
+    'sc76d18079a': 'Updates',  # BookForge.py:13586
+    'se00876cd93': 'Check for a new version when BookForge starts',  # BookForge.py:13587
+    's75f54c848e': 'Check now...',  # BookForge.py:13590
+    's7c038f7f84': 'BookForge only asks GitHub for the newest version number and its notes. Nothing is downloaded or installed - if there is a new version, you get a link to its download page.',  # BookForge.py:13592
+    'sc33c2bb7d9': 'The fonts that come with BookForge and their licences.',  # BookForge.py:13605
+    's1787aa4099': 'Included fonts',  # BookForge.py:13608
+    'sf6968073f2': '— not included —',  # BookForge.py:13615
+    's28790f36e0': 'Licence file missing from this copy of BookForge.',  # BookForge.py:13629
+    's6fb9612c01': "These fonts are commercial or come with Windows / Microsoft Office, so they can't be shipped with BookForge:",  # BookForge.py:13631
+    's7a847b97b1': 'If they are installed on your PC (or put in your fonts folder) they appear in the font lists automatically.',  # BookForge.py:13633
+    's28bbe06803': 'Open that folder',  # BookForge.py:13659
+    'sf60bdc17e4': "Start a new book? Your changes to the current book (chapters, text, front and back pages) will be lost if you haven't saved them as a project.",  # BookForge.py:13668
+    'sa901255fdb': 'New book: there is nothing to preview yet. Pick a source, then click Update preview.',  # BookForge.py:13690
+    's2be63b876c': 'New book. Pick a source, check the chapters, then click Preview book.',  # BookForge.py:13701
+    'sa5bec880c1': 'Save your edits?',  # BookForge.py:13707
+    's2714b8653b': "You've edited this book. Save your edits as a BookForge project before closing?\n\nYes = save   No = close without saving   Cancel = keep working",  # BookForge.py:13707
+    's61d8394277': 'No included fonts were found in this copy of BookForge - see Settings & storage > Font report.',  # BookForge.py:13746
+    'sc0b1f8ceba': 'looking for installed fonts...',  # BookForge.py:13750
+    's97706b2eb3': 'Bold Italic',  # BookForge.py:13785
+    's25d4c1faad': 'My fonts',  # BookForge.py:13796
+    'sfc8194bfee': 'Font families you make from your own font files, for every font list.',  # BookForge.py:13800
+    's3f9e7daea1': 'Choose a font file',  # BookForge.py:13825
+    's13810a2cdd': 'Font files',  # BookForge.py:13825
+    's926ad41d80': 'Family name',  # BookForge.py:13857
+    's8d4e4ef3ea': 'Regular',  # BookForge.py:13857
+    's1616e2e540': 'Italic',  # BookForge.py:13857
+    's19e07430ee': 'Bold',  # BookForge.py:13857
+    's488c5a79ce': 'Bold italic',  # BookForge.py:13857
+    'sdb5cf4959d': 'Give the family a name and choose at least the Regular file.',  # BookForge.py:13870
+    's8c015ec367': 'Add / update family',  # BookForge.py:13896
+    'sf38b8091a8': 'Remove selected',  # BookForge.py:13897
+    's584c62d19f': 'Choose a book or text file',  # BookForge.py:13902
+    's1241319f35': 'Books and text',  # BookForge.py:13902
+    's199adfaf4d': "Only a file can be dropped here: drop the book's file (EPUB, PDF, Word, TXT, Markdown or HTML).",  # BookForge.py:13954
+    'sd2a492e180': "BookForge is busy, so the dropped file wasn't read yet: it is read when you go on, or press Re-read source.",  # BookForge.py:13961
+    'sdfef6ef18a': "For “Rebuild as an editable book”: Tesseract reads the words of scanned pages. Automatic = the book's language.",  # BookForge.py:13973
+    's154585248c': "Needs Tesseract, a free OCR program, which isn't installed on this computer (see Help for how to install it).",  # BookForge.py:13976
+    's1ae2c1dc99': 'Printer paper size:',  # BookForge.py:14027
+    's37c5a0a89e': 'turned 90° when printed',  # BookForge.py:14031
+    'sd84b553b27': 'Cover picture',  # BookForge.py:14123
+    's48ef24cdab': '  (file not found - using the copy saved in the project)',  # BookForge.py:14151
+    's8db0d7b92a': '  File not found.',  # BookForge.py:14151
+    'sf6653387a3': "  This file isn't a picture BookForge can read.",  # BookForge.py:14163
+    'sbee4572b01': 'Where should books be saved?',  # BookForge.py:14182
+    'sf498a5f03a': 'Cancelling...',  # BookForge.py:14265
+    's15ddae287a': 'Cancelling... (BookForge stops at the next page)',  # BookForge.py:14266
+    's904ad2d94a': 'Find chapters again?',  # BookForge.py:14284
+    's0b0df33e7f': 'Reading the source...',  # BookForge.py:14295
+    'sad04e2859a': 'BookForge started this book with the page settings it remembered from last time. They leave the text only a small part of the page.',  # BookForge.py:14336
+    's50414f806d': 'The margins now: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.',  # BookForge.py:14338
+    'sa37dc1d633': 'The standard margins: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.',  # BookForge.py:14340
+    's5672eab2e0': 'The text is set back too, from {0} pt to {1} pt.',  # BookForge.py:14343
+    's5bd6979520': "The printing sheets' own margins shrink every page to {0} % of its size, so they are set to 0 too.",  # BookForge.py:14347
+    's42c82631db': 'Use the standard page for this book?',  # BookForge.py:14349
+    's41e465a783': 'Your page settings',  # BookForge.py:14350
+    's240c23182f': 'The standard page is set. Page Design changes it at any time.',  # BookForge.py:14358
+    's8c78f55b9e': "Auto: the book's own language (an EPUB says it) or a guess from its letters; that language's chapter words are used too. English books are read as before.",  # BookForge.py:14382
+    's8db9274921': "English: BookForge's own Chapter / Part finding, as before.",  # BookForge.py:14385
+    'sdebdad849f': 'Its chapter words:',  # BookForge.py:14389
+    's48b1d6a3af': 'Part words:',  # BookForge.py:14389
+    'sb2d0e41376': "Its chapter words aren't used (only yours below).",  # BookForge.py:14391
+    's4b75bc7f56': 'Chapter number lines are written in this language too (Page Design → Chapter styling).',  # BookForge.py:14392
+    'sf57d5adcef': 'Chapter words',  # BookForge.py:14402
+    's4b6df4402e': "Choose the book's language first (not Auto-detect or English).",  # BookForge.py:14402
+    'se80bd9a7b6': '• chapter changes (renamed, left out, moved, merged, added or deleted chapters)',  # BookForge.py:14432
+    'seeb2b8ff50': '• text, formatting and pictures changed in Book Editor',  # BookForge.py:14432
+    'sf2defcc503': '• your Edit contents changes (renamed entries, typed page numbers...)',  # BookForge.py:14435
+    's22ba943419': '(Your own pages - title page, dedication, end pages... - are kept.)',  # BookForge.py:14440
+    'sf392fa268f': "The paste box is empty. Paste or type the book's text there, or choose a file instead.",  # BookForge.py:14447
+    'seefa2b335e': "No file is chosen. Click Browse... and pick the book's file, or paste its text instead.",  # BookForge.py:14451
+    's427c70fce6': 'Re-read source',  # BookForge.py:14466
+    'sae8e21aeb3': 'Re-read source?',  # BookForge.py:14469
+    'sf8fb5868f2': 'Not read yet: BookForge reads the source when you open the next steps, or press Re-read source.',  # BookForge.py:14496
+    's304737813b': '  The source has changed since then: press Re-read source.',  # BookForge.py:14498
+    's869f8fab4b': 'The source changed after you edited the book. Your edits are kept in the book until you choose: Preview will ask, or press Re-read source to start again from the source (your edits will be lost).',  # BookForge.py:14501
+    's3982d1f854': 'The book has your changes (Chapters & Contents, Book Editor, Edit contents). They are kept in the book and never written into this source; Re-read source starts again from the source.',  # BookForge.py:14504
+    's2bff8046b4': 'The source has changed since it was read: it will be read again when you go on, or press Re-read source.',  # BookForge.py:14507
+    'sfaebc896f0': 'Read: 1 chapter. After changing the text or the file, press Re-read source.',  # BookForge.py:14510
+    's8bd9bf6c64': 'Each starts on a new page and is listed in the Contents.',  # BookForge.py:14554
+    's6ff4396bd5': 'Each starts on a new page.',  # BookForge.py:14554
+    's14887c9074': 'Each starts on a right-hand page and is listed in the Contents.',  # BookForge.py:14556
+    's677a16a55a': 'Each starts on a right-hand page.',  # BookForge.py:14556
+    's879e49da94': 'Each follows straight on and is listed in the Contents.',  # BookForge.py:14558
+    's67ed981c29': 'Each follows straight on.',  # BookForge.py:14558
+    's0e779bc42b': '1 chapter will be printed.',  # BookForge.py:14565
+    's811da19351': "  (You've made changes - they'll be used when you build.)",  # BookForge.py:14568
+    'see29e0a1b8': 'Choose a chapter in the list to see how it starts.',  # BookForge.py:14623
+    'sbdef20fe9e': '{0} chapters chosen: Skip / include works on all of them.',  # BookForge.py:14625
+    's3b232c810a': 'A part heading',  # BookForge.py:14629
+    'see19a16b3b': 'Printed',  # BookForge.py:14629
+    's2665c0f669': 'Left out: not printed',  # BookForge.py:14629
+    'sab59fac2c4': 'Starts on a right-hand page',  # BookForge.py:14634
+    'sffa90a7235': 'Follows straight on',  # BookForge.py:14635
+    's6a56068b8e': 'Starts on a new page',  # BookForge.py:14636
+    's6b4d87df28': 'Chapter {0}',  # BookForge.py:14637
+    's2b84555075': 'Heading found in your text:',  # BookForge.py:14639
+    's2c924e3088': 'Note',  # BookForge.py:14648
+    'sdb70f8c2ee': '[picture]',  # BookForge.py:14654
+    's25e5417f3c': 'Chapter moved. “Undo all changes” puts the chapters back as they were found.',  # BookForge.py:14812
+    's554b5b8839': 'the chapter before it',  # BookForge.py:14849
+    's95aef60d9a': 'Merge cancelled - nothing was changed.',  # BookForge.py:14867
+    's619f24f0d8': 'Keep your chapter changes?',  # BookForge.py:14913
+    'se46b303845': "This PDF's pages are printed as they are, so BookForge doesn't add a contents page to it. Choose “Rebuild as an editable book” for PDF files on the Import Book step to make a new contents page.",  # BookForge.py:14934
+    'sa7ac8e37d8': 'Pick a source and check the chapters first (Import Book and Chapters & Contents steps). The contents can be edited once BookForge knows the chapters.',  # BookForge.py:14939
+    's7eb44d2d3d': "Reading the book's source",  # BookForge.py:14993
+    's9e1d07fb03': 'Checking the book and its settings',  # BookForge.py:14993
+    's82e07ddeef': 'Typesetting the pages',  # BookForge.py:14994
+    'sd6c45c82f7': 'Imposing the pages for binding',  # BookForge.py:14994
+    's32fadf3b14': 'Making the cover',  # BookForge.py:14994
+    's539de2d60c': 'Writing the EPUB e-book',  # BookForge.py:14995
+    's3f359add84': 'Writing the Word document',  # BookForge.py:14995
+    's0ec1375c88': 'Writing the web page',  # BookForge.py:14995
+    's36f141dcf7': 'Writing the plain text file',  # BookForge.py:14996
+    'sed70bc7f5b': 'Writing the printing notes',  # BookForge.py:14996
+    's8d6d397057': 'Checking the finished files',  # BookForge.py:14997
+    'sfe206f1988': 'Putting the finished files in the folder',  # BookForge.py:14997
+    's3aa91ad15a': "Nothing was made: the files in the folder weren't changed.",  # BookForge.py:15024
+    's711106f72b': 'Choose another folder for the printing files',  # BookForge.py:15032
+    's62e447f755': "Cancelled. No files were made: the output folder wasn't changed.",  # BookForge.py:15053
+    's4a805b1fa6': "The files couldn't be saved - see the message.",  # BookForge.py:15060
+    'sd9523a4a7e': "A file in the folder couldn't be replaced (it may be open in another program, such as a PDF viewer):",  # BookForge.py:15064
+    'saf02f3887a': "A file couldn't be put in the folder:",  # BookForge.py:15067
+    'sfdf419e800': 'Nothing in the folder was changed. Close the file and generate again, or choose another folder.',  # BookForge.py:15069
+    's1b3de7633d': 'Replace existing files?',  # BookForge.py:15080
+    'sf7474f5280': 'These printing files from an earlier build are in the folder. Generating again replaces them; nothing else in the folder is changed.',  # BookForge.py:15084
+    's57cb579c18': 'Folder:',  # BookForge.py:15090
+    's69992f1747': 'removed',  # BookForge.py:15092
+    's647b27f413': "The files marked “removed” are signature files of an earlier build that this build doesn't make. They are removed, so the Signatures folder has only this build's signatures.",  # BookForge.py:15112
+    'sa647c8d60d': 'Replace existing files',  # BookForge.py:15124
+    'saf3575d789': 'Choose another folder',  # BookForge.py:15126
+    's546dd41b10': 'Nothing to print',  # BookForge.py:15172
+    's099876b3df': 'Making the preview...',  # BookForge.py:15177
+    'sc9eff683b7': 'Nothing to make',  # BookForge.py:15213
+    's6819fd8fd5': 'Building your book...',  # BookForge.py:15236
+    'sae7e887517': 'Saving...',  # BookForge.py:15289
+    's332c48c90d': "The pages were already finished, so the files are being saved (this can't be cancelled now)...",  # BookForge.py:15291
+    'sd3e4142ff7': 'Cancelled.',  # BookForge.py:15297
+    's6909e159b6': 'Preview cancelled. Nothing was saved.',  # BookForge.py:15301
+    's7739468e79': 'The source changed, so this preview showed the previous book. It is being made again…',  # BookForge.py:15342
+    's9370a339c0': 'Book finished',  # BookForge.py:15410
+    'saa19f88b3a': 'Nothing to print — see the message.',  # BookForge.py:15416
+    's8c16036980': "Cancelled. The book wasn't changed.",  # BookForge.py:15421
+    'se1a593adc2': 'This PDF is scanned pages — see the message.',  # BookForge.py:15426
+    's48b9487373': 'Recognize the text?',  # BookForge.py:15429
+    's2974d207d3': "Read the words of the scanned pages with Tesseract now? It takes a few seconds a page; the PDF itself isn't changed. OCR can misread letters, so check the text afterwards.",  # BookForge.py:15429
+    'sd136f517f5': 'Something went wrong — see the message.',  # BookForge.py:15440
+    's1baa06b4c8': 'Problem',  # BookForge.py:15456
+    'sefdb55bab7': 'FAIL: no printing sheets in the preview',  # BookForge.py:15605
     'scb16f56f71': 'no book has been read from the source yet.',  # bf_build.py:39
     'sc1a4fea266': 'it has no chapters with any text in them.',  # bf_build.py:48
     'sc060ed9d87': 'it has no chapters (they were all deleted).',  # bf_build.py:49
@@ -1686,14 +1686,17 @@ STRINGS = {
     's2f1a4d5029': 'Custom thickness (type it below)',  # bf_core.py:PAPER_CHOICES
     's870f2b0355': 'Keep the pages as they are',  # bf_core.py:PDF_MODES
     'se20268f93f': 'Rebuild as an editable book',  # bf_core.py:PDF_MODES
-    's6861713797': "This EPUB is DRM-protected and can't be opened.",  # bf_core.py:1781
-    's382029804b': 'a picture without a source',  # bf_core.py:2013
-    's1740dd8a3a': "an embedded picture that can't be read",  # bf_core.py:2017
-    's599504942a': 'on the internet (BookForge never downloads pictures by itself)',  # bf_core.py:2025
-    'sb500e3d3e1': 'missing (not next to the page)',  # bf_core.py:2039
-    'se580fc3530': "AO3 work page: only the work was read (the site's menus, kudos, comments and footer were left out).",  # bf_core.py:2055
-    's2e968d9b15': 'The paste box is empty.',  # bf_core.py:3078
-    's575a0624e9': 'Choose a source file first.',  # bf_core.py:3087
+    's557ff11716': "This e-book can't be read: the file is damaged, only partly downloaded, or not really an EPUB. If it opens in an e-book program, save it again from there as EPUB and choose that file.",  # bf_core.py:1965
+    'se378e4e0cd': "This Word document can't be read: the file is damaged, password-protected, or not really a .docx file. If it opens in Word, save it again as a Word document (.docx) without a password and choose that file.",  # bf_core.py:1967
+    's35d8ff3683': "BookForge can't read this kind of file. Open it in the program it was made with, save it as a Word document (.docx), EPUB or plain text, and choose that file.",  # bf_core.py:1969
+    's6861713797': "This EPUB is DRM-protected and can't be opened.",  # bf_core.py:1999
+    's382029804b': 'a picture without a source',  # bf_core.py:2244
+    's1740dd8a3a': "an embedded picture that can't be read",  # bf_core.py:2248
+    's599504942a': 'on the internet (BookForge never downloads pictures by itself)',  # bf_core.py:2256
+    'sb500e3d3e1': 'missing (not next to the page)',  # bf_core.py:2270
+    'se580fc3530': "AO3 work page: only the work was read (the site's menus, kudos, comments and footer were left out).",  # bf_core.py:2286
+    's2e968d9b15': 'The paste box is empty.',  # bf_core.py:3552
+    's575a0624e9': 'Choose a source file first.',  # bf_core.py:3561
     'sa28a9dce2e': "it isn't a BookForge design file",  # bf_design.py:1451
     's31c2b3a988': 'it has no page designs',  # bf_design.py:1462
     's789dbecb07': 'Chapter subtitle',  # bf_edit.py:STYLES
@@ -1711,8 +1714,8 @@ STRINGS = {
     's7d3169ff95': 'on its own page',  # bf_edit.py:171
     's301fa741e1': 'full page, edge to edge',  # bf_edit.py:171
     's2776403275': '[picture: {0}]',  # bf_edit.py:176
-    's94c554a530': "it isn't a BookForge project file",  # bf_edit.py:310
-    'sb7b94e6c23': 'it was saved by a newer BookForge - please update BookForge to open it',  # bf_edit.py:312
+    's94c554a530': "it isn't a BookForge project file",  # bf_edit.py:313
+    'sb7b94e6c23': 'it was saved by a newer BookForge - please update BookForge to open it',  # bf_edit.py:315
     's62541b4fd4': 'Colour pictures',  # bf_emoji.py:EMOJI_MODES
     'se106814102': 'One colour (from a font)',  # bf_emoji.py:EMOJI_MODES
     's7d16e06364': 'not a colour font',  # bf_emoji.py:88
@@ -1759,24 +1762,24 @@ STRINGS = {
     's2d99aad761': 'Top outside',  # bf_folio.py:POSITIONS
     's9740140908': 'Middle outside edge',  # bf_folio.py:POSITIONS
     's3b992ca6cd': 'Custom position',  # bf_folio.py:POSITIONS
-    's1078f70a4a': "Type the pictures' file names as a pattern, e.g. {number}.png.",  # bf_folio.py:85
-    'sdbe1ed3917': 'The file-name pattern needs {number} exactly once (e.g. {number}.png or cistercian_{number}.png).',  # bf_folio.py:88
-    's540e80a1d7': 'Zero-padding in the pattern goes from {number:1} to {number:6} (e.g. {number:4}.png = 0001.png).',  # bf_folio.py:90
-    's4e9492b46a': 'Only {number} or {number:4} can go in braces in the file-name pattern.',  # bf_folio.py:93
-    'sfbda54d108': 'The pattern is just a file name (no folders), e.g. {number}.png.',  # bf_folio.py:95
-    'sb91dd5b333': 'no pictures with that file-name pattern',  # bf_folio.py:160
-    'sa031656c31': 'there is no picture for 1',  # bf_folio.py:166
-    's8965da0790': 'Choose the folder with the digit pictures (0.png to 9.png).',  # bf_folio.py:207
-    's1af3575da3': 'There are no digit pictures in that folder (name them 0.png, 1.png ... 9.png).',  # bf_folio.py:221
-    's13e1c24e08': 'Choose the folder with a picture for each page number.',  # bf_folio.py:263
-    's6362676ef9': 'No folder of number pictures was chosen.',  # bf_folio.py:451
-    'sbe9db8d6fb': 'Page numbers: some number pictures were drawn smaller than set so they stay in the page margin (choose a smaller picture height or a bigger margin).',  # bf_folio.py:551
-    's53318b5f99': "its page numbers are Arabic numerals (Word can't print pictures as page numbers)",  # bf_folio.py:696
-    'sf86c0a0aad': 'they are centred at the top of the page (Word puts page numbers in the header or footer, so not at a custom position)',  # bf_folio.py:698
-    's306ed6c82a': 'they are centred at the bottom of the page (Word puts page numbers in the header or footer, so not at a custom position)',  # bf_folio.py:698
-    'sa93d1cacc7': 'they are centred at the bottom of the page (Word puts page numbers in the header or footer, so not halfway down the outside edge)',  # bf_folio.py:703
-    'sf3dc372a1a': 'they are centred at the top of the page (not on the outside edge)',  # bf_folio.py:706
-    'sfbb4826529': 'they are centred at the bottom of the page (not on the outside edge)',  # bf_folio.py:706
+    's1078f70a4a': "Type the pictures' file names as a pattern, e.g. {number}.png.",  # bf_folio.py:92
+    'sdbe1ed3917': 'The file-name pattern needs {number} exactly once (e.g. {number}.png or cistercian_{number}.png).',  # bf_folio.py:95
+    's540e80a1d7': 'Zero-padding in the pattern goes from {number:1} to {number:6} (e.g. {number:4}.png = 0001.png).',  # bf_folio.py:97
+    's4e9492b46a': 'Only {number} or {number:4} can go in braces in the file-name pattern.',  # bf_folio.py:100
+    'sfbda54d108': 'The pattern is just a file name (no folders), e.g. {number}.png.',  # bf_folio.py:102
+    'sb91dd5b333': 'no pictures with that file-name pattern',  # bf_folio.py:167
+    'sa031656c31': 'there is no picture for 1',  # bf_folio.py:173
+    's8965da0790': 'Choose the folder with the digit pictures (0.png to 9.png).',  # bf_folio.py:214
+    's1af3575da3': 'There are no digit pictures in that folder (name them 0.png, 1.png ... 9.png).',  # bf_folio.py:228
+    's13e1c24e08': 'Choose the folder with a picture for each page number.',  # bf_folio.py:270
+    's6362676ef9': 'No folder of number pictures was chosen.',  # bf_folio.py:458
+    'sbe9db8d6fb': 'Page numbers: some number pictures were drawn smaller than set so they stay in the page margin (choose a smaller picture height or a bigger margin).',  # bf_folio.py:558
+    's53318b5f99': "its page numbers are Arabic numerals (Word can't print pictures as page numbers)",  # bf_folio.py:703
+    'sf86c0a0aad': 'they are centred at the top of the page (Word puts page numbers in the header or footer, so not at a custom position)',  # bf_folio.py:705
+    's306ed6c82a': 'they are centred at the bottom of the page (Word puts page numbers in the header or footer, so not at a custom position)',  # bf_folio.py:705
+    'sa93d1cacc7': 'they are centred at the bottom of the page (Word puts page numbers in the header or footer, so not halfway down the outside edge)',  # bf_folio.py:710
+    'sf3dc372a1a': 'they are centred at the top of the page (not on the outside edge)',  # bf_folio.py:713
+    'sfbb4826529': 'they are centred at the bottom of the page (not on the outside edge)',  # bf_folio.py:713
     's6367a1ed4f': "the file doesn't exist",  # bf_fonts.py:290
     'sd20da68a99': "it isn't a font file (.ttf, .otf, .ttc or .woff)",  # bf_fonts.py:292
     'sc7f9c16e10': "it isn't a font file BookForge can read (it may be damaged)",  # bf_fonts.py:298
@@ -2360,10 +2363,10 @@ STRINGS = {
     's65b66e26cd': ' To fix it, make the offsets smaller.',  # bf_impose.py:1151
     's4c224ecee6': ' Use a larger paper size.',  # bf_impose.py:1155
     'sf47d34e616': 'There are no pages to arrange.',  # bf_impose.py:1172
-    'sc91c3416fa': "The page range doesn't include any pages.",  # bf_impose.py:1175
-    'sb3f77c5b79': 'Guillotine marks and the fore-edge cut marks are for the folded layouts (folio, quarto, octavo, sextodecimo); the small layouts have their own cut lines (Cut lines / crop marks).',  # bf_impose.py:1326
-    's48decd8d0e': 'Measuring the ink of the pages for the guillotine marks...',  # bf_impose.py:1331
-    'sa587249c76': "Fore-edge cut marks: where a page's head or tail reaches a fold or the paper edge there is nothing to cut, so no mark was drawn there (it would lie on the fold line or the paper edge).",  # bf_impose.py:1430
+    'sc91c3416fa': "The page range doesn't include any pages.",  # bf_impose.py:1176
+    'sb3f77c5b79': 'Guillotine marks and the fore-edge cut marks are for the folded layouts (folio, quarto, octavo, sextodecimo); the small layouts have their own cut lines (Cut lines / crop marks).',  # bf_impose.py:1327
+    's48decd8d0e': 'Measuring the ink of the pages for the guillotine marks...',  # bf_impose.py:1332
+    'sa587249c76': "Fore-edge cut marks: where a page's head or tail reaches a fold or the paper edge there is nothing to cut, so no mark was drawn there (it would lie on the fold line or the paper edge).",  # bf_impose.py:1431
     's3117aa3171': 'Folded sheets in a stack, glued along the spine',  # bf_kit.py:15
     's64ceaaff27': 'Small bundles of sheets, folded and sewn through the fold',  # bf_kit.py:16
     's42475be34d': 'Stapled booklet',  # bf_kit.py:17
@@ -2451,25 +2454,25 @@ STRINGS = {
     'sbb1f0e483c': 'Automatic (avoid a nearly empty last page)',  # bf_pdf.py:TOC_SPACING
     's45e118d056': 'Normal',  # bf_pdf.py:TOC_SPACING
     's1df39aa58a': 'Compact',  # bf_pdf.py:TOC_SPACING
-    'scf39a82853': 'Emoji: no colour emoji font was found on this computer, so emoji are drawn from fonts in one colour (joined emoji as their parts).',  # bf_pdf.py:324
-    's646d319860': 'a picture or a table',  # bf_pdf.py:2073
-    's39703d4b27': 'less space between entries',  # bf_pdf.py:2903
-    'sd229498756': 'less space under the heading',  # bf_pdf.py:2909
-    's9b83516032': 'it fits as it is',  # bf_pdf.py:2910
-    's47ac7d2577': 'so it will keep its normal look over more than one page',  # bf_pdf.py:2917
-    's701b1c508f': 'so it keeps its normal look over more than one page',  # bf_pdf.py:2921
-    'se8600ce644': "The front cover picture couldn't be used inside the book.",  # bf_pdf.py:3438
-    's2a06b450a1': "Title page: designed - the bookplate (“On title page”) isn't printed on it. Put its words in the design, or choose “Separate page” for the bookplate.",  # bf_pdf.py:3453
-    'sd0c2c33dce': "Contents: spacing tightened so the last entry doesn't sit alone on a page.",  # bf_pdf.py:3637
-    'sb82b76ae79': 'The custom page-number position is inside the text area, so the numbers would print over the text. Move it into a margin, or choose how the text meets it under “When the number is inside the text area” (Page Design step, Page numbers & headers): it goes through the number, or flows around it.',  # bf_pdf.py:4072
-    's541a980ac0': 'Page numbers: the custom position is inside the text area, so the numbers print over the text there (you allowed it; the text is not moved out of their way).',  # bf_pdf.py:4077
-    's48b57cfbf0': 'Page numbers: some numbers are wider than the outside margin, so they reach into the text or the page edge (make the outside margin bigger or choose another position).',  # bf_pdf.py:4311
-    's73b6fc3170': 'Typesetting pages (this can take a while for long books)...',  # bf_pdf.py:4555
-    's3d3e60395f': 'Chapter title pages: chapters run on in Continuous mode, so they have no title page of their own - their headings are automatic.',  # bf_pdf.py:4565
-    'sed06c834fd': "Page numbers: pictures, tables, drop capitals and other parts that aren't running text never go beside a number; where one came next to it, it went below the number and the space beside it stayed empty.",  # bf_pdf.py:4583
-    'se6f2b9e86c': 'Page numbers: the pages without a number (chapter openings, the title page) kept changing while the text was flowed around the numbers, so every page that can have a number keeps room for it.',  # bf_pdf.py:4594
-    'sf4acb9e81e': "Links longer than a line are broken at the end of each line (their paragraphs aren't hyphenated), so they stay on the page.",  # bf_pdf.py:4621
-    'se8c2dc0bc5': ' + your word list',  # bf_pdf.py:4628
+    'scf39a82853': 'Emoji: no colour emoji font was found on this computer, so emoji are drawn from fonts in one colour (joined emoji as their parts).',  # bf_pdf.py:328
+    's646d319860': 'a picture or a table',  # bf_pdf.py:2140
+    's39703d4b27': 'less space between entries',  # bf_pdf.py:2971
+    'sd229498756': 'less space under the heading',  # bf_pdf.py:2977
+    's9b83516032': 'it fits as it is',  # bf_pdf.py:2978
+    's47ac7d2577': 'so it will keep its normal look over more than one page',  # bf_pdf.py:2985
+    's701b1c508f': 'so it keeps its normal look over more than one page',  # bf_pdf.py:2989
+    'se8600ce644': "The front cover picture couldn't be used inside the book.",  # bf_pdf.py:3517
+    's2a06b450a1': "Title page: designed - the bookplate (“On title page”) isn't printed on it. Put its words in the design, or choose “Separate page” for the bookplate.",  # bf_pdf.py:3532
+    'sd0c2c33dce': "Contents: spacing tightened so the last entry doesn't sit alone on a page.",  # bf_pdf.py:3716
+    'sb82b76ae79': 'The custom page-number position is inside the text area, so the numbers would print over the text. Move it into a margin, or choose how the text meets it under “When the number is inside the text area” (Page Design step, Page numbers & headers): it goes through the number, or flows around it.',  # bf_pdf.py:4151
+    's541a980ac0': 'Page numbers: the custom position is inside the text area, so the numbers print over the text there (you allowed it; the text is not moved out of their way).',  # bf_pdf.py:4156
+    's48b57cfbf0': 'Page numbers: some numbers are wider than the outside margin, so they reach into the text or the page edge (make the outside margin bigger or choose another position).',  # bf_pdf.py:4392
+    's73b6fc3170': 'Typesetting pages (this can take a while for long books)...',  # bf_pdf.py:4636
+    's3d3e60395f': 'Chapter title pages: chapters run on in Continuous mode, so they have no title page of their own - their headings are automatic.',  # bf_pdf.py:4646
+    'sed06c834fd': "Page numbers: pictures, tables, drop capitals and other parts that aren't running text never go beside a number; where one came next to it, it went below the number and the space beside it stayed empty.",  # bf_pdf.py:4664
+    'se6f2b9e86c': 'Page numbers: the pages without a number (chapter openings, the title page) kept changing while the text was flowed around the numbers, so every page that can have a number keeps room for it.',  # bf_pdf.py:4675
+    'sf4acb9e81e': "Links longer than a line are broken at the end of each line (their paragraphs aren't hyphenated), so they stay on the page.",  # bf_pdf.py:4702
+    'se8c2dc0bc5': ' + your word list',  # bf_pdf.py:4709
     's5bbb840954': 'This PDF is password-protected. Open it in a PDF reader, save a copy without the password, and use that copy.',  # bf_pdfin.py:84
     's8dbd905af8': "This PDF is encrypted in a way BookForge can't open. Save a copy without protection from a PDF reader and use that.",  # bf_pdfin.py:131
     's94c65d3012': 'This PDF has no pages.',  # bf_pdfin.py:139
@@ -2860,39 +2863,39 @@ STRINGS = {
     's7022f7c03c': 'BookForge found this. You can print anyway.',  # bf_ui_exp_check.py:348
     's8519b014ff': 'Make them anyway',  # bf_ui_exp_check.py:354
     'se84712fbf4': 'Go back',  # bf_ui_exp_check.py:357
-    'sf20315fe68': 'English (US)',  # bf_ui_exp_design.py:25
-    's209e5f6539': 'Same as headings',  # bf_ui_exp_design.py:26
-    'sfd3b2bda91': 'Classic novel',  # bf_ui_exp_design.py:29
-    'saad166ccfb': 'Same as body text',  # bf_ui_exp_design.py:29
-    's3a4e447e89': 'Modern',  # bf_ui_exp_design.py:32
-    'sc79f9236aa': 'Bottom outside',  # bf_ui_exp_design.py:33
-    'sa87fda6970': 'Old fairy tale',  # bf_ui_exp_design.py:34
-    's4d459dfb9a': 'Elegant',  # bf_ui_exp_design.py:37
-    'sd12bd9645e': 'Easy to read',  # bf_ui_exp_design.py:39
-    'seadc53ce5e': 'Fewer pages',  # bf_ui_exp_design.py:42
-    's0f803e6f6b': 'All settings',  # bf_ui_exp_design.py:124
-    's7e38d5673b': 'The title, the words, the page number, a margin or a picture: its settings open here. Or choose a style.',  # bf_ui_exp_design.py:128
-    's7accae2db4': 'Click a part of the page to change it',  # bf_ui_exp_design.py:128
-    's112a3471c7': 'Changed most often',  # bf_ui_exp_design.py:132
-    'scdf3613cba': 'Fewer settings',  # bf_ui_exp_design.py:164
-    'sbd657ce819': 'More settings',  # bf_ui_exp_design.py:164
-    'sfcf8de739e': 'Double-click the picture for its settings.',  # bf_ui_exp_design.py:259
-    's8ae912d006': 'Settings for this part',  # bf_ui_exp_design.py:303
-    's17b35e5c8c': 'Picture settings...',  # bf_ui_exp_design.py:305
-    's0e33925d4a': 'Edit the words here',  # bf_ui_exp_design.py:306
-    'sf0b038ebb3': 'Change only this page...',  # bf_ui_exp_design.py:308
-    's96442670d4': 'Put the style back as it was',  # bf_ui_exp_design.py:371
-    's01da7b545e': 'Use this style',  # bf_ui_exp_design.py:501
-    's213e407584': 'Keep mine',  # bf_ui_exp_design.py:501
-    'sacdaa6fa83': 'Style: {0}. Every setting it changed can still be changed.',  # bf_ui_exp_design.py:511
-    'sd9f3692497': 'Keep it',  # bf_ui_exp_design.py:550
-    's840d8774dd': 'Before and after',  # bf_ui_exp_design.py:554
-    'se3b8204056': 'Now',  # bf_ui_exp_design.py:566
-    's79ba5e1b3f': 'After',  # bf_ui_exp_design.py:566
-    's165487217c': 'Making the page...',  # bf_ui_exp_design.py:571
-    'sda5a4863aa': "Don't show this again",  # bf_ui_exp_design.py:576
-    's0644f74131': 'There is no picture of this change.',  # bf_ui_exp_design.py:616
-    's5b64d36478': 'This page stays the same. The change is somewhere else in the book or its files.',  # bf_ui_exp_design.py:620
+    'sf20315fe68': 'English (US)',  # bf_ui_exp_design.py:26
+    's209e5f6539': 'Same as headings',  # bf_ui_exp_design.py:27
+    'sfd3b2bda91': 'Classic novel',  # bf_ui_exp_design.py:30
+    'saad166ccfb': 'Same as body text',  # bf_ui_exp_design.py:30
+    's3a4e447e89': 'Modern',  # bf_ui_exp_design.py:33
+    'sc79f9236aa': 'Bottom outside',  # bf_ui_exp_design.py:34
+    'sa87fda6970': 'Old fairy tale',  # bf_ui_exp_design.py:35
+    's4d459dfb9a': 'Elegant',  # bf_ui_exp_design.py:38
+    'sd12bd9645e': 'Easy to read',  # bf_ui_exp_design.py:40
+    'seadc53ce5e': 'Fewer pages',  # bf_ui_exp_design.py:43
+    's0f803e6f6b': 'All settings',  # bf_ui_exp_design.py:125
+    's7e38d5673b': 'The title, the words, the page number, a margin or a picture: its settings open here. Or choose a style.',  # bf_ui_exp_design.py:129
+    's7accae2db4': 'Click a part of the page to change it',  # bf_ui_exp_design.py:129
+    's112a3471c7': 'Changed most often',  # bf_ui_exp_design.py:133
+    'scdf3613cba': 'Fewer settings',  # bf_ui_exp_design.py:165
+    'sbd657ce819': 'More settings',  # bf_ui_exp_design.py:165
+    'sfcf8de739e': 'Double-click the picture for its settings.',  # bf_ui_exp_design.py:260
+    's8ae912d006': 'Settings for this part',  # bf_ui_exp_design.py:304
+    's17b35e5c8c': 'Picture settings...',  # bf_ui_exp_design.py:306
+    's0e33925d4a': 'Edit the words here',  # bf_ui_exp_design.py:307
+    'sf0b038ebb3': 'Change only this page...',  # bf_ui_exp_design.py:309
+    's96442670d4': 'Put the style back as it was',  # bf_ui_exp_design.py:372
+    's01da7b545e': 'Use this style',  # bf_ui_exp_design.py:509
+    's213e407584': 'Keep mine',  # bf_ui_exp_design.py:509
+    'sacdaa6fa83': 'Style: {0}. Every setting it changed can still be changed.',  # bf_ui_exp_design.py:519
+    'sd9f3692497': 'Keep it',  # bf_ui_exp_design.py:558
+    's840d8774dd': 'Before and after',  # bf_ui_exp_design.py:562
+    'se3b8204056': 'Now',  # bf_ui_exp_design.py:574
+    's79ba5e1b3f': 'After',  # bf_ui_exp_design.py:574
+    's165487217c': 'Making the page...',  # bf_ui_exp_design.py:579
+    'sda5a4863aa': "Don't show this again",  # bf_ui_exp_design.py:584
+    's0644f74131': 'There is no picture of this change.',  # bf_ui_exp_design.py:624
+    's5b64d36478': 'This page stays the same. The change is somewhere else in the book or its files.',  # bf_ui_exp_design.py:628
     'scc73f971c1': 'Drag it to move it. Double-click or right-click it for its settings.',  # bf_ui_exp_edit.py:198
     's8e4630442f': "A frame goes round the pages, so it can't be moved. Double-click it for its settings.",  # bf_ui_exp_edit.py:254
     's69f73d3596': 'It is there already. The line shows where it goes: between two paragraphs.',  # bf_ui_exp_edit.py:258
@@ -3127,179 +3130,180 @@ STRINGS = {
 }
 
 TEMPLATES = {
-    'sccbd14fe49': "Make “{0}” automatically again, as BookForge makes it from your settings and the source?\n\nThe text and formatting you changed here are lost (Undo can't bring them back).",  # BookForge.py:1411
-    's122c5adb3c': "Make “{0}” automatically again, as BookForge makes it from your settings?\n\nThe text and formatting you changed here are lost (Undo can't bring them back).",  # BookForge.py:1414
-    's841e58dbad': '“{0}” is automatic again.',  # BookForge.py:1431
-    's36833d85ec': 'Delete “{0}” and all its text from this book?\n\n(Your source file is not changed.)',  # BookForge.py:1447
-    'sbfe1747c37': "Your edits to this chapter couldn't be applied ({0}).\n\nThey are still in the editor - nothing has been lost.",  # BookForge.py:1671
-    's11d152c959': "Your edits to this page couldn't be applied ({0}).\n\nThey are still in the editor - nothing has been lost.",  # BookForge.py:1703
-    'se2482fe568': 'p. {0} (typed)',  # BookForge.py:1756
-    's0da8f2bfca': '{0} entries were taken off the contents page. Chapters stay in the book; Edit contents... (Book Structure) can show them again.',  # BookForge.py:1854
-    'se4ea3e2516': '{0}  ·  {1} words  ·  {2}{3}',  # BookForge.py:1977
-    'se44ac948e4': '  ·  not printed now: {0}',  # BookForge.py:1977
-    's5eb9f84325': 'Chapter {0} of {1}  ·  {2} words  ·  Fonts show in their printed shape in the preview',  # BookForge.py:1983
-    's51b5c1d4c4': '{0}.end+1c',  # BookForge.py:2221
-    's4d08e627f3': "That picture can't be used: {0}.",  # BookForge.py:2691
-    'sf606d18c4a': 'Replaced {0} time(s) in this chapter.',  # BookForge.py:2863
-    'sb85edd9913': 'sheet {0}, first side',  # BookForge.py:3040
-    's3a9bb47c66': 'sheet {0}, second side',  # BookForge.py:3040
-    'sbb530f7878': 'sheet {0}, front (print first)',  # BookForge.py:3042
-    'sa1bf78cf40': 'sheet {0}, back (print second)',  # BookForge.py:3042
-    's358bf997ad': '“{0}” typeset with your current settings at {1} — exactly as the printing files will be. Nothing has been saved yet.',  # BookForge.py:3050
-    'sf820b909bf': 'WARNING: {0}',  # BookForge.py:3055
-    's7b5635ffd6': 'Preview — {0}',  # BookForge.py:3062
-    's7ef17a5854': 'Book pages ({0})',  # BookForge.py:3073
-    's6df7220764': 'Printing sheets ({0} sides)',  # BookForge.py:3075
-    's5d6aa26f31': "This page couldn't be drawn in the preview ({0}: {1}).\n\nThe printing files are not affected. Details were saved to last_error.txt in {2}",  # BookForge.py:3209
-    's6f0197763b': "This page couldn't be drawn in the preview ({0}: {1}).\n\nThe printing files are not affected. Details were saved to last_error.txt in ",  # BookForge.py:3211
-    'sb75dc33f59': 'of {0}   —   {1}',  # BookForge.py:3225
-    's666aecf53f': '{0}   (typed)',  # BookForge.py:3582
-    's7f4165b9b0': 'Remove “{0}” from the contents?',  # BookForge.py:3826
-    's6a21ddde01': 'Sheet {0} of {1}',  # BookForge.py:5217
-    'saf1adc1969': 'signature {0} of {1}',  # BookForge.py:5219
-    'saec3a21cab': 'Your {0} pages on the printer sheets, in printing order.',  # BookForge.py:5225
-    's0a5c7ff7cb': 'Sheet {0} of {1} in its signature, counted from the middle.',  # BookForge.py:5237
-    's8612ea5a4c': '{0} {1} (build {2}) — one-click book maker by {3}',  # BookForge.py:5265
-    's82cda3d855': 'The contents take about {0} pages.',  # BookForge.py:5593
-    's7d89dca7c7': 'The contents fit on one page ({0}).',  # BookForge.py:5597
-    'sa2bcacd3cc': "(Couldn't work out whether the contents fit: {0})",  # BookForge.py:5602
-    's94845aba7e': '{0} after this preview was made, so these pages no longer show the book as it will print. Click “Update preview” (or Preview book) to see your changes.',  # BookForge.py:5622
-    's9f7565a4f9': '{0}\n\n(On the Book Structure step.)',  # BookForge.py:5650
-    's687304e748': '{0}\n\n(Page Design → Book size & pages)',  # BookForge.py:5656
-    's282d15cc83': '{0}\n\n(Print & Export → Advanced output settings → Page placement)',  # BookForge.py:5661
-    'se73749a71d': '{0}\n\n(Print & Export → Binding & imposition)',  # BookForge.py:5666
-    'sa2ae3214d3': '{0}\n\n(Print & Export → Advanced output settings → Folding and cutting marks)',  # BookForge.py:5671
-    's4726bae503': '{0}\n\n(Print & Export → Book cover)',  # BookForge.py:5676
-    's80ab0d0ba9': '{0}\n\n(Page Design → Page numbers & headers)',  # BookForge.py:5681
-    'sa449055aeb': "The custom printer paper size can't be used yet: {0}\n\n(Print & Export → Printer & paper)",  # BookForge.py:5689
-    'sea49a74eef': '{0}\n\n(Print & Export → Printer & paper)',  # BookForge.py:5693
-    's6be37ddc88': '{0} closed section(s) hold settings you changed: they are marked “changed”.',  # BookForge.py:6195
-    's93780ba882': 'Step {0} of {1}',  # BookForge.py:6234
-    's42b5f84c3e': '{0} chapters found.',  # BookForge.py:6377
-    'sd5f4cc68f1': 'Last preview: {0} pages.',  # BookForge.py:6382
-    's5d5064d955': 'First book walkthrough · {0} of {1}',  # BookForge.py:6417
-    's1cc36c31ff': '{0} changed',  # BookForge.py:6564
-    's7f26078b21': 'by {0}',  # BookForge.py:6597
-    's80c0a433ef': 'PDF, {0} pages',  # BookForge.py:7546
-    's39f461f8e0': '{0} chapters',  # BookForge.py:7549
-    's132e1fde40': 'Project: {0}',  # BookForge.py:7574
-    's4cad995575': '{0} words typed or pasted',  # BookForge.py:7991
-    'sf0598cceab': 'A PDF of {0} pages, printed as they are.',  # BookForge.py:8048
-    's34a38540a6': '{0} more notes in the Log.',  # BookForge.py:8068
-    'sa1d6823482': 'Chapters 2–{0}',  # BookForge.py:8668
-    's32317d78ec': 'Merge “{0}” into “{1}”?\n\nIts heading becomes a line of the text, where it was. Undo all changes brings the chapters back as they were read.',  # BookForge.py:8989
-    'sdce397ae4f': '{0} chapters detected',  # BookForge.py:9035
-    's491e97cd9e': 'Chapter {0} of {1}',  # BookForge.py:9059
-    's84a0980e13': "The project couldn't be saved ({0}).\n\nYour edits are still open in BookForge - try saving somewhere else.",  # BookForge.py:9303
-    'seea4dbc937': 'Project saved: {0}',  # BookForge.py:9308
-    's8776e51a00': "That project can't be opened: {0}.",  # BookForge.py:9478
-    'sf8cdfae871': 'Another project was opened ({0}). The preview is being made again for it…',  # BookForge.py:9497
-    's491db4d228': 'Opened project {0} - {1} chapters.',  # BookForge.py:9499
-    'secd50bd6dd': 'Roman numerals go up to {0}; a bigger page number prints as 1, 2, 3.',  # BookForge.py:9792
-    'sd53a50a495': '⚠ {0} Until then the numbers print as 1, 2, 3.',  # BookForge.py:9829
-    'sd2e50d321f': 'Pictures for page numbers {0}. Pages without a picture print their number as 1, 2, 3 (and BookForge says which). Sample: page {1} (“{2}”).',  # BookForge.py:9831
-    's95df1b8698': "(Couldn't check the pictures: {0})",  # BookForge.py:9836
-    'sebbecf551e': "That folder can't be used for page numbers:\n\n{0}\n\nThe folder needs one picture per digit, named 0.png, 1.png ... 9.png (PNG, JPEG, GIF, BMP or WebP; a transparent background works best).",  # BookForge.py:9865
-    'sda6918c431': "That folder can't be used for page numbers:\n\n{0}\n\nIt needs one picture per page number, named the same way, e.g. 1.png, 2.png ... or cistercian_1.png, cistercian_2.png ...",  # BookForge.py:9884
-    's23f7fd6851': 'Blank = {0}  (a folder per book is made inside)',  # BookForge.py:10720
-    'sdf684a03b1': 'The first sheet that prints for a 16-page example with your settings ({0}), worked out by the imposition engine.',  # BookForge.py:10943
-    's3aa224618c': 'Custom sizes 4, 4, 6 for a 40-page folio book: signatures of {0} sheets; the last one is completed with {1} blank pages.',  # BookForge.py:10957
-    'sd8a9f51398': 'A 32-page folio book with 4 sheets per signature: {0} signatures of 4 folded sheets, seen from the top edge (the folds are at the bottom).',  # BookForge.py:10965
-    'sd5113f4eb9': '{0} in your last preview (settings changed since)',  # BookForge.py:11142
-    's58cf0cfce7': '{0} sheets each',  # BookForge.py:11158
-    's9766f14ad2': '{0} sheet(s)',  # BookForge.py:11165
-    's0659ca7838': '{0} signature(s)',  # BookForge.py:11167
-    's1e7901df37': '{0} blank page(s) added',  # BookForge.py:11169
-    's6ccf5d9e7b': '{0} in, measured',  # BookForge.py:11184
-    'sce86d63373': '{0} in, estimated',  # BookForge.py:11184
-    'sedcc522c84': '{0} file(s) with the same names are already in the folder; generating replaces them (see Save location).',  # BookForge.py:11194
-    's2b5aa99b89': '{0} signature(s) of {1} sheet(s) each',  # BookForge.py:11214
-    'sac51b89616': '{0} signature(s) of {1} sheets',  # BookForge.py:11215
-    's41dbd5bc75': '{0}: {1} book pages on each side of a sheet',  # BookForge.py:11225
-    's1e932338ed': 'Each printed sheet is folded {0} times, then holds {1} pages.',  # BookForge.py:11227
-    's56b632fd3a': 'Standard signatures: up to {0} folded sheets nested together ({1} pages), as even as the page count allows.',  # BookForge.py:11234
-    'se226080e43': 'Your {0} pages: {1} sheet(s)',  # BookForge.py:11258
-    's29f1405a6d': 'Spine {0} in, as you measured it.',  # BookForge.py:11312
-    's5068286360': 'Spine {0} in, estimated',  # BookForge.py:11313
-    's4c3cba6c57': 'Estimated from your {0} pages and the paper.',  # BookForge.py:11314
-    'sf02362b09c': 'The spine counts the {0} blank pages the imposition adds (padding and flyleafs): they are bound in too.',  # BookForge.py:11319
-    's2d924d5ab2': 'Cover sheet: {0} x {1} in (back + spine + front).',  # BookForge.py:11322
-    's75a33ea0dd': ' and {0} more',  # BookForge.py:11337
-    's2f38aef1ac': 'Generating again asks before it replaces {0} file(s) with the same names:',  # BookForge.py:11339
-    's6dc321d111': 'A 32-page example: {0} sheet(s), {1}.',  # BookForge.py:11483
-    's08b16f8b93': 'The first sheet that prints, worked out by the imposition engine for your {0} pages.',  # BookForge.py:11506
-    's3470468c44': 'Setup “{0}” used: {1} setting(s) changed on the Print & Export step.',  # BookForge.py:11530
-    's6d7ea191cf': 'Saved {0}',  # BookForge.py:11864
-    's6eb85665d7': 'Typography preset saved: {0}',  # BookForge.py:12225
-    'sb331540606': "That file can't be read ({0}).",  # BookForge.py:12239
-    's14862bb0e8': 'Typography preset applied: {0} settings from {1}. Nothing else was changed.',  # BookForge.py:12259
-    'saa3455a1b4': '{0} - before Forgemaster.bookforge',  # BookForge.py:12595
-    's1f766e6763': "The copy couldn't be saved ({0}).",  # BookForge.py:12605
-    's2856b8a658': '★  Update: {0}',  # BookForge.py:13182
-    's3585bb5a26': 'You have BookForge {0}.',  # BookForge.py:13215
-    's50e9a2acf0': "The check didn't work ({0}).",  # BookForge.py:13242
-    's253731ba22': 'You have BookForge {0}. {1}',  # BookForge.py:13261
-    'sb40b6f9e61': 'You have BookForge {0}. ',  # BookForge.py:13261
-    'sa05ac18c62': 'BookForge {0} is available',  # BookForge.py:13270
-    'sb00fec234e': "You have {0}. The new version{1} can be downloaded from its release page. BookForge doesn't download or install anything itself.",  # BookForge.py:13271
-    'sa61865d288': 'You have {0}; the newest published release is {1}{2}.',  # BookForge.py:13276
-    's3475cd4f81': "What's new in {0}:",  # BookForge.py:13278
-    'sf425440d33': "Delete BookForge's {0}?",  # BookForge.py:13461
-    'sa755af8214': 'Done. The {0} were deleted.',  # BookForge.py:13476
-    'sfc35e553d6': 'Included with BookForge (SIL Open Font License 1.1, licences ship with the program): {0} families.   Installed on this PC or in your fonts folder: {1}',  # BookForge.py:13511
-    's1e4cd9ec46': '{0} families.',  # BookForge.py:13511
-    'sec132149ea': 'Included with BookForge (SIL Open Font License 1.1, licences ship with the program): {0} families.   Installed on this PC or in your fonts folder: ',  # BookForge.py:13511
-    'scf10fdacb0': '{0} {1} (build {2})\n{3}',  # BookForge.py:13531
-    's42a17b0602': 'About {0}',  # BookForge.py:13594
-    's6bfb875863': '{0} {1}  (build {2})',  # BookForge.py:13599
-    'sb6c6bb73bf': "Made by {0}.  Free and open source (MIT License).\n\nTurns EPUBs, text and Word files into print-ready books with page numbers, contents, imposition and covers.\n\nIncludes {1} font families licensed under the SIL Open Font License 1.1 (original files from Google Fonts). Each font's licence ships with the program.\n\nBookForge's own files are kept in:\n{2}",  # BookForge.py:13601
-    'sec52b8cc17': "Made by {0}.  Free and open source (MIT License).\n\nTurns EPUBs, text and Word files into print-ready books with page numbers, contents, imposition and covers.\n\nIncludes {1} font families licensed under the SIL Open Font License 1.1 (original files from Google Fonts). Each font's licence ships with the program.\n\nBookForge's own files are kept in:\n",  # BookForge.py:13601
-    'sadcbf6158e': '{0} fonts included with BookForge + {1}',  # BookForge.py:13702
-    's8ed6927c80': '{0} installed on this PC',  # BookForge.py:13702
-    's93449c201f': '{0} fonts included with BookForge + ',  # BookForge.py:13703
-    's7bc94a61d7': "The {0} file can't be used: {1}.",  # BookForge.py:13737
-    'sf55a9d021a': "That font can't be used ({0}: {1}).",  # BookForge.py:13741
-    'sde7bb1d3b8': "Make a font family from any font files (.ttf, .otf, .ttc, .woff). Choose one file and BookForge fills in the family's other styles from the same folder. Only Regular is required.\nTip: to use Medium weights, pick Medium as Regular and Medium Italic as Italic.\n\nIncluded with BookForge (free licence): {0}.\nCommercial fonts can't be included: {1} appear in the font lists automatically once installed on this PC (several come with Windows or Microsoft Office).",  # BookForge.py:13756
-    's99fb5ef1ad': '{0}   (1 style)',  # BookForge.py:13774
-    's90621b50ac': '{0}   ({1} styles)',  # BookForge.py:13774
-    'sa1b9d54f40': "That file can't be used: {0}.",  # BookForge.py:13783
-    's511ffe88fd': 'This file is the {0} style of "{1}", but you chose it for {2}. Use it for {3} anyway?',  # BookForge.py:13786
-    'sb4783edbc1': 'Several files were dropped. BookForge makes one book at a time, so it used {0}.',  # BookForge.py:13916
-    's4778ef6369': 'Printer paper size: {0} – {1}',  # BookForge.py:13985
-    's96cd6d1e5b': ' The last valid custom size ({0}) is kept.',  # BookForge.py:14051
-    'sd896dc1311': 'Finding the chapters again reads the source again and replaces the book, so these changes will be lost:\n\n{0}\n\nThe source itself is never changed. Continue?',  # BookForge.py:14236
-    'sdd14f412c8': '• your changes to these pages read from the source: {0}',  # BookForge.py:14390
-    'sba3b415d48': "The file can't be found any more:\n{0}\n\nClick Browse... to pick it again.",  # BookForge.py:14405
-    's5ce771121e': 'Reading the source again replaces the book with what the source holds now, so these changes will be lost:\n\n{0}\n\nThe source itself is never changed. To keep this version, click No and use Save project... first.\n\nRead the source again?',  # BookForge.py:14421
-    's0e6ef7b372': 'Read: a PDF of {0} pages, printed as they are.{1}',  # BookForge.py:14450
-    's73b5bf2a60': 'Read: a PDF of {0} pages, printed as they are.',  # BookForge.py:14450
-    's22a0331798': 'Read: {0} chapters. After changing the text or the file, press Re-read source.',  # BookForge.py:14462
-    's2c382ab4ec': "This PDF's {0} pages will be printed as they are, so there are no chapters to check. To change its text or fonts, choose “Rebuild as an editable book” next to “PDF files” on the Import Book step.",  # BookForge.py:14476
-    'se18d632cf6': '1 chapter will be printed, {0} left out.',  # BookForge.py:14514
-    's654195c106': '{0} chapters will be printed, {1} left out.',  # BookForge.py:14515
-    's165e520ace': '{0} chapters will be printed.',  # BookForge.py:14517
-    's5f070ad271': "Both chapters have a page number typed for their contents entry:\n\n   “{0}”: {1}\n   “{2}”: {3}\n\nAfter merging, “{4}” has the only entry, so only one number can stay. (A typed number is only what the contents page prints; the chapter starts where the layout puts it.)\n\nYes = keep {5}\nNo = keep {6}\nCancel = don't merge",  # BookForge.py:14810
-    's983c765ad7': "The page number typed for its contents entry ({0}) is kept: the contents page now prints it beside “{1}” (a typed number doesn't move the chapter).",  # BookForge.py:14842
-    's10566c047c': 'Its contents entry keeps the page number you chose ({0}).',  # BookForge.py:14845
-    's046edee52f': 'Its own contents changes ({0}) no longer apply.',  # BookForge.py:14849
-    's1744629446': '“{0}” is now part of “{1}”. {2}',  # BookForge.py:14851
-    's65c7018f83': '“{0}” is now part of “{1}”. ',  # BookForge.py:14851
-    's6e1ebd82c7': 'Find the chapters again from the source? These changes will be lost:\n\n{0}',  # BookForge.py:14854
-    's14e773029b': 'The source or the source settings changed after you edited the book.\n\nYes = keep your edited book (the changed source is not used)\nNo = read the source again; these changes will be lost:\n\n{0}',  # BookForge.py:14865
-    's8fc1be1dd1': 'Generating the printing files stopped at this step: {0}.',  # BookForge.py:15014
-    's0040b89e49': '{0} file(s) would be replaced and {1} removed.',  # BookForge.py:15059
-    'saac8e281a9': '{0} file(s) would be replaced.',  # BookForge.py:15060
-    's0f86218eb2': "The preview couldn't be made: {0}",  # BookForge.py:15123
-    'sdce72a98d1': 'PDF ready: {0} pages, kept as they are. Click Preview book.',  # BookForge.py:15290
-    's59b8af5c57': 'Found {0} chapters. Check the list, then click Preview book.',  # BookForge.py:15292
-    'sb6498b25b4': 'The source was read, but {0}',  # BookForge.py:15297
-    'sc5d1980d7d': 'Preview ready: {0} pages. Nothing has been saved yet.',  # BookForge.py:15318
-    's86347db866': 'Finished! {0} file(s) saved in {1}',  # BookForge.py:15349
-    'sb283439a8d': "Saved to:\n{0}\n\n{1}\n\nPrinting tips are in 'READ ME - printing notes.txt'.",  # BookForge.py:15362
-    'sf7e5e070b1': "The preview couldn't be made (see the message), so the pages that were here are not shown: they were made before the latest changes.\n\n{0}",  # BookForge.py:15393
-    's7f8317968f': '{0}\n\n(Details saved to last_error.txt in {1})',  # BookForge.py:15408
-    'sc4b0eb4713': "A setting can't be used: {0}",  # BookForge.py:15525
-    's3b612a0474': "Generating the printing files stopped at this step: {0}. Nothing was made: the files in the folder weren't changed.",  # BookForge.py:15533
+    'sccbd14fe49': "Make “{0}” automatically again, as BookForge makes it from your settings and the source?\n\nThe text and formatting you changed here are lost (Undo can't bring them back).",  # BookForge.py:1414
+    's122c5adb3c': "Make “{0}” automatically again, as BookForge makes it from your settings?\n\nThe text and formatting you changed here are lost (Undo can't bring them back).",  # BookForge.py:1417
+    's841e58dbad': '“{0}” is automatic again.',  # BookForge.py:1434
+    's36833d85ec': 'Delete “{0}” and all its text from this book?\n\n(Your source file is not changed.)',  # BookForge.py:1450
+    'sbfe1747c37': "Your edits to this chapter couldn't be applied ({0}).\n\nThey are still in the editor - nothing has been lost.",  # BookForge.py:1674
+    's11d152c959': "Your edits to this page couldn't be applied ({0}).\n\nThey are still in the editor - nothing has been lost.",  # BookForge.py:1706
+    'se2482fe568': 'p. {0} (typed)',  # BookForge.py:1759
+    's0da8f2bfca': '{0} entries were taken off the contents page. Chapters stay in the book; Edit contents... (Book Structure) can show them again.',  # BookForge.py:1857
+    'se4ea3e2516': '{0}  ·  {1} words  ·  {2}{3}',  # BookForge.py:1980
+    'se44ac948e4': '  ·  not printed now: {0}',  # BookForge.py:1980
+    's5eb9f84325': 'Chapter {0} of {1}  ·  {2} words  ·  Fonts show in their printed shape in the preview',  # BookForge.py:1986
+    's51b5c1d4c4': '{0}.end+1c',  # BookForge.py:2224
+    's4d08e627f3': "That picture can't be used: {0}.",  # BookForge.py:2694
+    'sf606d18c4a': 'Replaced {0} time(s) in this chapter.',  # BookForge.py:2866
+    'sb85edd9913': 'sheet {0}, first side',  # BookForge.py:3043
+    's3a9bb47c66': 'sheet {0}, second side',  # BookForge.py:3043
+    'sbb530f7878': 'sheet {0}, front (print first)',  # BookForge.py:3045
+    'sa1bf78cf40': 'sheet {0}, back (print second)',  # BookForge.py:3045
+    's358bf997ad': '“{0}” typeset with your current settings at {1} — exactly as the printing files will be. Nothing has been saved yet.',  # BookForge.py:3053
+    'sf820b909bf': 'WARNING: {0}',  # BookForge.py:3058
+    's7b5635ffd6': 'Preview — {0}',  # BookForge.py:3065
+    's7ef17a5854': 'Book pages ({0})',  # BookForge.py:3076
+    's6df7220764': 'Printing sheets ({0} sides)',  # BookForge.py:3078
+    's5d6aa26f31': "This page couldn't be drawn in the preview ({0}: {1}).\n\nThe printing files are not affected. Details were saved to last_error.txt in {2}",  # BookForge.py:3212
+    's6f0197763b': "This page couldn't be drawn in the preview ({0}: {1}).\n\nThe printing files are not affected. Details were saved to last_error.txt in ",  # BookForge.py:3214
+    'sb75dc33f59': 'of {0}   —   {1}',  # BookForge.py:3228
+    's666aecf53f': '{0}   (typed)',  # BookForge.py:3585
+    's7f4165b9b0': 'Remove “{0}” from the contents?',  # BookForge.py:3829
+    's6a21ddde01': 'Sheet {0} of {1}',  # BookForge.py:5220
+    'saf1adc1969': 'signature {0} of {1}',  # BookForge.py:5222
+    'saec3a21cab': 'Your {0} pages on the printer sheets, in printing order.',  # BookForge.py:5228
+    's0a5c7ff7cb': 'Sheet {0} of {1} in its signature, counted from the middle.',  # BookForge.py:5240
+    's8612ea5a4c': '{0} {1} (build {2}) — one-click book maker by {3}',  # BookForge.py:5268
+    's81e22268b5': "“{0}” isn't a number",  # BookForge.py:5489
+    's82cda3d855': 'The contents take about {0} pages.',  # BookForge.py:5620
+    's7d89dca7c7': 'The contents fit on one page ({0}).',  # BookForge.py:5624
+    'sa2bcacd3cc': "(Couldn't work out whether the contents fit: {0})",  # BookForge.py:5629
+    's94845aba7e': '{0} after this preview was made, so these pages no longer show the book as it will print. Click “Update preview” (or Preview book) to see your changes.',  # BookForge.py:5649
+    's9f7565a4f9': '{0}\n\n(On the Book Structure step.)',  # BookForge.py:5680
+    's687304e748': '{0}\n\n(Page Design → Book size & pages)',  # BookForge.py:5686
+    's282d15cc83': '{0}\n\n(Print & Export → Advanced output settings → Page placement)',  # BookForge.py:5691
+    'se73749a71d': '{0}\n\n(Print & Export → Binding & imposition)',  # BookForge.py:5696
+    'sa2ae3214d3': '{0}\n\n(Print & Export → Advanced output settings → Folding and cutting marks)',  # BookForge.py:5701
+    's4726bae503': '{0}\n\n(Print & Export → Book cover)',  # BookForge.py:5706
+    's80ab0d0ba9': '{0}\n\n(Page Design → Page numbers & headers)',  # BookForge.py:5711
+    'sa449055aeb': "The custom printer paper size can't be used yet: {0}\n\n(Print & Export → Printer & paper)",  # BookForge.py:5719
+    'sea49a74eef': '{0}\n\n(Print & Export → Printer & paper)',  # BookForge.py:5723
+    's6be37ddc88': '{0} closed section(s) hold settings you changed: they are marked “changed”.',  # BookForge.py:6225
+    's93780ba882': 'Step {0} of {1}',  # BookForge.py:6264
+    's42b5f84c3e': '{0} chapters found.',  # BookForge.py:6407
+    'sd5f4cc68f1': 'Last preview: {0} pages.',  # BookForge.py:6412
+    's5d5064d955': 'First book walkthrough · {0} of {1}',  # BookForge.py:6447
+    's1cc36c31ff': '{0} changed',  # BookForge.py:6594
+    's7f26078b21': 'by {0}',  # BookForge.py:6627
+    's80c0a433ef': 'PDF, {0} pages',  # BookForge.py:7576
+    's39f461f8e0': '{0} chapters',  # BookForge.py:7579
+    's132e1fde40': 'Project: {0}',  # BookForge.py:7604
+    's4cad995575': '{0} words typed or pasted',  # BookForge.py:8021
+    'sf0598cceab': 'A PDF of {0} pages, printed as they are.',  # BookForge.py:8078
+    's34a38540a6': '{0} more notes in the Log.',  # BookForge.py:8098
+    'sa1d6823482': 'Chapters 2–{0}',  # BookForge.py:8698
+    's32317d78ec': 'Merge “{0}” into “{1}”?\n\nIts heading becomes a line of the text, where it was. Undo all changes brings the chapters back as they were read.',  # BookForge.py:9019
+    'sdce397ae4f': '{0} chapters detected',  # BookForge.py:9065
+    's491e97cd9e': 'Chapter {0} of {1}',  # BookForge.py:9089
+    's84a0980e13': "The project couldn't be saved ({0}).\n\nYour edits are still open in BookForge - try saving somewhere else.",  # BookForge.py:9333
+    'seea4dbc937': 'Project saved: {0}',  # BookForge.py:9338
+    's8776e51a00': "That project can't be opened: {0}.",  # BookForge.py:9508
+    'sf8cdfae871': 'Another project was opened ({0}). The preview is being made again for it…',  # BookForge.py:9526
+    's491db4d228': 'Opened project {0} - {1} chapters.',  # BookForge.py:9528
+    'secd50bd6dd': 'Roman numerals go up to {0}; a bigger page number prints as 1, 2, 3.',  # BookForge.py:9821
+    'sd53a50a495': '⚠ {0} Until then the numbers print as 1, 2, 3.',  # BookForge.py:9857
+    'sd2e50d321f': 'Pictures for page numbers {0}. Pages without a picture print their number as 1, 2, 3 (and BookForge says which). Sample: page {1} (“{2}”).',  # BookForge.py:9859
+    's95df1b8698': "(Couldn't check the pictures: {0})",  # BookForge.py:9864
+    'sebbecf551e': "That folder can't be used for page numbers:\n\n{0}\n\nThe folder needs one picture per digit, named 0.png, 1.png ... 9.png (PNG, JPEG, GIF, BMP or WebP; a transparent background works best).",  # BookForge.py:9893
+    'sda6918c431': "That folder can't be used for page numbers:\n\n{0}\n\nIt needs one picture per page number, named the same way, e.g. 1.png, 2.png ... or cistercian_1.png, cistercian_2.png ...",  # BookForge.py:9912
+    's23f7fd6851': 'Blank = {0}  (a folder per book is made inside)',  # BookForge.py:10748
+    'sdf684a03b1': 'The first sheet that prints for a 16-page example with your settings ({0}), worked out by the imposition engine.',  # BookForge.py:10971
+    's3aa224618c': 'Custom sizes 4, 4, 6 for a 40-page folio book: signatures of {0} sheets; the last one is completed with {1} blank pages.',  # BookForge.py:10985
+    'sd8a9f51398': 'A 32-page folio book with 4 sheets per signature: {0} signatures of 4 folded sheets, seen from the top edge (the folds are at the bottom).',  # BookForge.py:10993
+    'sd5113f4eb9': '{0} in your last preview (settings changed since)',  # BookForge.py:11170
+    's58cf0cfce7': '{0} sheets each',  # BookForge.py:11186
+    's9766f14ad2': '{0} sheet(s)',  # BookForge.py:11193
+    's0659ca7838': '{0} signature(s)',  # BookForge.py:11195
+    's1e7901df37': '{0} blank page(s) added',  # BookForge.py:11197
+    's6ccf5d9e7b': '{0} in, measured',  # BookForge.py:11212
+    'sce86d63373': '{0} in, estimated',  # BookForge.py:11212
+    'sedcc522c84': '{0} file(s) with the same names are already in the folder; generating replaces them (see Save location).',  # BookForge.py:11222
+    's2b5aa99b89': '{0} signature(s) of {1} sheet(s) each',  # BookForge.py:11242
+    'sac51b89616': '{0} signature(s) of {1} sheets',  # BookForge.py:11243
+    's41dbd5bc75': '{0}: {1} book pages on each side of a sheet',  # BookForge.py:11253
+    's1e932338ed': 'Each printed sheet is folded {0} times, then holds {1} pages.',  # BookForge.py:11255
+    's56b632fd3a': 'Standard signatures: up to {0} folded sheets nested together ({1} pages), as even as the page count allows.',  # BookForge.py:11262
+    'se226080e43': 'Your {0} pages: {1} sheet(s)',  # BookForge.py:11286
+    's29f1405a6d': 'Spine {0} in, as you measured it.',  # BookForge.py:11340
+    's5068286360': 'Spine {0} in, estimated',  # BookForge.py:11341
+    's4c3cba6c57': 'Estimated from your {0} pages and the paper.',  # BookForge.py:11342
+    'sf02362b09c': 'The spine counts the {0} blank pages the imposition adds (padding and flyleafs): they are bound in too.',  # BookForge.py:11347
+    's2d924d5ab2': 'Cover sheet: {0} x {1} in (back + spine + front).',  # BookForge.py:11350
+    's75a33ea0dd': ' and {0} more',  # BookForge.py:11365
+    's2f38aef1ac': 'Generating again asks before it replaces {0} file(s) with the same names:',  # BookForge.py:11367
+    's6dc321d111': 'A 32-page example: {0} sheet(s), {1}.',  # BookForge.py:11511
+    's08b16f8b93': 'The first sheet that prints, worked out by the imposition engine for your {0} pages.',  # BookForge.py:11534
+    's3470468c44': 'Setup “{0}” used: {1} setting(s) changed on the Print & Export step.',  # BookForge.py:11558
+    's6d7ea191cf': 'Saved {0}',  # BookForge.py:11892
+    's6eb85665d7': 'Typography preset saved: {0}',  # BookForge.py:12272
+    'sb331540606': "That file can't be read ({0}).",  # BookForge.py:12286
+    's14862bb0e8': 'Typography preset applied: {0} settings from {1}. Nothing else was changed.',  # BookForge.py:12306
+    'saa3455a1b4': '{0} - before Forgemaster.bookforge',  # BookForge.py:12643
+    's1f766e6763': "The copy couldn't be saved ({0}).",  # BookForge.py:12653
+    's2856b8a658': '★  Update: {0}',  # BookForge.py:13230
+    's3585bb5a26': 'You have BookForge {0}.',  # BookForge.py:13263
+    's50e9a2acf0': "The check didn't work ({0}).",  # BookForge.py:13290
+    's253731ba22': 'You have BookForge {0}. {1}',  # BookForge.py:13309
+    'sb40b6f9e61': 'You have BookForge {0}. ',  # BookForge.py:13309
+    'sa05ac18c62': 'BookForge {0} is available',  # BookForge.py:13318
+    'sb00fec234e': "You have {0}. The new version{1} can be downloaded from its release page. BookForge doesn't download or install anything itself.",  # BookForge.py:13319
+    'sa61865d288': 'You have {0}; the newest published release is {1}{2}.',  # BookForge.py:13324
+    's3475cd4f81': "What's new in {0}:",  # BookForge.py:13326
+    'sf425440d33': "Delete BookForge's {0}?",  # BookForge.py:13509
+    'sa755af8214': 'Done. The {0} were deleted.',  # BookForge.py:13524
+    'sfc35e553d6': 'Included with BookForge (SIL Open Font License 1.1, licences ship with the program): {0} families.   Installed on this PC or in your fonts folder: {1}',  # BookForge.py:13559
+    's1e4cd9ec46': '{0} families.',  # BookForge.py:13559
+    'sec132149ea': 'Included with BookForge (SIL Open Font License 1.1, licences ship with the program): {0} families.   Installed on this PC or in your fonts folder: ',  # BookForge.py:13559
+    'scf10fdacb0': '{0} {1} (build {2})\n{3}',  # BookForge.py:13579
+    's42a17b0602': 'About {0}',  # BookForge.py:13642
+    's6bfb875863': '{0} {1}  (build {2})',  # BookForge.py:13647
+    'sb6c6bb73bf': "Made by {0}.  Free and open source (MIT License).\n\nTurns EPUBs, text and Word files into print-ready books with page numbers, contents, imposition and covers.\n\nIncludes {1} font families licensed under the SIL Open Font License 1.1 (original files from Google Fonts). Each font's licence ships with the program.\n\nBookForge's own files are kept in:\n{2}",  # BookForge.py:13649
+    'sec52b8cc17': "Made by {0}.  Free and open source (MIT License).\n\nTurns EPUBs, text and Word files into print-ready books with page numbers, contents, imposition and covers.\n\nIncludes {1} font families licensed under the SIL Open Font License 1.1 (original files from Google Fonts). Each font's licence ships with the program.\n\nBookForge's own files are kept in:\n",  # BookForge.py:13649
+    'sadcbf6158e': '{0} fonts included with BookForge + {1}',  # BookForge.py:13750
+    's8ed6927c80': '{0} installed on this PC',  # BookForge.py:13750
+    's93449c201f': '{0} fonts included with BookForge + ',  # BookForge.py:13751
+    's7bc94a61d7': "The {0} file can't be used: {1}.",  # BookForge.py:13785
+    'sf55a9d021a': "That font can't be used ({0}: {1}).",  # BookForge.py:13789
+    'sde7bb1d3b8': "Make a font family from any font files (.ttf, .otf, .ttc, .woff). Choose one file and BookForge fills in the family's other styles from the same folder. Only Regular is required.\nTip: to use Medium weights, pick Medium as Regular and Medium Italic as Italic.\n\nIncluded with BookForge (free licence): {0}.\nCommercial fonts can't be included: {1} appear in the font lists automatically once installed on this PC (several come with Windows or Microsoft Office).",  # BookForge.py:13804
+    's99fb5ef1ad': '{0}   (1 style)',  # BookForge.py:13822
+    's90621b50ac': '{0}   ({1} styles)',  # BookForge.py:13822
+    'sa1b9d54f40': "That file can't be used: {0}.",  # BookForge.py:13831
+    's511ffe88fd': 'This file is the {0} style of "{1}", but you chose it for {2}. Use it for {3} anyway?',  # BookForge.py:13834
+    'sb4783edbc1': 'Several files were dropped. BookForge makes one book at a time, so it used {0}.',  # BookForge.py:13964
+    's4778ef6369': 'Printer paper size: {0} – {1}',  # BookForge.py:14033
+    's96cd6d1e5b': ' The last valid custom size ({0}) is kept.',  # BookForge.py:14099
+    'sd896dc1311': 'Finding the chapters again reads the source again and replaces the book, so these changes will be lost:\n\n{0}\n\nThe source itself is never changed. Continue?',  # BookForge.py:14284
+    'sdd14f412c8': '• your changes to these pages read from the source: {0}',  # BookForge.py:14438
+    'sba3b415d48': "The file can't be found any more:\n{0}\n\nClick Browse... to pick it again.",  # BookForge.py:14453
+    's5ce771121e': 'Reading the source again replaces the book with what the source holds now, so these changes will be lost:\n\n{0}\n\nThe source itself is never changed. To keep this version, click No and use Save project... first.\n\nRead the source again?',  # BookForge.py:14469
+    's0e6ef7b372': 'Read: a PDF of {0} pages, printed as they are.{1}',  # BookForge.py:14498
+    's73b5bf2a60': 'Read: a PDF of {0} pages, printed as they are.',  # BookForge.py:14498
+    's22a0331798': 'Read: {0} chapters. After changing the text or the file, press Re-read source.',  # BookForge.py:14510
+    's2c382ab4ec': "This PDF's {0} pages will be printed as they are, so there are no chapters to check. To change its text or fonts, choose “Rebuild as an editable book” next to “PDF files” on the Import Book step.",  # BookForge.py:14524
+    'se18d632cf6': '1 chapter will be printed, {0} left out.',  # BookForge.py:14562
+    's654195c106': '{0} chapters will be printed, {1} left out.',  # BookForge.py:14563
+    's165e520ace': '{0} chapters will be printed.',  # BookForge.py:14565
+    's5f070ad271': "Both chapters have a page number typed for their contents entry:\n\n   “{0}”: {1}\n   “{2}”: {3}\n\nAfter merging, “{4}” has the only entry, so only one number can stay. (A typed number is only what the contents page prints; the chapter starts where the layout puts it.)\n\nYes = keep {5}\nNo = keep {6}\nCancel = don't merge",  # BookForge.py:14858
+    's983c765ad7': "The page number typed for its contents entry ({0}) is kept: the contents page now prints it beside “{1}” (a typed number doesn't move the chapter).",  # BookForge.py:14890
+    's10566c047c': 'Its contents entry keeps the page number you chose ({0}).',  # BookForge.py:14893
+    's046edee52f': 'Its own contents changes ({0}) no longer apply.',  # BookForge.py:14897
+    's1744629446': '“{0}” is now part of “{1}”. {2}',  # BookForge.py:14899
+    's65c7018f83': '“{0}” is now part of “{1}”. ',  # BookForge.py:14899
+    's6e1ebd82c7': 'Find the chapters again from the source? These changes will be lost:\n\n{0}',  # BookForge.py:14902
+    's14e773029b': 'The source or the source settings changed after you edited the book.\n\nYes = keep your edited book (the changed source is not used)\nNo = read the source again; these changes will be lost:\n\n{0}',  # BookForge.py:14913
+    's8fc1be1dd1': 'Generating the printing files stopped at this step: {0}.',  # BookForge.py:15062
+    's0040b89e49': '{0} file(s) would be replaced and {1} removed.',  # BookForge.py:15107
+    'saac8e281a9': '{0} file(s) would be replaced.',  # BookForge.py:15108
+    's0f86218eb2': "The preview couldn't be made: {0}",  # BookForge.py:15171
+    'sdce72a98d1': 'PDF ready: {0} pages, kept as they are. Click Preview book.',  # BookForge.py:15338
+    's59b8af5c57': 'Found {0} chapters. Check the list, then click Preview book.',  # BookForge.py:15340
+    'sb6498b25b4': 'The source was read, but {0}',  # BookForge.py:15345
+    'sc5d1980d7d': 'Preview ready: {0} pages. Nothing has been saved yet.',  # BookForge.py:15366
+    's86347db866': 'Finished! {0} file(s) saved in {1}',  # BookForge.py:15397
+    'sb283439a8d': "Saved to:\n{0}\n\n{1}\n\nPrinting tips are in 'READ ME - printing notes.txt'.",  # BookForge.py:15410
+    'sf7e5e070b1': "The preview couldn't be made (see the message), so the pages that were here are not shown: they were made before the latest changes.\n\n{0}",  # BookForge.py:15441
+    's7f8317968f': '{0}\n\n(Details saved to last_error.txt in {1})',  # BookForge.py:15456
+    'sc4b0eb4713': "A setting can't be used: {0}",  # BookForge.py:15573
+    's3b612a0474': "Generating the printing files stopped at this step: {0}. Nothing was made: the files in the folder weren't changed.",  # BookForge.py:15581
     's44ebea92ce': "the PDF it was made from can't be found any more ({0}).",  # bf_build.py:43
     'sb5fd0b4c77': 'its chapters have no text or pictures{0}',  # bf_build.py:55
     's490c7c7d63': "There's nothing to print: {0}\n\nTo fix it, press Re-read source on the Import Book step to make the book again from the source, bring left-out chapters back with Skip / include on the Chapters & Contents step, or use Undo in Book Editor.",  # bf_build.py:61
@@ -3361,29 +3365,31 @@ TEMPLATES = {
     'sa319a3a5df': '{0}: at most {1} pages.',  # bf_core.py:168
     's130649d67c': 'Paper thickness: type the thickness of one sheet in {0} (for example {1}).',  # bf_core.py:248
     's582e4d929b': "Paper thickness: {0} {1} a sheet can't be right - paper is between 0.001 and 0.05 in (0.025 and 1.27 mm) a sheet. Measure ten sheets together and divide by ten.",  # bf_core.py:251
-    's4fe37cbaf7': "Custom book page {0}: “{1}” isn't a number of inches.",  # bf_core.py:284
-    's3abde46f84': 'Custom book page {0} must be between {1} and {2} inches (it is {3}).',  # bf_core.py:286
-    's3fa8f385cc': "Book language: looks like {0} ({1}) - its chapter and part words are used too. If that's wrong, choose the book's language on the Chapters & Contents step.",  # bf_core.py:1239
-    's56b37e3a1d': "“{0}” isn't a pattern BookForge can use ({1}{2}). Check its brackets, or use Chapter words instead - they need no pattern.",  # bf_core.py:1315
-    's4d0b95be6f': ' at character {0}',  # bf_core.py:1315
-    's6381743c06': "About {0} words before the first chapter aren't in the book: tick “Keep text before the first chapter” on the Import Book step to keep them.",  # bf_core.py:1724
-    'sa1f7309006': "{0} part(s) of this e-book aren't in its reading order (often notes or extras), so they were left out.",  # bf_core.py:1875
-    'saf6f00f2d1': "WARNING: {0} part(s) of this e-book are missing from its file, so they couldn't be read.",  # bf_core.py:1877
-    'sb2a4e40a52': 'WARNING: {0} picture(s) of this e-book are missing from its file.',  # bf_core.py:1879
-    's245859c30a': "can't be read ({0})",  # bf_core.py:2045
-    's42235b3edc': "This page has {0} picture(s). They aren't printed: tick “Include pictures from the source” on the Import Book step to print them.",  # bf_core.py:2083
-    'sc6bee3723c': "WARNING: {0} picture(s) couldn't be included: {1}{2}",  # bf_core.py:2104
-    's2d736ae06f': 'WARNING: {0} have no Unicode letter BookForge knows and were left out - check the text where Word showed them.',  # bf_core.py:2587
-    's13f1ba2f4f': 'Word: {0} footnote(s) follow the paragraph with their number{1}.',  # bf_core.py:2591
-    's35ccf42433': '; {0} endnote(s) are at the end of the book',  # bf_core.py:2591
-    's60c42a8500': "This file has {0} picture(s). They aren't printed: tick “Include pictures from the source” on the Import Book step to print them.",  # bf_core.py:3034
-    's560b8e9dcf': "This text file isn't saved as UTF-8: it was read as {0}. If letters look wrong, save it as UTF-8 (“Save As” > Encoding: UTF-8 in most editors) and read it again.",  # bf_core.py:3108
+    's5b93973e4c': '{0}: type a number from {1} to {2}.',  # bf_core.py:275
+    's4fe37cbaf7': "Custom book page {0}: “{1}” isn't a number of inches.",  # bf_core.py:293
+    's3abde46f84': 'Custom book page {0} must be between {1} and {2} inches (it is {3}).',  # bf_core.py:295
+    's3fa8f385cc': "Book language: looks like {0} ({1}) - its chapter and part words are used too. If that's wrong, choose the book's language on the Chapters & Contents step.",  # bf_core.py:1423
+    's56b37e3a1d': "“{0}” isn't a pattern BookForge can use ({1}{2}). Check its brackets, or use Chapter words instead - they need no pattern.",  # bf_core.py:1499
+    's4d0b95be6f': ' at character {0}',  # bf_core.py:1499
+    's6381743c06': "About {0} words before the first chapter aren't in the book: tick “Keep text before the first chapter” on the Import Book step to keep them.",  # bf_core.py:1916
+    'sa1f7309006': "{0} part(s) of this e-book aren't in its reading order (often notes or extras), so they were left out.",  # bf_core.py:2106
+    'saf6f00f2d1': "WARNING: {0} part(s) of this e-book are missing from its file, so they couldn't be read.",  # bf_core.py:2108
+    'sb2a4e40a52': 'WARNING: {0} picture(s) of this e-book are missing from its file.',  # bf_core.py:2110
+    's245859c30a': "can't be read ({0})",  # bf_core.py:2276
+    's42235b3edc': "This page has {0} picture(s). They aren't printed: tick “Include pictures from the source” on the Import Book step to print them.",  # bf_core.py:2316
+    'sc6bee3723c': "WARNING: {0} picture(s) couldn't be included: {1}{2}",  # bf_core.py:2337
+    's2d736ae06f': 'WARNING: {0} have no Unicode letter BookForge knows and were left out - check the text where Word showed them.',  # bf_core.py:2990
+    'sd502f1c7c2': "Word: about {0} word(s) of hidden text were left out (Word doesn't print them either).",  # bf_core.py:2993
+    's13f1ba2f4f': 'Word: {0} footnote(s) follow the paragraph with their number{1}.',  # bf_core.py:2996
+    's35ccf42433': '; {0} endnote(s) are at the end of the book',  # bf_core.py:2996
+    's60c42a8500': "This file has {0} picture(s). They aren't printed: tick “Include pictures from the source” on the Import Book step to print them.",  # bf_core.py:3508
+    's560b8e9dcf': "This text file isn't saved as UTF-8: it was read as {0}. If letters look wrong, save it as UTF-8 (“Save As” > Encoding: UTF-8 in most editors) and read it again.",  # bf_core.py:3585
     'sb0976c4b1e': "Page design: the font {0} couldn't be used; the book's font is used instead.",  # bf_design.py:510
     's60de03080f': "Page design: the picture {0} can't be read, so it isn't printed.",  # bf_design.py:599
     's652f6948f5': "Page design: a {0} item couldn't be drawn ({1}).",  # bf_design.py:979
     's525578a63b': '{0}% wide',  # bf_edit.py:170
-    'sa68a2e8bd0': "the file can't be read ({0})",  # bf_edit.py:308
-    's7ece57c0d7': 'the book inside it is damaged ({0})',  # bf_edit.py:317
+    'sa68a2e8bd0': "the file can't be read ({0})",  # bf_edit.py:311
+    's7ece57c0d7': 'the book inside it is damaged ({0})',  # bf_edit.py:320
     's88615872da': '{0}: {1} sheet(s) of paper',  # bf_flow.py:103
     'se803d17575': '{0} signature(s) ({1} sheets)',  # bf_flow.py:106
     's7ff7b55514': '{0} blank page(s) finish the last sheet',  # bf_flow.py:109
@@ -3404,37 +3410,37 @@ TEMPLATES = {
     's1b9f28ff47': 'Book flow: {0}{1}',  # bf_flow.py:228
     's2c42a3d49b': 'the same number of pages as the last preview{0}',  # bf_flow.py:242
     's0e56412b18': '{0} page(s) since the last preview{1}',  # bf_flow.py:243
-    's5119a3bb81': "The pattern should end with the pictures' file type, e.g. .png (or {0}).",  # bf_folio.py:97
-    'sa6fa4d1c7d': '{0}–{1} (1 picture)',  # bf_folio.py:164
-    's0e457086ed': '{0}–{1} ({2} pictures)',  # bf_folio.py:164
-    's42d3e8f5b0': 'the first missing number is {0}',  # bf_folio.py:172
-    's64c241d6c2': "“{0}” isn't there",  # bf_folio.py:189
-    's752c5d3039': "“{0}” isn't a picture BookForge can read ({1})",  # bf_folio.py:191
-    's75f1023336': '“{0}” is an empty picture',  # bf_folio.py:194
-    's7a8419da52': '“{0}” is too big for a page number ({1} x {2} pixels; at most {3} on a side)',  # bf_folio.py:196
-    'saea62ecc61': "The digit pictures' folder isn't there: {0}",  # bf_folio.py:209
-    'sba88f36611': "The digit pictures' folder can't be read ({0}).",  # bf_folio.py:213
-    's0b61dddc7a': 'Missing digit picture: {0} (the folder needs a picture for each digit, 0.png to 9.png).',  # bf_folio.py:226
-    's056b6eed20': 'Missing digit pictures: {0} (the folder needs a picture for each digit, 0.png to 9.png).',  # bf_folio.py:228
-    'sbf398946ae': "The number pictures' folder isn't there: {0}",  # bf_folio.py:265
-    's8baba8c40f': 'No pictures in that folder are named like “{0}” (pattern {1}). Check the file-name pattern.',  # bf_folio.py:271
-    's691e0d36de': '{0}: type a number from 0 to 100.',  # bf_folio.py:303
-    'sb7afb0197c': "{0}: “{1}” isn't a number. Type a number from 0 to 100.",  # bf_folio.py:307
-    'sb6071234ed': '{0}: {1} is outside the page. Type a number from 0 to 100.',  # bf_folio.py:309
-    'sa27e765696': 'The middle of the number sits {0} in ({1} % of the page width) from the spine on every page - left and right pages mirror each other - and {2} in ({3} % of the page height) from the top.',  # bf_folio.py:386
-    'sf4f44bea68': 'The middle of the number sits {0} in ({1} % of the page width) from the left edge of every page - not mirrored - and {2} in ({3} % of the page height) from the top.',  # bf_folio.py:388
-    's896b9eed15': '{0} (saved in the project)',  # bf_folio.py:433
-    's335c23a806': "Page numbers: the digit pictures' folder can't be used ({0}) - the copies saved in the project were used.",  # bf_folio.py:434
-    'secc6921ae6': 'Page numbers: {0} The page numbers were printed in Arabic numerals (1, 2, 3) instead.',  # bf_folio.py:438
-    's8e0b84edc8': "The number pictures' folder isn't there ({0}).",  # bf_folio.py:453
-    'sfb17a2175f': 'Page numbers: {0}. The page numbers were printed in Arabic numerals (1, 2, 3) instead.',  # bf_folio.py:455
-    's97cfbeb581': 'Page numbers: Roman numerals go up to {0} (MMMCMXCIX), so page numbers {1} were printed in Arabic numerals.',  # bf_folio.py:570
-    's1ba8184c90': 'Page numbers: Roman numerals go up to {0} (MMMCMXCIX), so page number {1} was printed in Arabic numerals.',  # bf_folio.py:570
-    's2f8f6585d6': 'Page numbers: no usable picture for page numbers {0} (file name like “{1}” in {2}; pictures go up to {3}) - they were printed in Arabic numerals.',  # bf_folio.py:575
-    'sb4c5d7a694': 'Page numbers: no usable picture for page number {0} (file name like “{1}” in {2}; pictures go up to {3}) - it was printed in Arabic numerals.',  # bf_folio.py:575
-    'sbc784c7ec3': 'Page numbers: no usable picture for page numbers {0} (file name like “{1}” in {2}) - they were printed in Arabic numerals.',  # bf_folio.py:581
-    'sa2f9fcfbbf': 'Page numbers: no usable picture for page number {0} (file name like “{1}” in {2}) - it was printed in Arabic numerals.',  # bf_folio.py:581
-    's0a4e7de256': 'Word document: {0}. The print PDF and the printing sheets have them as chosen.',  # bf_folio.py:710
+    's5119a3bb81': "The pattern should end with the pictures' file type, e.g. .png (or {0}).",  # bf_folio.py:104
+    'sa6fa4d1c7d': '{0}–{1} (1 picture)',  # bf_folio.py:171
+    's0e457086ed': '{0}–{1} ({2} pictures)',  # bf_folio.py:171
+    's42d3e8f5b0': 'the first missing number is {0}',  # bf_folio.py:179
+    's64c241d6c2': "“{0}” isn't there",  # bf_folio.py:196
+    's752c5d3039': "“{0}” isn't a picture BookForge can read ({1})",  # bf_folio.py:198
+    's75f1023336': '“{0}” is an empty picture',  # bf_folio.py:201
+    's7a8419da52': '“{0}” is too big for a page number ({1} x {2} pixels; at most {3} on a side)',  # bf_folio.py:203
+    'saea62ecc61': "The digit pictures' folder isn't there: {0}",  # bf_folio.py:216
+    'sba88f36611': "The digit pictures' folder can't be read ({0}).",  # bf_folio.py:220
+    's0b61dddc7a': 'Missing digit picture: {0} (the folder needs a picture for each digit, 0.png to 9.png).',  # bf_folio.py:233
+    's056b6eed20': 'Missing digit pictures: {0} (the folder needs a picture for each digit, 0.png to 9.png).',  # bf_folio.py:235
+    'sbf398946ae': "The number pictures' folder isn't there: {0}",  # bf_folio.py:272
+    's8baba8c40f': 'No pictures in that folder are named like “{0}” (pattern {1}). Check the file-name pattern.',  # bf_folio.py:278
+    's691e0d36de': '{0}: type a number from 0 to 100.',  # bf_folio.py:310
+    'sb7afb0197c': "{0}: “{1}” isn't a number. Type a number from 0 to 100.",  # bf_folio.py:314
+    'sb6071234ed': '{0}: {1} is outside the page. Type a number from 0 to 100.',  # bf_folio.py:316
+    'sa27e765696': 'The middle of the number sits {0} in ({1} % of the page width) from the spine on every page - left and right pages mirror each other - and {2} in ({3} % of the page height) from the top.',  # bf_folio.py:393
+    'sf4f44bea68': 'The middle of the number sits {0} in ({1} % of the page width) from the left edge of every page - not mirrored - and {2} in ({3} % of the page height) from the top.',  # bf_folio.py:395
+    's896b9eed15': '{0} (saved in the project)',  # bf_folio.py:440
+    's335c23a806': "Page numbers: the digit pictures' folder can't be used ({0}) - the copies saved in the project were used.",  # bf_folio.py:441
+    'secc6921ae6': 'Page numbers: {0} The page numbers were printed in Arabic numerals (1, 2, 3) instead.',  # bf_folio.py:445
+    's8e0b84edc8': "The number pictures' folder isn't there ({0}).",  # bf_folio.py:460
+    'sfb17a2175f': 'Page numbers: {0}. The page numbers were printed in Arabic numerals (1, 2, 3) instead.',  # bf_folio.py:462
+    's97cfbeb581': 'Page numbers: Roman numerals go up to {0} (MMMCMXCIX), so page numbers {1} were printed in Arabic numerals.',  # bf_folio.py:577
+    's1ba8184c90': 'Page numbers: Roman numerals go up to {0} (MMMCMXCIX), so page number {1} was printed in Arabic numerals.',  # bf_folio.py:577
+    's2f8f6585d6': 'Page numbers: no usable picture for page numbers {0} (file name like “{1}” in {2}; pictures go up to {3}) - they were printed in Arabic numerals.',  # bf_folio.py:582
+    'sb4c5d7a694': 'Page numbers: no usable picture for page number {0} (file name like “{1}” in {2}; pictures go up to {3}) - it was printed in Arabic numerals.',  # bf_folio.py:582
+    'sbc784c7ec3': 'Page numbers: no usable picture for page numbers {0} (file name like “{1}” in {2}) - they were printed in Arabic numerals.',  # bf_folio.py:588
+    'sa2f9fcfbbf': 'Page numbers: no usable picture for page number {0} (file name like “{1}” in {2}) - it was printed in Arabic numerals.',  # bf_folio.py:588
+    's0a4e7de256': 'Word document: {0}. The print PDF and the printing sheets have them as chosen.',  # bf_folio.py:717
     's39413fa299': 'Prepared the included font "{0}" (first use only - it is saved for next time).',  # bf_fonts.py:538
     'sf4cb32a331': 'WARNING: couldn\'t prepare the included font "{0}" ({1}).',  # bf_fonts.py:541
     's02cb42ee69': 'WARNING: the included font "{0}" is missing from this copy of BookForge, {1}.',  # bf_fonts.py:543
@@ -3539,7 +3545,6 @@ TEMPLATES = {
     'see63853a1e': '{0} ({1} × {2} points)',  # bf_impose.py:175
     'sd86d361882': '{0} ({1} × {2} cm)',  # bf_impose.py:177
     'sb237fd711b': '{0} ({1} × {2} mm)',  # bf_impose.py:178
-    's81e22268b5': "“{0}” isn't a number",  # bf_impose.py:189
     's424a3264fe': 'Custom printer paper size: unknown unit “{0}”.',  # bf_impose.py:198
     's13db077c1a': 'Custom printer paper {0}: {1}.',  # bf_impose.py:204
     's7183f3b30f': 'Custom printer paper {0} must be more than 0 (it is {1}).',  # bf_impose.py:208
@@ -3567,11 +3572,11 @@ TEMPLATES = {
     's11185e13d1': 'Page placement: {0}, centered; source page {1} × {2} pt, on the sheet {3} × {4} pt (scale {5} × {6}) in a {7} × {8} pt space; margins fore-edge {9}, binding {10}, top {11}, bottom {12} pt; offsets {13} pt toward the fore-edge, {14} pt toward the top.',  # bf_impose.py:1124
     's7fea638e80': "Pages don't fit their space on the sheet: they stick out by up to {0} pt, so that part is cut off (nothing is printed over the neighbouring pages).{1}",  # bf_impose.py:1155
     's28f5f16492': 'Pages run into the margins by up to {0} pt (they still fit their space on the sheet).{1}',  # bf_impose.py:1158
-    'sb145f2432e': 'The one-sheet zine holds 8 pages (flyleafs included), so {0} of the {1} pages are left out: it ends at page {2}. Use another layout, or a page range, for a longer book.',  # bf_impose.py:1240
-    's33f6e6f622': 'Note: {0}',  # bf_impose.py:1243
-    'sc3667c8064': 'Guillotine marks: {0} mark(s) had no room in the strip that the cut removes (the cut line is right at the paper edge there), so they were left out.',  # bf_impose.py:1427
-    'sa6a954c9ee': 'The back sides are moved {0} mm sideways and {1} mm up or down, as you measured with Check my printer.',  # bf_impose.py:1444
-    'sdfee64f4af': "“{0}” is the book's source file, so this file was saved as “{1}” instead.",  # bf_impose.py:1474
+    'sb145f2432e': 'The one-sheet zine holds 8 pages (flyleafs included), so {0} of the {1} pages are left out: it ends at page {2}. Use another layout, or a page range, for a longer book.',  # bf_impose.py:1241
+    's33f6e6f622': 'Note: {0}',  # bf_impose.py:1244
+    'sc3667c8064': 'Guillotine marks: {0} mark(s) had no room in the strip that the cut removes (the cut line is right at the paper edge there), so they were left out.',  # bf_impose.py:1428
+    'sa6a954c9ee': 'The back sides are moved {0} mm sideways and {1} mm up or down, as you measured with Check my printer.',  # bf_impose.py:1445
+    'sdfee64f4af': "“{0}” is the book's source file, so this file was saved as “{1}” instead.",  # bf_impose.py:1475
     's00b5b61e63': "Tesseract couldn't be started ({0}). {1}",  # bf_ocr.py:162
     's115562a010': "Tesseract (the free OCR program BookForge uses to read scanned pages) isn't installed on this computer. {0} Then read the PDF again.",  # bf_ocr.py:185
     'sbcb1cb019a': "Tesseract has no data for the language “{0}”, so it can't read these pages. Installed: {1}. Add that language to Tesseract, or choose another OCR language on the Import Book step. {2}",  # bf_ocr.py:191
@@ -3581,46 +3586,46 @@ TEMPLATES = {
     'sb39414cebe': "Tesseract couldn't read the scanned pages ({0}). The PDF wasn't changed.",  # bf_ocr.py:282
     's34d58f09e0': "WARNING: OCR: Tesseract couldn't read page(s) {0} ({1}); they stay scanned pictures.",  # bf_ocr.py:283
     'sc9901fdb02': 'OCR: {0} page(s) read. OCR can misread letters - check the text.',  # bf_ocr.py:293
-    's4a1a715437': "Some characters aren't in the chosen font, so they were drawn with: {0}",  # bf_pdf.py:386
-    's4170563b7c': "Emoji: {0} different emoji drawn as colour pictures from {1} (all of this book's emoji).",  # bf_pdf.py:394
-    's9d7056c185': 'Emoji: {0} different emoji drawn as colour pictures from {1} (some).',  # bf_pdf.py:397
-    's773858ef2e': 'Note: {0} joined emoji (e.g. {1}) are drawn as their separate parts.',  # bf_pdf.py:401
-    's95c6389e7d': 'Note: {0} joined emoji (e.g. {1}) are drawn as their separate parts - the colour emoji font has no picture for them.',  # bf_pdf.py:403
-    's8cbfc3fed2': "WARNING: {0} character(s) aren't in any installed font and may show as boxes: {1}",  # bf_pdf.py:406
-    'sbe9c93717c': 'page {0} of {1} (pass {2}: putting the page numbers in the contents)',  # bf_pdf.py:1513
-    'sb4f803eaa7': 'Page {0}: something is too big for the page, even on a page of its own. Try smaller text, titles or numbers, smaller margins or a bigger page.{1}',  # bf_pdf.py:1755
-    's9a67ab5b79': ' It comes before: {0}',  # bf_pdf.py:1755
-    's13fd8003a7': "Page {0} can't be laid out with these settings (it never got finished). Try smaller text or titles, or a bigger page. It stopped at: {1}",  # bf_pdf.py:2073
-    'sb14d6146fc': 'pages {0} of the book (counting every page of the print PDF) have nothing printed on them, and no setting asked for a blank page there. Check the print PDF and the imposed files before printing; an empty chapter, or a chapter or page with only space in it, can cause this.',  # bf_pdf.py:2237
-    's8fb473c691': 'page {0} of the book (counting every page of the print PDF) has nothing printed on it, and no setting asked for a blank page there. Check the print PDF and the imposed files before printing; an empty chapter, or a chapter or page with only space in it, can cause this.',  # bf_pdf.py:2240
-    'sdc1037d976': 'line spacing {0} pt',  # bf_pdf.py:2905
-    's1e6f53b236': 'type {0} pt',  # bf_pdf.py:2907
-    'se1ea09de09': 'so it will keep its normal look over {0} pages',  # bf_pdf.py:2915
-    's3f075bc2f8': 'so it keeps its normal look over {0} pages',  # bf_pdf.py:2919
-    's5423ebdb9f': "Fit contents on one page: the contents list is too long for one page. Even at its most compact readable look (tighter spacing, type down to {0} pt) it would need about {1} pages, {2}, as without this option (nothing is left out). To get it onto one page: shorten long chapter titles, hide entries you don't need there (Edit contents), or choose a bigger book page or smaller margins. Or untick “Fit contents on one page” if more contents pages are fine.",  # bf_pdf.py:2922
-    'sdd53cde2d8': 'Margins are too large for this book page size: they leave {0} × {1} inches for the text, and at least 1.5 × 2 inches is needed. Make the margins smaller (Page Design step).',  # bf_pdf.py:3130
-    's8005ca717d': "A picture ({0}) couldn't be used and was left out.",  # bf_pdf.py:3372
-    's02d59eac8d': 'Front cover picture: {0}.',  # bf_pdf.py:3431
-    's59dbe5d439': "Contents: designed - the list's type is made smaller ({0} %) so it fits its box.",  # bf_pdf.py:3613
-    's7b84f5ee27': 'Contents: designed - the list continues on {0} pages with the same design.',  # bf_pdf.py:3615
-    's863dff5b97': "Contents: spacing tightened so the last {0} entries don't sit alone on a page.",  # bf_pdf.py:3637
-    's7b42983dd2': 'Contents: fitted on one page ({0}).',  # bf_pdf.py:3663
-    's11576ecc1f': 'Chapter title pages: {0} chapter title(s) were printed smaller to fit their boxes ({1}). Make the boxes bigger in the page designer to print them at their size.',  # bf_pdf.py:4568
-    'sca2443a383': 'Page numbers: the text flows around the numbers inside the text area on {0} page(s), {1} pt clear of them. The Word file, e-book, web page and text file have no fixed pages, so this is in the print PDF and the printing sheets only.',  # bf_pdf.py:4573
-    's2fb35c86b2': 'Page numbers: on {0} page(s) there was less than {1} in of room beside the number, so the text continues below it there (no text beside the number).',  # bf_pdf.py:4579
-    's28e10a6659': "Page numbers: these pages have no number (pages: {0}): a picture on a page of its own, or something that can't be split or moved (a tall picture or table row), needed the whole text area there.",  # bf_pdf.py:4590
-    'sc0eb1ee36c': 'Footnotes: {0} at the foot of the page their paragraph ends on, {1} at the foot of the next page (there was no room left). The e-book, Word file and web page keep them after their paragraph.',  # bf_pdf.py:4599
-    'sc1f7e3f074': 'Footnotes: {0} at the foot of the page their paragraph ends on. The e-book, Word file and web page keep them after their paragraph.',  # bf_pdf.py:4603
-    'sa08d8239a4': 'Footnotes: {0} note(s) longer than two fifths of a page follow their paragraph instead.',  # bf_pdf.py:4606
-    'sa2c2f95e6f': 'Footnotes: the text flows around the page numbers inside the text area, so the {0} footnote(s) follow their paragraph.',  # bf_pdf.py:4608
-    's4931a42f13': '{0} animated picture(s) (GIF) are printed as one still frame - the first one that shows something. The e-book and the web page keep the animation.',  # bf_pdf.py:4615
-    'saef5693f93': "Some paragraphs' indents were wider than the page leaves room for, so they were made smaller: the text keeps at least {0} in of width.",  # bf_pdf.py:4618
-    's0daab74538': 'Contents: {0} very long title(s) are shortened on the contents page (“{1}...”); the chapter itself keeps the whole title.',  # bf_pdf.py:4624
-    's28e44772ba': 'Hyphenation: {0}{1}',  # bf_pdf.py:4628
-    'sf39e4b61a3': "Flow fixes: {0} flow fix(es) aren't used, because no page starts with their words now (made on pages: {1}). Forgemaster can make them again.",  # bf_pdf.py:4647
-    'sdfa2315937': "Single pages: {0} page change(s) aren't used, because their words now start a page on the other side (made on pages: {1}). Page designs → Single pages: Apply mirrored, Apply as it is, or Remove.",  # bf_pdf.py:4651
-    'sac8831ab1b': "Single pages: {0} page change(s) aren't used, because no page starts with their words now (made on pages: {1}). Page designs → Single pages shows the page that holds them.",  # bf_pdf.py:4655
-    's61997406ea': 'Contents: you typed page {0} for “{1}” - it starts on page {2}. (Edit contents > Page number, empty = automatic.)',  # bf_pdf.py:4687
+    's4a1a715437': "Some characters aren't in the chosen font, so they were drawn with: {0}",  # bf_pdf.py:390
+    's4170563b7c': "Emoji: {0} different emoji drawn as colour pictures from {1} (all of this book's emoji).",  # bf_pdf.py:398
+    's9d7056c185': 'Emoji: {0} different emoji drawn as colour pictures from {1} (some).',  # bf_pdf.py:401
+    's773858ef2e': 'Note: {0} joined emoji (e.g. {1}) are drawn as their separate parts.',  # bf_pdf.py:405
+    's95c6389e7d': 'Note: {0} joined emoji (e.g. {1}) are drawn as their separate parts - the colour emoji font has no picture for them.',  # bf_pdf.py:407
+    's8cbfc3fed2': "WARNING: {0} character(s) aren't in any installed font and may show as boxes: {1}",  # bf_pdf.py:410
+    'sbe9c93717c': 'page {0} of {1} (pass {2}: putting the page numbers in the contents)',  # bf_pdf.py:1580
+    'sb4f803eaa7': 'Page {0}: something is too big for the page, even on a page of its own. Try smaller text, titles or numbers, smaller margins or a bigger page.{1}',  # bf_pdf.py:1822
+    's9a67ab5b79': ' It comes before: {0}',  # bf_pdf.py:1822
+    's13fd8003a7': "Page {0} can't be laid out with these settings (it never got finished). Try smaller text or titles, or a bigger page. It stopped at: {1}",  # bf_pdf.py:2140
+    'sb14d6146fc': 'pages {0} of the book (counting every page of the print PDF) have nothing printed on them, and no setting asked for a blank page there. Check the print PDF and the imposed files before printing; an empty chapter, or a chapter or page with only space in it, can cause this.',  # bf_pdf.py:2304
+    's8fb473c691': 'page {0} of the book (counting every page of the print PDF) has nothing printed on it, and no setting asked for a blank page there. Check the print PDF and the imposed files before printing; an empty chapter, or a chapter or page with only space in it, can cause this.',  # bf_pdf.py:2307
+    'sdc1037d976': 'line spacing {0} pt',  # bf_pdf.py:2973
+    's1e6f53b236': 'type {0} pt',  # bf_pdf.py:2975
+    'se1ea09de09': 'so it will keep its normal look over {0} pages',  # bf_pdf.py:2983
+    's3f075bc2f8': 'so it keeps its normal look over {0} pages',  # bf_pdf.py:2987
+    's5423ebdb9f': "Fit contents on one page: the contents list is too long for one page. Even at its most compact readable look (tighter spacing, type down to {0} pt) it would need about {1} pages, {2}, as without this option (nothing is left out). To get it onto one page: shorten long chapter titles, hide entries you don't need there (Edit contents), or choose a bigger book page or smaller margins. Or untick “Fit contents on one page” if more contents pages are fine.",  # bf_pdf.py:2990
+    'sdd53cde2d8': 'Margins are too large for this book page size: they leave {0} × {1} inches for the text, and at least 1.5 × 2 inches is needed. Make the margins smaller (Page Design step).',  # bf_pdf.py:3204
+    's8005ca717d': "A picture ({0}) couldn't be used and was left out.",  # bf_pdf.py:3451
+    's02d59eac8d': 'Front cover picture: {0}.',  # bf_pdf.py:3510
+    's59dbe5d439': "Contents: designed - the list's type is made smaller ({0} %) so it fits its box.",  # bf_pdf.py:3692
+    's7b84f5ee27': 'Contents: designed - the list continues on {0} pages with the same design.',  # bf_pdf.py:3694
+    's863dff5b97': "Contents: spacing tightened so the last {0} entries don't sit alone on a page.",  # bf_pdf.py:3716
+    's7b42983dd2': 'Contents: fitted on one page ({0}).',  # bf_pdf.py:3742
+    's11576ecc1f': 'Chapter title pages: {0} chapter title(s) were printed smaller to fit their boxes ({1}). Make the boxes bigger in the page designer to print them at their size.',  # bf_pdf.py:4649
+    'sca2443a383': 'Page numbers: the text flows around the numbers inside the text area on {0} page(s), {1} pt clear of them. The Word file, e-book, web page and text file have no fixed pages, so this is in the print PDF and the printing sheets only.',  # bf_pdf.py:4654
+    's2fb35c86b2': 'Page numbers: on {0} page(s) there was less than {1} in of room beside the number, so the text continues below it there (no text beside the number).',  # bf_pdf.py:4660
+    's28e10a6659': "Page numbers: these pages have no number (pages: {0}): a picture on a page of its own, or something that can't be split or moved (a tall picture or table row), needed the whole text area there.",  # bf_pdf.py:4671
+    'sc0eb1ee36c': 'Footnotes: {0} at the foot of the page their paragraph ends on, {1} at the foot of the next page (there was no room left). The e-book, Word file and web page keep them after their paragraph.',  # bf_pdf.py:4680
+    'sc1f7e3f074': 'Footnotes: {0} at the foot of the page their paragraph ends on. The e-book, Word file and web page keep them after their paragraph.',  # bf_pdf.py:4684
+    'sa08d8239a4': 'Footnotes: {0} note(s) longer than two fifths of a page follow their paragraph instead.',  # bf_pdf.py:4687
+    'sa2c2f95e6f': 'Footnotes: the text flows around the page numbers inside the text area, so the {0} footnote(s) follow their paragraph.',  # bf_pdf.py:4689
+    's4931a42f13': '{0} animated picture(s) (GIF) are printed as one still frame - the first one that shows something. The e-book and the web page keep the animation.',  # bf_pdf.py:4696
+    'saef5693f93': "Some paragraphs' indents were wider than the page leaves room for, so they were made smaller: the text keeps at least {0} in of width.",  # bf_pdf.py:4699
+    's0daab74538': 'Contents: {0} very long title(s) are shortened on the contents page (“{1}...”); the chapter itself keeps the whole title.',  # bf_pdf.py:4705
+    's28e44772ba': 'Hyphenation: {0}{1}',  # bf_pdf.py:4709
+    'sf39e4b61a3': "Flow fixes: {0} flow fix(es) aren't used, because no page starts with their words now (made on pages: {1}). Forgemaster can make them again.",  # bf_pdf.py:4728
+    'sdfa2315937': "Single pages: {0} page change(s) aren't used, because their words now start a page on the other side (made on pages: {1}). Page designs → Single pages: Apply mirrored, Apply as it is, or Remove.",  # bf_pdf.py:4732
+    'sac8831ab1b': "Single pages: {0} page change(s) aren't used, because no page starts with their words now (made on pages: {1}). Page designs → Single pages shows the page that holds them.",  # bf_pdf.py:4736
+    's61997406ea': 'Contents: you typed page {0} for “{1}” - it starts on page {2}. (Edit contents > Page number, empty = automatic.)',  # bf_pdf.py:4768
     'sec0cc079ff': "This PDF can't be read - it may be damaged or not really a PDF ({0}).",  # bf_pdfin.py:86
     's4fc465ab03': "This PDF can't be read - it may be damaged ({0}).",  # bf_pdfin.py:137
     's125a243020': 'Note: {0} page(s) were a different size or shape from the rest and were scaled to fit {1} x {2} in (nothing was stretched).',  # bf_pdfin.py:182

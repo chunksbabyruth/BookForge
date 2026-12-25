@@ -3693,7 +3693,7 @@ def decode_text(raw):
             continue
     txt = _damaged_utf8(raw)
     if txt is not None:
-        return txt, "UTF-8 with some damaged letters in it"
+        return txt, "UTF-8, with some letters damaged"
     try:
         western = raw.decode("cp1252")
     except UnicodeDecodeError:

@@ -59,7 +59,7 @@ NOT_NOTES = {"font_report"}
 MSG_VARS = {"msg", "problem", "instead", "so", "fix", "tightened"}
 MSG_KEYS = {"warning", "note", "problem"}
 # module-level names holding texts that are shown (help texts, labels used in messages)
-SHOWN_NAMES = {"CUSTOM_SIG_HELP", "WACKY_HELP", "_MARGIN_LABELS", "_OFFSET_LABELS"}
+SHOWN_NAMES = {"EPUB_PROBLEM", "DOCX_PROBLEM", "KIND_PROBLEM", "CUSTOM_SIG_HELP", "WACKY_HELP", "_MARGIN_LABELS", "_OFFSET_LABELS"}
 NOT_UI_CALLS = {"compile", "match", "search", "sub", "split", "findall", "finditer", "fullmatch", "join", "get",
                 "startswith", "endswith", "replace", "bind", "bind_all", "tag_configure", "tag_add", "tag_remove",
                 "tag_names", "style", "configure_style", "S", "var", "open", "path", "exists", "makedirs", "call",
