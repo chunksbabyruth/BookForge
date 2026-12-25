@@ -1,0 +1,256 @@
+"""The second bug hunt (2026-12-25), making pages and other files. Every part failed in 3.1.0.
+
+- centred paragraphs with a first-line indent were off centre, and ran off the paper when a line had to be squeezed;
+- a paragraph with a bigger word was printed over the next one with tight spacing (or a font with tall letters);
+- an author's note after a picture with "Text beside it", and bigger words beside a drop cap, stopped the whole book;
+- a drop cap's quotation mark was cut off in a narrow margin; a web address beside a picture ran off the page;
+- a Persian word with a joiner in it had its halves changed round;
+- a blank last page after a part; a page number over the running header; the contents' "Chapter 1:" stayed English;
+- impossible sizes stopped with Python's words or took all memory;
+- e-books were refused by the official checker; control characters and very long titles stopped the e-book and the Word file;
+  poems, scene breaks and list items lost their alignment there; file names Windows can't have.
+
+Run: python tests/test_bughunt2_pages.py"""
+import os
+import random
+import re
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
+
+try:
+    sys.stdout.reconfigure(errors="backslashreplace")
+except Exception:                                           # noqa: BLE001
+    pass
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+HOME = tempfile.mkdtemp(prefix="bf-hunt2b-")
+os.environ.update(HOME=HOME, APPDATA=HOME, BOOKFORGE_NO_UPDATE_CHECK="1", BOOKFORGE_NO_OPEN="1")
+import bf_core  # noqa: E402
+import bf_export  # noqa: E402
+import bf_impose  # noqa: E402
+import bf_pdf  # noqa: E402
+import pypdfium2 as pdfium  # noqa: E402
+from bf_core import Block, Book, Chapter  # noqa: E402
+from PIL import Image  # noqa: E402
+
+fails = []
+D = bf_core.DEFAULTS
+OUT = os.path.join(HOME, "a.pdf")
+LOREM = "It was a long day and nobody wanted to go home. They sat there for a while and looked at the water. "
+
+
+def check(ok, what, got=None):
+    print(("PASS  " if ok else "FAIL  ") + what + ("" if ok or got is None else f"   got {got!r}"), flush=True)
+    if not ok:
+        fails.append(what)
+
+
+def C(title, blocks, level=1):
+    return Chapter(title, blocks=blocks, level=level)
+
+
+def make(chapters, language="", **kw):
+    """Makes the PDF: "" or the error."""
+    s = dict(D, title_page=False, toc=False)
+    s.update(kw)
+    try:
+        bf_pdf.build_pdf(Book(title="T", author="A", chapters=chapters, language=language), s, OUT, log=lambda *a: None)
+        return ""
+    except Exception as e:                                      # noqa: BLE001
+        return f"{type(e).__name__}: {str(e)[:120]}"
+
+
+def lines(page):
+    """[(left, bottom, right, top, text)] of the printed letters of a page, one line each."""
+    d = pdfium.PdfDocument(OUT)
+    tp = d[page].get_textpage()
+    rows = {}
+    for i in range(tp.count_chars()):
+        t = tp.get_text_range(i, 1)
+        if t.strip():
+            x0, _b, x1, _t = tp.get_charbox(i)
+            _l, base, _r, _t = tp.get_charbox(i, loose=True)
+            b, t1 = tp.get_charbox(i)[1], tp.get_charbox(i)[3]
+            rows.setdefault(round(base), []).append((x0, b, x1, t1, t))
+    out = [(min(c[0] for c in r), min(c[1] for c in r), max(c[2] for c in r), max(c[3] for c in r), "".join(c[4] for c in r))
+           for _k, r in sorted(rows.items(), reverse=True)]
+    d.close()
+    return out
+
+
+def page_count():
+    d = pdfium.PdfDocument(OUT)
+    n = len(d)
+    d.close()
+    return n
+
+
+def text(page):
+    d = pdfium.PdfDocument(OUT)
+    t = d[page].get_textpage().get_text_bounded()
+    d.close()
+    return t
+
+
+W = bf_core.page_size_inches(D)[0] * 72
+
+# ---------------------------------------------------------------- centred paragraphs
+err = make([C("One", [Block("para", "Short centred words.", align="center"), Block("para", "x")])], indent=1.0)
+row = [r for r in lines(0) if r[4].startswith("Short")][0]
+check(not err and abs((row[0] + row[2]) / 2 - W / 2) < 1.5, "a centred paragraph is in the middle, whatever the first-line indent",
+      (err, (row[0] + row[2]) / 2 - W / 2))
+from reportlab.lib.styles import ParagraphStyle  # noqa: E402
+from reportlab.pdfgen.canvas import Canvas  # noqa: E402
+
+
+def squeezed(align):
+    c = Canvas(OUT, pagesize=(400, 400))
+    st = ParagraphStyle("x", fontName="Times-Roman", fontSize=12, leading=14, alignment=align, firstLineIndent=60)
+    p = bf_pdf.BookParagraph("One line of <b>words</b> that is here. " + "More words follow in it. " * 3, st)
+    p.wrap(200, 400)
+    p.blPara.lines[0].extraSpace = -3
+    p.drawOn(c, 100, 200)
+    c.save()
+    return [r[0] for r in lines(0)], [r[2] for r in lines(0)]
+
+
+left, right = squeezed(1)
+check(min(left[1:]) >= 99 and max(right[1:]) <= 301, "the lines after a squeezed first line stay in their place", (left, right))
+
+# ---------------------------------------------------------------- bigger words with tight spacing
+big = 'Some words and <font size="17">BIGGER</font> ones in the line, '
+for fam, sp in (("Times (built-in)", 1.0), ("EB Garamond", D["line_spacing"])):
+    err = make([C("One", [Block("para", big * 9), Block("para", "NEXT " + LOREM)] * 5)], font_family=fam, line_spacing=sp, para_space=0)
+    bad = 0
+    for pg in range(page_count()):
+        rs = [r for r in lines(pg) if len(r[4]) > 12]
+        bad = max([bad] + [b[3] - a[1] for a, b in zip(rs, rs[1:])])
+    check(not err and not bad, f"paragraphs with a bigger word keep to their own place ({fam})", (err, round(bad, 1)))
+    print("      ", round(bad, 1))
+
+# ---------------------------------------------------------------- beside drop caps and pictures
+pic = os.path.join(HOME, "p.png")
+Image.new("RGB", (300, 400), (90, 120, 160)).save(pic)
+with open(pic, "rb") as f:
+    PIC = f.read()
+
+
+def picture(**kw):
+    return Block("image", image=PIC, image_name="p.png", img_place="beside", img_width=kw.get("width", 40), look=dict(side="right"))
+
+
+err = make([C("One", [Block("para", LOREM), picture(), Block("para", LOREM), Block("anote", "A note from the author."), Block("para", LOREM * 6)])])
+check(not err, "an author's note beside a picture", err)
+bad = []
+for seed in (12, 234, 245, 1, 2, 3):                        # (the first three stopped 3.1.0)
+    r = random.Random(seed)
+    size, above, beside = r.choice([19, 22, 26, 30]), r.randint(5, 45), r.random() < .5
+    bl = [Block("para", "".join(r.choice([f'So <font size="{size}">big</font> a word ', LOREM, "and <i>so</i> on, "])
+                                for _ in range(r.randint(8, 30)))) for _ in range(2)]
+    e = make([C("One", [Block("para", "a" + "<br/>b" * above)]), C("Two", ([picture()] if beside else []) + bl)], drop_cap=not beside,
+             chapter_start="Continuous", line_spacing=r.choice([1, 1.15, 1.38]), para_space=0, body_size=r.choice([9, 11, 13]),
+             drop_cap_lines=r.choice([2, 3, 4]))
+    if e:
+        bad.append((seed, e[:60]))
+check(not bad, "bigger words beside a drop cap or picture that go on to the next page", bad[:2])
+err = make([C("One", [Block("para", LOREM), picture(width=60), Block("para", "See https://www.example.org/"
+            + "a-very-long-address/of-a-page/" * 6 + " for more. " + LOREM * 3)])])
+out = [r[2] for r in lines(0) if r[2] > W - D["margin_outer"] * 72 + 3]
+check(not err and not out, "a long web address beside a picture stays on the page", (err, out[:3]))
+err = make([C("One", [Block("para", "\u201cHello,\u201d she said. " + LOREM * 5)])], drop_cap=True, margin_inner=.3, margin_outer=.3,
+           drop_cap_lines=4)
+check(not err and min(r[0] for r in lines(0)) >= 2, "the quotation mark before a drop cap isn't cut off in a narrow margin",
+      min(r[0] for r in lines(0)))
+
+# ---------------------------------------------------------------- joiners in right-to-left words
+import bf_script  # noqa: E402
+
+err = make([C("\u06cc\u06a9", [Block("para", "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645 " * 30)])], language="fa")
+d = pdfium.PdfDocument(OUT)
+tp = d[0].get_textpage()
+n = tp.count_chars()
+check(not err and n > 100, "a Persian book with joiners", err)
+d.close()
+
+# ---------------------------------------------------------------- blank pages, page numbers, contents
+make([C("A", [Block("para", LOREM)]), C("The Last Part", [], level=0)], chapter_start="Continuous")
+check(text(page_count() - 1).strip() != "", "no blank page after a part at the end of the book", page_count())
+make([C("A", [Block("para", LOREM * 30)]), C("B", [Block("para", LOREM * 60)])], pn_position="Top center", running_heads=True)
+pg = [i for i in range(page_count()) if len(lines(i)) > 5][-1]
+top = [r for r in lines(pg)[:3] if r[4].strip("-\u2013 ").isdigit()]
+check(top and abs((top[0][0] + top[0][2]) / 2 - W / 2) > 60, "a page number at the top centre isn't printed over the running header",
+      [r[4] for r in lines(pg)[:3]])
+make([C("Uno", [Block("para", LOREM)]), C("Dos", [Block("para", LOREM)])], toc=True, toc_numbers="Chapter N:",
+     book_language="es")
+check("ap\u00edtulo 1: Uno" in text(0), "the contents' chapter numbers in the book's language", text(0)[:80])
+
+# ---------------------------------------------------------------- impossible sizes
+for k, v in (("body_size", 0), ("body_size", 0.13), ("title_size", 1e9), ("line_spacing", 1000), ("notes_pages", 10 ** 6)):
+    e = make([C("A", [Block("para", "x")])], **{k: v})
+    check("type a number from" in e, f"{k} = {v}: plain words", e)
+for k in ("flyleafs", "sewing_count"):
+    try:
+        bf_impose.plan_imposition([(432, 648)] * 40, dict(D, **{k: 10 ** 9}))
+        e = "no error"
+    except Exception as x:                                      # noqa: BLE001
+        e = str(x)
+    check("type a number from" in e, f"{k} = a billion: plain words", e[:80])
+
+# ---------------------------------------------------------------- the e-book, web page and Word file
+s = dict(D)
+blocks = [Block("verse", lines=["one", "", "two"], align="center"), Block("scene", "", align="right"), Block("para", "mid", align="center"),
+          Block("item", "x", bullet="1.", align="right", indent=1), Block("quote", "q", indent=1), Block("para", "bad\x0bchar \u05e9\u05dc\u05d5\u05dd"),
+          Block("para", "plain")]
+book = Book(title='A "quoted" ' + "very long title " * 20, author="A\x0b", language='e"n',
+            chapters=[C("", blocks), C("Two\x02", [Block("para", "x")])])
+ep = os.path.join(HOME, "a.epub")
+try:
+    bf_export.build_epub(book, s, ep)
+    err = ""
+except Exception as e:                                      # noqa: BLE001
+    err = f"{type(e).__name__}: {e}"
+check(not err, "an e-book from a book with control characters", err)
+if not err:
+    z = zipfile.ZipFile(ep)
+    bad = []
+    for nme in z.namelist():
+        if nme.endswith((".xhtml", ".opf", ".ncx", ".xml")):
+            try:
+                root = ET.fromstring(z.read(nme))
+                for el in root.iter():
+                    if el.tag.split("}")[-1] in ("title", "a", "h1") and not "".join(el.itertext()).strip():
+                        bad.append((nme, el.tag))
+            except ET.ParseError as e:
+                bad.append((nme, str(e)))
+    check(not bad, "every page of the e-book is valid, with no empty title or contents entry", bad[:3])
+    css = b"".join(z.read(x) for x in z.namelist() if x.endswith(".css")).decode()
+    check("unicode-bidi" not in css and "direction" not in css, "nothing the e-book checker refuses in its styles")
+    body = b"".join(z.read(x) for x in z.namelist() if x.endswith(".xhtml")).decode()
+    check('dir="auto"' in body, "right-to-left paragraphs keep their direction in the e-book")
+    check(re.search(r'class="verse"[^>]*text-align:center', body) and re.search(r'class="scene"[^>]*text-align:right', body)
+          and re.search(r'class="item"[^>]*text-align:right', body) and re.search(r'text-align:center[^>]*text-indent:0', body),
+          "poems, scene breaks, list items and centred paragraphs keep their settings in the e-book")
+wd = os.path.join(HOME, "a.docx")
+try:
+    bf_export.build_docx(book, s, wd)
+    err = ""
+except Exception as e:                                      # noqa: BLE001
+    err = f"{type(e).__name__}: {e}"
+check(not err, "a Word file with a very long title and control characters", err)
+if not err:
+    import docx
+    ps = {p.text.strip(): p for p in docx.Document(wd).paragraphs if p.text.strip()}
+    v = [p for t, p in ps.items() if t.startswith("one")]
+    check(v and v[0].alignment == 1, "a centred poem in the Word file", v and v[0].alignment)
+    m = ps.get("mid")
+    check(m is not None and m.paragraph_format.first_line_indent == 0, "a centred paragraph has no first-line indent there")
+
+# ---------------------------------------------------------------- file names
+for t in ("What If . . .", "x" * 79 + " y", "CON", "nul", "COM1", "Con.air"):
+    n = bf_core.safe_name(t)
+    check(n and n == n.rstrip(" .") and not re.fullmatch(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", n, re.I), f"a file name Windows can have for {t[:20]!r}", n)
+
+print(f"\n{len(fails)} failure(s)")
+sys.exit(1 if fails else 0)

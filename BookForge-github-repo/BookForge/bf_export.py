@@ -528,7 +528,26 @@ def picture_html(b, src):
 
 def xml_text(t):
     """Text without the characters e-books and Word files can't hold (control characters, half an emoji)."""
-    return re.sub("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", "", t or "")
+    return re.sub("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]+",
+                  lambda m: " " if "\x0b" in m.group(0) else "", t or "")
+
+
+def for_files(x):
+    """A book, settings or any part of them without such characters: a title pasted from Word can have them (its line break in a
+    heading). What has none comes back as it is, not as a copy."""
+    if isinstance(x, str):
+        return xml_text(x)
+    if isinstance(x, (list, tuple)):
+        y = [for_files(v) for v in x]
+        return x if all(a is b for a, b in zip(x, y)) else type(x)(y)
+    if isinstance(x, dict):
+        y = {k: for_files(v) for k, v in x.items()}
+        return x if all(x[k] is v for k, v in y.items()) else y
+    if dataclasses.is_dataclass(x):
+        y = {f.name: for_files(getattr(x, f.name)) for f in dataclasses.fields(x)}
+        y = {k: v for k, v in y.items() if v is not getattr(x, k)}
+        return dataclasses.replace(x, **y) if y else x
+    return x
 
 
 def to_xhtml(markup):
@@ -718,7 +737,7 @@ def fic_html(fic, s):
 # EPUB 3
 # --------------------------------------------------------------------------
 def build_epub(book, s, out_path):
-    book = reflowed(book)
+    book, s = for_files(reflowed(book)), for_files(s)
     uid = "urn:uuid:" + str(uuid.uuid4())
     lang = book.language or "en"
     heads = list(chapter_heads(book, s))
@@ -1036,7 +1055,7 @@ def new_place_docx(d, b, tw, th, pw, ph, new_page=False):
 
 
 def build_docx(book, s, out_path):
-    book = reflowed(book)
+    book, s = for_files(reflowed(book)), for_files(s)
     import docx
     from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
     from docx.oxml import OxmlElement
@@ -1646,7 +1665,7 @@ def word_page_designs(d, sec, book, s, pdes, has_parts):
 # --------------------------------------------------------------------------
 def build_html(book, s, out_path):
     import base64
-    book = reflowed(book)
+    book, s = for_files(reflowed(book)), for_files(s)
     heads = list(chapter_heads(book, s))
     imgmap = {}
     for ch in book.active():
