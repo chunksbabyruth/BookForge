@@ -10,6 +10,9 @@
 - Word: the Emphasis and Strong styles, equations, readings over words, list numbers, headings in a style of one's own;
   hidden text was printed;
 - text files: one damaged byte turned every accent into rubbish; Chinese, Japanese and Korean files were read as Russian;
+- PDFs: every line of a quotation became a paragraph, the text after a list was joined to its last point, on a page of short
+  paragraphs all became one, "Chapter 2" became the last words of chapter 1, "old-fashioned" became "oldfashioned" at the end
+  of a line, and a book whose headings are only a little bigger than its text had no chapters;
 - e-books with small mistakes in their lists didn't open; other kinds of files made pages of rubbish; errors in Python's words.
 
 Run: python tests/test_bughunt2_import.py"""
@@ -237,6 +240,57 @@ def own_style(d):
 
 
 check([c.title for c in word(own_style)[0].chapters] == ["The Name 0", "The Name 1", "The Name 2"], "chapters in a heading style of one's own")
+
+# ---------------------------------------------------------------- PDFs
+from reportlab.pdfgen.canvas import Canvas  # noqa: E402
+
+
+def pdf(pages, size=11, bold_head=13):
+    """pages: [[(kind, x, text)]]: "head", "label", "" (a line), "gap"."""
+    p = tempfile.mktemp(suffix=".pdf", dir=HOME)
+    c = Canvas(p, pagesize=(432, 648))
+    for page in pages:
+        y = 590
+        for kind, x, t in page:
+            if kind == "gap":
+                y -= 10
+                continue
+            big = kind == "head"
+            c.setFont("Times-Bold" if big else "Times-Roman", bold_head if big else size)
+            (c.drawCentredString if big or kind == "label" else c.drawString)(216 if big or kind == "label" else x, y, t)
+            y -= 26 if big else 14
+        c.showPage()
+    c.save()
+    return load(p, pdf_mode=bf_core.PDF_MODES[1])[0]
+
+
+FULL = ["Nobody in the village knew where the old road went, and nobody had ever asked,",
+        "because the people there were busy with their own affairs and had been for years",
+        "and years; it was enough to know that it went somewhere, as all the roads do, and",
+        "that somebody must have made it once, for a reason that was good enough at the time."]
+quote = ["The road goes on as far as the river, and there it stops, as if it",
+         "had never meant to go further; the ferry was sold long ago to a",
+         "man from the coast, who took it away on a cart and left the rope."]
+body = [("", 72, FULL[0]), ("", 54, FULL[1]), ("", 54, FULL[2]), ("", 54, "that somebody must have made it once.")]
+one = [("label", 0, "Chapter 1"), ("head", 0, "The Road")] + body + [("", 84, x) for x in quote] + body + \
+      [("", 60, "\u2022 bread and cheese for the first day of the walk"), ("", 60, "\u2022 a map")] + body + body
+two = [("label", 0, "Chapter 2"), ("head", 0, "The River")] + body + [("", 72, f"\u201cIs it far?\u201d said number {i}.") for i in range(14)] + \
+      [("", 72, "It was an old-fashioned question, and he thought about it on the way home, old-"),
+       ("", 54, "fashioned or not, for he had a mother-in-law and a half-finished house, and a com-"),
+       ("", 54, "munity to think of, which was never easy for a man who had been well-"), ("", 54, "known once.")] + body
+three = [("", 72, f"\u201cHow far?\u201d said number {i}.") for i in range(20)] + body + [("label", 0, "Chapter 3"), ("head", 0, "Home")] + body
+b = pdf([one, two, three])
+check([(c.label, c.title) for c in b.chapters] == [("Chapter 1", "The Road"), ("Chapter 2", "The River"), ("Chapter 3", "Home")],
+      "a PDF's chapters: headings a little bigger than the text, with their number lines", [(c.label, c.title) for c in b.chapters])
+P = " ".join(FULL[:3]) + " that somebody must have made it once."
+if len(b.chapters) == 3:
+    c1, c2, c3 = ([bf_core.plain(x.text) for x in c.blocks] for c in b.chapters)
+    check(c1 == [P, " ".join(quote), P, "bread and cheese for the first day of the walk", "a map", P, P],
+          "a PDF's quotation is one paragraph, and the text after a list isn't part of it", [x[:30] for x in c1])
+    check(c2[1:15] == [f"\u201cIs it far?\u201d said number {i}." for i in range(14)] and
+          c2[17:-1] == [f"\u201cHow far?\u201d said number {i}." for i in range(20)], "every short paragraph is one", [x[:30] for x in c2])
+    check("home, old-fashioned or not" in c2[15] and "a community to" in c2[15] and "been well-known once" in c2[15],
+          "words cut at the end of a line: their own hyphens stay, the others go", c2[15])
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

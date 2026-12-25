@@ -188,6 +188,7 @@ def copy_pages(path, out_path, log=print):
 _TERMINAL = tuple(".!?:;”’\"')]…*")
 _ROMAN = re.compile(r"^(?=[ivxlcdm]+$)m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$", re.I)
 _DOTS = "\u2022\u25cf\u25aa\u25a0\u2023\u25e6\u2043\uf0b7\uf0a7\uf076\uf0d8\u00b7"
+_HYPHEN_END = re.compile("[-\u00ad\u2010\x02]((?:</[^>]+>)*)$")
 _BULLET = re.compile(r"^([" + _DOTS + r"\-\u2013*]|\d{1,3}[.)]|[a-z][.)]|[ivx]{1,4}[.)])\s+\S")
 _LEADER = re.compile(r"(\.{3,}|…|\s{2,}|\t)\s*(\d+|[ivxlcdm]+)\s*$", re.I)
 # a footnote / endnote marker: a number, *, dagger, double dagger, section, pilcrow, or one small letter (BF-016)
@@ -383,6 +384,8 @@ def _read_lines(doc, log):
                 cur = {"runs": [], "x0": 1e9, "x1": -1e9, "top": -1e9, "bot": 1e9, "sizes": Counter(),
                        "page": pi, "pw": pw, "ph": ph, "hyph": False, "rbot": []}
             if ch.strip() and not gen:
+                if cur.get("x2") is None and cur["runs"] and cur["x1"] > 0 and cur["runs"][-1][0][-1:].isspace():
+                    cur["x2"] = l.value                    # (where the line's second word starts: a list item's text)
                 cur["x0"], cur["x1"] = min(cur["x0"], l.value), max(cur["x1"], rr.value)
                 cur["top"], cur["bot"] = max(cur["top"], t.value), min(cur["bot"], bb.value)
                 cur["sizes"][round(size * 2) / 2] += 1
@@ -402,7 +405,7 @@ def _read_lines(doc, log):
             text = "".join(t for t, _s in ln["runs"])
             if not text.strip() or ln["x0"] > 1e8:
                 continue
-            ln["text"] = text.strip()
+            ln["text"], ln["raw"] = text.strip(), text
             ln["size"] = ln["sizes"].most_common(1)[0][0] if ln["sizes"] else 10
             ln["sup"] = _superscripts(ln)
             out.append(ln)
@@ -513,6 +516,91 @@ def esc_(t):
 
 def _norm(t):
     return re.sub(r"\d+", "#", re.sub(r"\s+", " ", t.strip().lower()))
+
+
+class _Hyphens:
+    """Whether the hyphen at the end of a line belongs to its word ("old-" / "fashioned") or only broke it ("commu-" / "nity").
+    Every one was taken out: "oldfashioned", "mother-inlaw". The book itself says so when it has the word somewhere else; then
+    the English word list; in other languages only a book that breaks no words keeps them."""
+    _WORD = re.compile(r"[^\W_]+(?:['\u2019][^\W_]+)*(?:-[^\W_]+(?:['\u2019][^\W_]+)*)*")
+
+    def __init__(self, pages, lang):
+        import bf_spell
+        self.known = bf_spell.known
+        self.words, broken = Counter(), []
+        for pg in pages:
+            for ln, nxt in zip(pg["lines"], pg["lines"][1:] + [None]):
+                found = [w.lower() for w in self._WORD.findall(ln["text"])]
+                if ln.get("hyph") or ln["text"].endswith("-"):
+                    if nxt is not None and found:
+                        broken.append((found[-1], self._WORD.findall(nxt["text"])[:1]))
+                    found = found[:-1]
+                self.words.update(found)
+        breaks = any(b and self.words[(a + b[0]).lower()] for a, b in broken)
+        self.list = bf_spell.words("en") if bf_spell.available(lang or "en") else None
+        self.breaks = breaks or len(broken) > 0.03 * sum(len(pg["lines"]) for pg in pages)
+
+    def joined(self, before, after):
+        """What goes between the two lines: "", "-" or "- " (a dash)."""
+        m = re.search(r"(\S*?)[-\u00ad\u2010\x02]?$", before)
+        a, b = self._WORD.findall(m.group(1) or ""), self._WORD.findall(after)[:1]
+        if not m.group(1) or not a:
+            return "- " if re.search(r"\s[-\u2010]?$", before) else "-"
+        if not b or not after[:1].isalnum() or b[0][:1].isupper() and not a[-1].isupper() or b[0][:1].isdigit() or a[-1][-1:].isdigit():
+            return "-"
+        a, b = a[-1].lower(), b[0].lower()
+        one, two = self.words[a + b], self.words[a + "-" + b]
+        if one != two:
+            return "-" if two > one else ""
+        a, b = a.split("-")[-1], b.split("-")[0]
+        if self.words[a + b]:
+            return ""
+        if self.list:
+            return "-" if not self.known(a + b, self.list) and self.known(a, self.list) and self.known(b, self.list) else ""
+        return "-" if not self.breaks and self.words[a] and self.words[b] else ""
+
+
+def _small_heads(pages, body):
+    """Heading sizes only a little bigger than the text (14 pt over 12 pt, Word's own): lines all in bold, few and short. Such a
+    book had no chapters at all."""
+    out = set()
+    by = {}
+    total = 0
+    for pg in pages:
+        for ln in pg["lines"]:
+            total += len(ln["text"])
+            if body * 1.05 <= ln["size"] < body * 1.25:
+                by.setdefault(ln["size"], []).append(ln)
+    for size, ls in by.items():
+        if len(ls) >= 2 and sum(len(ln["text"]) for ln in ls) < 0.05 * total and all(
+                len(ln["text"]) < 120 and re.search(r"[^\W_]", ln["text"]) and
+                all(st is None or st[0] for _t, st in ln["runs"]) for ln in ls):
+            out.add(size)
+    return out
+
+
+def _text_edges(pages, body):
+    """(each page's left text edge, or None; the books's first-line indent, or 0). A page of short paragraphs has more lines that
+    start at the indent than at the margin: the other pages on its side of the book say where the margin is."""
+    lines = [[ln for ln in pg["lines"] if abs(ln["size"] - body) < 0.6] for pg in pages]
+    lefts = [Counter(round(ln["x0"]) for ln in ls).most_common(1)[0][0] if ls else None for ls in lines]
+    for side in (0, 1):
+        xs = Counter(round(ln["x0"]) for ls in lines[side::2] for ln in ls)
+        near = {x: sum(xs.get(x + d, 0) for d in (-1, 0, 1)) for x in xs}
+        if not near:
+            continue
+        margin = min(x for x in near if near[x] >= 0.2 * max(near.values()) and xs[x] == max(xs.get(x + d, 0) for d in (-1, 0, 1)))
+        steps = Counter(round(a["x0"]) - margin for ls in lines[side::2] for a, b in zip(ls, ls[1:])
+                        if abs(b["x0"] - margin) < 2 and 0.8 * body < a["x0"] - margin < 5 * body)
+        step = steps.most_common(1)[0][0] if steps else None
+        for i in range(side, len(pages), 2):
+            if lefts[i] is not None and 0.8 * body < lefts[i] - margin < 5 * body and (
+                    any(abs(ln["x0"] - margin) < 2 for ln in lines[i]) or step and abs(lefts[i] - margin - step) <= 1):
+                lefts[i] = margin
+    indents = Counter(round(a["x0"] - lefts[i]) for i, ls in enumerate(lines) for a, b in zip(ls, ls[1:])
+                      if abs(b["x0"] - lefts[i]) < 2 and 0.8 * body < a["x0"] - lefts[i] < 5 * body)
+    top = indents.most_common(1)
+    return lefts, (top[0][0] if top and top[0][1] >= 2 else 0)
 
 
 def _edge_lines(pg):
@@ -790,7 +878,7 @@ def pdf_events(path, s, log=print):
                     if st is not None:
                         fams[st[3]] += len(t)
         base_fam = fams.most_common(1)[0][0] if fams else ""
-        head_sizes = sorted({sz for sz in sizes if sz >= body * 1.25}, reverse=True)
+        head_sizes = sorted({sz for sz in sizes if sz >= body * 1.25} | _small_heads(pages, body), reverse=True)
         level_of = {sz: i + 1 for i, sz in enumerate(head_sizes)}
         # running heads that repeat a heading (a chapter's title at the top of its pages)
         titles = {_norm(ln["text"]) for pg in pages for ln in pg["lines"] if ln["size"] in level_of}
@@ -807,6 +895,10 @@ def pdf_events(path, s, log=print):
         if dropped:
             log(f"PDF: left out {dropped} running head(s) repeating a chapter title.")
         skip_contents = bool(s.get("skip_contents"))
+        lefts, first_in = _text_edges(pages, body)
+        from bf_core import is_label, with_language
+        s_words = with_language(s, " ".join(ln["text"] for pg in pages[:40] for ln in pg["lines"])[:200000], meta)
+        hyphens = _Hyphens(pages, s_words.get("_lang") or meta.get("language"))
         para, para_fmt = None, {}
         pic_n = 0
         left_now = [0.0]                     # the text's left edge on the page being read (for flush)
@@ -869,12 +961,13 @@ def pdf_events(path, s, log=print):
             if sym is None and last_note[0] is not None:
                 nd = last_note[0]
                 prev_t = nd["parts"][-1] if nd["parts"] else ""
-                if re.search(r"[A-Za-zÀ-ɏ]-$", prev_t) and re.match(r"[a-zß-ÿ]", ln["text"]):
-                    nd["parts"][-1] = prev_t[:-1] + rest
+                if nd.get("hyph") or re.search(r"[A-Za-zÀ-ɏ]-$", prev_t) and re.match(r"[a-zß-ÿ]", ln["text"]):
+                    nd["parts"][-1] = _HYPHEN_END.sub(r"\1", prev_t) + hyphens.joined(re.sub(r"<[^>]*>", "", prev_t), ln["text"]) + rest
                 else:
                     nd["parts"].append(rest)
+                nd["hyph"] = ln.get("hyph")
                 return
-            nd = {"sym": sym, "page": pi, "parts": [rest]}
+            nd = {"sym": sym, "page": pi, "parts": [rest], "hyph": ln.get("hyph")}
             page_notes.append(nd)
             note_total[0] += 1
             last_note[0] = nd
@@ -921,8 +1014,7 @@ def pdf_events(path, s, log=print):
             if pg.get("drawn", 0) >= 3 and _area(pg.get("drawn_box")) >= 0.1 * pg["w"] * pg["h"]:
                 drawing_pages.append(pi + 1)
             body_lines = [ln for ln in lines if abs(ln["size"] - body) < 0.6]
-            left = Counter(round(ln["x0"]) for ln in body_lines).most_common(1)[0][0] if body_lines else \
-                min(ln["x0"] for ln in lines)
+            left = lefts[pi] if lefts[pi] is not None else min(ln["x0"] for ln in lines)
             right = max((ln["x1"] for ln in body_lines), default=max(ln["x1"] for ln in lines))
             left_now[0] = left
             width = max(1.0, right - left)
@@ -965,7 +1057,7 @@ def pdf_events(path, s, log=print):
                 images[name] = data
                 events.append(("image", name))
 
-            for ln in lines:
+            for li, ln in enumerate(lines):
                 while pics and pics[0][0] > ln["top"]:
                     take(pics.pop(0)[1])
                 text = ln["text"]
@@ -974,11 +1066,27 @@ def pdf_events(path, s, log=print):
                 markup = _markup(ln["runs"], body, keep, base_fam, sup).strip()
                 is_head = size in level_of or _norm(text) in outline
                 note = size <= body * 0.85 and ln["bot"] < pg["h"] * 0.3 and len(text) > 2
+                below = lines[li + 1] if li + 1 < len(lines) else next(iter(pages[pi + 1]["lines"]), None) if pi + 1 < n else None
                 centred = abs((ln["x0"] - left) - (right - ln["x1"])) < body * 1.2 and (ln["x1"] - ln["x0"]) < width * 0.8
+                if centred and ln["x0"] - left > body * 0.8 and any(
+                        o is not None and o["page"] == ln["page"] and abs(o["x0"] - ln["x0"]) < 1 and o["size"] == size and
+                        0 <= max(o["bot"], ln["bot"]) - min(o["top"], ln["top"]) <= gap + body * 0.6 and abs(o["x1"] - ln["x1"]) > 1
+                        for o in (prev, below)):
+                    centred = False            # (a line of a quotation that is set in from both sides, not a centred one)
                 if is_head and pi < 3 and not book_started and _norm(text) == _norm(meta["title"]):
                     flush()                        # the book's own title on its title page: front text
                     events.append(("para", markup))
                     prev = ln
+                    continue
+                if below is not None and size < below["size"] and below["size"] in level_of and \
+                        is_label(text, s_words) and (below["page"] != ln["page"] or
+                                                     0 <= ln["bot"] - below["top"] < 3 * below["size"]):
+                    # "Chapter 2" in small letters above the chapter's title: its number line (it became the last words of the
+                    # chapter before it)
+                    flush()
+                    events.append(("head", level_of[below["size"]], text))
+                    prev = ln
+                    book_started = True
                     continue
                 if is_head:
                     lvl = level_of.get(size) or outline.get(_norm(text), 1)
@@ -998,13 +1106,40 @@ def pdf_events(path, s, log=print):
                     continue
                 bullet = _BULLET.match(text) if not re.fullmatch(r"[\s*•·~#=\-–—]+", text) else None
                 new = para is None or bool(bullet)
-                if not new and para.get("item") and ln["x0"] - left > body * 0.5 and prev is not None and \
-                        prev["page"] == ln["page"] and prev["bot"] - ln["top"] < gap + body * 0.6:
-                    pass                                       # the next line of a list item
+                off, ended = ln["x0"] - left, False
+                if prev is not None and prev["page"] == ln["page"]:
+                    ended = prev["bot"] - ln["top"] > gap + body * 0.6
+                full, edge = False, right
+                if prev is not None:                       # (the line before is full when this one's first word had no room in it)
+                    edge = prev.get("right", right)
+                    word = (ln.get("x2") or ln["x1"]) - ln["x0"]
+                    full = prev["x1"] >= edge - width * 0.15 or prev["x1"] + word > edge - max(0.0, off) - body * 0.5
+                if not full and off > body * 0.8 and text[:1].islower():      # (set in from the right too: its own widest line)
+                    full = prev is not None and prev["x1"] - prev["x0"] >= 0.8 * max(
+                        o["x1"] - o["x0"] for o in lines if abs(o["x0"] - ln["x0"]) < 1.5 and o["size"] == size)
+                open_end = prev is not None and not prev["text"].rstrip().endswith(_TERMINAL)
+                off_prev = prev["x0"] - prev.get("left", left) if prev is not None else 0.0
+                if not new and prev is not None and prev.get("hyph"):
+                    pass                                       # (a word goes on in this line)
+                elif not new and prev is not None and para.get("item") and not centred and not ended and \
+                        full and abs(size - prev["size"]) <= 0.6 and \
+                        (abs(off - para["text_x"]) < body * 0.5 or prev is para["line"] and
+                         (off > para["mark_x"] + body * 0.3 and abs(off - first_in) > 1 or abs(off) < 2)):
+                    para["text_x"] = off                       # the next line of a list item
+                elif not new and para.get("item"):             # (the text after a list was joined to its last item)
+                    new = True
+                elif not new and prev is not None and not centred and not prev.get("centred") and not ended and \
+                        off > body * 0.8 and abs(size - prev["size"]) <= 0.6 and off_prev > body * 0.8 and \
+                        off <= off_prev + body * 0.3 and (full and open_end or abs(off - first_in) > 1 and
+                                                         (full or open_end and off < off_prev - body * 0.3)):
+                    pass            # the next line of a paragraph that is set in as a whole (every line became a paragraph)
+                elif not new and prev is not None and first_in and abs(off) < 2 and off_prev > body * 0.8 and \
+                        abs(off_prev - first_in) > 1 and not prev.get("centred") and len(para.get("x0s", ())) > 1:
+                    new = True                                 # (the text goes on at the margin after such a paragraph)
                 elif not new and prev is not None:
                     gap_here = prev["bot"] - ln["top"] if prev["page"] == ln["page"] else None
                     indent = ln["x0"] - left > body * 0.8 and not centred
-                    short_prev = prev["x1"] < right - width * 0.15 and prev["text"].rstrip().endswith(_TERMINAL)
+                    short_prev = not full and prev["text"].rstrip().endswith(_TERMINAL)
                     if gap_here is not None and gap_here > gap + body * 0.6:
                         new = True
                     elif indent or short_prev or abs(size - prev["size"]) > 0.6:
@@ -1026,7 +1161,8 @@ def pdf_events(path, s, log=print):
                         mark = "•" if mark in _DOTS else mark
                         depth = max(0, min(3, int((ln["x0"] - left) // (body * 1.8))))
                         para = {"text": re.sub(r"^((?:<[^>]+>)*)\s*" + re.escape(esc_(bullet.group(1))) + r"\s*", r"\1",
-                                               markup, count=1), "item": (mark, depth)}
+                                               markup, count=1), "item": (mark, depth), "line": ln,
+                                "mark_x": ln["x0"] - left, "text_x": (ln.get("x2") or ln["x0"]) - left}
                     if keep:
                         if centred:
                             para_fmt["align"] = "center"
@@ -1037,10 +1173,10 @@ def pdf_events(path, s, log=print):
                 else:
                     t = para["text"]
                     para.setdefault("x0s", []).append(ln["x0"])
-                    if prev is not None and prev.get("hyph"):
-                        para["text"] = re.sub(r"[-­‐\x02]$", "", t) + markup
-                    elif re.search(r"[A-Za-zÀ-ɏ]-$", t) and re.match(r"[a-zß-ÿ]", text):
-                        para["text"] = t[:-1] + markup
+                    if prev is not None and (prev.get("hyph") or re.search(r"[A-Za-zÀ-ɏ]-$", prev["text"]) and
+                                             re.match(r"[a-zß-ÿ]", text)):
+                        between = hyphens.joined(prev["raw"], text)
+                        para["text"] = _HYPHEN_END.sub(r"\1", t) + between + markup
                     elif _CJK_GAP.search(re.sub(r"<[^>]*>", "", t)[-1:] + " " + text[:1]):
                         para["text"] = t + markup          # (Chinese and Japanese lines join without a space)
                     else:
@@ -1051,7 +1187,7 @@ def pdf_events(path, s, log=print):
                         mk = {"sym": mt, "page": pi, "ev": None, "done": False, "para": para}
                         marks.append(mk)
                         para.setdefault("marks", []).append(mk)
-                ln["centred"] = centred
+                ln["centred"], ln["left"], ln["right"] = centred, left, right
                 prev = ln
             while pics:
                 take(pics.pop(0)[1])
