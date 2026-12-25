@@ -380,8 +380,12 @@ class Book:
 # Invisible / typographic-spacing characters that fonts often lack. Removing or
 # normalising them changes spacing only, never the words themselves.
 _INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff\ufe0e\ufe0f\u00ad\u200a"), None)
-_INVISIBLE.update({ord(c): " " for c in "\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u202f\u205f"})
+_INVISIBLE.update({ord(c): " " for c in "\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u205f"})
+_INVISIBLE[0x202F] = "\u00a0"                 # (a narrow no-break space: norm_ws keeps it where it holds two words together)
 _INVISIBLE[0x2011] = "-"
+# The joiners U+200C / U+200D inside Persian, Urdu, Hindi, Bengali... words are part of the spelling (they were removed,
+# which joined letters that stand apart or built another letter group)
+_JOINERS = re.compile("(?<=[\u0620-\u06ff\u0750-\u08ff\u0900-\u0dff])[\u200c\u200d](?=[\u0620-\u06ff\u0750-\u08ff\u0900-\u0dff])")
 
 
 # Emoji (BF-010): the characters that can be emoji, and the sequences made of them - joined with U+200D (a family,
@@ -401,6 +405,12 @@ EMOJI_SEQ_RE = re.compile(f"{_RI}{_RI}|[0-9#*]\ufe0f?\u20e3|{EMOJI_UNIT}(?:\u200
 
 
 def clean_chars(t):
+    if ("\u200c" in t or "\u200d" in t) and _JOINERS.search(t):
+        out, last = [], 0
+        for m in _JOINERS.finditer(t):
+            out += [clean_chars(t[last:m.start()]), m.group(0)]
+            last = m.end()
+        return "".join(out) + clean_chars(t[last:])
     if "\u200d" not in t and "\ufe0f" not in t:
         return t.translate(_INVISIBLE)
     out, last = [], 0
@@ -417,8 +427,18 @@ def esc(t):
     return html.escape(clean_chars(t), quote=False)
 
 
+# A no-break space that holds a mark to its word (French "Oui !", a dash, 10 000, 50 %) stays; any other is an ordinary
+# space, as before (web pages use rows of them as padding). Without it a line could start with "!".
+_NBSP = re.compile("(?<=[\u00ab\u2039])\u00a0(?=\\S)|(?<=[^\\s>])\u00a0(?=[!?:;%\u00bb\u203a\u2013\u2014])|(?<=\\d)\u00a0(?=\\d)")
+
+
 def norm_ws(m):
+    keep = "\u00a0" in m and _NBSP.search(m) is not None
+    if keep:
+        m = _NBSP.sub("\ue0fe", m)
     m = re.sub(r"\s+", " ", m)
+    if keep:
+        m = m.replace("\ue0fe", "\u00a0")
     m = re.sub(r"\s*<br/>\s*", "<br/>", m)
     for _ in range(4):
         m = re.sub(r"<(i|b|super|sub|strike|u)>\s*</\1>", "", m)
@@ -564,6 +584,66 @@ def _classes(tag):
     return " ".join(c).lower() if isinstance(c, list) else str(c).lower()
 
 
+def _poem_class(c):
+    """Is this a poem's class name? ("reverse", "universe"... only have the letters in them: a web page's boxes became verse)"""
+    c = re.sub(r"(uni|re|con|di|in|tra|ob|ad|per|a|multi)vers[ei]", "", c)
+    return any(k in c for k in ("poem", "verse", "stanza", "poetry"))
+
+
+def _ital_class(c):
+    """A class name for italics ("italic", "ital"), not "capital", "digital"..."""
+    return "ital" in re.sub(r"(cap|dig|v|hosp|orb|rec|mar|gen)ital", "", c)
+
+
+def _css_emph(tag):
+    """(italic, bold) as the source's own styles show this tag: its style="" and its classes in the stylesheet (e-books made with
+    InDesign, web pages saved from Google Docs... mark their italics and bold only there, and they were lost)."""
+    import bf_keepfmt
+    ctx = bf_keepfmt.emphasis()
+    if ctx is None and not tag.get("style"):
+        return False, False
+    d = ctx._style(tag) if ctx is not None else bf_keepfmt._decls(tag.get("style"))
+    return bf_keepfmt.is_italic(d), bf_keepfmt.is_bold(d)
+
+
+def _list_style(tag):
+    """A list's list-style-type, from its own style or the stylesheet."""
+    import bf_keepfmt
+    ctx = bf_keepfmt.emphasis()
+    d = ctx._style(tag) if ctx is not None else bf_keepfmt._decls(tag.get("style"))
+    v = (d.get("list-style-type") or d.get("list-style") or "").lower().split()
+    return next((x for x in v if x.startswith(("lower-", "upper-"))), "")
+
+
+def _ol_mark(n, typ):
+    """A list number as the page shows it: 1. a. A. i. I. (type="a" and list-style-type)"""
+    if typ in ("a", "lower-alpha", "lower-latin"):
+        return list_number(n, "lowerLetter")
+    if typ in ("A", "upper-alpha", "upper-latin"):
+        return list_number(n, "upperLetter")
+    if typ in ("i", "lower-roman"):
+        return list_number(n, "lowerRoman")
+    if typ in ("I", "upper-roman"):
+        return list_number(n, "upperRoman")
+    return f"{n}."
+
+
+def list_number(n, fmt):
+    """n as Word and web pages number lists: 27 = aa, 4 = iv; anything out of their range as 1, 2, 3."""
+    if fmt in ("lowerLetter", "upperLetter") and 0 < n <= 780:
+        c = chr(ord("a") + (n - 1) % 26) * ((n - 1) // 26 + 1)
+        return (c.upper() if fmt == "upperLetter" else c) + "."
+    if fmt in ("lowerRoman", "upperRoman") and 0 < n < 4000:
+        vals = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"), (50, "L"),
+                (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+        r, x = "", n
+        for v, sym in vals:
+            while x >= v:
+                r, x = r + sym, x - v
+        return (r.lower() if fmt == "lowerRoman" else r) + "."
+    return f"{n}."
+
+
 BACK_ARROWS = re.compile(r"^[\s\u21a9\u21aa\u2191\u2934\u2b11\u21b5\u2b8c\ufe0e\ufe0f^]+$")
 
 
@@ -621,15 +701,18 @@ def inline_markup(node):
         if blockish and out and not "".join(out).rstrip().endswith("<br/>"):
             out.append("<br/>")
         start = len(out)
+        css_i, css_b = _css_emph(c) if n not in ITAL and n not in BOLD and n != "br" else (False, False)
         if n == "br":
             out.append("<br/>")
         elif n == "a" and _is_noteref(c):
             out.append("<super>" + inline_markup(c) + "</super>")
-        elif n in ITAL or (n == "span" and ("ital" in _classes(c) or
+        elif n in ITAL or (n == "span" and (_ital_class(_classes(c)) or
                            "italic" in (c.get("style") or "").lower())):
             out.append("<i>" + inline_markup(c) + "</i>")
+            css_i = False
         elif n in BOLD or (n == "span" and "bold" in _classes(c)):
             out.append("<b>" + inline_markup(c) + "</b>")
+            css_b = False
         elif n in ("s", "strike", "del") or (n == "span" and (
                 "line-through" in (c.get("style") or "").lower() or "strike" in _classes(c))):
             out.append("<strike>" + inline_markup(c) + "</strike>")
@@ -640,8 +723,17 @@ def inline_markup(node):
             out.append("<super>" + inline_markup(c) + "</super>")
         elif n == "sub":
             out.append("<sub>" + inline_markup(c) + "</sub>")
+        elif n == "q":                             # (a browser puts the quotation marks round it: they were left out)
+            m = inline_markup(c)
+            bare = plain(m).strip()[:1] in tuple("\"'\u201c\u2018\u00ab\u201e\u300c\u300e")
+            a, z = ("\u2018", "\u2019") if c.find_parent("q") is not None else ("\u201c", "\u201d")
+            out.append(m if bare or not m.strip() else a + m + z)
         else:
             out.append(inline_markup(c))
+        if (css_i or css_b) and "".join(out[start:]).strip():
+            seg = "".join(out[start:])
+            seg = f"<i>{seg}</i>" if css_i else seg
+            out[start:] = [f"<b>{seg}</b>" if css_b else seg]
         if kf_o:                                   # the source's own font/size/colour for this tag
             seg = "".join(out[start:])
             del out[start:]
@@ -682,7 +774,30 @@ def _is_pg(tag):
 
 
 def _verse_lines(tag):
-    stanzas = tag.find_all(lambda t: isinstance(t, Tag) and "stanza" in _classes(t))
+    # (the outermost ones: <p class="stanza-line"> in a stanza is a line of it, not a stanza of its own)
+    all_st = tag.find_all(lambda t: isinstance(t, Tag) and "stanza" in _classes(t))
+    ids = {id(t) for t in all_st} | ({id(tag)} if "stanza" in _classes(tag) else set())
+    stanzas = [t for t in all_st if not any(id(p) in ids for p in t.parents)]
+    if stanzas:                                    # a title over them, a name under them: lines of their own (they were lost)
+        groups = []
+
+        def gather(node):
+            loose = []
+            for ch in node.children:
+                if any(ch is t for t in stanzas) or (isinstance(ch, Tag) and any(ch is p for t in stanzas for p in t.parents)):
+                    if loose:
+                        groups.append(_box(*loose))
+                        loose = []
+                    if any(ch is t for t in stanzas):
+                        groups.append(ch)
+                    else:
+                        gather(ch)
+                elif not isinstance(ch, Comment):
+                    loose.append(ch)
+            if loose:
+                groups.append(_box(*loose))
+        gather(tag)
+        stanzas = [g for g in groups if g.get_text(strip=True)]
     stanzas = stanzas or [tag]
     lines = []
     for st in stanzas:
@@ -712,6 +827,29 @@ def _verse_lines(tag):
     while lines and lines[-1] == "":
         lines.pop()
     return lines
+
+
+def _poem_parts(tag):
+    """A poem's box as its headings with the lines between them in boxes of their own."""
+    whole = BeautifulSoup("", "html.parser")
+    out = whole.new_tag("div")
+    box = [None]
+
+    def add(node):
+        for ch in list(node.children):
+            if isinstance(ch, Tag) and re.fullmatch(r"h[1-6]", ch.name.lower()):
+                box[0] = None
+                out.append(ch.__copy__())
+            elif isinstance(ch, Tag) and ch.find(re.compile(r"^h[1-6]$")) is not None:
+                add(ch)
+            elif not isinstance(ch, Comment) and (isinstance(ch, Tag) or str(ch).strip()):
+                if box[0] is None:
+                    box[0] = whole.new_tag("div")
+                    box[0]["class"] = ["poem"]
+                    out.append(box[0])
+                box[0].append(ch.__copy__() if isinstance(ch, Tag) else NavigableString(str(ch)))
+    add(tag)
+    return out
 
 
 NOTE_WORDS = {"notes", "note", "endnotes", "end-notes", "chapter-notes", "chapternotes", "summary",
@@ -747,6 +885,19 @@ def _layout_block(tag):
     lay = bf_keepfmt.layout()
     return lay is not None and tag.name in ("span", "a", "b", "i", "em", "strong", "small", "big", "cite") and \
         lay.is_block(tag)
+
+
+def _para_emph(p):
+    """(italic, bold) for a whole paragraph the source's styles show so - unless that is how most of the page looks."""
+    it, bo = _css_emph(p)
+    if not it and not bo:
+        return False, False
+    import bf_keepfmt
+    root = p
+    while root.parent is not None and root.name not in ("body", "[document]"):
+        root = root.parent
+    share = bf_keepfmt.emph_share(root, _css_emph)
+    return it and share[0] <= 0.5, bo and share[1] <= 0.5
 
 
 PICTURES_IN_PLACE = []      # set while a web page is read with "Include pictures" on (BF-011)
@@ -836,7 +987,11 @@ def walk(node, out, strip_pg, depth=0):
             if m:
                 if not look:
                     look.append(_box_look(node))
+                    em = _para_emph(node) if node.name in ("div", "center", "li", "td", "dd", "figcaption") else (False, False)
+                    look.append((("<b>" if em[1] else "") + ("<i>" if em[0] else ""),
+                                 ("</i>" if em[0] else "") + ("</b>" if em[1] else "")))
                 o, cl, fmt = look[0]
+                m = look[1][0] + m + look[1][1]
                 out.append(("para", o + m + cl, fmt) if fmt else ("para", o + m + cl))
             buf.clear()
 
@@ -946,7 +1101,9 @@ def walk(node, out, strip_pg, depth=0):
             lines = [re.sub(r"\s+", " ", l).strip() for l in lines]
             if lines:
                 out.append(("verse", lines))
-        elif n == "div" and any(k in cls for k in ("poem", "verse", "stanza", "poetry")):
+        elif n == "div" and _poem_class(cls) and c.find(re.compile(r"^h[1-6]$")) is not None and "stanza" not in cls:
+            walk(_poem_parts(c), out, strip_pg, depth)     # (a poem's own heading is a heading: it became a line of verse)
+        elif n == "div" and _poem_class(cls):
             lines = _verse_lines(c)
             if lines:
                 out.append(("verse", lines))
@@ -956,9 +1113,13 @@ def walk(node, out, strip_pg, depth=0):
             o, cl = kf.block_font(c) if kf is not None else ("", "")
             fmt = kf.block_fmt(c) if kf is not None else None
 
+            em_i, em_b = _para_emph(c)
+
             def para(m):
                 m = norm_ws(m)
                 if m:
+                    m = f"<i>{m}</i>" if em_i else m
+                    m = f"<b>{m}</b>" if em_b else m
                     out.append(("para", o + m + cl, fmt) if fmt else ("para", o + m + cl))
             direct = [x for x in c.children if isinstance(x, Tag) and x.name.lower() == "img"] \
                 if PICTURES_IN_PLACE else []
@@ -986,10 +1147,13 @@ def walk(node, out, strip_pg, depth=0):
                 out.append(("quote",) + tuple(ev[1:]) if ev[0] == "para" else ev)
         elif n in ("ul", "ol"):
             try:
-                start = int(c.get("start", 1))
+                start = int(c.get("start") or (sum(1 for x in c.children if isinstance(x, Tag) and x.name == "li")
+                                               if n == "ol" and c.has_attr("reversed") else 1))
             except ValueError:
                 start = 1
-            i = -1
+            step = -1 if n == "ol" and c.has_attr("reversed") else 1
+            num = start - step
+            typ = c.get("type") or _list_style(c)            # (a. b. c. was printed 1. 2. 3.)
             for li in c.children:
                 sub = []
                 if not isinstance(li, Tag):
@@ -1000,9 +1164,12 @@ def walk(node, out, strip_pg, depth=0):
                     walk(_box(li), sub, strip_pg, depth + 1)
                     out.extend(("item", ev[1], "", depth) if ev[0] == "para" else ev for ev in sub)
                     continue
-                i += 1
+                try:
+                    num = int(li.get("value"))
+                except (TypeError, ValueError):
+                    num += step
                 walk(li, sub, strip_pg, depth + 1)
-                bullet = BULLETS[depth % 3] if n == "ul" else f"{start + i}."
+                bullet = BULLETS[depth % 3] if n == "ul" else _ol_mark(num, typ)
                 if sub and sub[0][0] == "para":
                     out.append(("item", sub[0][1], bullet, depth))
                     sub = sub[1:]
@@ -1470,7 +1637,8 @@ def events_to_book(events, s, meta=None, images=None, log=None):
         story_heads = {re.sub(r"\W+", "", e[2].lower()) for e in heads if not FIC_FRONT_RE.match(e[2])}
         story_heads = {h for h in story_heads if h and not (mtitle and mtitle.startswith(h))}
         para_marks = [i for i, e in enumerate(events) if e[0] == "para" and len(plain(e[1]).strip()) <= 60
-                      and (PARA_CHAPTER_RE.match(plain(e[1]).strip()) or user_heading(plain(e[1]), s))
+                      and (PARA_CHAPTER_RE.match(plain(e[1]).strip()) and not keyword_sentence(plain(e[1]))
+                           or user_heading(plain(e[1]), s))
                       and not AO3_LABEL_RE.match(plain(e[1]).strip())]
         if len(story_heads) <= 1 and len(para_marks) >= 2:
             para_mode = True
@@ -1770,19 +1938,56 @@ class _EpubNames:
         return first
 
 
+EPUB_PROBLEM = ("This e-book can't be read: the file is damaged, only partly downloaded, or not really an EPUB. If it opens in an "
+                "e-book program, save it again from there as EPUB and choose that file.")
+DOCX_PROBLEM = ("This Word document can't be read: the file is damaged, password-protected, or not really a .docx file. If it opens "
+                "in Word, save it again as a Word document (.docx) without a password and choose that file.")
+KIND_PROBLEM = ("BookForge can't read this kind of file. Open it in the program it was made with, save it as a Word document (.docx), "
+                "EPUB or plain text, and choose that file.")
+
+
+def _xml(raw):
+    """An e-book's own lists (container, package file), also when they aren't quite correct XML: something before the first tag, a
+    bare "&" or a web page's &nbsp; in the title. (Such a book opened everywhere else, but not in BookForge.)"""
+    try:
+        return ET.fromstring(raw)
+    except ET.ParseError:
+        t = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8", "replace").lstrip("\ufeff \t\r\n")
+        t = re.sub(r"^<\?xml[^>]*\?>", "", t)
+        t = re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)([A-Za-z][A-Za-z0-9]*;)?", lambda m: html.escape(
+            html.unescape("&" + m.group(1)), quote=False) if m.group(1) else "&amp;", t)
+        return ET.fromstring(t)
+
+
 def parse_epub(path, s, log=None):
     log = log or (lambda m: None)
-    z = zipfile.ZipFile(path)
+    try:
+        z = zipfile.ZipFile(path)
+    except (zipfile.BadZipFile, OSError) as e:
+        if isinstance(e, OSError) and not isinstance(e, zipfile.BadZipFile) and not os.path.isfile(path):
+            raise
+        raise ValueError(EPUB_PROBLEM) from e
     files = _EpubNames(z)
     names = files.names
     if "META-INF/encryption.xml" in names:
         enc = z.read("META-INF/encryption.xml").decode("utf-8", "ignore")
         if "EncryptedData" in enc and "obfuscation" not in enc.lower():
             raise ValueError("This EPUB is DRM-protected and can't be opened.")
-    cont = ET.fromstring(z.read("META-INF/container.xml"))
-    opf_path = cont.find(".//c:rootfile", NS).get("full-path")
-    base = posixpath.dirname(opf_path)
-    opf = ET.fromstring(z.read(opf_path))
+    try:
+        try:
+            root = _xml(z.read("META-INF/container.xml")).find(".//{*}rootfile")
+            opf_path = files.find("", root.get("full-path"))
+            if opf_path not in names:
+                raise KeyError(opf_path)
+        except (KeyError, AttributeError, ET.ParseError):       # (no list of its parts: its package file is looked for)
+            opf_path = sorted((n for n in names if n.lower().endswith(".opf")), key=len)[0]
+        base = posixpath.dirname(opf_path)
+        opf = _xml(z.read(opf_path))
+        manifest_el, spine_el = opf.find("{*}manifest"), opf.find("{*}spine")
+        if manifest_el is None or spine_el is None:
+            raise KeyError("manifest / spine")
+    except (KeyError, IndexError, ET.ParseError, zipfile.BadZipFile, UnicodeDecodeError) as e:
+        raise ValueError(EPUB_PROBLEM) from e
     meta = {}
     t = opf.find(".//dc:title", NS)
     creators = [(x.text or "").strip() for x in opf.findall(".//dc:creator", NS) if (x.text or "").strip()]
@@ -1791,7 +1996,7 @@ def parse_epub(path, s, log=None):
     meta["author"] = " and ".join(creators[:3])
     meta["language"] = (l.text or "en").strip() if l is not None else "en"
     manifest = {}
-    for it in opf.find("opf:manifest", NS):
+    for it in manifest_el:
         manifest[it.get("id")] = (files.find(base, it.get("href", "")),
                                   it.get("media-type", ""), it.get("properties", "") or "")
     toc_titles = []
@@ -1809,24 +2014,26 @@ def parse_epub(path, s, log=None):
         except Exception:
             pass
     meta["toc_titles"] = toc_titles
+    import bf_keepfmt
+    css = ""
+    for _id, (href, mt, _props) in manifest.items():
+        if mt == "text/css" and href in names:
+            css += z.read(href).decode("utf-8", "ignore") + "\n"
+    rules = bf_keepfmt.css_rules(css)
+    bf_keepfmt.set_emphasis(bf_keepfmt.Context(rules))       # (italics and bold made with the stylesheet)
     if s.get("keep_format"):
-        import bf_keepfmt
-        css = ""
-        for _id, (href, mt, _props) in manifest.items():
-            if mt == "text/css" and href in names:
-                css += z.read(href).decode("utf-8", "ignore") + "\n"
-        bf_keepfmt.set_current(bf_keepfmt.Context(bf_keepfmt.css_rules(css)))
+        bf_keepfmt.set_current(bf_keepfmt.Context(rules))
     try:
         return _epub_spine(z, files, opf, manifest, meta, s, log)
     finally:
+        bf_keepfmt.set_emphasis(None)
         if s.get("keep_format"):
-            import bf_keepfmt
             bf_keepfmt.set_current(None)
 
 
 def _epub_spine(z, files, opf, manifest, meta, s, log):
     names, gone, lost = files.names, 0, 0
-    spine = [ir.get("idref") for ir in opf.find("opf:spine", NS)
+    spine = [ir.get("idref") for ir in opf.find("{*}spine")
              if ir.get("linear", "yes") != "no"]
     events, images = [], {}
     first_doc = True
@@ -1864,7 +2071,7 @@ def _epub_spine(z, files, opf, manifest, meta, s, log):
             else:
                 events.append(e)
     extra = 0
-    for ir in opf.find("opf:spine", NS):                     # (3.1.0: they were left out without a word)
+    for ir in opf.find("{*}spine"):                     # (3.1.0: they were left out without a word)
         if ir.get("linear", "yes") == "no" and ir.get("idref") in manifest:
             href, _mt, props = manifest[ir.get("idref")]
             if href in names and "nav" not in props:
@@ -2057,6 +2264,7 @@ def parse_html_file(path, s, log=None):
     css = _page_css(soup, path, ao3)
     rules = bf_keepfmt.css_rules(css)
     bf_keepfmt.set_layout(bf_keepfmt.Context(rules, bf_keepfmt.css_selectors(css, layout=True)))   # (BF-013)
+    bf_keepfmt.set_emphasis(bf_keepfmt.Context(rules, bf_keepfmt.css_selectors(css)))
     if s.get("keep_format"):
         bf_keepfmt.set_current(bf_keepfmt.Context(rules, bf_keepfmt.css_selectors(css), inherit=True))
     events = []
@@ -2065,6 +2273,7 @@ def parse_html_file(path, s, log=None):
         walk(soup.body or soup, events, s.get("strip_gutenberg", True))
     finally:
         PICTURES_IN_PLACE[:] = []
+        bf_keepfmt.set_emphasis(None)
         bf_keepfmt.set_current(None)
         bf_keepfmt.set_layout(None)
     meta = {"title": (soup.title.get_text().strip() if soup.title else "")}
@@ -2142,10 +2351,16 @@ def word_symbol(font, code):
 
 def parse_docx(path, s, log=None):
     import docx
+    from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
     from collections import Counter
     log = log or (lambda m: None)
-    d = docx.Document(path)
+    try:
+        d = docx.Document(path)
+    except PermissionError:
+        raise
+    except Exception as e:
+        raise ValueError(DOCX_PROBLEM) from e
     numbering = None
     try:
         numbering = d.part.numbering_part.element
@@ -2167,28 +2382,64 @@ def parse_docx(path, s, log=None):
                                 return nf.get(qn("w:val")) if nf is not None else None
         return None
 
+    def num_level(num_id, ilvl):
+        """(first number, text) of a list's level: its start value (also one set for this list only) and its pattern, "%1)".
+        (Every list started at 1 and was numbered "1.")"""
+        start, text = 1, None
+        if numbering is None:
+            return start, text
+
+        def val(el, tag):
+            x = el.find(qn(tag)) if el is not None else None
+            return x.get(qn("w:val")) if x is not None else None
+        for num in numbering.findall(qn("w:num")):
+            if num.get(qn("w:numId")) != str(num_id):
+                continue
+            aid = val(num, "w:abstractNumId")
+            levels = [lv for ab in numbering.findall(qn("w:abstractNum")) if ab.get(qn("w:abstractNumId")) == aid
+                      for lv in ab.findall(qn("w:lvl"))]
+            over = [o for o in num.findall(qn("w:lvlOverride")) if o.get(qn("w:ilvl")) == str(ilvl)]
+            levels += [lv for o in over for lv in o.findall(qn("w:lvl"))]
+            for lv in levels:
+                if lv.get(qn("w:ilvl")) == str(ilvl):
+                    start, text = val(lv, "w:start") or start, val(lv, "w:lvlText") or text
+            for o in over:
+                start = val(o, "w:startOverride") or start
+            break
+        try:
+            return int(start), text
+        except ValueError:
+            return 1, text
+
+    def list_mark(num_id, ilvl, fmt):
+        """What Word shows in front of this list point, from the numbers counted so far: "3.", "(c)", "2.1"."""
+        text = num_level(num_id, ilvl)[1]
+        own = fmt_number(counters[(num_id, ilvl)], fmt)
+        if not text or not re.search("%[1-9]", text):
+            return own
+
+        def one(m):
+            k = int(m.group(1)) - 1
+            if k == ilvl:
+                return own[:-1]
+            f = num_format(num_id, k)
+            return fmt_number(counters.get((num_id, k), num_level(num_id, k)[0]), f if f not in (None, "bullet", "none") else "decimal")[:-1]
+        mark = " ".join(clean_chars(re.sub("%([1-9])", one, text)).split())
+        return mark if 0 < len(mark) <= 16 else own
+
     def fmt_number(n, fmt):
-        if fmt in ("lowerLetter", "upperLetter"):
-            c = chr(ord("a") + (n - 1) % 26)
-            return (c.upper() if fmt == "upperLetter" else c) + "."
-        if fmt in ("lowerRoman", "upperRoman"):
-            vals = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"), (50, "L"),
-                    (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
-            r, x = "", n
-            for v, sym in vals:
-                while x >= v:
-                    r, x = r + sym, x - v
-            return (r.lower() if fmt == "lowerRoman" else r) + "."
-        return f"{n}."
+        return list_number(n, fmt)
 
     from docx.text.run import Run
     from docx.text.paragraph import Paragraph
     from docx.table import Table
     W_R, W_HL = qn("w:r"), qn("w:hyperlink")
+    W_NS = W_R[:-1]
+    M_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
     # Wrappers whose runs are part of the text Word shows: tracked insertions and moves, smart tags,
     # custom XML, simple fields and content controls. Tracked deletions (w:del, w:moveFrom) are left out.
     W_INTO = {qn("w:ins"), qn("w:moveTo"), qn("w:smartTag"), qn("w:customXml"), qn("w:fldSimple"),
-              qn("w:sdt"), qn("w:sdtContent")}
+              qn("w:sdt"), qn("w:sdtContent"), W_NS + "dir", W_NS + "bdo"}      # (dir, bdo: words set right to left)
     R_EMBED, R_ID = qn("r:embed"), qn("r:id")
     pictures = {}
 
@@ -2203,8 +2454,56 @@ def parse_docx(path, s, log=None):
                     out.append(Run(c, p))
                 elif c.tag == W_HL or c.tag in W_INTO:
                     visit(c)
+                elif c.tag in (M_NS + "oMath", M_NS + "oMathPara"):      # an equation: as text (it was left out)
+                    r = OxmlElement("w:r")
+                    t = OxmlElement("w:t")
+                    t.text = omml_text(c)
+                    r.append(t)
+                    out.append(Run(r, p))
         visit(p._p)
         return out
+
+    def omml_text(el):
+        """A Word equation as text: x = a/b, with raised and lowered letters."""
+        n = el.tag.rsplit("}", 1)[-1]
+
+        def part(tag):
+            x = el.find(M_NS + tag)
+            return omml_text(x).strip() if x is not None else ""
+
+        def one(x):
+            return f"({x})" if re.search(r"[\s+\-\u2212=/]", x) else x
+        if n in ("t", "instrText"):
+            return el.text or ""
+        if n in ("rPr", "ctrlPr") or n.endswith("Pr"):
+            return ""
+        if n == "f":
+            return f"{one(part('num'))}/{one(part('den'))}"
+        if n in ("sSup", "sSub", "sSubSup"):
+            lo, hi = part("sub"), part("sup")
+            return part("e") + (f"{SUB_ON}{lo}{SUB_OFF}" if lo else "") + (f"{SUP_ON}{hi}{SUP_OFF}" if hi else "")
+        if n == "rad":
+            deg = part("deg")
+            return (f"{SUP_ON}{deg}{SUP_OFF}" if deg else "") + "\u221a" + one(part("e"))
+        if n == "d":
+            pr = el.find(M_NS + "dPr")
+
+            def ch(tag, d):
+                x = pr.find(M_NS + tag) if pr is not None else None
+                return d if x is None else (x.get(M_NS + "val") or "")
+            return ch("begChr", "(") + (ch("sepChr", "|") or "|").join(
+                omml_text(x) for x in el.findall(M_NS + "e")) + ch("endChr", ")")
+        if n == "nary":
+            pr = el.find(M_NS + "naryPr")
+            x = pr.find(M_NS + "chr") if pr is not None else None
+            lo, hi = part("sub"), part("sup")
+            return ((x.get(M_NS + "val") if x is not None else None) or "\u222b") + \
+                (f"{SUB_ON}{lo}{SUB_OFF}" if lo else "") + (f"{SUP_ON}{hi}{SUP_OFF}" if hi else "") + " " + part("e")
+        if n in ("m", "eqArr"):
+            return "; ".join(omml_text(x) for x in el if x.tag in (M_NS + "mr", M_NS + "e"))
+        if n == "mr":
+            return ", ".join(omml_text(x) for x in el)
+        return "".join(omml_text(x) for x in el)
 
     def run_pictures(r):
         """Pictures in a run, as event names (their bytes go in `pictures`)."""
@@ -2317,8 +2616,10 @@ def parse_docx(path, s, log=None):
     W_T, W_TAB, W_PTAB, W_BR, W_CR = qn("w:t"), qn("w:tab"), qn("w:ptab"), qn("w:br"), qn("w:cr")
     W_NBH, W_SYM, W_FNREF, W_ENREF = qn("w:noBreakHyphen"), qn("w:sym"), qn("w:footnoteReference"), \
         qn("w:endnoteReference")
-    PAGE, SUP_ON, SUP_OFF = "\ue000", "\ue001", "\ue002"
+    PAGE, SUP_ON, SUP_OFF, SUB_ON, SUB_OFF = "\ue000", "\ue001", "\ue002", "\ue003", "\ue004"
+    W_RUBY = W_NS + "ruby"
     lost_symbols = Counter()
+    hidden_words = [0]
     notes_src = {"fn": {}, "en": {}}
     note_fmt = {"fn": "decimal", "en": "lowerRoman"}
     for kind, rel, tag in (("fn", "footnotes", "w:footnote"), ("en", "endnotes", "w:endnote")):
@@ -2360,13 +2661,59 @@ def parse_docx(path, s, log=None):
             pass
         return False
 
+    def vanished(r):
+        try:
+            if r.font.hidden is None and r.style is not None and r.style.name != "Default Paragraph Font":
+                return bool(chain(r.style, lambda st: st.font.hidden))
+            return bool(r.font.hidden)
+        except Exception:
+            return False
+
+    def emphasis(r, what):
+        """Is this run in italics / bold as Word shows it: set on the words themselves, else by its character style ("Emphasis",
+        "Strong") and its paragraph's style - set in both, they cancel out. (Only the first was read: words set in Word's own
+        Emphasis style lost their italics.) What the Normal style sets is the book's normal text: not counted."""
+        direct = getattr(r.font, what)
+        if direct is not None:
+            return bool(direct)
+        try:
+            cst = r.style if r.style is not None and r.style.name != "Default Paragraph Font" else None
+        except Exception:
+            cst = None
+        pst = getattr(getattr(r, "_parent", None), "style", None)
+        key = (what, getattr(cst, "style_id", None), getattr(pst, "style_id", None))
+        if key not in _emph:
+            _emph[key] = bool(chain(cst, lambda st: getattr(st.font, what))) != \
+                (bool(chain(pst, lambda st: getattr(st.font, what))) and not _usual(what))
+        return _emph[key]
+    _emph = {}
+
+    def _usual(what):
+        """Do the paragraph styles set most of the text so? Then it is the document's normal look, not emphasis."""
+        if ("usual", what) not in _emph:
+            total = n = 0
+            for x in d.element.body.iter(W_P):
+                k = sum(len(t.text or "") for t in x.iter(W_T))
+                st = Paragraph(x, d._body).style
+                total += k
+                n += k if st is not None and chain(st, lambda s_: getattr(s_.font, what)) else 0
+            _emph[("usual", what)] = n > 0.5 * total
+        return _emph[("usual", what)]
+
     def run_text(r, marks=True):
         """The run's text as Word shows it (capitals applied); note references as SUP_ON n SUP_OFF."""
+        if vanished(r):                            # (Word neither shows nor prints hidden text)
+            hidden_words[0] += len("".join(t.text or "" for t in r._r.iter(W_T)).split())
+            return ""
         caps = run_caps(r)
         out = []
         for el in r._r:
             tag = el.tag
-            if tag == W_T:
+            if tag == W_RUBY:                      # a word with its reading over it: as in web pages (it was left out)
+                base, over = ("".join(t.text or "" for x in el.findall(W_NS + k) for t in x.iter(W_T)) for k in ("rubyBase", "rt"))
+                out.append(base + (f"\uff08{over}\uff09" if re.search("[\u3040-\u30ff\u3400-\u9fff]", over) else f"({over})"
+                                   if over.strip() else ""))
+            elif tag == W_T:
                 out.append((el.text or "").upper() if caps else (el.text or ""))
             elif tag in (W_TAB, W_PTAB):
                 out.append("\t")
@@ -2397,11 +2744,12 @@ def parse_docx(path, s, log=None):
         return "".join(out)
 
     def plain_text(r):
-        return re.sub(SUP_ON + ".*?" + SUP_OFF, "", run_text(r)).replace(PAGE, " ")
+        return re.sub(SUP_ON + ".*?" + SUP_OFF, "", run_text(r)).replace(PAGE, " ").replace(SUB_ON, "").replace(SUB_OFF, "")
 
     def styled(r):
         raw = run_text(r)
-        t = esc(raw).replace("\n", "<br/>").replace(SUP_ON, "<super>").replace(SUP_OFF, "</super>")
+        t = esc(raw).replace("\n", "<br/>").replace(SUP_ON, "<super>").replace(SUP_OFF, "</super>") \
+            .replace(SUB_ON, "<sub>").replace(SUB_OFF, "</sub>")
         if not t:
             return ""
         if keep:
@@ -2421,9 +2769,9 @@ def parse_docx(path, s, log=None):
             t = f"<strike>{t}</strike>"
         if r.underline:
             t = f"<u>{t}</u>"
-        if r.italic:
+        if emphasis(r, "italic"):
             t = f"<i>{t}</i>"
-        if r.bold:
+        if emphasis(r, "bold"):
             t = f"<b>{t}</b>"
         return t
 
@@ -2502,11 +2850,42 @@ def parse_docx(path, s, log=None):
                 out.extend(c for c in inside(box, (W_P,)))
         return out
 
+    named_heads = any((p.style.name or "").lower().startswith("heading") for p in (Paragraph(x, d._body) for x in
+                      d.element.body.iter(W_P)) if p.style is not None)
+
+    def own_heading(p):
+        """The level of a heading made with a style of the author's own that is based on Word's headings, or with an outline level
+        (Word's navigation pane shows them as headings) - in a document without a single "Heading" paragraph, whose chapters
+        were all lost. None for ordinary text."""
+        def outline(ppr):
+            x = ppr.find(qn("w:outlineLvl")) if ppr is not None else None
+            return int(x.get(qn("w:val"))) if x is not None else None
+        try:
+            lv = outline(p._p.pPr)
+            st = p.style
+            for _ in range(12):
+                if lv is not None or st is None:
+                    break
+                name = (st.name or "").lower()
+                if name == "toc heading":
+                    return None
+                lv = outline(st.element.pPr)
+                m = re.fullmatch(r"heading (\d)", name)
+                if lv is None and m:
+                    lv = int(m.group(1)) - 1
+                st = st.base_style
+        except Exception:
+            return None
+        if lv is None or not 0 <= lv <= 8 or len(p.text) > 120:
+            return None
+        return lv + 1
+
     def do_paragraph(p):
         runs = runs_of(p)
         sty = (p.style.name or "").lower() if p.style is not None else ""
-        if sty.startswith("heading") or sty == "title":
-            lvl = 1 if sty == "title" else int(re.sub(r"\D", "", sty) or 1)
+        own = own_heading(p) if not named_heads else None
+        if sty.startswith("heading") or sty == "title" or own:
+            lvl = own or (1 if sty == "title" else int(re.sub(r"\D", "", sty) or 1))
             text = norm_ws("".join(plain_text(r) for r in runs).replace("\n", " "))
             if text:
                 events.append(("head", lvl, text))
@@ -2549,10 +2928,10 @@ def parse_docx(path, s, log=None):
                 bullet = BULLETS[ilvl % 3]
             else:
                 key = (num_id, ilvl)
-                counters[key] = counters.get(key, 0) + 1
+                counters[key] = counters.get(key, num_level(num_id, ilvl)[0] - 1 if numpr is not None else 0) + 1
                 for k2 in [k for k in counters if k[0] == num_id and k[1] > ilvl]:
                     counters.pop(k2)
-                bullet = fmt_number(counters[key], fmt)
+                bullet = list_mark(num_id, ilvl, fmt) if numpr is not None else fmt_number(counters[key], fmt)
             pf = para_fmt(p, item=True) if keep else {}
             events.append(("item", m, bullet, int(ilvl), pf) if pf else ("item", m, bullet, int(ilvl)))
             events.extend(("image", name) for _pos, name in pics)
@@ -2586,6 +2965,8 @@ def parse_docx(path, s, log=None):
     if lost_symbols:
         log("WARNING: " + ", ".join(f"{n} symbol(s) of the {f} font" for f, n in lost_symbols.most_common()) +
             " have no Unicode letter BookForge knows and were left out - check the text where Word showed them.")
+    if hidden_words[0]:
+        log(f"Word: about {hidden_words[0]} word(s) of hidden text were left out (Word doesn't print them either).")
     n_fn, n_en = note_seq["fn"], note_seq["en"]
     if n_fn or n_en:
         log(f"Word: {n_fn} footnote(s) follow the paragraph with their number" +
@@ -2624,8 +3005,9 @@ def _md_inline(t):
     t = re.sub(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", lambda m: hold(m.group(2).strip()), t)
     t = re.sub(r"\\([\\`*_{}\[\]()#+\-.!|~])", lambda m: hold(m.group(1)), t)
     t = re.sub(r"\\(&(?:lt|gt|amp);)", lambda m: hold(m.group(1)), t)
-    t = re.sub(r"!\[([^\]]*)\]\([^)\s]*(?:\s+\"[^\"]*\")?\)", r"\1", t)
-    t = re.sub(r"\[([^\]]+)\]\([^)\s]*(?:\s+\"[^\"]*\")?\)", r"\1", t)
+    url = r"\((?:[^()\s]|\([^()\s]*\))*(?:\s+\"[^\"]*\")?\)"         # (an address may have brackets: .../Wool_(book))
+    t = re.sub(r"!\[([^\]]*)\]" + url, r"\1", t)
+    t = re.sub(r"\[([^\]]+)\]" + url, r"\1", t)
     t = re.sub(r"&lt;((?:https?|ftp)://[^\s&]+|mailto:[^\s&]+)&gt;", r"\1", t)
     t = re.sub(r"&lt;br\s*/?&gt;", "<br/>", t, flags=re.I)
     for tag, out in MD_TAGS.items():
@@ -2648,6 +3030,41 @@ MD_FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 MD_QUOTE_RE = re.compile(r"^\s{0,3}>\s?(.*)$")
 MD_TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$|^\s*\|\s*:?-{2,}:?\s*\|\s*$")
 MD_IMAGE_LINE_RE = re.compile(r"^\s*!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)\s*$")
+
+
+# Web page tags in a Markdown file that only place or style the text (a browser never shows them), and its comments
+_MD_WRAP = re.compile(r"</?(?:div|p|center|span|font|a|section|article|figure|figcaption|details|summary|big|small|mark|kbd|abbr)"
+                      r"(?:\s+[\w:-]+(?:\s*=\s*(?:\"[^\"<>]*\"|'[^'<>]*'|[^\s\"'<>]+))?)*\s*/?>", re.I)
+_MD_IMG = re.compile(r"^\s*(?:<p[^<>]*>|<center>|<div[^<>]*>)?\s*<img\s([^<>]*)>\s*(?:</p>|</center>|</div>)?\s*$", re.I)
+
+
+def _md_html(lines, code):
+    """Markdown lines without their comments and page-layout tags (they were printed in the book); code blocks stay."""
+    out, inside = [], False
+    for i, l in enumerate(lines):
+        if i in code:
+            out.append(l)
+            continue
+        had = bool(l.strip())
+        if inside:
+            a, z, l = l.partition("-->")
+            if not z:
+                out.append("")
+                continue
+            inside = False
+        ticks = "`" in l
+        l = l if ticks else re.sub(r"<!--.*?-->", "", l)
+        if not ticks and "<!--" in l:
+            l, inside = l[:l.index("<!--")], True
+        im = _MD_IMG.match(l)
+        if im:
+            at = {k.lower(): a or b for k, a, b in re.findall(r"([\w-]+)\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", im.group(1))}
+            if at.get("src"):
+                l = f"![{at.get('alt', '').replace(']', '')}]({at['src'].replace(' ', '%20')})"
+        elif not ticks and "<" in l:
+            l = _MD_WRAP.sub("", l)
+        out.append(l if l.strip() or not had else "")
+    return out
 
 
 def _md_setext(lines):
@@ -2752,6 +3169,26 @@ def ao3_page_text(text):
 # number, then a word in small letters, and the line ends like a sentence (2.0, at Robert's request).
 SENTENCE_LINE_RE = re.compile(r"^\s*(?i:chapter|part|book|section)\s+(?i:\d+|[ivxlcdm]+|" + NUM_WORDS +
                               r")\s+[a-z](?:[^\n]*[.!?,;\u2026][\"'\u201d\u2019)]*\s*|[^\n]*,\s+[a-z][^\n]*)$")
+_KEYWORD_WORD = re.compile(r"^\s*(?:chapter|chap\.|part|book|section|prologue|epilogue|preface|introduction|foreword|afterword|"
+                           r"interlude|canto|stave|act)\b\s*", re.I)
+_SENTENCE_END = re.compile(r"[.!?,;:\u2026][\"'\u201d\u2019)]*\s*$")
+
+
+def keyword_sentence(line):
+    """A short paragraph of the story that only starts with such a word: "Part of me wanted to run.", "Act natural, he said.",
+    "Book it!" (each became a part or a chapter of its own). A number, a title with a capital letter, or a mark after the word
+    is a heading, as before."""
+    m = _KEYWORD_WORD.match(line)
+    if not m:
+        return False
+    if SENTENCE_LINE_RE.match(line):
+        return True
+    rest = line[m.end():].strip()
+    if not rest or not rest[0].islower() or not _SENTENCE_END.search(rest):
+        return False
+    return not re.match(rf"(?:the\s+)?(?:{NUM_WORDS}|[ivxlcdm]+|\d+)\b(?!\s+[a-z])|(?:to|by|for|from)\s", rest)
+
+
 CHAPTER_LINE_RE = re.compile(r"^\s*(chapter|part)\s+([ivxlcdm]+|\d+|" + NUM_WORDS + r")\s*([:.\-\u2013\u2014](\s*\S.*)?)?$",
                              re.I)
 
@@ -2787,6 +3224,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
                 code_lines.add(i)
                 if fm and fm.group(1)[0] == fence:
                     fence = None
+        lines = _md_html(lines, code_lines)
         for i, l in enumerate(lines):
             if i in code_lines or not MD_TABLE_SEP_RE.match(l) or i == 0 or "|" not in lines[i - 1]:
                 continue
@@ -2808,7 +3246,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     md_heads = [i for i, l in enumerate(lines) if re.match(r"^#{1,6}\s+\S", l) and i not in code_lines]
     kw_heads = [i for i, l in enumerate(lines) if len(l.strip()) < 80 and
                 (KEYWORD_RE.match(l) or NUM_RE.match(l)) and standalone(i) and not AO3_LABEL_RE.match(l)
-                and not SENTENCE_LINE_RE.match(l)]
+                and not keyword_sentence(l)]
     user_kind = {}                              # your own chapter / part words (BF-001), any language
     if any(_all_words(s)):
         user_kind = {i: k for i, k in ((i, user_heading(l, s)) for i, l in enumerate(lines)
@@ -2853,11 +3291,14 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     para = []
 
     def flush():
+        item["at"] = None
         if para:
             if s.get("preserve_breaks"):
                 m = "<br/>".join(p.strip() for p in para)
             else:
                 m = " ".join(p.strip() for p in para)
+            if is_md:                              # (the paragraph as a whole: *words in italics* can go on in the next line)
+                m = _md_inline(m)
             m = norm_ws(m)
             if m:
                 events.append(("para", m))
@@ -2865,6 +3306,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
 
     has_ct = any(l.strip().lower() == "chapter text" for l in lines)
     note = {"open": False, "left": None}
+    item = {"at": None, "raw": []}             # the list point just read: a line right under it goes on with it
 
     def close_note():
         if note["open"]:
@@ -2878,7 +3320,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
 
     def flush_quote():
         if md["quote"]:
-            q = norm_ws(" ".join(md["quote"]))
+            q = norm_ws(_md_inline(" ".join(md["quote"])))
             if q:
                 events.append(("quote", q))
             md["quote"] = []
@@ -2908,7 +3350,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             if qm and i not in head_set:           # a quoted block ("> ..."): a quotation
                 flush()
                 if qm.group(1).strip():
-                    md["quote"].append(_md_inline(esc(qm.group(1).strip())))
+                    md["quote"].append(esc(qm.group(1).strip()))
                 else:
                     flush_quote()
                 continue
@@ -2959,8 +3401,8 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             flush()
             if kind == "md":
                 mm = re.match(r"^(#{1,6})\s+(.*)$", l)
-                events.append(("head", len(mm.group(1)), html.unescape(_md_inline(esc(mm.group(2).strip())))
-                               .replace("<i>", "").replace("</i>", "").replace("<b>", "").replace("</b>", "")))
+                words = re.sub(r"\s+#+\s*$", "", mm.group(2).strip())       # ("## Title ##": the marks at its end are marks too)
+                events.append(("head", len(mm.group(1)), plain(_md_inline(esc(words))).replace("\n", " ").strip()))
             else:
                 lvl = 1
                 if kind == "kw" and re.match(r"^\s*(part|book)\b", l, re.I) and i not in user_kind and \
@@ -3011,10 +3453,17 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             bullet = BULLETS[depth % 3] if not mark[0].isdigit() else mark
             body = esc(lm.group(3))
             events.append(("item", norm_ws(_md_inline(body) if is_md else body), bullet, depth))
+            item.update(at=None if each_line else len(events) - 1, raw=[body + ("<br/>" if hard_break else "")])
             continue
         t = esc(l)
-        if is_md:
-            t = _md_inline(t) + ("<br/>" if hard_break else "")
+        if is_md and hard_break:
+            t += "<br/>"
+        if item["at"] is not None and item["at"] == len(events) - 1 and not para:
+            item["raw"].append(t.strip())      # (it became a paragraph of its own, half a sentence)
+            body = " ".join(item["raw"])
+            ev = events[item["at"]]
+            events[item["at"]] = ("item", norm_ws(_md_inline(body) if is_md else body)) + ev[2:]
+            continue
         if each_line:
             flush()
             para.append(t)
@@ -3083,7 +3532,7 @@ def load_book(s, paste_text="", log=None):
         book = parse_text(work, s, is_md=is_md and info is None, meta=info, log=log)
     else:
         p = s.get("source_path", "")
-        if not p or not os.path.exists(p):
+        if not p or not os.path.isfile(p):
             raise ValueError("Choose a source file first.")
         ext = os.path.splitext(p)[1].lower()
         if ext == ".epub":
@@ -3103,6 +3552,9 @@ def load_book(s, paste_text="", log=None):
                 book = events_to_book(events, s, meta, images, log)
         else:
             raw = open(p, "rb").read()
+            if raw[:4] in (b"PK\x03\x04", b"%PDF") or raw[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" or raw[:5] == b"{\\rtf" or \
+                    raw[60:68] in (b"BOOKMOBI", b"TEXtREAd"):    # (.doc, .rtf, .odt, .mobi: pages of rubbish were made of them)
+                raise ValueError(KIND_PROBLEM)
             txt, enc = decode_text(raw)
             if enc:
                 log(f"This text file isn't saved as UTF-8: it was read as {enc}. If letters look wrong, save it "
@@ -3128,6 +3580,55 @@ def _accent_heavy(text):
     if len(words) < 3 or not letters:
         return False
     return sum(1 for w in words for c in w if ord(c) > 127) / letters > 0.6
+
+
+def _damaged_utf8(raw):
+    """A UTF-8 file with a few bytes that aren't (a line pasted in from an old file, a cut-off end) -> its text, those bytes read as
+    Windows Western; None when it isn't mostly UTF-8. (One such byte turned every accent and curly quote of the book into two
+    or three wrong letters.)"""
+    bad = []
+
+    def fix(e):
+        bad.append(e.end - e.start)
+        b = e.object[e.start:e.end]
+        return b.decode("cp1252", "replace"), e.end
+    import codecs
+    codecs.register_error("bf_damaged", fix)
+    txt = raw.decode("utf-8", "bf_damaged")
+    good = len(re.findall(rb"[\xc2-\xf4][\x80-\xbf]+", raw)) - len(bad)
+    return txt if good >= 3 and good >= 10 * len(bad) else None
+
+
+# Chinese, Japanese and Korean text files from before UTF-8: (encoding, name, the letters its books are made of)
+CJK_TEXT = (("euc_kr", "Korean (EUC-KR)", "[\uac00-\ud7a3]"), ("cp932", "Japanese (Shift JIS)", "[\u3040-\u30ff\u4e00-\u9fff]"),
+            ("euc_jp", "Japanese (EUC-JP)", "[\u3040-\u30ff\u4e00-\u9fff]"), ("gb18030", "Chinese (GB18030)", None),
+            ("big5", "Chinese (Big5)", None))
+
+
+def _cjk_text(raw):
+    """(text, name) for a text file in one of those encodings, else None. They were read as Russian or as accented letters."""
+    for enc, label, letters in CJK_TEXT:
+        try:
+            txt = raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+        wide = [c for c in txt if ord(c) > 127 and not unicodedata.category(c).startswith("P") and c != "\u3000"]
+        if len(wide) < 8:
+            continue
+        if enc == "euc_kr":
+            good = sum(1 for c in wide if re.match(letters, c)) / len(wide)
+            ok = good >= 0.97
+        elif letters:                                      # (Japanese always has kana)
+            kana = sum(1 for c in wide if "\u3040" <= c <= "\u30ff") / len(wide)
+            good = sum(1 for c in wide if re.match(letters, c)) / len(wide)
+            ok = kana >= 0.2 and good >= 0.95
+        else:                                              # the everyday characters are in the first half of the code
+            lead = [c.encode(enc)[0] for c in wide if "\u4e00" <= c <= "\u9fff"]
+            lo, hi = (0xB0, 0xD7) if enc == "gb18030" else (0xA4, 0xC6)
+            ok = len(lead) >= 0.95 * len(wide) and sum(1 for b in lead if lo <= b <= hi) >= 0.85 * len(lead)
+        if ok:
+            return txt, label
+    return None
 
 
 def _language_score(text, common):
@@ -3165,11 +3666,17 @@ def decode_text(raw):
             return raw.decode(enc), None
         except UnicodeDecodeError:
             continue
+    txt = _damaged_utf8(raw)
+    if txt is not None:
+        return txt, "UTF-8 with some damaged letters in it"
     try:
         western = raw.decode("cp1252")
     except UnicodeDecodeError:
         western = None
     if western is None or _accent_heavy(western):
+        cjk = _cjk_text(raw)
+        if cjk is not None:
+            return cjk
         best = None
         for enc, label, common in LEGACY_TEXT:
             try:

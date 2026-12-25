@@ -368,3 +368,42 @@ def layout():
 
 def set_layout(ctx):
     _local.lay = ctx
+
+
+def emphasis():
+    """The Context of the file being read, for its italics and bold only - used whether "keep formatting" is on or off."""
+    return getattr(_local, "emph", None)
+
+
+def set_emphasis(ctx):
+    _local.emph = ctx
+    _local.share = {}
+
+
+def is_italic(d):
+    return (d.get("font-style") or "").lower().startswith(("italic", "oblique"))
+
+
+def is_bold(d):
+    v = (d.get("font-weight") or "").lower()
+    return v in ("bold", "bolder") or (v.isdigit() and int(v) >= 600)
+
+
+def emph_share(root, look):
+    """(italic, bold): how much of a page's text is in paragraphs its styles show in italics / bold (0 to 1)."""
+    memo = getattr(_local, "share", None)
+    if memo is None:
+        memo = _local.share = {}
+    hit = memo.get(id(root))
+    if hit is not None and hit[0] is root:
+        return hit[1]
+    total, it, bo = 0, 0, 0
+    for p in root.find_all(["p", "div"]):
+        if p.name == "div" and p.find(["p", "div"]) is not None:
+            continue
+        n = len(p.get_text())
+        a, b = look(p)
+        total, it, bo = total + n, it + (n if a else 0), bo + (n if b else 0)
+    share = (it / total, bo / total) if total else (0.0, 0.0)
+    memo[id(root)] = (root, share)
+    return share
