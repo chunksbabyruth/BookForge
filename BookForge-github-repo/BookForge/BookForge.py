@@ -12223,7 +12223,12 @@ class App(tk.Tk):
         part = path + ".tmp"                      # (written whole first: a computer that stops here keeps the old settings)
         with open(part, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1)
-        os.replace(part, path)
+        try:
+            os.replace(part, path)
+        except OSError:                           # (Windows, while another program reads the old file: written into it, as before)
+            with open(part, encoding="utf-8") as f, open(path, "w", encoding="utf-8") as g:
+                g.write(f.read())
+            os.remove(part)
 
     def load_settings(self, path, quiet=False, skip_book=False):
         try:

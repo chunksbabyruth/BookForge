@@ -9,6 +9,7 @@ import threading
 import tkinter as tk
 from tkinter import ttk
 
+import bf_core
 import bf_i18n
 import bf_live
 import bf_theme as th
