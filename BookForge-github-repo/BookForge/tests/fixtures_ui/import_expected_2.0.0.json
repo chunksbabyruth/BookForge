@@ -451,7 +451,7 @@
    [
     "showerror",
     "Problem",
-    "File is not a zip file\n\n(Details saved to last_error.txt in <TMP>/BookForge)"
+    "This e-book can't be read: the file is damaged, only partly downloaded, or not really an EPUB. If it opens in an e-book program, save it again from there as EPUB and choose that file.\n\n(Details saved to last_error.txt in <TMP>/BookForge)"
    ]
   ],
   "settings": {

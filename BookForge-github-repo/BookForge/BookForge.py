@@ -1246,7 +1246,7 @@ class BookEditor:
     def reset(self):
         """The book was replaced (scanned again, new book, project opened)."""
         self.cur, self.cur_obj, self.sec, self.loaded = None, None, None, None
-        self.undo_stack, self.redo_stack = [], []
+        self.undo_stack, self.redo_stack, self.last_snap = [], [], 0
         self._clear_marks()
         self.txt.configure(state="normal")
         self.txt.delete("1.0", "end")
@@ -1274,7 +1274,7 @@ class BookEditor:
         i = max(0, min(i, len(self.chapters()) - 1))
         self.sec = None
         self.cur, self.cur_obj = i, self.chapters()[i]
-        self.undo_stack, self.redo_stack = [], []
+        self.undo_stack, self.redo_stack, self.last_snap = [], [], 0
         self._load(bf_edit.blocks_to_paras(self.cur_obj.blocks))
         self.loaded = self.cur_obj
         self._take_undo(self.cur_obj)
@@ -1297,7 +1297,7 @@ class BookEditor:
             self._reselect()
             return
         self.cur, self.cur_obj, self.sec = None, None, key
-        self.undo_stack, self.redo_stack = [], []
+        self.undo_stack, self.redo_stack, self.last_snap = [], [], 0
         self._load_section()
         self._take_undo(key)
         self.loading = True
@@ -1424,7 +1424,7 @@ class BookEditor:
         self.dirty, self.title_dirty = False, False
         self.txt.edit_modified(False)
         self.app.clear_section(key)
-        self.undo_stack, self.redo_stack = [], []
+        self.undo_stack, self.redo_stack, self.last_snap = [], [], 0
         self._load_section()
         self.loading = True
         self.title_var.set(self.app.section_heading(key))

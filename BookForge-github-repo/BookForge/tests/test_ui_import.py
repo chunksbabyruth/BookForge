@@ -11,6 +11,8 @@ Each case is done through the window's own controls, as a person would:
 - the error messages (missing file, empty paste box, a damaged EPUB, a file type BookForge reads as text);
 - Re-read source with edits (asks first; No keeps the book).
 
+(One message isn't 2.0.0's any more: a damaged EPUB is told in plain words, not "File is not a zip file" - 2026-12-25.)
+
 Each case's book (every chapter, block, picture and setting that was used) and messages are compared with the record
 made by running these same cases in the 2.0.0 window (tests/fixtures_ui/import_expected_2.0.0.json). The step names
 in messages are compared after the approved D-2 renaming. Each cleanup case also checks that the option really
@@ -638,7 +640,7 @@ set_path(BAD_EPUB)
 reread()
 SAID.clear()
 v = refresh()
-check(v["title"] == BF.T("The source couldn't be read") and "zip" in v["text"].lower(),
+check(v["title"] == BF.T("The source couldn't be read") and "damaged" in v["text"].lower(),
       f"a damaged EPUB: 'The source couldn't be read' and the error ({v['text'][:50]})")
 set_path(ODD)
 reread()
