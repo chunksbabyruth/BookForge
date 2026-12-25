@@ -189,7 +189,9 @@ def build_cover(book, s, out_path, n_pages):
     s2 = fit(book.subtitle, I, 16, tw * 72 - 2 * pad) if book.subtitle else 0
     s3 = fit(book.author, R, 18, tw * 72 - 2 * pad) if book.author else 0
     room, more = tw * 72 - 2 * pad, 0.0
-    if room > 0 and drawn.width(t, B, sz) > room:         # (3.1.0: a title too long for one line at 8 pt left the cover)
+    # (3.1.0: a title too long for one line at 8 pt left the cover. One that had to be smaller than 14 pt to fit was printed in tiny
+    # letters across the front, while a longer one was 20 pt on several lines)
+    if room > 0 and (drawn.width(t, B, sz) > room or sz < 14 and " " in t.strip()):
         for sz in range(20, 7, -1):
             p = drawn.para(t, B, sz)
             more = p.wrap(room, 1e5)[1] - sz * 1.2        # its other lines, above the title line

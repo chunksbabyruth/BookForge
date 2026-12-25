@@ -195,9 +195,16 @@ for layout in ("experimental", "legacy"):
                 changed.setdefault(layout, set()).add(k)
 check(tried > 60 and not changed, f"the wheel over {tried} number boxes and dropdowns changes nothing {changed}")
 app.shelf.select([k for k, _l, _c in BF.th.TABS].index("lay"))
-pump(app, 0.5)
 page = app.pages[app.cur_page]
-box = next(w for w in walk(page.inner) if w.winfo_class() in ("TSpinbox", "TCombobox") and w.winfo_ismapped())
+
+
+def boxes():
+    return [w for w in walk(page.inner) if w.winfo_class() in ("TSpinbox", "TCombobox") and w.winfo_ismapped()]
+
+
+pump(app, cond=boxes)                       # (a busy computer needs longer than half a second to show the page)
+pump(app, 0.5)
+box = boxes()[0]
 page.canvas.yview_moveto(0)
 app.update()
 box.event_generate("<MouseWheel>", delta=-120, x=4, y=4)

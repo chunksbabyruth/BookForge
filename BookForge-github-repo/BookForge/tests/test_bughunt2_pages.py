@@ -8,7 +8,8 @@
 - a blank last page after a part; a page number over the running header; the contents' "Chapter 1:" stayed English;
 - impossible sizes stopped with Python's words or took all memory;
 - e-books were refused by the official checker; control characters and very long titles stopped the e-book and the Word file;
-  poems, scene breaks and list items lost their alignment there; file names Windows can't have.
+  poems, scene breaks and list items lost their alignment there; file names Windows can't have;
+- a title of about sixty letters was printed in 8 pt letters on the cover.
 
 Run: python tests/test_bughunt2_pages.py"""
 import os
@@ -246,6 +247,19 @@ if not err:
     check(v and v[0].alignment == 1, "a centred poem in the Word file", v and v[0].alignment)
     m = ps.get("mid")
     check(m is not None and m.paragraph_format.first_line_indent == 0, "a centred paragraph has no first-line indent there")
+
+# ---------------------------------------------------------------- the cover
+long_title = "The Strange Case of Dr Jekyll and Mr Hyde, and Other Tales"
+bf_export.build_cover(Book(title=long_title, author="A", chapters=[]), dict(D, page_size=[k for k in bf_core.PAGE_SIZES if "5.5 x 8.5" in k][0]), OUT, 100)
+d = pdfium.PdfDocument(OUT)
+sizes = [round(o.get_font_size()) for o in d[0].get_objects() if hasattr(o, "get_font_size")] if hasattr(pdfium, "PdfTextObj") else []
+if not sizes:
+    import pypdfium2.raw as raw
+    tp = d[0].get_textpage()
+    n = tp.count_chars()
+    sizes = [round(raw.FPDFText_GetFontSize(tp, i)) for i in range(n)]
+d.close()
+check(max(sizes) >= 14, "a title of sixty letters isn't printed tiny on the front cover", max(sizes))
 
 # ---------------------------------------------------------------- file names
 for t in ("What If . . .", "x" * 79 + " y", "CON", "nul", "COM1", "Con.air"):
