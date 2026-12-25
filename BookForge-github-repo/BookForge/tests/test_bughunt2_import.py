@@ -7,7 +7,8 @@
   ordinary one;
 - Markdown: words in italics that go on in the next line, list points of two lines, "## Title ##", comments and page tags;
 - sentences such as "Part of me wanted to run." became parts and chapters;
-- Word: the Emphasis and Strong styles, equations, readings over words, list numbers, headings in a style of one's own;
+- Word: the Emphasis and Strong styles, equations, readings over words, list and automatic chapter numbers, headings in a style of
+  one's own;
   hidden text was printed;
 - text files: one damaged byte turned every accent into rubbish; Chinese, Japanese and Korean files were read as Russian;
 - PDFs: every line of a quotation became a paragraph, the text after a list was joined to its last point, on a page of short
@@ -240,6 +241,29 @@ def own_style(d):
 
 
 check([c.title for c in word(own_style)[0].chapters] == ["The Name 0", "The Name 1", "The Name 2"], "chapters in a heading style of one's own")
+
+
+
+def numbered(d):
+    n = d.part.numbering_part.element
+    n.insert(0, parse_xml(f'<w:abstractNum {nsdecls("w")} w:abstractNumId="60"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt '
+                          'w:val="cardinalText"/><w:pStyle w:val="Heading1"/><w:lvlText w:val="Chapter %1:"/></w:lvl></w:abstractNum>'))
+    n.append(parse_xml(f'<w:num {nsdecls("w")} w:numId="160"><w:abstractNumId w:val="60"/></w:num>'))
+    d.styles["Heading 1"].element.get_or_add_pPr().append(parse_xml(f'<w:numPr {nsdecls("w")}><w:numId w:val="160"/></w:numPr>'))
+    for t in ("The Road", "", "Home"):
+        d.add_heading(t, 1)
+        d.add_paragraph("Words. " * 9)
+    d.add_paragraph("a point", style="List Number")
+    d.add_paragraph("its next paragraph", style="List Paragraph")
+    d.add_paragraph("Ordinary words.")
+    d.add_paragraph("No mark in Word.", style="List Paragraph")
+
+
+bk = word(numbered)[0]
+check([(c.label, c.title) for c in bk.chapters] == [("Chapter One", "The Road"), ("", "Chapter Two"), ("Chapter Three", "Home")],
+      "Word's automatic chapter numbers, and a chapter that has nothing else", [(c.label, c.title) for c in bk.chapters])
+check([(x.kind, x.bullet) for x in bk.chapters[-1].blocks[1:]] == [("item", "1."), ("item", ""), ("para", ""), ("para", "")],
+      "paragraphs without a mark in Word don't get one", [(x.kind, x.bullet) for x in bk.chapters[-1].blocks[1:]])
 
 # ---------------------------------------------------------------- PDFs
 from reportlab.pdfgen.canvas import Canvas  # noqa: E402

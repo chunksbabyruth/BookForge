@@ -658,6 +658,22 @@ def list_number(n, fmt):
             while x >= v:
                 r, x = r + sym, x - v
         return (r.lower() if fmt == "lowerRoman" else r) + "."
+    if fmt in ("cardinalText", "ordinalText") and 0 < n < 100:       # (Word's "Chapter One")
+        ones = ("One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen "
+                "Eighteen Nineteen").split()
+        tens = "Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety".split()
+        w = ones[n - 1] if n < 20 else tens[n // 10 - 2] + (f"-{ones[n % 10 - 1]}" if n % 10 else "")
+        if fmt == "ordinalText":
+            for a, b in (("One", "First"), ("Two", "Second"), ("Three", "Third"), ("Five", "Fifth"), ("Eight", "Eighth"),
+                         ("Nine", "Ninth"), ("Twelve", "Twelfth"), ("ty", "tieth"), ("", "th")):
+                if w.endswith(a):
+                    w = w[:len(w) - len(a)] + (b.lower() if a[:1].isupper() and "-" in w else b)
+                    break
+        return w + "."
+    if fmt == "ordinal":
+        return f"{n}{'th' if n % 100 in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}."
+    if fmt == "decimalZero":
+        return f"{n:02d}."
     return f"{n}."
 
 
@@ -2435,7 +2451,7 @@ def parse_docx(path, s, log=None):
         except ValueError:
             return 1, text
 
-    def list_mark(num_id, ilvl, fmt):
+    def list_mark(num_id, ilvl, fmt, heading=False):
         """What Word shows in front of this list point, from the numbers counted so far: "3.", "(c)", "2.1"."""
         text = num_level(num_id, ilvl)[1]
         own = fmt_number(counters[(num_id, ilvl)], fmt)
@@ -2449,7 +2465,50 @@ def parse_docx(path, s, log=None):
             f = num_format(num_id, k)
             return fmt_number(counters.get((num_id, k), num_level(num_id, k)[0]), f if f not in (None, "bullet", "none") else "decimal")[:-1]
         mark = " ".join(clean_chars(re.sub("%([1-9])", one, text)).split())
-        return mark if 0 < len(mark) <= 16 else own
+        return mark if 0 < len(mark) <= (16 if not heading else 60) else own
+
+    def num_of(p):
+        """(list, level) of a paragraph's automatic number, its own or its style's; None without one."""
+        found = level = None
+        ppr, st = p._p.pPr, p.style
+        try:
+            for _ in range(12):
+                np = ppr.find(qn("w:numPr")) if ppr is not None else None
+                if np is not None:
+                    i, lv = np.find(qn("w:numId")), np.find(qn("w:ilvl"))
+                    if lv is not None and level is None:
+                        level = int(lv.get(qn("w:val")))
+                    if i is not None:
+                        found = int(i.get(qn("w:val")))
+                        break
+                if st is None:
+                    break
+                ppr, sid, st = st.element.pPr, st.style_id, st.base_style
+            if not found or numbering is None:
+                return None
+            if level is None:                       # (a style's number: the list says which level is the style's)
+                level = 0
+                if ppr is not p._p.pPr:
+                    for num in numbering.findall(qn("w:num")):
+                        if num.get(qn("w:numId")) == str(found):
+                            aid = num.find(qn("w:abstractNumId")).get(qn("w:val"))
+                            for ab in numbering.findall(qn("w:abstractNum")):
+                                if ab.get(qn("w:abstractNumId")) == aid:
+                                    for lv in ab.findall(qn("w:lvl")):
+                                        ps = lv.find(qn("w:pStyle"))
+                                        if ps is not None and ps.get(qn("w:val")) == sid:
+                                            level = int(lv.get(qn("w:ilvl")))
+            return found, level
+        except (AttributeError, TypeError, ValueError):
+            return None
+
+    def next_mark(num_id, ilvl, fmt, heading=False):
+        """The number of the next point of a list, counted."""
+        key = (num_id, ilvl)
+        counters[key] = counters.get(key, num_level(num_id, ilvl)[0] - 1) + 1
+        for k2 in [k for k in counters if k[0] == num_id and k[1] > ilvl]:
+            counters.pop(k2)
+        return list_mark(num_id, ilvl, fmt, heading)
 
     def fmt_number(n, fmt):
         return list_number(n, fmt)
@@ -2874,6 +2933,9 @@ def parse_docx(path, s, log=None):
                 out.extend(c for c in inside(box, (W_P,)))
         return out
 
+    def pictures_in(runs):
+        return any(True for r in runs for _n in r._r.iter(qn("a:blip")))
+
     named_heads = any((p.style.name or "").lower().startswith("heading") for p in (Paragraph(x, d._body) for x in
                       d.element.body.iter(W_P)) if p.style is not None)
 
@@ -2911,6 +2973,17 @@ def parse_docx(path, s, log=None):
         if sty.startswith("heading") or sty == "title" or own:
             lvl = own or (1 if sty == "title" else int(re.sub(r"\D", "", sty) or 1))
             text = norm_ws("".join(plain_text(r) for r in runs).replace("\n", " "))
+            # its automatic number ("Chapter 1", "2.1"): Word shows it, but it isn't in the text. A chapter with nothing else in its
+            # heading was lost
+            num = num_of(p) if sty != "title" else None
+            fmt = num_format(*num) if num else None
+            if fmt not in (None, "bullet", "none") and (text or not pictures_in(runs)):
+                mark = next_mark(*num, fmt, heading=True)
+                bare = re.sub(r"[.:)\s\u2013\u2014-]+$", "", mark)
+                if LABEL_RE.match(bare) and re.match(r"[^\W\d_]{2}", bare):        # "Chapter 1": the chapter's number line
+                    events.append(("head", lvl, bare))
+                else:
+                    text = f"{mark} {text}".strip()
             if text:
                 events.append(("head", lvl, text))
             for r in runs:
@@ -2925,7 +2998,12 @@ def parse_docx(path, s, log=None):
         m = norm_ws("".join(parts))
         ppr = p._p.pPr
         numpr = ppr.numPr if ppr is not None else None
-        is_item = numpr is not None and numpr.numId is not None and numpr.numId.val != 0 or "list" in sty
+        num = num_of(p)
+        off = numpr is not None and numpr.numId is not None and numpr.numId.val == 0      # (its number was taken off)
+        # ("List Paragraph" and "List Continue" have no mark in Word: after a list's point it is the point's next paragraph, else
+        # ordinary text - every such paragraph got a bullet)
+        more = num is None and "list" in sty and not re.match(r"list (bullet|number)", sty) and bool(events) and events[-1][0] == "item"
+        is_item = num is not None or more or bool(re.match(r"list (bullet|number)", sty)) and not off
         if pics and not is_item:
             # Pictures in an ordinary paragraph: the text before each picture, the picture, the rest.
             cut = 0
@@ -2944,18 +3022,17 @@ def parse_docx(path, s, log=None):
             return
         if is_item:
             m = norm_ws(m.replace(PAGE, " "))
-            num_id = numpr.numId.val if numpr is not None and numpr.numId is not None else sty
-            ilvl = numpr.ilvl.val if numpr is not None and numpr.ilvl is not None else 0
-            fmt = num_format(num_id, ilvl) if numpr is not None else (
-                "decimal" if "number" in sty else "bullet")
-            if fmt in (None, "bullet", "none"):
+            num_id, ilvl = num or (sty, events[-1][3] if more else 0)
+            fmt = num_format(num_id, ilvl) if num else "decimal" if "number" in sty else "bullet"
+            if more or fmt == "none":
+                bullet = ""
+            elif fmt in (None, "bullet"):
                 bullet = BULLETS[ilvl % 3]
+            elif num:
+                bullet = next_mark(num_id, ilvl, fmt)
             else:
-                key = (num_id, ilvl)
-                counters[key] = counters.get(key, num_level(num_id, ilvl)[0] - 1 if numpr is not None else 0) + 1
-                for k2 in [k for k in counters if k[0] == num_id and k[1] > ilvl]:
-                    counters.pop(k2)
-                bullet = list_mark(num_id, ilvl, fmt) if numpr is not None else fmt_number(counters[key], fmt)
+                counters[(num_id, 0)] = counters.get((num_id, 0), 0) + 1
+                bullet = fmt_number(counters[(num_id, 0)], fmt)
             pf = para_fmt(p, item=True) if keep else {}
             events.append(("item", m, bullet, int(ilvl), pf) if pf else ("item", m, bullet, int(ilvl)))
             events.extend(("image", name) for _pos, name in pics)
