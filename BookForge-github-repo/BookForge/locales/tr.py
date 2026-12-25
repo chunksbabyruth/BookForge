@@ -1600,7 +1600,7 @@ STRINGS = {
     's141b8e3ee1': 'Rakamlar arası boşluk (pt)',
     's65168f3fd0': '1. bölümden önceki sayfalar i, ii, iii olarak kalır (Numaralandırma: Ön sayfalar Romen rakamıyla); bu rakamlar 1. bölümden itibaren kullanılır.',
     'se476437f7c': 'Üst orta',
-    's36d5a84f47': 'Sayfa üst başlıkları da üst ortada durur, bu yüzden numaralarla çakışır: başka bir konum seçin ya da sayfa üst başlıklarını kapatın.',
+    's94a3d163c8': 'Üst orta sayfa üst başlıklarına ait olduğu için numaralar üst dış kenara basılır.',
     's51caee386a': 'Dış kenarın ortası: dış kenar boşluğunun yarı yüksekliğinde - sol sayfalarda solda, sağ sayfalarda sağda.',
     'sefcddd6d10': ' Projede kayıtlı kopyalar kullanılacak.',
     'sc6f649ece7': ' O zamana kadar numaralar 1, 2, 3 olarak basılır.',
@@ -3124,6 +3124,9 @@ STRINGS = {
     's9c61b334e0': 'Kâğıtların kenar boşluklarını 0 yap. Kitabın kendi kenar boşlukları olduğu gibi kalır.',
     's392d6dcb0d': 'Baskı kâğıtları sayfaları çok küçültüyor; daha geniş kenar boşlukları yalnızca dar bir metin bloğu bırakırdı. Bunun yerine daha küçük bir kitap sayfası boyutu, daha büyük kâğıt veya başka bir düzen seçin.',
     's646d319860': 'bir resim ya da tablo',
+    's557ff11716': 'Bu e-kitap okunamıyor: dosya bozuk, yalnızca bir kısmı indirilmiş ya da aslında EPUB değil. Bir e-kitap programında açılıyorsa oradan yeniden EPUB olarak kaydedin ve o dosyayı seçin.',
+    'se378e4e0cd': "Bu Word belgesi okunamıyor: dosya bozuk, parola korumalı ya da aslında .docx dosyası değil. Word'de açılıyorsa parolasız bir Word belgesi (.docx) olarak yeniden kaydedin ve o dosyayı seçin.",
+    's35d8ff3683': 'BookForge bu tür dosyaları okuyamaz. Dosyayı hazırlandığı programda açın, Word belgesi (.docx), EPUB ya da düz metin olarak kaydedin ve o dosyayı seçin.',
 }
 
 TEMPLATES = {
@@ -3669,4 +3672,6 @@ TEMPLATES = {
     's9a67ab5b79': ' Şundan önce geliyor: {0}',
     's13fd8003a7': 'Sayfa {0} bu ayarlarla dizilemiyor (hiç bitmiyordu). Daha küçük metin ya da başlık veya daha büyük bir sayfa deneyin. Durduğu yer: {1}',
     'sa1f7309006': 'Bu e-kitabın {0} parçası okuma sırasında değil (çoğunlukla notlar ya da ekler), bu yüzden dışarıda bırakıldı.',
+    's5b93973e4c': '{0}: {1} ile {2} arasında bir sayı yazın.',
+    'sd502f1c7c2': 'Word: gizli metindeki yaklaşık {0} sözcük alınmadı (Word de bunları yazdırmaz).',
 }

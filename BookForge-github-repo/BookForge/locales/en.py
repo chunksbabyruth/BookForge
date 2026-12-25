@@ -1686,17 +1686,17 @@ STRINGS = {
     's2f1a4d5029': 'Custom thickness (type it below)',  # bf_core.py:PAPER_CHOICES
     's870f2b0355': 'Keep the pages as they are',  # bf_core.py:PDF_MODES
     'se20268f93f': 'Rebuild as an editable book',  # bf_core.py:PDF_MODES
-    's557ff11716': "This e-book can't be read: the file is damaged, only partly downloaded, or not really an EPUB. If it opens in an e-book program, save it again from there as EPUB and choose that file.",  # bf_core.py:1965
-    'se378e4e0cd': "This Word document can't be read: the file is damaged, password-protected, or not really a .docx file. If it opens in Word, save it again as a Word document (.docx) without a password and choose that file.",  # bf_core.py:1967
-    's35d8ff3683': "BookForge can't read this kind of file. Open it in the program it was made with, save it as a Word document (.docx), EPUB or plain text, and choose that file.",  # bf_core.py:1969
-    's6861713797': "This EPUB is DRM-protected and can't be opened.",  # bf_core.py:1999
-    's382029804b': 'a picture without a source',  # bf_core.py:2244
-    's1740dd8a3a': "an embedded picture that can't be read",  # bf_core.py:2248
-    's599504942a': 'on the internet (BookForge never downloads pictures by itself)',  # bf_core.py:2256
-    'sb500e3d3e1': 'missing (not next to the page)',  # bf_core.py:2270
-    'se580fc3530': "AO3 work page: only the work was read (the site's menus, kudos, comments and footer were left out).",  # bf_core.py:2286
-    's2e968d9b15': 'The paste box is empty.',  # bf_core.py:3552
-    's575a0624e9': 'Choose a source file first.',  # bf_core.py:3561
+    's557ff11716': "This e-book can't be read: the file is damaged, only partly downloaded, or not really an EPUB. If it opens in an e-book program, save it again from there as EPUB and choose that file.",  # bf_core.py:1981
+    'se378e4e0cd': "This Word document can't be read: the file is damaged, password-protected, or not really a .docx file. If it opens in Word, save it again as a Word document (.docx) without a password and choose that file.",  # bf_core.py:1983
+    's35d8ff3683': "BookForge can't read this kind of file. Open it in the program it was made with, save it as a Word document (.docx), EPUB or plain text, and choose that file.",  # bf_core.py:1985
+    's6861713797': "This EPUB is DRM-protected and can't be opened.",  # bf_core.py:2015
+    's382029804b': 'a picture without a source',  # bf_core.py:2260
+    's1740dd8a3a': "an embedded picture that can't be read",  # bf_core.py:2264
+    's599504942a': 'on the internet (BookForge never downloads pictures by itself)',  # bf_core.py:2272
+    'sb500e3d3e1': 'missing (not next to the page)',  # bf_core.py:2286
+    'se580fc3530': "AO3 work page: only the work was read (the site's menus, kudos, comments and footer were left out).",  # bf_core.py:2302
+    's2e968d9b15': 'The paste box is empty.',  # bf_core.py:3629
+    's575a0624e9': 'Choose a source file first.',  # bf_core.py:3638
     'sa28a9dce2e': "it isn't a BookForge design file",  # bf_design.py:1451
     's31c2b3a988': 'it has no page designs',  # bf_design.py:1462
     's789dbecb07': 'Chapter subtitle',  # bf_edit.py:STYLES
@@ -2476,8 +2476,8 @@ STRINGS = {
     's5bbb840954': 'This PDF is password-protected. Open it in a PDF reader, save a copy without the password, and use that copy.',  # bf_pdfin.py:84
     's8dbd905af8': "This PDF is encrypted in a way BookForge can't open. Save a copy without protection from a PDF reader and use that.",  # bf_pdfin.py:131
     's94c65d3012': 'This PDF has no pages.',  # bf_pdfin.py:139
-    's9e1b680487': 'This PDF looks like scanned pictures of pages, and OCR found no words on them. Choose “Keep the pages as they are” to print it as it is.',  # bf_pdfin.py:725
-    's571ecc9ca2': 'This PDF looks like scanned pictures of pages, so there is no text in it to edit. Choose “Keep the pages as they are” to print it as it is, or tick “Recognize text in scanned pages (OCR)” on the Import Book step: Tesseract is installed on this computer and can read the words of the pages.',  # bf_pdfin.py:728
+    's9e1b680487': 'This PDF looks like scanned pictures of pages, and OCR found no words on them. Choose “Keep the pages as they are” to print it as it is.',  # bf_pdfin.py:813
+    's571ecc9ca2': 'This PDF looks like scanned pictures of pages, so there is no text in it to edit. Choose “Keep the pages as they are” to print it as it is, or tick “Recognize text in scanned pages (OCR)” on the Import Book step: Tesseract is installed on this computer and can read the words of the pages.',  # bf_pdfin.py:816
     's0d64f25acb': "Pictures: a glued spine hides a strip in the middle of a picture across two pages. If yours does, open the picture's settings and leave room at the fold.",  # bf_picflow.py:647
     'sfb75fc8e2e': "WARNING: a picture couldn't be placed on its page and was left out. Give it another place in its settings (Book Editor).",  # bf_picflow.py:655
     's1c68475b93': 'Fill the panel (edges may be trimmed)',  # bf_pictures.py:COVER_FITS
@@ -3368,22 +3368,22 @@ TEMPLATES = {
     's5b93973e4c': '{0}: type a number from {1} to {2}.',  # bf_core.py:275
     's4fe37cbaf7': "Custom book page {0}: “{1}” isn't a number of inches.",  # bf_core.py:293
     's3abde46f84': 'Custom book page {0} must be between {1} and {2} inches (it is {3}).',  # bf_core.py:295
-    's3fa8f385cc': "Book language: looks like {0} ({1}) - its chapter and part words are used too. If that's wrong, choose the book's language on the Chapters & Contents step.",  # bf_core.py:1423
-    's56b37e3a1d': "“{0}” isn't a pattern BookForge can use ({1}{2}). Check its brackets, or use Chapter words instead - they need no pattern.",  # bf_core.py:1499
-    's4d0b95be6f': ' at character {0}',  # bf_core.py:1499
-    's6381743c06': "About {0} words before the first chapter aren't in the book: tick “Keep text before the first chapter” on the Import Book step to keep them.",  # bf_core.py:1916
-    'sa1f7309006': "{0} part(s) of this e-book aren't in its reading order (often notes or extras), so they were left out.",  # bf_core.py:2106
-    'saf6f00f2d1': "WARNING: {0} part(s) of this e-book are missing from its file, so they couldn't be read.",  # bf_core.py:2108
-    'sb2a4e40a52': 'WARNING: {0} picture(s) of this e-book are missing from its file.',  # bf_core.py:2110
-    's245859c30a': "can't be read ({0})",  # bf_core.py:2276
-    's42235b3edc': "This page has {0} picture(s). They aren't printed: tick “Include pictures from the source” on the Import Book step to print them.",  # bf_core.py:2316
-    'sc6bee3723c': "WARNING: {0} picture(s) couldn't be included: {1}{2}",  # bf_core.py:2337
-    's2d736ae06f': 'WARNING: {0} have no Unicode letter BookForge knows and were left out - check the text where Word showed them.',  # bf_core.py:2990
-    'sd502f1c7c2': "Word: about {0} word(s) of hidden text were left out (Word doesn't print them either).",  # bf_core.py:2993
-    's13f1ba2f4f': 'Word: {0} footnote(s) follow the paragraph with their number{1}.',  # bf_core.py:2996
-    's35ccf42433': '; {0} endnote(s) are at the end of the book',  # bf_core.py:2996
-    's60c42a8500': "This file has {0} picture(s). They aren't printed: tick “Include pictures from the source” on the Import Book step to print them.",  # bf_core.py:3508
-    's560b8e9dcf': "This text file isn't saved as UTF-8: it was read as {0}. If letters look wrong, save it as UTF-8 (“Save As” > Encoding: UTF-8 in most editors) and read it again.",  # bf_core.py:3585
+    's3fa8f385cc': "Book language: looks like {0} ({1}) - its chapter and part words are used too. If that's wrong, choose the book's language on the Chapters & Contents step.",  # bf_core.py:1439
+    's56b37e3a1d': "“{0}” isn't a pattern BookForge can use ({1}{2}). Check its brackets, or use Chapter words instead - they need no pattern.",  # bf_core.py:1515
+    's4d0b95be6f': ' at character {0}',  # bf_core.py:1515
+    's6381743c06': "About {0} words before the first chapter aren't in the book: tick “Keep text before the first chapter” on the Import Book step to keep them.",  # bf_core.py:1932
+    'sa1f7309006': "{0} part(s) of this e-book aren't in its reading order (often notes or extras), so they were left out.",  # bf_core.py:2122
+    'saf6f00f2d1': "WARNING: {0} part(s) of this e-book are missing from its file, so they couldn't be read.",  # bf_core.py:2124
+    'sb2a4e40a52': 'WARNING: {0} picture(s) of this e-book are missing from its file.',  # bf_core.py:2126
+    's245859c30a': "can't be read ({0})",  # bf_core.py:2292
+    's42235b3edc': "This page has {0} picture(s). They aren't printed: tick “Include pictures from the source” on the Import Book step to print them.",  # bf_core.py:2332
+    'sc6bee3723c': "WARNING: {0} picture(s) couldn't be included: {1}{2}",  # bf_core.py:2353
+    's2d736ae06f': 'WARNING: {0} have no Unicode letter BookForge knows and were left out - check the text where Word showed them.',  # bf_core.py:3067
+    'sd502f1c7c2': "Word: about {0} word(s) of hidden text were left out (Word doesn't print them either).",  # bf_core.py:3070
+    's13f1ba2f4f': 'Word: {0} footnote(s) follow the paragraph with their number{1}.',  # bf_core.py:3073
+    's35ccf42433': '; {0} endnote(s) are at the end of the book',  # bf_core.py:3073
+    's60c42a8500': "This file has {0} picture(s). They aren't printed: tick “Include pictures from the source” on the Import Book step to print them.",  # bf_core.py:3585
+    's560b8e9dcf': "This text file isn't saved as UTF-8: it was read as {0}. If letters look wrong, save it as UTF-8 (“Save As” > Encoding: UTF-8 in most editors) and read it again.",  # bf_core.py:3662
     'sb0976c4b1e': "Page design: the font {0} couldn't be used; the book's font is used instead.",  # bf_design.py:510
     's60de03080f': "Page design: the picture {0} can't be read, so it isn't printed.",  # bf_design.py:599
     's652f6948f5': "Page design: a {0} item couldn't be drawn ({1}).",  # bf_design.py:979
@@ -3629,21 +3629,21 @@ TEMPLATES = {
     'sec0cc079ff': "This PDF can't be read - it may be damaged or not really a PDF ({0}).",  # bf_pdfin.py:86
     's4fc465ab03': "This PDF can't be read - it may be damaged ({0}).",  # bf_pdfin.py:137
     's125a243020': 'Note: {0} page(s) were a different size or shape from the rest and were scaled to fit {1} x {2} in (nothing was stretched).',  # bf_pdfin.py:182
-    'sb5ae420ad2': 'This PDF looks like scanned pictures of pages, so there is no text in it to edit. Choose “Keep the pages as they are” to print it as it is, or let BookForge read its words with Tesseract, a free OCR program. {0} Then tick “Recognize text in scanned pages (OCR)” on the Import Book step.',  # bf_pdfin.py:734
-    'sb39840efb9': 'PDF: left out {0} running head / page number line(s).',  # bf_pdfin.py:764
-    'saab61fe436': 'PDF: left out {0} running head(s) repeating a chapter title.',  # bf_pdfin.py:808
-    'sa72d028e02': 'PDF: page {0} looks like a contents page and was left out.',  # bf_pdfin.py:909
-    's3e1367c0d8': 'PDF: {0} footnote(s) placed after the paragraph with their marker.',  # bf_pdfin.py:1073
-    'sf49b9029fa': "PDF: {0} footnote(s) placed after the paragraph with their marker. WARNING: {1} note(s) whose marker wasn't found in the text (page(s) {2}) stay after that page's text - check them.",  # bf_pdfin.py:1077
-    's4be0e5c6be': "PDF: the text of {0} page(s) comes from OCR (a hidden text layer over scanned pages). BookForge used that text{1}. OCR can misread letters - check the text. Pictures that are part of a scanned page can't be taken out of it: choose “Keep the pages as they are” to print such pages exactly as they look.",  # bf_pdfin.py:1082
-    'sa4ca88157c': " and left the {0} page scan(s) out, so the words aren't printed twice",  # bf_pdfin.py:1082
-    'sdce98d5f5f': 'PDF: {0} page background(s) (an even paper colour or texture under the text) left out.',  # bf_pdfin.py:1088
-    's892e905cad': 'PDF: {0} picture(s) have words printed on them in the PDF; those words follow the picture as text - check them.',  # bf_pdfin.py:1090
-    's2a5a335a5e': 'PDF: {0} page(s) had no text (scans or drawings) and were kept as pictures: page(s) {1}.',  # bf_pdfin.py:1095
-    'sd8b28aa3de': 'WARNING: {0} page(s) of this PDF have no text - scans or drawings - and are left out of the book: page(s) {1}. Tick “Include pictures from the source” to keep them as pictures, run the PDF through an OCR program to get their words, or choose “Keep the pages as they are”.',  # bf_pdfin.py:1098
-    'sdf2e02046d': "PDF: drawings made of lines and shapes (charts, diagrams, table borders) on page(s) {0} aren't brought into the book - only their words are. Choose “Keep the pages as they are” to print such pages exactly.",  # bf_pdfin.py:1104
-    's9ea2dcf95f': "PDF: read {0} pages{1}. Check the chapters and text - PDFs don't store paragraphs, so BookForge rebuilt them from the line positions.",  # bf_pdfin.py:1107
-    's3e5ab956aa': ', {0} picture(s)',  # bf_pdfin.py:1107
+    'sb5ae420ad2': 'This PDF looks like scanned pictures of pages, so there is no text in it to edit. Choose “Keep the pages as they are” to print it as it is, or let BookForge read its words with Tesseract, a free OCR program. {0} Then tick “Recognize text in scanned pages (OCR)” on the Import Book step.',  # bf_pdfin.py:822
+    'sb39840efb9': 'PDF: left out {0} running head / page number line(s).',  # bf_pdfin.py:852
+    'saab61fe436': 'PDF: left out {0} running head(s) repeating a chapter title.',  # bf_pdfin.py:896
+    'sa72d028e02': 'PDF: page {0} looks like a contents page and was left out.',  # bf_pdfin.py:1002
+    's3e1367c0d8': 'PDF: {0} footnote(s) placed after the paragraph with their marker.',  # bf_pdfin.py:1209
+    'sf49b9029fa': "PDF: {0} footnote(s) placed after the paragraph with their marker. WARNING: {1} note(s) whose marker wasn't found in the text (page(s) {2}) stay after that page's text - check them.",  # bf_pdfin.py:1213
+    's4be0e5c6be': "PDF: the text of {0} page(s) comes from OCR (a hidden text layer over scanned pages). BookForge used that text{1}. OCR can misread letters - check the text. Pictures that are part of a scanned page can't be taken out of it: choose “Keep the pages as they are” to print such pages exactly as they look.",  # bf_pdfin.py:1218
+    'sa4ca88157c': " and left the {0} page scan(s) out, so the words aren't printed twice",  # bf_pdfin.py:1218
+    'sdce98d5f5f': 'PDF: {0} page background(s) (an even paper colour or texture under the text) left out.',  # bf_pdfin.py:1224
+    's892e905cad': 'PDF: {0} picture(s) have words printed on them in the PDF; those words follow the picture as text - check them.',  # bf_pdfin.py:1226
+    's2a5a335a5e': 'PDF: {0} page(s) had no text (scans or drawings) and were kept as pictures: page(s) {1}.',  # bf_pdfin.py:1231
+    'sd8b28aa3de': 'WARNING: {0} page(s) of this PDF have no text - scans or drawings - and are left out of the book: page(s) {1}. Tick “Include pictures from the source” to keep them as pictures, run the PDF through an OCR program to get their words, or choose “Keep the pages as they are”.',  # bf_pdfin.py:1234
+    'sdf2e02046d': "PDF: drawings made of lines and shapes (charts, diagrams, table borders) on page(s) {0} aren't brought into the book - only their words are. Choose “Keep the pages as they are” to print such pages exactly.",  # bf_pdfin.py:1240
+    's9ea2dcf95f': "PDF: read {0} pages{1}. Check the chapters and text - PDFs don't store paragraphs, so BookForge rebuilt them from the line positions.",  # bf_pdfin.py:1243
+    's3e5ab956aa': ', {0} picture(s)',  # bf_pdfin.py:1243
     'sec00deb4b3': 'Pictures: {0} across two pages (pages: {1}).',  # bf_picflow.py:645
     'see4c0ee826': 'WARNING: a picture in front of the text may cover words (pages: {0}). Check these pages in the preview.',  # bf_picflow.py:652
     'sae283baf7b': "the picture couldn't be opened ({0})",  # bf_pictures.py:202

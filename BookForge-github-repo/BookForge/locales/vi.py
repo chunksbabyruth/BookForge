@@ -1604,7 +1604,7 @@ STRINGS = {
     's141b8e3ee1': 'Khoảng cách giữa các chữ số (pt)',
     's65168f3fd0': 'Các trang trước chương 1 giữ i, ii, iii (Đánh số: Số La Mã ở đầu sách); những chữ số này dùng từ chương 1 trở đi.',
     'se476437f7c': 'Trên, giữa',
-    's36d5a84f47': 'Tiêu đề trang cũng nằm ở giữa phía trên, nên sẽ chồng lên các số: hãy chọn vị trí khác hoặc tắt tiêu đề trang.',
+    's94a3d163c8': 'Tiêu đề trang nằm ở giữa phía trên, nên các số được in ở phía trên, mép ngoài.',
     's51caee386a': 'Giữa mép ngoài: nằm giữa chiều cao lề ngoài - bên trái ở trang trái, bên phải ở trang phải.',
     'sefcddd6d10': ' Sẽ dùng các bản sao đã lưu trong dự án.',
     'sc6f649ece7': ' Cho đến lúc đó các số được in là 1, 2, 3.',
@@ -3124,6 +3124,9 @@ STRINGS = {
     's9c61b334e0': 'Đặt lề của tờ in về 0. Lề của chính cuốn sách giữ nguyên.',
     's392d6dcb0d': 'Các tờ in thu nhỏ trang rất nhiều, nên lề rộng hơn sẽ chỉ chừa một khối văn bản hẹp. Hãy chọn khổ trang sách nhỏ hơn, giấy lớn hơn hoặc một bố cục khác.',
     's646d319860': 'một hình hoặc một bảng',
+    's557ff11716': 'Không đọc được sách điện tử này: tệp bị hỏng, mới tải về một phần hoặc thực ra không phải là EPUB. Nếu nó mở được trong một chương trình đọc sách điện tử, hãy lưu lại từ đó dưới dạng EPUB rồi chọn tệp đó.',
+    'se378e4e0cd': 'Không đọc được tài liệu Word này: tệp bị hỏng, có mật khẩu bảo vệ hoặc thực ra không phải là tệp .docx. Nếu nó mở được trong Word, hãy lưu lại thành tài liệu Word (.docx) không có mật khẩu rồi chọn tệp đó.',
+    's35d8ff3683': 'BookForge không đọc được loại tệp này. Hãy mở nó trong chương trình đã tạo ra nó, lưu thành tài liệu Word (.docx), EPUB hoặc văn bản thuần rồi chọn tệp đó.',
 }
 
 TEMPLATES = {
@@ -3669,4 +3672,6 @@ TEMPLATES = {
     's9a67ab5b79': ' Nó đứng trước: {0}',
     's13fd8003a7': 'Không thể dàn trang {0} với các cài đặt này (mãi không xong). Hãy thử chữ hoặc tiêu đề nhỏ hơn, hoặc trang lớn hơn. Dừng ở: {1}',
     'sa1f7309006': '{0} phần của sách điện tử này không nằm trong thứ tự đọc (thường là ghi chú hoặc phần thêm) nên đã bị bỏ qua.',
+    's5b93973e4c': '{0}: hãy nhập một số từ {1} đến {2}.',
+    'sd502f1c7c2': 'Word: khoảng {0} từ của văn bản ẩn đã được bỏ qua (Word cũng không in chúng).',
 }

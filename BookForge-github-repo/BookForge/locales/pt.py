@@ -1600,7 +1600,7 @@ STRINGS = {
     's141b8e3ee1': 'Espaço entre dígitos (pt)',
     's65168f3fd0': 'As páginas antes do capítulo 1 ficam com i, ii, iii (Numeração: romanos nas páginas iniciais); estes números valem do capítulo 1 em diante.',
     'se476437f7c': 'Em cima, centralizado',
-    's36d5a84f47': 'Os cabeçalhos também ficam no alto, ao centro, então ficariam sobre os números: escolha outra posição ou desligue os cabeçalhos.',
+    's94a3d163c8': 'Os cabeçalhos ocupam o alto, ao centro, então os números são impressos em cima, na parte externa.',
     's51caee386a': 'Meio da borda externa: na metade da altura da margem externa - à esquerda nas páginas da esquerda, à direita nas páginas da direita.',
     'sefcddd6d10': ' Serão usadas as cópias salvas no projeto.',
     'sc6f649ece7': ' Até lá, os números são impressos como 1, 2, 3.',
@@ -3124,6 +3124,9 @@ STRINGS = {
     's9c61b334e0': 'Definir as margens das folhas como 0. As margens do livro ficam como estão.',
     's392d6dcb0d': 'As folhas de impressão reduzem muito as páginas, então margens mais largas deixariam só um bloco estreito de texto. Escolha um tamanho de página menor, um papel maior ou outro layout.',
     's646d319860': 'uma imagem ou uma tabela',
+    's557ff11716': 'Este e-book não pode ser lido: o arquivo está danificado, foi baixado só em parte ou não é realmente um EPUB. Se ele abrir em um programa de e-books, salve-o de novo por lá como EPUB e escolha esse arquivo.',
+    'se378e4e0cd': 'Este documento do Word não pode ser lido: o arquivo está danificado, protegido por senha ou não é realmente um arquivo .docx. Se ele abrir no Word, salve-o de novo como documento do Word (.docx) sem senha e escolha esse arquivo.',
+    's35d8ff3683': 'O BookForge não consegue ler este tipo de arquivo. Abra-o no programa em que foi feito, salve-o como documento do Word (.docx), EPUB ou texto simples e escolha esse arquivo.',
 }
 
 TEMPLATES = {
@@ -3669,4 +3672,6 @@ TEMPLATES = {
     's9a67ab5b79': ' Vem antes de: {0}',
     's13fd8003a7': 'A página {0} não pode ser montada com estas configurações (nunca terminava). Tente texto ou títulos menores, ou uma página maior. Parou em: {1}',
     'sa1f7309006': '{0} parte(s) deste e-book não estão na ordem de leitura (em geral notas ou extras), então ficaram de fora.',
+    's5b93973e4c': '{0}: digite um número de {1} a {2}.',
+    'sd502f1c7c2': 'Word: cerca de {0} palavra(s) de texto oculto ficaram de fora (o Word também não as imprime).',
 }

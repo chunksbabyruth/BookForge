@@ -1604,7 +1604,7 @@ STRINGS = {
     's141b8e3ee1': 'Espacio entre dígitos (pt)',
     's65168f3fd0': 'Las páginas anteriores al capítulo 1 llevan i, ii, iii (Numeración: Romanos al principio); estos números son para el capítulo 1 en adelante.',
     'se476437f7c': 'Arriba al centro',
-    's36d5a84f47': 'Los encabezados corridos también van arriba en el centro, así que se solaparían con los números: elige otra posición o desactiva los encabezados corridos.',
+    's94a3d163c8': 'Los encabezados corridos ocupan el centro de arriba, así que los números se imprimen arriba en el exterior.',
     's51caee386a': 'Medio del borde exterior: a mitad del margen exterior - a la izquierda en las páginas izquierdas, a la derecha en las páginas derechas.',
     'sefcddd6d10': ' Se usarán las copias guardadas en el proyecto.',
     'sc6f649ece7': ' Hasta entonces los números se imprimen como 1, 2, 3.',
@@ -3124,6 +3124,9 @@ STRINGS = {
     's9c61b334e0': 'Poner a 0 los márgenes de los pliegos. Los márgenes del libro quedan como están.',
     's392d6dcb0d': 'Los pliegos de impresión reducen mucho las páginas, así que unos márgenes más anchos dejarían solo un bloque estrecho de texto. Elija un tamaño de página más pequeño, un papel más grande u otra disposición.',
     's646d319860': 'una imagen o una tabla',
+    's557ff11716': 'Este libro electrónico no se puede leer: el archivo está dañado, se descargó solo en parte o no es realmente un EPUB. Si se abre en un programa de libros electrónicos, guárdalo de nuevo desde allí como EPUB y elige ese archivo.',
+    'se378e4e0cd': 'Este documento de Word no se puede leer: el archivo está dañado, protegido con contraseña o no es realmente un archivo .docx. Si se abre en Word, guárdalo de nuevo como documento de Word (.docx) sin contraseña y elige ese archivo.',
+    's35d8ff3683': 'BookForge no puede leer este tipo de archivo. Ábrelo en el programa con el que se hizo, guárdalo como documento de Word (.docx), EPUB o texto sin formato y elige ese archivo.',
 }
 
 TEMPLATES = {
@@ -3669,4 +3672,6 @@ TEMPLATES = {
     's9a67ab5b79': ' Va antes de: {0}',
     's13fd8003a7': 'La página {0} no se puede componer con estos ajustes (nunca terminaba). Prueba con texto o títulos más pequeños, o una página más grande. Se detuvo en: {1}',
     'sa1f7309006': '{0} parte(s) de este libro electrónico no están en su orden de lectura (suelen ser notas o extras), así que se dejaron fuera.',
+    's5b93973e4c': '{0}: escribe un número de {1} a {2}.',
+    'sd502f1c7c2': 'Word: se dejaron fuera unas {0} palabra(s) de texto oculto (Word tampoco las imprime).',
 }

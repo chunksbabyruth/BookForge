@@ -1,4 +1,4 @@
-"""The second bug hunt (2026-12-25), making pages and other files. Every part failed in 3.1.0.
+"""The second bug hunt (2026-12-25), making pages and other files. Nearly every part failed in 3.1.0.
 
 - centred paragraphs with a first-line indent were off centre, and ran off the paper when a line had to be squeezed;
 - a paragraph with a bigger word was printed over the next one with tight spacing (or a font with tall letters);
