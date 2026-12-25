@@ -1057,6 +1057,31 @@ def _glyph_bottom(font_name, ch):
 
 
 
+class TextBeside(ImageAndFlowables):
+    """A drop cap or a picture with text beside it. When such text goes on to the next page, ReportLab works out again which lines
+    are beside the letter: with taller lines among them (a bigger word) it could find room for one more, the part was then higher
+    than the page had room for, and the whole book stopped. The part on this page keeps the lines it was measured with."""
+    _kept = None
+
+    def split(self, availWidth, availHeight):
+        parts = ImageAndFlowables.split(self, availWidth, availHeight)
+        if parts and isinstance(parts[0], ImageAndFlowables) and len(parts) > 1:
+            first, beside = parts[0], len(self._C0)
+            first.__class__ = TextBeside
+            first._kept = (availWidth, first._content[:beside], first._content[beside:], self._aH)
+        return parts
+
+    def wrap(self, availWidth, availHeight):
+        w, h = ImageAndFlowables.wrap(self, availWidth, availHeight)
+        if self._kept is not None and abs(self._kept[0] - availWidth) < 1e-6 and self._iW > 1e-6:
+            from reportlab.platypus.flowables import _listWrapOn
+            _w, self._C0, self._C1, self._aH = self._kept
+            for f in self._C0:
+                f.wrapOn(self.canv, self._iW, 0xfffffff)
+            self.height = h = self._aH + (_listWrapOn(self._C1, availWidth, self.canv)[1] if self._C1 else 0)
+        return w, h
+
+
 class DropLetter(Flowable):
     """A big initial spanning `lines` lines of text (used with ImageAndFlowables).
 
@@ -1353,7 +1378,7 @@ class BookParagraph(Paragraph):
         the rest of a word longer than the line ran off the page (beside a drop cap, a picture or a number, or an endless
         word). Such a paragraph is broken without hyphens, where the lines end."""
         lines = Paragraph.breakLines(self, width)
-        if getattr(self.style, "hyphenationLang", None) and _too_wide(lines):
+        if (getattr(self.style, "hyphenationLang", None) or getattr(self.style, "uriWasteReduce", 0)) and _too_wide(lines):
             style = self.style
             self.style = ParagraphStyle(style.name, parent=style, hyphenationLang=None, uriWasteReduce=0, embeddedHyphenation=0)
             try:
@@ -3784,7 +3809,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             tails = of_type(ch.blocks, "tail")
         if before:
             # a full page before the chapter: on the left-hand page facing its first page
-            if story:
+            if story and not (cont and isinstance(story[-1], PageBreak)):      # (after a part: it ends with one already)
                 story.append(PageBreak())
             for b in before:
                 story.append(DocIf("doc.page % 2 == 1", [Marker(mark_planned("facing")), PageBreak()]))
@@ -3969,7 +3994,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                     big = cov_for(DR).whole(big_letter + (quote if mode == "big" else ""))
                     rtl = bool(bf_script.RTL_STRONG.match(m.group(3)))      # (Hebrew: the paragraph starts on the right)
                     try:
-                        story.append(ImageAndFlowables(
+                        story.append(TextBeside(
                             DropLetter(big_letter, big, size, lead, int(s.get("drop_cap_lines") or 2),
                                        quote, mode, cov_for(DR).whole(quote) if quote else DR),
                             [P(rest, st["flush"])], imageSide="right" if rtl else "left", imageRightPadding=0 if rtl else 3,

@@ -391,7 +391,7 @@ def place(doc, flowables):
     gap = look(b, "gap")
     narrow = fr._aW - w - gap
     took, kept, tall, j = [], [], 0.0, k + 1
-    from bf_pdf import FootnoteRef, Gap
+    from bf_pdf import FootnoteRef, Gap, TextBeside
     while j < len(flowables) and tall < h + 4:
         g = flowables[j]
         if isinstance(g, FootnoteRef):
@@ -421,7 +421,7 @@ def place(doc, flowables):
     if doc.places is not None:
         from bf_pdf import noted
         noted(img, ("pic", b))
-    flowables[k:j] = [ImageAndFlowables(img, took, imageSide=side, imageTopPadding=doc.pic_lead * 0.2,
+    flowables[k:j] = [TextBeside(img, took, imageSide=side, imageTopPadding=doc.pic_lead * 0.2,
                                         imageBottomPadding=2, imageLeftPadding=gap if side == "right" else 0,
                                         imageRightPadding=gap if side == "left" else 0)] + kept
     doc.bf.setdefault("beside", []).append(p)
