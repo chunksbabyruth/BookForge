@@ -56,6 +56,13 @@ GAP_MAX = 24.0                    # pt: the most space between digit pictures
 _TOKEN = re.compile(r"\{number(?::(\d+))?\}")
 
 
+def printed_position(s):
+    """Where the numbers are printed: the chosen position - but the running headers have the top centre when both are on (the
+    numbers were printed over them): the top outside edge then."""
+    pos = s.get("pn_position") or "Bottom center"
+    return "Top outside" if pos == "Top center" and s.get("running_heads") else pos
+
+
 # --------------------------------------------------------------------------- numerals as text
 def roman_numeral(n, upper=False):
     """n in Roman numerals with the usual subtractive forms (IV, IX, XL, XC, CD, CM), or None outside 1..3999

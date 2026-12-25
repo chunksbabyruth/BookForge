@@ -1288,7 +1288,7 @@ def auto_sides(book, s, pw, ph):
     size = float(s["body_size"])
     nsize = max(9.0, size * 0.8)
     hs = max(8.5, size * 0.75)
-    pos = s.get("pn_position") or "Bottom center"
+    pos = bf_folio.printed_position(s)
     custom = None
     if pos == bf_folio.CUSTOM:
         try:

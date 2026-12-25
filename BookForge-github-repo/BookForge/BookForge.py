@@ -9791,8 +9791,7 @@ class App(tk.Tk):
         if mode in (bf_folio.ROMAN_LOWER, bf_folio.ROMAN_UPPER):
             hint.append(f"Roman numerals go up to {bf_folio.ROMAN_MAX}; a bigger page number prints as 1, 2, 3.")
         if s.get("running_heads") and s.get("pn_position") in ("Top center",):
-            hint.append("The running headers sit at the top centre too, so they would overlap the numbers: choose "
-                        "another position or turn the running headers off.")
+            hint.append("The running headers have the top centre, so the numbers are printed at the top outside edge.")
         if s.get("pn_position") == bf_folio.MIDDLE:
             hint.append("Middle outside edge: halfway down the outside margin - on the left of left-hand pages, on "
                         "the right of right-hand pages.")

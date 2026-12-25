@@ -3826,7 +3826,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             story.extend(head)
             first = False
             if not ch.blocks:
-                if cont:
+                if cont and ci < len(chapters) - 1:
                     story.append(PageBreak())
                 continue
             # The part's own text (an epigraph, an introduction...) is printed under its title.
@@ -4056,7 +4056,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             story.append(bf_picflow.PicFlush())
         if foot_notes and not cont:
             story.append(FootnoteFlush())
-        if ch.level == 0 and cont:
+        if ch.level == 0 and cont and ci < len(chapters) - 1:     # (a part at the end of the book: a blank last page)
             story.append(PageBreak())          # chapters after a part's text still start on a new page
     fmt_now[0] = None
     if foot_notes:
@@ -4324,7 +4324,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         odd = p % 2 == 1
         canv.saveState()
         label = doc.page_label(p)
-        pos = s["pn_position"]
+        pos = bf_folio.printed_position(s)
         show = label and pos != "None" and not doc.bf["nonum"].get(p) and \
             not (opener and s["pn_hide_openers"]) and \
             not doc.bf.get("top_pic" if pos.startswith("Top") else "bottom_pic", {}).get(p)       # (3.0: a picture there)
