@@ -12,6 +12,7 @@ import re
 import unicodedata
 import zipfile
 import xml.etree.ElementTree as ET
+from collections import Counter
 from dataclasses import dataclass, field
 
 from bs4 import BeautifulSoup, CData, NavigableString, Tag, Comment
@@ -1292,7 +1293,13 @@ _LATIN_WORDS = (("es", ("el", "los", "las", "que", "del", "por", "una", "con", "
                         "al", "lo")),
                 ("pt", ("n\u00e3o", "uma", "os", "do", "da", "com", "mas", "voc\u00ea", "est\u00e1", "o", "e", "das",
                         "dos", "em", "um", "ao", "pelo", "pela", "\u00e9")),
-                ("en", ("the", "and", "of", "to", "was", "he", "she", "it", "that", "with")))
+                ("en", ("the", "and", "of", "to", "was", "he", "she", "it", "that", "with")),
+                # languages BookForge has no words for: known by theirs, so they aren't taken for Spanish or Portuguese
+                ("", ("le", "les", "des", "et", "une", "est", "dans", "pour", "qui", "pas", "sur", "il", "elle", "ne", "que", "la",
+                      "en", "du", "un")),
+                ("", ("il", "che", "di", "non", "per", "una", "\u00e8", "gli", "della", "del", "con", "la", "un", "si", "e", "i")),
+                ("", ("der", "die", "und", "das", "ist", "nicht", "ein", "zu", "den", "mit", "von", "sie", "ich", "es", "er")),
+                ("", ("de", "het", "een", "en", "van", "ik", "niet", "dat", "hij", "ze", "op", "te", "zijn", "was", "met")))
 
 
 def detect_language(text):
@@ -1320,7 +1327,7 @@ def detect_language(text):
         sc = sum(1 for w in words if w in common)
         if sc > score:
             best, score = code, sc
-    return best if score >= 3 else None
+    return best or None if score >= 3 else None
 
 
 def content_language(s, text="", meta=None):
@@ -1340,6 +1347,8 @@ def content_language(s, text="", meta=None):
             return "zh-Hans"
         if low.startswith("pa") and "guru" not in low:
             return "pa-Arab-PK"
+        if low.split("-")[0] not in ("en", "und", "mul", "zxx", "x"):
+            return None                  # (Arabic, Persian, Ukrainian...: the book says so itself - it was taken for Punjabi or Russian)
     return detect_language(text)
 
 
@@ -1755,6 +1764,12 @@ def events_to_book(events, s, meta=None, images=None, log=None):
         if k == "head" and chap_level is not None and (ev[1] == chap_level or ev[1] == part_level):
             pending_label = None
             text = ev[2].strip()
+            who = re.findall(r"[^\W\d_]+", book.author.lower())
+            if who and re.match(r"by\s", text, re.I) and len(text) < 90 and who[-1] in text.lower() and \
+                    not any(c.blocks for c in book.chapters):
+                book.chapters.clear()          # ("By Rudyard Kipling" under the book's title: not its first chapter, and what
+                cur = None                     # comes before it isn't one either)
+                continue
             if use_toc and cur is not None and not is_label(text, s) and not user_heading(text, s) and \
                     not FIC_FRONT_RE.match(text) and re.sub(r"\W+", "", text.lower()) not in toc:
                 add_block(Block("head", esc(text)))         # heading inside the story text
@@ -1986,6 +2001,25 @@ KIND_PROBLEM = ("BookForge can't read this kind of file. Open it in the program 
                 "EPUB or plain text, and choose that file.")
 
 
+# How publishers scramble only the fonts inside an e-book (InDesign and others do it by themselves): its text is open
+FONT_SCRAMBLE = ("http://www.idpf.org/2008/embedding", "http://ns.adobe.com/pdf/enc#rc")
+
+
+def _is_locked(enc):
+    """Whether an e-book's encryption list (META-INF/encryption.xml) locks its text (DRM). Books with only their fonts scrambled
+    were refused as "DRM-protected" too."""
+    parts = re.findall(r"<(?:\w+:)?EncryptedData\b.*?</(?:\w+:)?EncryptedData>", enc, re.S)
+    if not parts:
+        return "EncryptedData" in enc
+    for p in parts:
+        how = re.search(r"""EncryptionMethod[^>]*Algorithm=["']([^"']*)""", p)
+        what = re.search(r"""CipherReference[^>]*URI=["']([^"']*)""", p)
+        if not (how and (how.group(1).lower().strip() in FONT_SCRAMBLE or "obfuscation" in how.group(1).lower()) or
+                what and re.search(r"\.(otf|ttf|ttc|woff2?|dfont)$", what.group(1), re.I)):
+            return True
+    return False
+
+
 def _xml(raw):
     """An e-book's own lists (container, package file), also when they aren't quite correct XML: something before the first tag, a
     bare "&" or a web page's &nbsp; in the title. (Such a book opened everywhere else, but not in BookForge.)"""
@@ -2010,8 +2044,7 @@ def parse_epub(path, s, log=None):
     files = _EpubNames(z)
     names = files.names
     if "META-INF/encryption.xml" in names:
-        enc = z.read("META-INF/encryption.xml").decode("utf-8", "ignore")
-        if "EncryptedData" in enc and "obfuscation" not in enc.lower():
+        if _is_locked(z.read("META-INF/encryption.xml").decode("utf-8", "ignore")):
             raise ValueError("This EPUB is DRM-protected and can't be opened.")
     try:
         try:
@@ -2086,10 +2119,13 @@ def _epub_spine(z, files, opf, manifest, meta, s, log):
         if href not in names:
             gone += 1
             continue
-        soup = _page(z.read(href))
-        body = soup.body or soup
         doc_events = []
-        walk(body, doc_events, s.get("strip_gutenberg", True))
+        if (mt or "").lower() in ("image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"):
+            # (a picture as a page of its own, in comics and picture books: its bytes were read as text, hundreds of pages of it)
+            doc_events.append(("image", posixpath.basename(href)))
+        else:
+            soup = _page(z.read(href))
+            walk(soup.body or soup, doc_events, s.get("strip_gutenberg", True))
         if first_doc and s.get("skip_cover"):
             texty = [e for e in doc_events if e[0] != "image"]
             if not texty:
@@ -2321,6 +2357,13 @@ def parse_html_file(path, s, log=None):
     h1t = " ".join(h1.get_text(" ").split()) if h1 else ""
     if h1t and meta["title"].startswith(h1t) and len(h1t) < len(meta["title"]):
         meta["title"] = h1t           # e.g. AO3: "<Title> - <Author> - <Fandom>" -> "<Title>"
+    pg = gutenberg_info((soup.body or soup).get_text("\n"))
+    t = re.sub(r"\s*\|\s*Project Gutenberg\s*$", "", re.sub(r"^The Project Gutenberg e-?(book|text) of\s+", "", meta["title"], flags=re.I),
+               flags=re.I)
+    if pg[0] or t != meta["title"]:              # (a Project Gutenberg page is called "Peter Pan, by J. M. Barrie")
+        m = re.match(r"(.+?),? by ([^,]+)$", t, re.S)
+        meta["title"] = pg[0] or (m.group(1) if m else t)
+        meta["author"] = pg[1] or (m.group(2) if m else "")
     if ao3 is not None:
         meta["title"] = ao3["title"] or meta["title"]
         meta["author"] = ao3["author"]
@@ -3294,8 +3337,71 @@ CHAPTER_LINE_RE = re.compile(r"^\s*(chapter|part)\s+([ivxlcdm]+|\d+|" + NUM_WORD
                              re.I)
 
 
+def gutenberg_info(text):
+    """(title, author) as a Project Gutenberg file says them at its start ("Title: ...", "Author: ..."), or ("", "")."""
+    top = text[:15000]
+    if not re.search(r"Project\s+Gutenberg", top[:5000], re.I):
+        return "", ""
+
+    def line(what):
+        m = re.search(rf"^[ \t]*{what}:[ \t]*(\S.*?)[ \t]*$", top, re.M)
+        return " ".join(m.group(1).split()) if m and len(m.group(1)) < 200 else ""
+    return line("Title"), line("Author")
+
+
+def _listed_heads(lines, standalone):
+    """The chapters of a plain text that has a list of them at its start ("Contents") and no "Chapter 1" lines: the lines that
+    say the same as the list's entries, further on. Such a book was one single chapter."""
+    def key(t):
+        return re.sub(r"[\W_]+", "", t).lower()
+    at = next((i for i, l in enumerate(lines[:1500]) if CONTENTS_RE.match(l.strip()) and l.strip()), None)
+    if at is None:
+        return []
+    names, i, gap = [], at + 1, 0
+    while i < len(lines) and len(names) < 300 and gap < 3:
+        t = lines[i].strip()
+        gap = 0 if t else gap + 1
+        if not t and not names:
+            gap = 0
+        if t:
+            if len(t) > 90:
+                break
+            names.append(key(re.sub(r"[\s.\u00b7\u2026_-]*\d+$", "", t)) or key(t))
+        i += 1
+    names = [x for x in names if x]
+    # (the list ends where the text begins, which can start with its first entry)
+    out, j = [], at + 1 + sum(1 for l in lines[at + 1:i] if not l.strip())
+    first = next((k for k in range(at + 2, len(lines)) if names and key(lines[k]) == names[0] and k > at + len(set(names)) // 2
+                  and standalone(k)), None)
+    if first is None:
+        return []
+    names = [key(re.sub(r"[\s.\u00b7\u2026_-]*\d+$", "", l.strip())) or key(l) for l in lines[at + 1:first] if l.strip()]
+    j = first
+    for name in names:
+        k = next((k for k in range(j, len(lines)) if name and key(lines[k]) == name and standalone(k)), None)
+        if k is not None:
+            out.append(k)
+            j = k + 1
+    return out if len(out) >= 3 and len(out) >= 0.6 * len(names) else []
+
+
+def _is_poem(para, base):
+    """Are these lines of a plain text a poem's? Every line is set in, and the lines end where the poet ended them: the next word
+    would have had room. (They were run together like the lines of a paragraph.)"""
+    raw = [p.expandtabs(4).rstrip() for p in para]
+    ins = [len(p) - len(p.lstrip(" ")) for p in raw]
+    if len(raw) < 2 or min(ins) < base[0] + 2:
+        return False
+    size = [len(p) for p in raw]
+    room = sum(1 for a, b in zip(raw, raw[1:]) if len(a) + 1 + len(b.split()[0]) <= max(size))
+    return max(size) <= 0.8 * base[1] or room >= 0.3 * (len(raw) - 1)
+
+
 def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\ufeff", "")
+    pg_title, pg_author = gutenberg_info(text)
+    if pg_title:                            # (the file's name was the book's title: "11-0")
+        meta = dict(meta or {}, title=pg_title, author=(meta or {}).get("author") or pg_author)
     text = re.sub("[\x00-\x08\x0e-\x1f\x7f]", "", text)
     s = with_language(s, text, meta, log)       # the book's content language and its chapter words (BF-002)
     lines = text.split("\n")
@@ -3370,6 +3476,9 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
         rx = custom_pattern(s["custom_regex"])
         custom = [i for i, l in enumerate(lines) if rx.search(l)]
 
+    listed = _listed_heads(lines, standalone) if mode == "Auto" and not is_md else []
+    if listed and not user_kind and len([i for i in listed if i in kw_heads]) * 2 < len(listed) and len(kw_heads) * 2 < len(listed):
+        kw_heads, caps_heads = listed, []
     if mode == "Markdown # headings" or (mode == "Auto" and md_heads and (is_md or len(md_heads) >= 2)):
         head_idx, kind = md_heads, "md"
     elif mode in ("Chapter / Part lines",) or (mode == "Auto" and len(kw_heads) >= 2):
@@ -3386,14 +3495,28 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     blank = n - nonblank
     each_line = lp == "Each line is a paragraph" or (lp == "Auto" and nonblank > 20 and blank < nonblank * 0.08)
 
+    # where the lines of the text begin and end (for poems, which are set in)
+    filled = [l.expandtabs(4).rstrip() for l in lines if len(l.strip()) > 30]
+    base = (Counter(len(l) - len(l.lstrip(" ")) for l in filled).most_common(1)[0][0] if filled else 0,
+            min(100, sorted(map(len, filled))[int(len(filled) * 0.9)]) if filled else 0)
+
     events = []
     markers = scene_markers(s)
     head_set = set(head_idx)
     skip_next = set()
-    para = []
+    para, para_at, stanza = [], [], {"at": None, "end": -9}     # (para_at: the numbers of para's lines)
 
     def flush():
         item["at"] = None
+        if para and not is_md and not each_line and base[1] and _is_poem([lines[k] for k in para_at], base):
+            poem = [norm_ws(p) for p in para]
+            if events and events[-1][0] == "verse" and stanza["at"] == len(events) - 1 and para_at[0] - stanza["end"] == 2:
+                events[-1] = ("verse", events[-1][1] + [""] + poem)          # (one empty line between them: the next stanza)
+            else:
+                events.append(("verse", poem))
+            stanza["at"], stanza["end"] = len(events) - 1, para_at[-1]
+            para.clear()
+        para_at.clear()
         if para:
             if s.get("preserve_breaks"):
                 m = "<br/>".join(p.strip() for p in para)
@@ -3572,6 +3695,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             flush()
         else:
             para.append(t)
+            para_at.append(i)
     close_note()
     flush()
     if is_md:
