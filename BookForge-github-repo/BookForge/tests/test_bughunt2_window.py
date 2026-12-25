@@ -8,6 +8,7 @@
 - settings saved halfway (the computer stopped) were lost.
 
 Run: python tests/test_bughunt2_window.py   (needs a display; skips without one)"""
+import gc
 import os
 import sys
 import tempfile
@@ -35,6 +36,7 @@ except tk.TclError as e:
 import BookForge as BF  # noqa: E402
 import bf_core  # noqa: E402
 import bf_edit  # noqa: E402
+import bf_ui_exp  # noqa: E402
 import bf_ui_exp_design  # noqa: E402
 from bf_core import Block, Book, Chapter  # noqa: E402
 
@@ -109,21 +111,26 @@ typed("margin_inner", "")
 check(app.collect()["margin_inner"] == BF.DEFAULTS["margin_inner"] and not app.settings_problem(app.collect()), "an empty box is the standard value")
 app.var("margin_inner").set(1.0)
 typed("body_size", "1,")
-ed = bf_ui_exp_design.__dict__
-styles = [c for c in ed.values() if isinstance(c, type) and hasattr(c, "current") and hasattr(c, "use") and hasattr(c, "values")]
-check(len(styles) == 1, "(the page styles of the Experimental layout)")
+bf_ui_exp.set_layout(app, "experimental")
+pump(0.5)
+app.shelf.select([k for k, *_x in BF.th.TABS].index("lay"))
+pump(1.5)
+styles = [o for o in gc.get_objects() if type(o) is bf_ui_exp_design.Styles]
+check(len(styles) >= 1, "(the page styles of the Experimental layout)")
 if styles:
-    st = styles[0].__new__(styles[0])
-    st.app = app
-    st.undo_btn = tk.Label(tk.Frame(app))
-    st.refresh_soon = lambda: None
+    st = styles[-1]
     try:
         st.current()
-        st.use({"body_size": 12.0}, "x")
-        err = ""
+        st.use(dict(st.values(bf_ui_exp_design.STYLES[1][0]), body_size=12.0), "x")
+        st.current()
+        pump(0.5)
+        err = "" if app.var("body_size").get() == 12.0 else "not used"
+        st.undo()
     except Exception as e:                                      # noqa: BLE001
         err = f"{type(e).__name__}: {e}"
-    check(not err and app.var("body_size").get() == 12.0, "a style can be chosen while a number is half typed", err)
+    check(not err, "a style can be chosen while a number is half typed", err)
+bf_ui_exp.set_layout(app, "legacy")
+pump(0.5)
 app.var("body_size").set(BF.DEFAULTS["body_size"])
 
 # ---------------------------------------------------------------- Reset

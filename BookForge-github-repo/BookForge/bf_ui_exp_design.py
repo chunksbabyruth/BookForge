@@ -387,7 +387,7 @@ class Styles:
             new["hyph_lang"] = now if now != "Off" else new["hyph_lang"]
         return new
 
-    def now(self, k):
+    def set_now(self, k):
         """A setting as it is now, also while its number is half typed or typed as "1,25" (choosing a style did nothing then)."""
         try:
             return self.app.var(k).get()
@@ -398,7 +398,7 @@ class Styles:
         """The style the settings are now, or None."""
         app = self.app
         for key, _n, _v in STYLES:
-            if all(str(self.now(k)) == str(v) for k, v in self.values(key).items()):
+            if all(str(self.set_now(k)) == str(v) for k, v in self.values(key).items()):
                 return key
         return None
 
@@ -511,7 +511,7 @@ class Styles:
 
     def use(self, new, name):
         app = self.app
-        self.before = {k: self.now(k) for k in new}
+        self.before = {k: self.set_now(k) for k in new}
         for k, v in new.items():
             app.var(k).set(v)
         self.undo_btn.grid()
