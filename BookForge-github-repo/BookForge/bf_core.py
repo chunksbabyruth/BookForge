@@ -1683,8 +1683,15 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             # (3.1.0: big headings that say "Chapter" are the chapters, however many sections they have - they were made parts)
             named = sum(1 for e in heads if e[1] == chap_level and (re.match(r"\s*(chapter|chap\.)\s+\S", e[2], re.I)
                                                                     or user_heading(e[2], s) == "chapter"))
-            if deeper and counts[deeper[0]] >= 2 * counts[chap_level] and counts[chap_level] <= 12 and \
-                    named * 2 < counts[chap_level]:
+            # ("Part One", "Part Two" over "Chapter 1", "Chapter 2"... are parts, however few chapters they have: the chapters
+            # of such a short book became sub-headings)
+            parts = sum(1 for e in heads if e[1] == chap_level and (re.match(r"\s*(part|book|volume)\s+\S", e[2], re.I) or
+                                                                    user_heading(e[2], s) == "part"))
+            under = sum(1 for e in heads if deeper and e[1] == deeper[0] and (re.match(r"\s*(chapter|chap\.)\s+\S", e[2], re.I) or
+                                                                              user_heading(e[2], s) == "chapter"))
+            if deeper and (counts[deeper[0]] >= 2 * counts[chap_level] and counts[chap_level] <= 12 and
+                           named * 2 < counts[chap_level] or
+                           parts * 2 > counts[chap_level] and under * 2 > counts[deeper[0]]):
                 part_level, chap_level = chap_level, deeper[0]
             elif s.get("_kw_parts") and counts.get(chap_level - 1):
                 part_level = chap_level - 1   # "Part One" lines in a text file are parts, even just one (2.0)

@@ -1,0 +1,242 @@
+"""The second bug hunt (2026-12-25), reading books. Every part failed in 3.1.0.
+
+- e-books and web pages: a poem's title and author outside its stanzas were lost; boxes called "reverse" or "universe" became
+  poems; classes such as "capital" became italics; italics and bold made with the stylesheet, and the quotation marks of <q>,
+  were lost; lists numbered a, b, c or i, ii, iii came in as 1, 2, 3;
+- the joiners in Persian, Urdu, Hindi and Bengali words were removed; a no-break space before "!" or in "10 000" became an
+  ordinary one;
+- Markdown: words in italics that go on in the next line, list points of two lines, "## Title ##", comments and page tags;
+- sentences such as "Part of me wanted to run." became parts and chapters;
+- Word: the Emphasis and Strong styles, equations, readings over words, list numbers, headings in a style of one's own;
+  hidden text was printed;
+- text files: one damaged byte turned every accent into rubbish; Chinese, Japanese and Korean files were read as Russian;
+- e-books with small mistakes in their lists didn't open; other kinds of files made pages of rubbish; errors in Python's words.
+
+Run: python tests/test_bughunt2_import.py"""
+import os
+import sys
+import tempfile
+import zipfile
+
+try:
+    sys.stdout.reconfigure(errors="backslashreplace")
+except Exception:                                           # noqa: BLE001
+    pass
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+HOME = tempfile.mkdtemp(prefix="bf-hunt2a-")
+os.environ.update(HOME=HOME, APPDATA=HOME, BOOKFORGE_NO_UPDATE_CHECK="1", BOOKFORGE_NO_OPEN="1")
+import bf_core  # noqa: E402
+
+fails = []
+
+
+def check(ok, what, got=None):
+    print(("PASS  " if ok else "FAIL  ") + what + ("" if ok or got is None else f"   got {got!r}"), flush=True)
+    if not ok:
+        fails.append(what)
+
+
+def put(data, ext):
+    p = tempfile.mktemp(suffix=ext, dir=HOME)
+    with open(p, "wb") as f:
+        f.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+    return p
+
+
+def epub(body, css="", opf=None, container=None):
+    p = tempfile.mktemp(suffix=".epub", dir=HOME)
+    first = "<h2>Chapter 1</h2><p>" + "Words here. " * 20 + "</p>"
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("mimetype", "application/epub+zip")
+        if container is not False:
+            z.writestr("META-INF/container.xml", container or '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+                       '<rootfiles><rootfile full-path="O/c.opf"/></rootfiles></container>')
+        z.writestr("O/c.opf", opf or OPF)
+        z.writestr("O/s.css", css)
+        for name, b in (("a", first), ("b", "<h2>Chapter 2</h2>" + body)):
+            z.writestr(f"O/{name}.xhtml", '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>x</title></head><body>'
+                       + b + "</body></html>")
+    return p
+
+
+OPF = ('<package xmlns="http://www.idpf.org/2007/opf"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>T</dc:title>'
+       '</metadata><manifest><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/><item id="b" href="b.xhtml" '
+       'media-type="application/xhtml+xml"/><item id="s" href="s.css" media-type="text/css"/></manifest><spine>'
+       '<itemref idref="a"/><itemref idref="b"/></spine></package>')
+
+
+def load(path=None, paste="", **kw):
+    log = []
+    s = dict(bf_core.DEFAULTS, **kw)
+    s.update(source_mode="paste") if path is None else s.update(source_path=path)
+    return bf_core.load_book(s, paste, log.append), log
+
+
+def last(body, css="", **kw):
+    return load(epub(body, css), **kw)[0].chapters[-1].blocks
+
+
+# ---------------------------------------------------------------- e-books and web pages
+b = last('<div class="poem"><p class="t">The Title</p><div class="stanza"><p>one</p><p>two</p></div><p>Keats</p></div>')
+check([x.lines for x in b] == [["The Title", "", "one", "two", "", "Keats"]], "a poem's title and author outside its stanzas",
+      [x.lines for x in b])
+b = last('<div class="stanza"><p class="stanza-line">one</p><p class="stanza-line">two</p></div>')
+check(b[0].lines == ["one", "two"], "lines called stanza-line aren't stanzas", b[0].lines)
+b = last('<div class="poem"><h3>The Raven</h3><p>one</p><p>two</p></div>')
+check([(x.kind, x.text or x.lines) for x in b] == [("head", "The Raven"), ("verse", ["one", "two"])], "a poem's heading is a heading",
+      [(x.kind, x.text, x.lines) for x in b])
+for cls in ("flex-row-reverse", "universe", "conversation"):
+    b = last(f'<div class="{cls}"><p>First.</p><p>Second.</p></div>')
+    check([x.kind for x in b] == ["para", "para"], f"a box called {cls} isn't a poem", [x.kind for x in b])
+b = last('<p><span class="capital">T</span>he <span class="digital">x</span> <span class="italic">i</span></p>')
+check(b[0].text == "The x <i>i</i>", "capital and digital aren't italics", b[0].text)
+CSS = ".C1{font-style:italic} span.C2{font-weight:700} .big{font-weight:bold}"
+b = last('<p>a <span class="C1">ship</span> <span class="C2">b</span> <span style="font-weight:bold">c</span> <i class="C1">d</i></p>'
+         '<p class="C1">A letter.</p><p>Plain words, more of them than in the letter.</p>', CSS)
+check(b[0].text == "a <i>ship</i> <b>b</b> <b>c</b> <i>d</i>", "italics and bold from the stylesheet", b[0].text)
+check(b[1].text == "<i>A letter.</i>" and b[2].text.startswith("Plain"), "a paragraph in italics by its style", b[1].text)
+b = last('<p class="big">Everything is</p><p class="big">set in bold here.</p>', CSS)
+check(b[0].text == "Everything is", "... but not when most of the page looks so", b[0].text)
+p = put("<html><head><style>.c3{font-style:italic}</style></head><body><h2>A</h2><p>x <span class='c3'>y</span></p><h2>B</h2>"
+        "<p>z</p></body></html>", ".html")
+check(load(p)[0].chapters[0].blocks[0].text == "x <i>y</i>", "the same in a web page")
+b = last('<ol type="a"><li>x</li><li>y</li></ol><ol type="I" start="3"><li>x</li><li value="7">y</li></ol><ol class="r"><li>x</li>'
+         '</ol><ol reversed="reversed"><li>x</li><li>y</li></ol>', ".r{list-style-type:lower-roman}")
+check([x.bullet for x in b] == ["a.", "b.", "III.", "VII.", "i.", "2.", "1."], "list numbers as the page shows them",
+      [x.bullet for x in b])
+b = last("<p><q>Yes</q> and <q>\u201cno\u201d</q></p>")
+check(b[0].text == "\u201cYes\u201d and \u201cno\u201d", "the quotation marks of <q>", b[0].text)
+FA, BN = "\u0645\u06cc\u200c\u0631\u0648\u0645", "\u09b0\u200d\u09cd\u09af\u09be\u09ac"
+b = last(f"<p>{FA} {BN} soft\u200bly zero\u200dwidth</p>")
+check(b[0].text == f"{FA} {BN} softly zerowidth", "joiners stay in Persian and Bengali words, and only there", b[0].text)
+b = last("<p>Oui\u00a0! \u00ab\u202fNon\u202f\u00bb 10\u202f000 a\u00a0b \u00a0\u00a0 c</p><p>\u00a0</p>")
+check(b[0].text == "Oui\u00a0! \u00ab\u00a0Non\u00a0\u00bb 10\u00a0000 a b c" and len(b) == 1, "no-break spaces before marks and in numbers",
+      b[0].text)
+
+# ---------------------------------------------------------------- e-books with small mistakes, damaged and other files
+for name, kw in (("something before the first tag", dict(opf=' \n<?xml version="1.0"?>' + OPF)),
+                 ("a bare & and &nbsp; in the title", dict(opf=OPF.replace(">T<", ">A &nbsp; B & C<"))),
+                 ("no namespace", dict(opf=OPF.replace(' xmlns="http://www.idpf.org/2007/opf"', ""))),
+                 ("no container file", dict(container=False))):
+    check(len(load(epub("<p>x</p>", **kw))[0].chapters) == 2, f"an e-book with {name} opens")
+
+
+def problem(path, **kw):
+    try:
+        load(path, **kw)
+    except ValueError as e:
+        return str(e)
+    except Exception as e:                                  # noqa: BLE001
+        return f"{type(e).__name__}: {e}"
+    return "no error"
+
+
+raw = open(epub("<p>x</p>"), "rb").read()
+check(problem(put(raw[:len(raw) // 2], ".epub")) == bf_core.EPUB_PROBLEM, "half an e-book: plain words")
+check(problem(epub("<p>x</p>", opf=OPF.split("<spine>")[0] + "</package>")) == bf_core.EPUB_PROBLEM, "no reading order: plain words")
+check(problem(put(b"x" * 99, ".docx")) == bf_core.DOCX_PROBLEM, "a .docx that isn't one: plain words")
+for name, data in ((".doc", bytes.fromhex("d0cf11e0a1b11ae1") + b"a\0" * 400), (".rtf", b"{\\rtf1 Hello}"), (".odt", raw),
+                   (".mobi", b"T" * 60 + b"BOOKMOBI" + b"\0" * 99)):
+    check(problem(put(data, name)) == bf_core.KIND_PROBLEM, f"a {name} file isn't read as text")
+
+# ---------------------------------------------------------------- Markdown and text
+b = load(put("# One ##\n\nThis is *words that\ngo on* here.\n\n- point one\n  goes on\n- point two\n\n<!-- a\nnote --><div align=\"center\">mid</div>\n"
+             "\n[w](http://x.org/a_(b)) `<!-- c -->`\n\n# E=mc<sup>2</sup>\n\nx\n", ".md"))[0]
+check([c.title for c in b.chapters] == ["One", "E=mc2"], "Markdown headings without their marks and tags", [c.title for c in b.chapters])
+got = [(x.kind, x.text) for x in b.chapters[0].blocks]
+check(got == [("para", "This is <i>words that go on</i> here."), ("item", "point one goes on"), ("item", "point two"), ("para", "mid"),
+              ("para", "w &lt;!-- c --&gt;")], "Markdown over two lines, comments and page tags", got)
+LINE = "It was a long day and nobody wanted to go home. They sat.\n\n"
+b = load(paste="Chapter 1\n\n" + LINE * 2 + "Part of me wanted to run.\n\n" + LINE + "Act natural, he said.\n\nBook it!\n\n" + LINE +
+         "Chapter 2\n\n" + LINE * 2)[0]
+check([(c.level, c.title) for c in b.chapters] == [(1, "Chapter 1"), (1, "Chapter 2")], "sentences aren't parts or chapters",
+      [(c.level, c.title) for c in b.chapters])
+b = load(paste="Part One\n\nChapter 1\n\n" + LINE * 2 + "Part the Second: Home\n\nChapter 2\n\n" + LINE + "Introduction to Magic\n\n" + LINE)[0]
+check([(c.level, c.title) for c in b.chapters] == [(0, "Part One"), (1, "Chapter 1"), (0, "Part the Second: Home"), (1, "Chapter 2"), (1, "Introduction to Magic")],
+      "headings still are; two parts of a chapter each", [(c.level, c.title) for c in b.chapters])
+check(all(not bf_core.keyword_sentence(x) for x in ("Chapter two", "Book the first.", "Part iv.", "Introduction to magic.", "Prologue.",
+                                                  "Act V: the end.", "Section A.")), "headings that end like a sentence stay headings")
+b = load(paste="Chapter 1\n\nab\x1a\x01c\n\nChapter 2\n\nx\n")[0]
+check(b.chapters[0].blocks[0].text == "abc", "control characters are left out")
+
+TEXTS = {
+    "gb18030": "\u7b2c\u4e00\u7ae0\n\n\u4eca\u5929\u5929\u6c14\u5f88\u597d\u3002\u6211\u4eec\u53bb\u516c\u56ed\u73a9\u4e86\u4e00\u6574\u5929\uff0c\u5927\u5bb6\u90fd\u5f88\u9ad8\u5174\u3002\n",
+    "big5": "\u7b2c\u4e00\u7ae0\n\n\u4eca\u5929\u5929\u6c23\u5f88\u597d\u3002\u6211\u5011\u53bb\u516c\u5712\u73a9\u4e86\u4e00\u6574\u5929\uff0c\u5927\u5bb6\u90fd\u5f88\u9ad8\u8208\u3002\n",
+    "cp932": "\u7b2c\u4e00\u7ae0\n\n\u4eca\u65e5\u306f\u3068\u3066\u3082\u5929\u6c17\u304c\u3044\u3044\u3067\u3059\u3002\u79c1\u305f\u3061\u306f\u516c\u5712\u3078\u884c\u304d\u307e\u3057\u305f\u3002\n",
+    "euc_jp": "\u7b2c\u4e00\u7ae0\n\n\u4eca\u65e5\u306f\u3068\u3066\u3082\u5929\u6c17\u304c\u3044\u3044\u3067\u3059\u3002\u79c1\u305f\u3061\u306f\u516c\u5712\u3078\u884c\u304d\u307e\u3057\u305f\u3002\n",
+    "euc_kr": "\uc81c1\uc7a5\n\n\uc624\ub298\uc740 \ub0a0\uc528\uac00 \uc544\uc8fc \uc88b\uc2b5\ub2c8\ub2e4. \uc6b0\ub9ac\ub294 \uacf5\uc6d0\uc5d0 \uac14\uc2b5\ub2c8\ub2e4.\n",
+    "cp1251": "\u0413\u043b\u0430\u0432\u0430 1\n\n\u0421\u0435\u0433\u043e\u0434\u043d\u044f \u0431\u044b\u043b\u0430 \u043e\u0447\u0435\u043d\u044c \u0445\u043e\u0440\u043e\u0448\u0430\u044f \u043f\u043e\u0433\u043e\u0434\u0430. \u041c\u044b \u043f\u043e\u0448\u043b\u0438 \u0432 \u043f\u0430\u0440\u043a.\n",
+    "koi8_r": "\u0413\u043b\u0430\u0432\u0430 1\n\n\u0421\u0435\u0433\u043e\u0434\u043d\u044f \u0431\u044b\u043b\u0430 \u043e\u0447\u0435\u043d\u044c \u0445\u043e\u0440\u043e\u0448\u0430\u044f \u043f\u043e\u0433\u043e\u0434\u0430. \u041c\u044b \u043f\u043e\u0448\u043b\u0438 \u0432 \u043f\u0430\u0440\u043a.\n",
+    "cp1253": "\u039a\u03b5\u03c6\u03ac\u03bb\u03b1\u03b9\u03bf 1\n\n\u03a3\u03ae\u03bc\u03b5\u03c1\u03b1 \u03bf \u03ba\u03b1\u03b9\u03c1\u03cc\u03c2 \u03ae\u03c4\u03b1\u03bd \u03c0\u03bf\u03bb\u03cd \u03ba\u03b1\u03bb\u03cc\u03c2.\n",
+    "cp1252": "Chapitre 1\n\nL\u2019\u00e9t\u00e9, Zo\u00e9 \u00e9tait tr\u00e8s fatigu\u00e9e chez son fr\u00e8re a\u00een\u00e9.\n"}
+for enc, t in TEXTS.items():
+    wrong = [n for n in (1, 30) if bf_core.decode_text((t * n).encode(enc))[0] != t * n]
+    check(not wrong, f"a text file saved as {enc}")
+t = "caf\u00e9 na\u00efve \u2019 \u2014 \u201cx\u201d " * 8
+check(bf_core.decode_text(t.encode() + b"it\x92s")[0] == t + "it\u2019s", "one damaged letter doesn't spoil the others")
+
+# ---------------------------------------------------------------- Word
+import docx  # noqa: E402
+from docx.oxml import parse_xml  # noqa: E402
+from docx.oxml.ns import nsdecls  # noqa: E402
+
+
+def word(fill, **kw):
+    d = docx.Document()
+    fill(d)
+    p = tempfile.mktemp(suffix=".docx", dir=HOME)
+    d.save(p)
+    return load(p, **kw)
+
+
+def fill(d):
+    d.add_heading("One", 1)
+    p = d.add_paragraph("a ")
+    p.add_run("b", style="Emphasis")
+    p.add_run(" ")
+    p.add_run("c", style="Strong")
+    p.add_run(" ")
+    p.add_run("secret words").font.hidden = True
+    d.add_paragraph("A saying", style="Quote")
+    p = d.add_paragraph("the ")
+    p._p.append(parse_xml(f'<w:r {nsdecls("w")}><w:ruby><w:rt><w:r><w:t>kan</w:t></w:r></w:rt><w:rubyBase><w:r><w:t>BASE</w:t></w:r>'
+                          '</w:rubyBase></w:ruby></w:r>'))
+    p._p.append(parse_xml('<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:r><m:t> x=</m:t></m:r><m:f>'
+                          '<m:num><m:r><m:t>a+1</m:t></m:r></m:num><m:den><m:r><m:t>b</m:t></m:r></m:den></m:f><m:sSup><m:e><m:r><m:t>c</m:t>'
+                          '</m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup></m:oMath>'))
+    n = d.part.numbering_part.element
+    n.insert(0, parse_xml(f'<w:abstractNum {nsdecls("w")} w:abstractNumId="77"><w:lvl w:ilvl="0"><w:start w:val="26"/><w:numFmt '
+                          'w:val="lowerLetter"/><w:lvlText w:val="(%1)"/></w:lvl><w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt '
+                          'w:val="decimal"/><w:lvlText w:val="%1.%2"/></w:lvl></w:abstractNum>'))
+    n.append(parse_xml(f'<w:num {nsdecls("w")} w:numId="88"><w:abstractNumId w:val="77"/></w:num>'))
+    for t, lv in (("i", 0), ("ii", 0), ("sub", 1)):
+        p = d.add_paragraph(t)
+        p._p.get_or_add_pPr().append(parse_xml(f'<w:numPr {nsdecls("w")}><w:ilvl w:val="{lv}"/><w:numId w:val="88"/></w:numPr>'))
+    for _ in range(4):
+        d.add_paragraph("Ordinary words, so that most of the document isn't in italics.")
+    d.add_heading("Two", 1)
+    d.add_paragraph("x")
+
+
+bk, log = word(fill)
+got = [(x.bullet, x.text) for x in bk.chapters[0].blocks][:6]
+check(got[0][1] == "a <i>b</i> <b>c</b>", "Word's Emphasis and Strong; hidden text isn't printed", got[0][1])
+check(any("hidden text" in x for x in log), "... and BookForge says so")
+check(got[1][1] == "<i>A saying</i>", "a paragraph style in italics", got[1][1])
+check(got[2][1] == "the BASE(kan) x=(a+1)/b" + "c<super>2</super>", "readings and equations", got[2][1])
+check([x[0] for x in got[3:6]] == ["(z)", "(aa)", "aa.1"], "list numbers as Word shows them", [x[0] for x in got[3:6]])
+
+
+def own_style(d):
+    st = d.styles.add_style("Chapter Name", 1)
+    st.base_style = d.styles["Heading 1"]
+    for i in range(3):
+        d.add_paragraph(f"The Name {i}", style="Chapter Name")
+        d.add_paragraph("Words. " * 9)
+
+
+check([c.title for c in word(own_style)[0].chapters] == ["The Name 0", "The Name 1", "The Name 2"], "chapters in a heading style of one's own")
+
+print(f"\n{len(fails)} failure(s)")
+sys.exit(1 if fails else 0)
