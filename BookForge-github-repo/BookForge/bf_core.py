@@ -266,6 +266,15 @@ TYPOGRAPHY_MARK = "bookforge_typography_preset"            # (the file's own key
 
 
 
+def check_ranges(s, ranges):
+    """ValueError in plain words when a number setting is outside what can be used: {key: (lowest, highest)}."""
+    for key, (lo, hi) in ranges.items():
+        v = float(s.get(key, DEFAULTS.get(key, lo)) or 0)
+        if not lo <= v <= hi:                          # (not a number at all: never in the range either)
+            import bf_forge
+            raise ValueError(f"{bf_forge.LABELS[key]}: type a number from {lo:g} to {hi:g}.")
+
+
 def page_size_inches(s):
     """The finished book page (width, height) in inches: a preset, or the custom size (checked)."""
     v = PAGE_SIZES.get(s["page_size"])
@@ -279,7 +288,7 @@ def custom_page_inches(w, h):
     out = []
     for name, v in (("width", w), ("height", h)):
         try:
-            x = float(v)
+            x = float(v.strip().replace(",", ".") if isinstance(v, str) else v)
         except (TypeError, ValueError):
             raise ValueError(f"Custom book page {name}: \u201c{v}\u201d isn't a number of inches.") from None
         if not math.isfinite(x) or not CUSTOM_PAGE_MIN_IN <= x <= CUSTOM_PAGE_MAX_IN:

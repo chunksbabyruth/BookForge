@@ -6,6 +6,7 @@ import json
 import errno
 import os
 import queue
+import math
 import re
 import shutil
 import subprocess
@@ -99,6 +100,8 @@ TEXT_KEYS = ("paste_text", "dedication", "note_text", "blurb", "hyph_words")
 # session never starts with the previous book's file, text, title or author.
 BOOK_KEYS = ("source_path", "paste_text", "title", "subtitle", "author", "credit", "dedication",
              "note_title", "note_text", "blurb", "cover_front_image", "cover_back_image", "book_language")
+# Settings of this computer, not of a book: a project that doesn't have one leaves it as it is
+COMPUTER_KEYS = ("out_dir", "open_when_done", "check_updates", "ocr_path", "fonts_dir", "custom_font_path", "dark_mode")
 PARSE_KEYS = ("source_mode", "source_path", "split_mode", "custom_regex", "chapter_words", "part_words",
               "book_language", "lang_words", "strip_gutenberg",
               "skip_contents", "skip_cover", "include_images", "keep_front_text", "drop_empty",
@@ -1492,7 +1495,7 @@ class BookEditor:
         if p.label and p.style != "tocentry":
             tags.append(f"lb|{p.label}")
         if p.style == "item":
-            tags.append(f"bl|{p.bullet}|{p.depth}")
+            tags.append(f"bl|{p.bullet if p.bullet is not None else chr(0x2022)}|{p.depth}")
         if p.style == "verse":
             tags.append(f"vg|{p.group}")
         if p.note and p.style == "para":
@@ -1576,7 +1579,7 @@ class BookEditor:
                 if "|" in tg and not tg.startswith(("ff|", "fs|", "fc|", "df|"))}
 
     def _para(self, style, runs, val, block=None):
-        bullet, depth = "", 0
+        bullet, depth = None if style == "item" else "", 0     # (None: a list item made here, without a mark yet)
         if "bl" in val:
             bullet, _, d = val["bl"].rpartition("|")
             depth = int(d) if d.isdigit() else 0
@@ -1648,8 +1651,8 @@ class BookEditor:
                     style, block = "para", None             # a copy made by pressing Enter: ordinary text
                 else:
                     used.add(ob)
-            if not text and style not in ("scene",):
-                continue
+            if not text and style not in ("scene", "verse"):   # (an empty line of a poem is the space between two stanzas:
+                continue                                          # they were gone after any change to the chapter)
             paras.append(self._para(style, runs, val, block))
         for q in paras[counted:]:
             q.line = last
@@ -5462,6 +5465,30 @@ class App(tk.Tk):
         except tk.TclError:
             return ""
 
+    def _typed_number(self, key, standard):
+        """What is typed in a number box Tk can't read as a number: "1,25" is 1.25 (it was the standard value, without a word);
+        an empty box is the standard value; so is anything else, and settings_problem says so."""
+        try:
+            v = float(re.sub(r"\s", "", self._raw(key)).replace("\u2212", "-").replace(",", "."))
+            return type(standard)(v) if math.isfinite(v) and v == type(standard)(v) else standard
+        except (ValueError, OverflowError):
+            return standard
+
+    def _not_a_number(self):
+        """The first number box holding something that isn't a number: its name and what is typed there, or None."""
+        for k, d in DEFAULTS.items():
+            if isinstance(d, (bool, str, list)) or k in PLACEMENT_BOXES or k.startswith(("blank_pages_", "custom_", "pn_custom_")) \
+                    or k in ("paper_thickness", "guillotine_clear", "sheet_w", "sheet_h"):      # (these say so themselves)
+                continue
+            raw = self._raw(k).strip()
+            try:
+                ok = not raw or math.isfinite(float(re.sub(r"\s", "", raw).replace("\u2212", "-").replace(",", ".")))
+            except ValueError:
+                ok = False
+            if not ok:
+                return f"{T(bf_forge.LABELS.get(k, k))}\n\n" + T(f"\u201c{raw}\u201d isn't a number")
+        return None
+
     def _blank_pages_typed(self, which):
         msg = getattr(self, "blank_msgs", {}).get(which)
         if msg is None:
@@ -5643,6 +5670,9 @@ class App(tk.Tk):
 
     def settings_problem(self, s):
         """A plain message if a setting can't be used for a preview or build (else None)."""
+        typed = self._not_a_number()
+        if typed:
+            return typed
         for which, label in (("start", "Blank pages at beginning"), ("end", "Blank pages at end")):
             try:
                 parse_blank_count(self._raw(f"blank_pages_{which}"), label)
@@ -9478,10 +9508,9 @@ class App(tk.Tk):
             messagebox.showerror("Open project", f"That project can't be opened: {e}.")
             return
         settings.pop("dark_mode", None)
-        for k in ("blank_pages_start", "blank_pages_end",     # projects made before these existed: none
-                  "imp_offset_x", "imp_offset_y", "toc_one_page", "paper_thickness", "paper_thickness_unit") + \
-                TITLE_LAYOUT_KEYS + PAGE_NUMBER_KEYS + MARK_KEYS:
-            settings.setdefault(k, DEFAULTS[k])                       # (as they always printed)
+        for k, d in DEFAULTS.items():             # settings that didn't exist when the project was saved: the standard
+            if k not in COMPUTER_KEYS and not isinstance(d, list):    # ones, as it always printed (the book that was open
+                settings.setdefault(k, d)                             # before left its own fonts, languages... in it)
         self.apply(settings)
         self._mode_changed()
         self.book, self.edited, self.unsaved = book, True, False
@@ -12119,6 +12148,18 @@ class App(tk.Tk):
         return None
 
     # ------------------------------------------------------------ settings
+    def report_callback_exception(self, exc, val, tb):
+        """An error in a button or key of the window goes into last_error.txt, like a failed preview's (the Windows and Mac
+        programs have no console, so nobody ever saw one)."""
+        text = "".join(traceback.format_exception(exc, val, tb))
+        try:
+            with open(os.path.join(app_dir(), "last_error.txt"), "w", encoding="utf-8") as f:
+                f.write(f"{APP_NAME} {APP_VERSION} ({BUILD_DATE})\n{text}")
+        except OSError:
+            pass
+        if sys.stderr is not None:
+            sys.stderr.write(text)
+
     def collect(self):
         s = {}
         for k, d in DEFAULTS.items():
@@ -12128,7 +12169,7 @@ class App(tk.Tk):
                 v = self.var(k).get()
                 s[k] = type(d)(v) if not isinstance(d, bool) else bool(v)
             except (tk.TclError, ValueError):
-                s[k] = d
+                s[k] = d if isinstance(d, (bool, str)) else self._typed_number(k, d)
         for k in TEXT_KEYS:
             if k in self.texts:
                 s[k] = self.texts[k].get("1.0", "end-1c")
@@ -12179,8 +12220,10 @@ class App(tk.Tk):
         if not keep_book:
             for k in BOOK_KEYS:
                 data.pop(k, None)
-        with open(path, "w", encoding="utf-8") as f:
+        part = path + ".tmp"                      # (written whole first: a computer that stops here keeps the old settings)
+        with open(part, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1)
+        os.replace(part, path)
 
     def load_settings(self, path, quiet=False, skip_book=False):
         try:
@@ -12261,9 +12304,10 @@ class App(tk.Tk):
 
     def reset(self):
         if messagebox.askyesno("Reset", "Put every setting back to its default?"):
-            self.apply(DEFAULTS)
-            for k in ("dedication", "note_text", "blurb", "hyph_words"):
-                self._set_box(k, "")
+            # (the settings, never the book: its file, title and author were emptied too, and the next preview stopped with
+            # "Choose a source file first")
+            self.apply({k: d for k, d in DEFAULTS.items() if k not in BOOK_KEYS and k != "source_mode"})
+            self._set_box("hyph_words", "")
             self.sync_matter_ui()
 
     # ------------------------------------------------------------ light / dark

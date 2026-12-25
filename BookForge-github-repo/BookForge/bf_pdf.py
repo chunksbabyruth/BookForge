@@ -3185,6 +3185,12 @@ def _in_turn(fn):
     return run
 
 
+# Type sizes and spacings a page can be made with (far wider than anything readable): 0 pt stopped with "float division by
+# zero", and a slip of the finger such as 0.13 for 13 took all of the computer's memory.
+SIZE_RANGES = {"body_size": (2, 200), "line_spacing": (0.5, 10), "title_size": (2, 400), "sub_size": (2, 400),
+               "para_space": (0, 400), "indent": (0, 20), "notes_pages": (0, 500)}
+
+
 @_in_turn
 def build_pdf(book, s, out_path, log=print, progress=None):
     """Typeset the book into out_path; returns the page count. progress: a Progress (the window's page
@@ -3198,6 +3204,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         raise ValueError(f"Margins are too large for this book page size: they leave {max(0.0, fw) / inch:.2f} \u00d7 "
                          f"{max(0.0, fh) / inch:.2f} inches for the text, and at least 1.5 \u00d7 2 inches is needed. "
                          "Make the margins smaller (Page Design step).")
+    bf_core.check_ranges(s, SIZE_RANGES)
     (R, B, I, BI), (HR, HB, HI, HBI), (DR, _db, _di, _dbi) = font_roles(s, log)
     HT = HB if s.get("heading_bold", True) else HR      # font for titles and headings
     label_lang = bf_core.label_language(s)             # the book's chosen language names chapter lines (BF-002)
@@ -4361,6 +4368,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             # left/right and the middle of the outside margin - left / right-hand = the page's place in the book)
             rule, dashes = s["pn_style"] == "Rule above", s["pn_style"] == "Dashes"
             x, y, how = bf_folio.anchor(pos, odd, W, H, mi, mo, mt, mb, fw, fh, nsize, pn_custom)
+            if pos.startswith("Top"):                # (a small top margin and big type: its top was cut off)
+                y = min(y, H - 3 - nsize * 0.72)
             # top / bottom centre: italic, rule above (not the middle of the edge or a custom position)
             centred = how == "center" and pos not in (bf_folio.MIDDLE, bf_folio.CUSTOM)
             v = doc.page_value(p)

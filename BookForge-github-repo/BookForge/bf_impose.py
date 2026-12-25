@@ -14,7 +14,7 @@ import math
 import os
 import re
 
-from bf_core import safe_name, DEFAULTS, not_the_source
+from bf_core import safe_name, DEFAULTS, not_the_source, check_ranges
 
 PT = 72.0
 
@@ -1170,6 +1170,7 @@ def plan_imposition(sizes, s, log=print):
         s.setdefault(k, v)
     if not sizes:
         raise ValueError("There are no pages to arrange.")
+    check_ranges(s, {"flyleafs": (0, 100), "sewing_count": (0, 200)})
     chosen = parse_range(s.get("imp_range"), len(sizes))
     if not chosen:
         raise ValueError("The page range doesn't include any pages.")

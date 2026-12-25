@@ -133,7 +133,7 @@ class Para:
     indent: int = 0
     space: int = 0
     label: str = ""          # author's-note heading ("Chapter Notes" ...)
-    bullet: str = ""
+    bullet: str = ""         # a list item's mark; None: none chosen yet (paras_to_blocks gives it a round one)
     depth: int = 0
     group: int = None        # poetry lines from the same poem
     block: object = None     # the original Block (pictures and section breaks keep it)
@@ -189,6 +189,8 @@ def paras_to_blocks(paras):
                 i += 1
             while lines and not plain(lines[-1]).strip():
                 lines.pop()
+            while lines and not plain(lines[0]).strip():
+                lines.pop(0)
             if lines:
                 blocks.append(Block("verse", lines=lines, **fmt))
             continue
@@ -213,7 +215,8 @@ def paras_to_blocks(paras):
         if kind == "para" and p.note:
             b.note = p.note
         if kind == "item":
-            b.bullet, b.depth = (p.bullet or "\u2022"), p.depth
+            # (an item without a mark is the next paragraph of the one above it: it got a mark of its own at every change)
+            b.bullet, b.depth = ("\u2022" if p.bullet is None else p.bullet), p.depth
         blocks.append(b)
     return blocks
 
