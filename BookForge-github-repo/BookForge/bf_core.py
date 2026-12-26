@@ -515,7 +515,13 @@ class _Page(BeautifulSoup):
 
 
 def _page(raw):
-    return _Page(raw, "html.parser")
+    page = _Page(raw, "html.parser")
+    # Project Gutenberg's "enlarge" button under a picture (a link to the same picture, bigger): not a picture of the book
+    for t in page.find_all("img", src=re.compile(r"(^|/)enlarge\.\w+$", re.I)):
+        if t.parent is not None and t.parent.name == "a" and \
+                re.search(r"\.(jpe?g|png|gif|webp)$", t.parent.get("href") or "", re.I):
+            t.decompose()
+    return page
 
 
 def _box(*nodes):

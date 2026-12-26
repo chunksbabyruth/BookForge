@@ -14,6 +14,11 @@
 - PDFs: every line of a quotation became a paragraph, the text after a list was joined to its last point, on a page of short
   paragraphs all became one, "Chapter 2" became the last words of chapter 1, "old-fashioned" became "oldfashioned" at the end
   of a line, and a book whose headings are only a little bigger than its text had no chapters;
+- Project Gutenberg's texts: the book was called "11-0", without its author; a book with a list of its chapters and no "Chapter 1"
+  lines was one chapter; poems were run together as prose; "By Rudyard Kipling" was the first chapter, and the page's "enlarge"
+  buttons were pictures of the book;
+- e-books with only their fonts scrambled were called DRM-protected; a picture as a page of its own was read as text; an Arabic
+  or French book was taken for Punjabi or Spanish;
 - e-books with small mistakes in their lists didn't open; other kinds of files made pages of rubbish; errors in Python's words.
 
 Run: python tests/test_bughunt2_import.py"""
@@ -143,6 +148,70 @@ check(problem(put(b"x" * 99, ".docx")) == bf_core.DOCX_PROBLEM, "a .docx that is
 for name, data in ((".doc", bytes.fromhex("d0cf11e0a1b11ae1") + b"a\0" * 400), (".rtf", b"{\\rtf1 Hello}"), (".odt", raw),
                    (".mobi", b"T" * 60 + b"BOOKMOBI" + b"\0" * 99)):
     check(problem(put(data, name)) == bf_core.KIND_PROBLEM, f"a {name} file isn't read as text")
+
+ENC = ('<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><EncryptedData xmlns="http://www.w3.org/2001/04/xmlenc#">'
+       '<EncryptionMethod Algorithm="%s"/><CipherData><CipherReference URI="%s"/></CipherData></EncryptedData></encryption>')
+
+
+def with_file(name, data, **kw):
+    p = epub("<p>x</p>", **kw)
+    with zipfile.ZipFile(p, "a") as z:
+        z.writestr(name, data)
+    return p
+
+
+for how in ("http://www.idpf.org/2008/embedding", "http://ns.adobe.com/pdf/enc#RC"):
+    check(problem(with_file("META-INF/encryption.xml", ENC % (how, "O/f.otf"))) == "no error", f"an e-book with scrambled fonts opens ({how[7:20]})")
+check("DRM" in problem(with_file("META-INF/encryption.xml", ENC % ("http://www.w3.org/2001/04/xmlenc#aes128-cbc", "O/a.xhtml"))),
+      "... one with DRM still doesn't")
+import io  # noqa: E402
+
+from PIL import Image  # noqa: E402
+
+png = io.BytesIO()
+Image.effect_noise((200, 300), 90).save(png, "PNG")
+opf = OPF.replace("</manifest>", '<item id="p" href="p.png" media-type="image/png"/></manifest>').replace("</spine>", '<itemref idref="p"/></spine>')
+bk = load(with_file("O/p.png", png.getvalue(), opf=opf), include_images=True)[0]
+check([x.kind for x in bk.chapters[-1].blocks] == ["para", "image"], "a picture that is a page of its own",
+      [x.kind for x in bk.chapters[-1].blocks][:9])
+FR = "Il y avait une fois un petit gar\u00e7on qui ne voulait pas aller \u00e0 l'\u00e9cole. La m\u00e8re ne disait rien, que faire ? " * 3
+check(bf_core.detect_language(FR) is None and bf_core.content_language({}, "\u0645\u0627 \u0647\u0648 " * 30, {"language": "ar"}) is None,
+      "French isn't Spanish, and a book that says it is Arabic isn't Punjabi", bf_core.detect_language(FR))
+
+# ---------------------------------------------------------------- Project Gutenberg
+HEAD = ("The Project Gutenberg EBook of The Wood Book, by Ann Lee\n\nTitle: The Wood Book\n\nAuthor: Ann Lee\n\n"
+        "*** START OF THIS PROJECT GUTENBERG EBOOK THE WOOD BOOK ***\n\n\n")
+PROSE = ("It was seven o'clock of a very warm evening in the hills when the\nfather woke up from his day's rest, scratched himself, yawned, and\n"
+         "spread out his hands one after the other to get rid of the sleep.\n\n")
+POEM = ("     Now the kite brings home the night\n        That the bat sets free--\n     The herds are shut in byre and hut\n"
+        "        For loosed till dawn are we.\n\n     This is the hour of pride and power,\n        Talon and tush and claw.\n\n")
+QUOTE = ("     He wrote that he had seen the place, and that it was a very\n     good place, with water and trees and a road that went down to\n"
+         "     the sea, and that he would come home in the spring.\n\n")
+names = ["The First Night", "Hunting", "The White Seal", "Home Again"]
+body = "THE WOOD BOOK\n\nBy Ann Lee\n\n\nContents\n\n" + "".join(f"     {n}\n" for n in names) + "\n\n\n" + \
+       "".join(f"{n}\n\n{POEM}{PROSE * 2}{QUOTE}{PROSE}\nGUNS\n\n{PROSE}DRUMS\n\n{PROSE}\n" for n in names)
+bk = load(put(HEAD + body + "*** END OF THIS PROJECT GUTENBERG EBOOK ***\n", ".txt"))[0]
+check((bk.title, bk.author) == ("The Wood Book", "Ann Lee"), "its title and author, not the file's name", (bk.title, bk.author))
+check([c.title for c in bk.chapters] == names, "chapters from its list of contents", [c.title for c in bk.chapters])
+b = bk.chapters[0].blocks
+check(b[0].kind == "verse" and b[0].lines == ["Now the kite brings home the night", "That the bat sets free--", "The herds are shut in byre and hut",
+      "For loosed till dawn are we.", "", "This is the hour of pride and power,", "Talon and tush and claw."], "a poem keeps its lines",
+      (b[0].kind, b[0].lines or b[0].text))
+check(b[3].kind == "para" and b[3].text.startswith("He wrote") and b[3].text.endswith("in the spring."), "a quotation that is set in isn't a poem", b[3].kind)
+page = ("<html><head><title>The Wood Book, by Ann Lee</title></head><body><pre>" + HEAD + "</pre><h1>THE WOOD BOOK</h1><h2>By Ann Lee</h2>"
+        "<p><a href='images/a.png'><img src='images/enlarge.png'></a></p>" +
+        "".join(f"<h2>{n}</h2><p>{PROSE}</p><div><img src='images/a.png'><br><a href='images/a.png'><img src='images/enlarge.png'></a></div>"
+                for n in names) + "</body></html>")
+folder = tempfile.mkdtemp(dir=HOME)
+os.makedirs(os.path.join(folder, "images"))
+for n in ("a", "enlarge"):
+    Image.new("RGB", (300, 200) if n == "a" else (30, 28), "#335577").save(os.path.join(folder, "images", n + ".png"))
+with open(os.path.join(folder, "p.html"), "w", encoding="utf-8") as f:
+    f.write(page)
+bk = load(os.path.join(folder, "p.html"), include_images=True)[0]
+check((bk.title, bk.author, [c.title for c in bk.chapters]) == ("The Wood Book", "Ann Lee", names), "the same in a web page of theirs",
+      (bk.title, bk.author, [c.title for c in bk.chapters]))
+check([x.kind for x in bk.chapters[0].blocks] == ["para", "image"], '... without its "enlarge" buttons', [x.kind for x in bk.chapters[0].blocks])
 
 # ---------------------------------------------------------------- Markdown and text
 b = load(put("# One ##\n\nThis is *words that\ngo on* here.\n\n- point one\n  goes on\n- point two\n\n<!-- a\nnote --><div align=\"center\">mid</div>\n"
