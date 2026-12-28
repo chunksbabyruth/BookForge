@@ -46,7 +46,7 @@
  },
  "files": {
   "bf_build.py": "7bb74ea4c983c9c7a09963029fcc594de9a89e33025e1db4fa855e2bb9f92f39",
-  "bf_core.py": "409d8cab01a55610fad53bd9d1c7ce4a5d37acfd6564f6584b823b468c074063",
+  "bf_core.py": "04f568e932a595d0b785ab7293d84d1e954ac6e963b04f48f82c6a202acd2f77",
   "bf_design.py": "136b622b9d366a4703ffaab98f52a1fb8905c49dae6be1c6f83ef8ec03e395f7",
   "bf_edit.py": "8028e2bc7d225ddd2ed99233705254120efd7f2af4fe11cf573b37c500f4d138",
   "bf_emoji.py": "c7859d4c0a2fd34f2aef1625318599f1f6cdefa838660002ab24586b91eab418",
@@ -210,7 +210,7 @@
    "bf_picflow.py",
    "bf_script.py"
   ],
-  "2026-12-28, the bug hunt after 3.1.0 (Robert: 'i need you to do a 6 hour bug hunt on the app find any issues and fix them'): reading books (plain text, Word, web pages, e-books, Markdown and PDFs, AO3 and other fan fiction, Project Gutenberg: paragraphs, chapters, poems, notes, authors and titles, scrambled or damaged files); pages (poems, centred text, drop caps, page numbers over running heads, blank pages, damaged pictures, memory with many pictures); right-to-left lines, contents and exports; letters a font hasn't got on designed pages; covers; printing sheets; Word files and e-books that follow their formats; projects and files saved safely. Every change has a test: tests/test_bughunt2_import.py, tests/test_bughunt2_pages.py, tests/test_import_many_ways.py.": [
+  "2026-12-28, the bug hunt after 3.1.0 (Robert: 'i need you to do a 6 hour bug hunt on the app find any issues and fix them'): reading books (plain text, Word, web pages, e-books, Markdown and PDFs, AO3 and other fan fiction, Project Gutenberg: paragraphs, chapters, poems, notes, authors and titles, scrambled or damaged files); pages (poems, centred text, drop caps, page numbers over running heads, blank pages, damaged pictures, memory with many pictures); right-to-left lines, contents and exports; letters a font hasn't got on designed pages; covers; printing sheets; Word files and e-books that follow their formats; projects and files saved safely. Every change has a test: tests/test_bughunt2_import.py, tests/test_bughunt2_pages.py, tests/test_import_many_ways.py. The version: 3.2.0.": [
    "bf_build.py",
    "bf_core.py",
    "bf_design.py",

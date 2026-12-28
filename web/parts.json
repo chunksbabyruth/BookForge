@@ -1,0 +1,87 @@
+{
+ "about": "The parts of the web version that aren't BookForge's own: Python for the browser (Pyodide) and the same libraries the apps use. build_site.py loads each one and checks its sha256.",
+ "python": "314.0.8",
+ "parts": [
+  {
+   "archive": "https://registry.npmjs.org/pyodide/-/pyodide-314.0.8.tgz",
+   "sha256": "9a52704e0ae5b07aaacb8e4fed9f1658e8024694a078695ea45ac79dee4cefcb",
+   "take": [
+    "pyodide.mjs",
+    "pyodide.asm.mjs",
+    "pyodide.asm.wasm",
+    "python_stdlib.zip",
+    "pyodide-lock.json"
+   ]
+  },
+  {
+   "name": "six-1.17.0-py2.py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+   "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+  },
+  {
+   "name": "typing_extensions-4.15.0-py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/18/67/36e9267722cc04a6b9f15c7f3441c2363321a3ea07da7ae0c0707beb2a9c/typing_extensions-4.15.0-py3-none-any.whl",
+   "sha256": "f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548"
+  },
+  {
+   "name": "soupsieve-2.8.3-py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/46/2c/1462b1d0a634697ae9e55b3cecdcb64788e8b7d63f54d923fcd0bb140aed/soupsieve-2.8.3-py3-none-any.whl",
+   "sha256": "ed64f2ba4eebeab06cc4962affce381647455978ffc1e36bb79a545b91f45a95"
+  },
+  {
+   "name": "beautifulsoup4-4.15.0-py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/88/c6/92fcd42f1ba33e1184263f25bfabf3d27c383410470f169e4b8163bf9c17/beautifulsoup4-4.15.0-py3-none-any.whl",
+   "sha256": "d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9"
+  },
+  {
+   "name": "lxml-6.1.3-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+   "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/lxml-6.1.3-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+   "sha256": "6a0b98f57a538cb6af4868c3499efec2bb52f7ed59fed94b7fbf195d6e40281f"
+  },
+  {
+   "name": "pillow-12.2.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+   "url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pillow-12.2.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+   "sha256": "e29838b7a756e4ee0f27a9cfa9a387ee0dfa2e9dd44be2dd595130b9f9d93ac3"
+  },
+  {
+   "name": "fonttools-4.62.1-py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/fd/ba/56147c165442cc5ba7e82ecf301c9a68353cede498185869e6e02b4c264f/fonttools-4.62.1-py3-none-any.whl",
+   "sha256": "7487782e2113861f4ddcc07c3436450659e3caa5e470b27dc2177cade2d8e7fd"
+  },
+  {
+   "name": "pypdf-7.4.2-py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/22/9e/d1dfa9f3fe72390050fff365c34137aab93f9d46771046fdd33ba0281ada/pypdf-7.4.2-py3-none-any.whl",
+   "sha256": "50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7"
+  },
+  {
+   "name": "pypdfium2-5.16.0-py3-none-pyemscripten_2026_0_wasm32.whl",
+   "url": "https://files.pythonhosted.org/packages/1d/a4/8a0ccd459e52e9544ecda1c889ef2c92df4ad027bbfbd33f055d0e299b48/pypdfium2-5.16.0-py3-none-pyemscripten_2026_0_wasm32.whl",
+   "sha256": "e330a6681cb0720e765df376dd734e5840e29d84af826cfae19384c089e68fa6"
+  },
+  {
+   "name": "pyphen-0.19.0-py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/2d/e0/997d60c820c8eba47e16bbbe3d541122d78a8dc51b9cd734bc894a756165/pyphen-0.19.0-py3-none-any.whl",
+   "sha256": "2e0551b3ac0073fdde50524d9a60f7a7489553790ab5e92d848b924ba800babb"
+  },
+  {
+   "name": "python_bidi-0.4.2-py2.py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/33/b0/f942d146a2f457233baaafd6bdf624eba8e0f665045b4abd69d1b62d097d/python_bidi-0.4.2-py2.py3-none-any.whl",
+   "sha256": "50eef6f6a0bbdd685f9e8c207f3c9050f5b578d0a46e37c76a9c4baea2cc2e13"
+  },
+  {
+   "name": "python_docx-1.2.0-py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/d0/00/1e03a4989fa5795da308cd774f05b704ace555a70f9bf9d3be057b680bcf/python_docx-1.2.0-py3-none-any.whl",
+   "sha256": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7"
+  },
+  {
+   "name": "reportlab-5.2.0-py3-none-any.whl",
+   "url": "https://files.pythonhosted.org/packages/41/aa/4816e6962bf88ec5c73185a5bd2b5185cfe76c1768c26ab2977e46950064/reportlab-5.2.0-py3-none-any.whl",
+   "sha256": "f4a845887546f3df3fe67b5efc48742daa3bf5540a756921e1e3253f0cd70629"
+  },
+  {
+   "name": "uharfbuzz-0.57.0-cp311-abi3-pyemscripten_2026_0_wasm32.whl",
+   "url": "https://files.pythonhosted.org/packages/56/87/e6798208c005e89035950f6e878076557d1702946174085ea0637e07008c/uharfbuzz-0.57.0-cp311-abi3-pyemscripten_2026_0_wasm32.whl",
+   "sha256": "430b78efc0cff3365461ff79e0d0a944cda17253171d5a4f8cf4615ebde08541"
+  }
+ ]
+}

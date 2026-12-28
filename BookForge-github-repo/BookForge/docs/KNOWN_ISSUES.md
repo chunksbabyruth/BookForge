@@ -1,6 +1,6 @@
-**BookForge 3.1.0 — known issues and what still needs checking**
+**BookForge 3.2.0 — known issues and what still needs checking**
 
-Updated 2026-12-28, for the fixes after the 3.1.0 release (the bug hunt of 2026-12-25 to 28). Problems that were found and fixed are in the changelog; this list is
+Updated 2026-12-28, for the 3.2.0 release. Problems that were found and fixed are in the changelog; this list is
 what is still open. Please report anything else through GitHub Issues.
 
 
@@ -105,15 +105,15 @@ what is still open. Please report anything else through GitHub Issues.
 - (3.1.0) The first time a big Chinese or Japanese font of the OpenType kind (Noto Sans CJK...) is used, preparing it for
   PDFs takes some minutes; it is saved for the next time. No pages are made meanwhile; the log says so, and the window
   goes on working.
-- (After 3.1.0) Drawings (SVG) in e-books and web pages aren't printed; the log says so. Save them as PNG to have them.
-- (After 3.1.0) A picture whose file is damaged prints as far as it can be read, the rest white; the log names it.
-- (After 3.1.0) "Rebuild as an editable book" on a PDF that is already imposed (a booklet: two pages on a sheet, out of order)
+- (3.2.0) Drawings (SVG) in e-books and web pages aren't printed; the log says so. Save them as PNG to have them.
+- (3.2.0) A picture whose file is damaged prints as far as it can be read, the rest white; the log names it.
+- (3.2.0) "Rebuild as an editable book" on a PDF that is already imposed (a booklet: two pages on a sheet, out of order)
   gives the text in the order of the sheets. Use the PDF from before it was imposed.
-- (After 3.1.0) In a plain text file, chapter titles without a number or the word "Chapter" are found when they stand alone
+- (3.2.0) In a plain text file, chapter titles without a number or the word "Chapter" are found when they stand alone
   between empty lines and are in capitals or in the text's own list of contents. Others: choose "Custom pattern", or put
   "Chapter 1" before them.
-- (After 3.1.0) Poems set flush left in a PDF, with long lines, can come back as paragraphs when the PDF is rebuilt.
-- (After 3.1.0) An e-book's notes stay where the e-book has them (mostly at the end of the chapter or the book).
+- (3.2.0) Poems set flush left in a PDF, with long lines, can come back as paragraphs when the PDF is rebuilt.
+- (3.2.0) An e-book's notes stay where the e-book has them (mostly at the end of the chapter or the book).
 - (3.1.0) The readings over Japanese or Chinese characters (furigana) are printed behind the word in brackets, not above it.
 - (3.1.0) A book whose big headings don't say "Chapter", have no text of their own and have many smaller headings under them
   (Folding: Tools, Paper, Glue; Sewing: Tools...) is read as parts with chapters. Choose the heading level under Chapter

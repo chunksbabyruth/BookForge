@@ -1491,3 +1491,20 @@ answers them.
       - The window with long books: shorter turns for the page-making thread (sys.setswitchinterval), the chapter cards read
         the list in one call, the contents estimate is remembered.
       - Tests: tests/test_bughunt_310.py, tests/test_import_310.py. 8 texts in the 10 languages (machine-drafted).
+
+**3.2.0 (Robert, 2026-12-25 to 28)**
+
+- [x] "i need you to do a 6 hour bug hunt on the app find any issues and fix them", made 9 hours on 2026-12-25 (3 h on Friday, 6 h on
+      Monday 2026-12-28). 48 batches of fixes, roughly 100 separate faults, nearly all older than 3.2; every one is listed in CHANGELOG.md.
+      - Reading: real books (Project Gutenberg texts and web pages, Standard Ebooks, IDPF's samples, AO3 and FanFicFare files), the same books
+        printed to PDF by a browser and converted by other programs, 1,300 random books in five formats that must read the same.
+      - Making: 400 books with random settings with every word followed, 220 random books compared with 3.1.0 page by page (218 the same,
+        2 changed on purpose), covers and designed pages in 13 scripts, right-to-left lines compared with a browser.
+      - Files: Word files against the official schema, e-books with the official checker, 107 books written in every format and read back.
+      - The window: robots in both layouts (66,000 steps on the last day).
+      - Tests: tests/test_bughunt2_import.py, test_bughunt2_pages.py, test_bughunt2_window.py, test_import_many_ways.py (253 checks and more).
+        6 new texts and one corrected Help paragraph in the 10 languages (machine-drafted).
+- [x] "I want to convert bookforge to have this as a option for people who dont want to download the app": BookForge Web, web/ in the repository.
+      The app's own engine files run in the browser (Pyodide); nothing is copied, a GitHub job builds the page from them, tests it in Chrome and
+      publishes it with GitHub Pages (https://chunksbabyruth.github.io/BookForge/). The first version: open or paste a book, chapters, page and
+      sheet settings, the real pages, sheets and cover as a preview, the PDFs to download.
