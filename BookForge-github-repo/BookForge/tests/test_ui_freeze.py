@@ -24,6 +24,8 @@ only for the screen without ReportLab's ASCII 85 step (bf_pdf, bf_live); the ver
 books (tests/test_bughunt_310.py): endless words, titles taller than a page, running heads, letters a font hasn't got (drop
 cap, cover, page numbers, bold and italic), shaped pictures with a wide indent, half-saved fonts (bf_pdf, bf_picflow,
 bf_design, bf_export, bf_script, bf_fonts).
+On 2026-12-28 (the bug hunt Robert asked for after 3.1.0): what was found while reading, printing and exporting some thousand
+real and random books; the list is in ui_engine_hashes.json, the tests are test_bughunt2_import.py and test_bughunt2_pages.py.
 Run: python tests/test_ui_freeze.py"""
 import ast
 import hashlib
