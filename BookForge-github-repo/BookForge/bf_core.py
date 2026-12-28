@@ -2086,6 +2086,9 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             events, part_level = _head_roles(events, s, chap_level, part_level)
             events, small_labels = _small_heads_over(events, meta, s, chap_level)
         events = _openings(events, s, chap_level, part_level)
+        if not s.get("skip_contents", True):      # (the contents page is wanted: a chapter like the others)
+            events = [("head", chap_level) + tuple(e[2:]) if e[0] == "head" and e[1] == FRONT_LEVEL and CONTENTS_RE.match(e[2]) else e
+                      for e in events]
     book = Book(title=meta.get("title", ""), author=meta.get("author", ""),
                 language=meta.get("language") or s.get("_lang") or "en")
     markers = scene_markers(s)
@@ -2335,7 +2338,7 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             says = [re.sub(r"[\W_]+", "", plain(b.text or " ".join(b.lines or []))).lower() for b in ch.blocks]
             later = {re.sub(r"[\W_]+", "", x).lower() for c in book.chapters for x in (c.title or "", (c.label or "") + (c.title or "")) if c is not ch}
             named = re.match(r"\s*(?:by|By|BY)\s+((?:[A-Z\u00c0-\u00de][\w.'\u2019-]*\s*){1,5})", ch.title)
-            listed = len(ch.blocks) >= 3 and sum(1 for t in says if t in later or re.sub(r"^[\divxlc]+", "", t) in later) >= 0.6 * len(says)
+            listed = not CONTENTS_RE.match(ch.title) and len(ch.blocks) >= 3 and sum(1 for t in says if t in later or re.sub(r"^[\divxlc]+", "", t) in later) >= 0.6 * len(says)
             if len(ch.blocks) <= 3 and size < 400 or listed:       # (the title page, or the title page and the list of contents)
                 if named and not book.author and re.search(r"[A-Z]\S*\s+\S*[A-Z]", named.group(1)):
                     book.author = named.group(1).strip()
@@ -4391,6 +4394,9 @@ def _indented_starts(lines):
     return set(set_in) if long_ >= 0.4 * len(set_in) else set()       # (short lines set in: a poem)
 
 
+SENTENCE_END_RE = re.compile(r"[.!?\u2026:][\"'\u201d\u2019\u00bb)\]*_]*\s*$")
+
+
 def _short_line_ends(lines):
     """The lines that begin a paragraph only because the line before them ended early, in a text cut at a width with no empty lines and
     nothing set in: a sentence ended there, and the next word still had room. (The whole book became one paragraph.)"""
@@ -4400,7 +4406,7 @@ def _short_line_ends(lines):
     width = width[int(len(width) * 0.98)]
     early = [i for i in range(1, len(lines)) if lines[i - 1].strip() and lines[i].strip() and
              len(lines[i - 1].rstrip()) + 1 + len(lines[i].split()[0]) <= width]
-    ends = [i for i in early if re.search(r"[.!?\u2026:][\"'\u201d\u2019\u00bb)\]*_]*\s*$", lines[i - 1])]
+    ends = [i for i in early if SENTENCE_END_RE.search(lines[i - 1])]
     return set(ends) if len(ends) >= 0.8 * len(early) else set()
 
 
@@ -4426,10 +4432,12 @@ def _is_wrapped(lines):
     if len(text) < 20:
         return False
     width = sorted(map(len, text))[int(len(text) * 0.98)]
-    full = sum(1 for a, b in zip(lines, lines[1:]) if a.strip() and b.strip() and
-               len(a.rstrip()) + 1 + len(b.split()[0]) > width)
-    pairs = sum(1 for a, b in zip(lines, lines[1:]) if a.strip() and b.strip())
-    return width <= 120 and full >= 0.6 * pairs
+    pairs = [(a, len(a.rstrip()) + 1 + len(b.split()[0]) > width) for a, b in zip(lines, lines[1:]) if a.strip() and b.strip()]
+    if width > 120:
+        return False
+    # (many short paragraphs right under each other: only the lines that stop in the middle of a sentence are full)
+    inside = [full for a, full in pairs if not SENTENCE_END_RE.search(a)]
+    return sum(full for _a, full in pairs) >= 0.6 * len(pairs) or len(inside) >= 0.25 * len(pairs) and sum(inside) >= 0.9 * len(inside)
 
 
 def _line_ends(raw, width):

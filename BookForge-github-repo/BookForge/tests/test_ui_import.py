@@ -13,7 +13,8 @@ Each case is done through the window's own controls, as a person would:
 
 (One message isn't 2.0.0's any more: a damaged EPUB is told in plain words, not "File is not a zip file" - 2026-12-25.
  And the plain text's book is another since 2026-12-28: its poem keeps its four lines, so "keep line breaks" has nothing left to change
- in it, and its contents list isn't kept with the text before chapter 1 when contents lists are left out.)
+ in it, and its contents list isn't kept with the text before chapter 1 when contents lists are left out. "python-docx" and "anonymous"
+ in the Word and PDF samples aren't their author, and the Markdown sample's title is its first heading, not the file's name.)
 
 Each case's book (every chapter, block, picture and setting that was used) and messages are compared with the record
 made by running these same cases in the 2.0.0 window (tests/fixtures_ui/import_expected_2.0.0.json). The step names

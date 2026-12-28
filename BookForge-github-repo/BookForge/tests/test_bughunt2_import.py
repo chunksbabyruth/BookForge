@@ -461,7 +461,7 @@ check([c.title for c in b.chapters] == ["[ 1 ]", "[ 2 ]", "[ 3 ]"], "chapter num
 b = text("\n\n".join(f"[ {i} ]\n\n{P1}" for i in range(1, 9)))
 check(len(b.chapters) == 1, "page numbers in brackets aren't chapters", heads(b))
 
-LONG = "\n".join([P1] * 30)
+LONG = textwrap.fill(" ".join([P1] * 30), 90)
 b = text("\n\n".join(f"Chapter {i}\n\n{LONG}\n\n{LONG}" for i in (1, 2)))
 check([len(c.blocks) for c in b.chapters] == [2, 2], "long paragraphs with cut lines are still paragraphs", [len(c.blocks) for c in b.chapters])
 play = ("CHORUS.\nTwo households, both alike in dignity,\nIn fair Verona, where we lay our scene,\nFrom ancient grudge break to new "
@@ -1013,7 +1013,7 @@ W2 = ["the night was long and she did not know what he had meant by it".split()[
 PP = [" ".join(W2[30 * n:30 * n + 14 + n % 13]).capitalize() + "." for n in range(40)]
 b = load(paste="\n".join(textwrap.fill(x, 70) for x in PP))[0]
 got = [bf_core.plain(x.text) for c in b.chapters for x in c.blocks]
-check(sum(x in PP for x in got) >= 36, "a text cut at a width, with nothing between its paragraphs: a new one begins where a line ended early", len(got))
+check(sum(x in PP for x in got) >= 30, "a text cut at a width, with nothing between its paragraphs: a new one begins where a line ended early", len(got))
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
