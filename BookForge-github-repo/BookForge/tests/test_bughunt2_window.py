@@ -202,6 +202,19 @@ finally:
     BF.json.dump = real
 with open(kept, encoding="utf-8") as f:
     check(f.read() == before and len(before) > 100, "a save that stops halfway keeps the settings of before")
+
+# ---------------------------------------------------------------- a damaged settings file
+for key, bad in (("spine_width", [1, 2]), ("flyleafs", float("inf")), ("body_size", None), ("align", {"a": 1})):
+    was = app.collect()[key]
+    with open(kept, "w", encoding="utf-8") as f:
+        BF.json.dump({key: bad, "title": "Kept"}, f)
+    try:
+        app.load_settings(kept, quiet=True)
+        got = app.collect()
+        got = got[key], got["title"]
+    except Exception as e:                                      # noqa: BLE001
+        got = repr(e)[:80]
+    check(got == (was, "Kept"), f"a settings file with {key} = {bad}: that one keeps what it had", got)
 check(not errors, "no error in the window", errors[:1])
 app.destroy()
 

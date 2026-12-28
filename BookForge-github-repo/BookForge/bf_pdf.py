@@ -3190,7 +3190,8 @@ def _in_turn(fn):
 # Type sizes and spacings a page can be made with (far wider than anything readable): 0 pt stopped with "float division by
 # zero", and a slip of the finger such as 0.13 for 13 took all of the computer's memory.
 SIZE_RANGES = {"body_size": (2, 200), "line_spacing": (0.5, 10), "title_size": (2, 400), "sub_size": (2, 400),
-               "para_space": (0, 400), "indent": (0, 20), "notes_pages": (0, 500)}
+               "para_space": (0, 400), "indent": (0, 20), "notes_pages": (0, 500),
+               "margin_inner": (0, 40), "margin_outer": (0, 40), "margin_top": (0, 40), "margin_bottom": (0, 40)}
 
 
 @_in_turn

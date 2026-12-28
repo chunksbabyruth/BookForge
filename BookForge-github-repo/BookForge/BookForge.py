@@ -12208,6 +12208,9 @@ class App(tk.Tk):
             if k in self.texts:
                 self._set_box(k, v or "")
             elif k in DEFAULTS and not isinstance(DEFAULTS[k], list):
+                if DEFAULTS[k] is not None and (v is None or isinstance(v, (list, tuple, dict)) or
+                                                isinstance(v, float) and not math.isfinite(v)):
+                    continue                  # (a damaged settings file: this one keeps what it had - no preview could be made)
                 try:
                     self.var(k).set(v)
                 except tk.TclError:

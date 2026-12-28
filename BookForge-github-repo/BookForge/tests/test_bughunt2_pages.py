@@ -187,7 +187,8 @@ make([C("Uno", [Block("para", LOREM)]), C("Dos", [Block("para", LOREM)])], toc=T
 check("ap\u00edtulo 1: Uno" in text(0), "the contents' chapter numbers in the book's language", text(0)[:80])
 
 # ---------------------------------------------------------------- impossible sizes
-for k, v in (("body_size", 0), ("body_size", 0.13), ("title_size", 1e9), ("line_spacing", 1000), ("notes_pages", 10 ** 6)):
+for k, v in (("body_size", 0), ("body_size", 0.13), ("title_size", 1e9), ("line_spacing", 1000), ("notes_pages", 10 ** 6),
+             ("margin_top", -0.5), ("margin_inner", float("nan"))):
     e = make([C("A", [Block("para", "x")])], **{k: v})
     check("type a number from" in e, f"{k} = {v}: plain words", e)
 for k in ("flyleafs", "sewing_count"):
