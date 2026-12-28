@@ -562,6 +562,16 @@ b = page("<h2>One</h2><p>First line <i>of it.<br><br>Second one</i> here.<br/>&n
 check([x.text for x in b.chapters[0].blocks] == ["First line <i>of it.</i>", "<i>Second one</i> here.", "Third.",
                                                 "Roses are red,<br/>Violets are blue.<br/><br/>Sugar is sweet,<br/>And so on."],
       "paragraphs made with empty lines in one paragraph; a poem stays one", [x.text for x in b.chapters[0].blocks])
+def stanza(*lines):
+    return "<p>" + "<br/>".join(f'<span{" class=" + chr(34) + "i1" + chr(34) if x.startswith(">") else ""}>{x.strip(">")}</span>' for x in lines) + "</p>"
+
+
+b = page("<h2>One</h2>" + PP + stanza("Roses are red,", ">Violets are <i>blue</i>,", "And so on.") + stanza("One line alone.") + stanza("Two", "lines") + PP +
+         '<section epub:type="z3998:song"><p>La la la<br/>la la</p></section><p>Dear Ann,<br/>come home.</p><h2>Two</h2>' + PP)
+check([(x.kind, x.lines or x.text[:9]) for x in b.chapters[0].blocks] == [
+    ("para", "Words tha"), ("verse", ["Roses are red,", "&#160;&#160;&#160;Violets are <i>blue</i>,", "And so on.", "", "One line alone.", "", "Two", "lines"]),
+    ("para", "Words tha"), ("verse", ["La la la", "la la"]), ("para", "Dear Ann,")], "stanzas are a poem, a letter isn't",
+      [(x.kind, x.lines or x.text[:9]) for x in b.chapters[0].blocks])
 sections = "".join(f"<h1>{t}</h1>%s" + "".join(f"<h2>{t} {x}</h2>{PP}" for x in ("one", "two", "three")) for t in ("Folding", "Sewing", "Gluing"))
 b = page(sections % (PP, PP, PP))
 check([(c.level, c.title) for c in b.chapters] == [(1, "Folding"), (1, "Sewing"), (1, "Gluing")], "chapters with sections aren't parts", heads(b))

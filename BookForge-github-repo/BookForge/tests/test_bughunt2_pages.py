@@ -186,6 +186,13 @@ make([C("Uno", [Block("para", LOREM)]), C("Dos", [Block("para", LOREM)])], toc=T
      book_language="es")
 check("ap\u00edtulo 1: Uno" in text(0), "the contents' chapter numbers in the book's language", text(0)[:80])
 
+# ---------------------------------------------------------------- a heading over a long poem
+make([C("A", [Block("para", LOREM * 12), Block("head", "Song"), Block("verse", lines=[f"line {i} of it" for i in range(26)])])],
+     page_size="Half Letter / Digest (5.5 x 8.5 in)")
+at = next(i for i in range(page_count()) if any(r[4].strip() == "Song" for r in lines(i)))
+check(any("line0ofit" in r[4].replace(" ", "") for r in lines(at)) and not any("line25ofit" in r[4].replace(" ", "") for r in lines(at)),
+      "a heading over a poem that doesn't fit stays on its page, with the poem's first lines", at)
+
 # ---------------------------------------------------------------- a table's row
 make([C("A", [Block("para", "Tea\u2003Cup\u2003Pot"), Block("para", "Tea Cup Pot")])])
 rows = [r for r in lines(page_count() - 1) if r[4].startswith("Tea")]

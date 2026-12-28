@@ -903,6 +903,37 @@ def _verse_lines(tag):
     return lines
 
 
+def _stanza(p, alone=True):
+    """A <p> that is a stanza - its lines each in a <span> with <br/> between them, or lines with <br/> in a part of the book that says
+    it is verse (epub:type) - as its lines, or None. (Every stanza was a paragraph, its first line set in.)"""
+    kids = [x for x in p.children if isinstance(x, Tag) or type(x) is NavigableString and x.strip()]
+    breaks = sum(1 for x in kids if isinstance(x, Tag) and x.name == "br")
+    if alone and breaks < 2 and kids and all(isinstance(x, Tag) and x.name in ("span", "br") for x in kids) and len(kids) == 2 * breaks + 1:
+        # a stanza of one line or two: when the one above or below it is a stanza
+        for near in (p.previous_siblings, p.next_siblings):
+            for t in (x for x in near if isinstance(x, Tag)):
+                if t.name != "p" or not t.find("span", recursive=False) or \
+                        not all(x.name in ("span", "br") if isinstance(x, Tag) else not x.strip() for x in t.children):
+                    break
+                if _stanza(t, False):
+                    return [norm_ws(inline_markup(_box(x))) for x in kids if x.name == "span"]
+    if not breaks:
+        return None
+    kinds = " ".join(str(t.get("epub:type") or "") for t in [p, *p.parents] if isinstance(t, Tag))
+    said = re.search(r"z3998:(verse|poem|song|hymn|lyrics|sonnet|ballad)", kinds) is not None
+    spans = [x for x in kids if isinstance(x, Tag) and x.name == "span"]
+    if len(spans) + breaks == len(kids) and len(spans) >= 2 and breaks >= len(spans) - 1 and (said or breaks >= 2):
+        out = []
+        for x in spans:
+            line = norm_ws(inline_markup(_box(x)))
+            step = re.search(r"(?:^|\s)i(\d)(?:\s|$)", _classes(x))      # (class="i2": this line stands two steps in)
+            out += [("&#160;" * (3 * int(step.group(1))) if step and line else "") + line]
+        return [x for x in out if x] or None
+    if said:
+        return [x for x in norm_ws(inline_markup(p)).split("<br/>") if x.strip()] or None
+    return None
+
+
 def _poem_parts(tag):
     """A poem's box as its headings with the lines between them in boxes of their own."""
     whole = BeautifulSoup("", "html.parser")
@@ -1182,6 +1213,13 @@ def walk(node, out, strip_pg, depth=0):
             if lines:
                 out.append(("verse", lines))
             out.extend(("image", src) for src in _pictures(c))
+        elif n == "p" and _stanza(c) and not _pictures(c):
+            lines = _stanza(c)
+            above = next((x for x in c.previous_siblings if isinstance(x, Tag)), None)
+            if out and out[-1][0] == "verse" and above is not None and above.name == "p" and _stanza(above):
+                out[-1] = ("verse", out[-1][1] + [""] + lines)          # (the next stanza of the same poem)
+            else:
+                out.append(("verse", lines))
         elif n == "p":
             kf = _keepfmt_ctx()
             o, cl = kf.block_font(c) if kf is not None else ("", "")

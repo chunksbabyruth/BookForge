@@ -3254,6 +3254,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                                alignment=TA_CENTER, spaceBefore=12, spaceAfter=8, keepWithNext=1)
     # Generated titles and headings (their alignment and position come from the Layout tab's "Titles" settings;
     # headings inside the text keep their own alignment from Specific Text Edit).
+    st["sub_poem"] = ParagraphStyle("sub_poem", parent=st["sub"], keepWithNext=0)              # (a heading over a long poem, see below)
     st["gsub"] = ParagraphStyle("gsub", parent=st["sub"], alignment=cha)      # Contents, Work info, Notes...
     st["label"] = ParagraphStyle("label", fontName=HR, fontSize=ss, leading=ss * 1.3,
                                  alignment=cha, spaceAfter=4, keepWithNext=1)
@@ -3435,6 +3436,13 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                                      bulletFontSize=size)
         return st[key]
 
+    lost_pictures = []
+
+    def lost_picture(b):                         # (a book with 300 drawings in SVG had 300 lines about them)
+        lost_pictures.append(b)
+        if len(lost_pictures) <= 5:
+            log(f"A picture ({b.image_name or 'unnamed'}) couldn't be used and was left out.")
+
     MATTER_STYLE = {"flush": "flush", "meta": "meta", "head": "sub", "subtitle": "csub", "quote": "quote",
                     "btitle": "btitle", "bsub": "bsub", "bauth": "bauth", "bcred": "bcred", "plate": "plate",
                     "endline": "scene", "tocentry": "flush"}
@@ -3453,7 +3461,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                     try:
                         out.extend(picture_flowables(b, fw, fh))
                     except Exception:
-                        log(f"A picture ({b.image_name or 'unnamed'}) couldn't be used and was left out.")
+                        lost_picture(b)
             elif k == "verse":
                 out.append(P("<br/>".join(x if x else "&#160;" for x in b.lines), st["verse"]))
             elif k == "scene":
@@ -4046,7 +4054,14 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             elif b.kind == "verse":
                 story.append(P("<br/>".join(l if l else "&#160;" for l in b.lines), st["verse"]))
             elif b.kind == "head":
-                story.append(P(b.text, st["sub"]))
+                below = next((x for x, a in zip(blocks[1:], blocks) if a is b), None)
+                if below is not None and below.kind == "verse" and len(below.lines) > 6:
+                    # kept with the whole poem, the heading took it to the next page and left this one half empty: with its first lines
+                    hp = P(b.text, st["sub_poem"])
+                    story.append(CondPageBreak((hp.getSpaceBefore() or 0) + _block_height([hp], fw, fh) + (hp.getSpaceAfter() or 0) + 4 * lead))
+                    story.append(hp)
+                else:
+                    story.append(P(b.text, st["sub"]))
                 fresh = True
             elif b.kind == "scene":
                 sb = s["scene_break"]
@@ -4077,7 +4092,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                     else:
                         story.extend(picture_flowables(b, fw, fh))
                 except Exception:
-                    log(f"A picture ({b.image_name or 'unnamed'}) couldn't be used and was left out.")
+                    lost_picture(b)
             elif b.kind in MATTER_STYLE or b.kind == "ded":      # a front-page style used in a chapter
                 story.extend(matter_flowables([b]))
                 fmt_now[0] = b
@@ -4088,7 +4103,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                 iw, ih = bf_picflow.pixels(b)
                 story.append(bf_picflow.TailPicture(b, *bf_pictures.natural_box(b, iw, ih, fw, fh, W, H)))
             except Exception:
-                log(f"A picture ({b.image_name or 'unnamed'}) couldn't be used and was left out.")
+                lost_picture(b)
         if pics_on:
             story.append(bf_picflow.PicFlush())
         if foot_notes and not cont:
@@ -4638,6 +4653,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
             elif type(f) is CondPageBreak:
                 story[i] = ZoneCondBreak(f.height)
         story.insert(0, ZoneSettle(doc))
+    if len(lost_pictures) > 5:
+        log(f"{len(lost_pictures) - 5} more pictures couldn't be used and were left out.")
     log("Typesetting pages (this can take a while for long books)...")
     if progress is not None:
         progress.check()
