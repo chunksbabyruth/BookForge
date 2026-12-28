@@ -2607,10 +2607,22 @@ class BookTOC(TableOfContents):
         if not self._lastEntries and not entries:
             entries = [{"level": 0, "text": "Contents", "page": "", "key": None}]
 
+        paras = {}
+
+        def text_left(i):
+            """Where the last line of a right-to-left entry ends, on the left; None for other entries."""
+            q = paras.get(i)
+            if q is None or getattr(q.style, "_bf_dir", "") != "R" or not getattr(getattr(q, "blPara", None), "lines", None):
+                return None
+            ln = q.blPara.lines[-1]
+            free = ln.extraSpace if hasattr(ln, "extraSpace") else ln[0]
+            return q.style.leftIndent + max(0.0, free)
+
         def drawTOCEntryEnd(canvas, kind, label):
             e = entries[int(label)]
             if not e.get("page"):
                 return
+            left = text_left(int(label))
             style = self.getLevelStyle(e["level"])
             nf = self.digits(self.num_font or style.fontName)
             if nf != (self.num_font or style.fontName):
@@ -2620,13 +2632,13 @@ class BookTOC(TableOfContents):
             if f is not None and f.pictures and not e.get("typed_page") and str(e["page"]).isdigit() and \
                     bf_folio.draw_contents_number(f, canvas, style, int(e["page"]), availWidth,
                                                   (f" {self.leader[5:6]} " if dot and (self.leader or "").startswith(
-                                                      "char:") else dot), e.get("key"), self.num_size):
+                                                      "char:") else dot), e.get("key"), self.num_size, left):
                 return                                   # the page's number pictures, as on the page itself
-            if self.num_size or self.num_font or self.leader or self.num_after:
+            if self.num_size or self.num_font or self.leader or self.num_after or left is not None:
                 draw_contents_text_number(canvas, style, str(e["page"]), availWidth, dot, e.get("key"),
                                           self.num_size or style.fontSize,
                                           font=nf if self.num_font else None, leader=self.leader,
-                                          after=self.num_after)
+                                          after=self.num_after, left=left)
                 return
             drawPageNumbers(canvas, style, [(e["page"], e.get("key"))], availWidth, availHeight, dot)
         self.canv.setNamedCB("drawTOCEntryEnd", drawTOCEntryEnd)
@@ -2640,7 +2652,7 @@ class BookTOC(TableOfContents):
                 para = Paragraph('%s<onDraw name="drawTOCEntryEnd" label="%d"/>' % (text, i), style)
             except Exception:
                 para = Paragraph('%s<onDraw name="drawTOCEntryEnd" label="%d"/>' % (esc(plain(text)), i), style)
-            para = self._not_too_tall(para, e, i, style, availWidth)
+            para = paras[i] = self._not_too_tall(para, e, i, style, availWidth)
             if style.spaceBefore:
                 data.append([Spacer(1, style.spaceBefore)])
             if e.get("space"):                           # space above this entry (Specific Text Edit)
@@ -2653,14 +2665,49 @@ class BookTOC(TableOfContents):
         return self.width, self.height
 
 
-def draw_contents_text_number(canvas, style, page, availWidth, dot, key, size, font=None, leader=None, after=False):
+def _dots_right_of(canvas, style, dot, a, b, y):
+    """The leader of a right-to-left contents entry: from its number to its words."""
+    n = max(0, int((b - a) / pdfmetrics.stringWidth(dot, style.fontName, style.fontSize)))
+    if n:
+        tx = canvas.beginText(a, y)
+        tx.setFont(style.fontName, style.fontSize)
+        tx.setFillColor(style.textColor)
+        tx.textLine(n * dot)
+        canvas.drawText(tx)
+
+
+def draw_contents_text_number(canvas, style, page, availWidth, dot, key, size, font=None, leader=None, after=False, left=None):
     """A contents entry's page number as text at "Page number size" (size pt, on the entry's baseline), right-
     aligned in the number column, the dot leaders before it at the entries' size (as drawPageNumbers does).
     (2.2.0) font: the numbers' own font; leader: "line" or "char:X" instead of dots; after: the number right after
-    the title (no leader)."""
+    the title (no leader). left: a right-to-left entry, whose words end there: the number stands at the left edge."""
     x, y = canvas._curr_tx_info["cur_x"], canvas._curr_tx_info["cur_y"]
     fname = font or style.fontName
     w = pdfmetrics.stringWidth(page, fname, size)
+    if left is not None:
+        while w > left - 2 and size > 1.0:
+            size *= 0.9
+            w = pdfmetrics.stringWidth(page, fname, size)
+        nx = left - style.fontSize * 0.5 - w if after else 0
+        dot = f" {leader[5:6]} " if dot and (leader or "").startswith("char:") else dot
+        if dot and leader == "line" and not after:
+            a, b = w + style.fontSize * 0.4, left - style.fontSize * 0.4
+            if b - a > style.fontSize:
+                canvas.saveState()
+                canvas.setStrokeColor(style.textColor)
+                canvas.setLineWidth(max(0.3, style.fontSize / 24))
+                canvas.line(a, y + style.fontSize * 0.05, b, y + style.fontSize * 0.05)
+                canvas.restoreState()
+        elif dot and not after:
+            _dots_right_of(canvas, style, dot, w, left, y)
+        tx = canvas.beginText(nx, y)
+        tx.setFont(fname, size)
+        tx.setFillColor(style.textColor)
+        tx.textLine(page)
+        canvas.drawText(tx)
+        if key:
+            canvas.linkRect("", key, (nx, y, nx + w, y + size), relative=1)
+        return
     if after:
         nx = x + style.fontSize * 0.5
         tx = canvas.beginText(nx, y)

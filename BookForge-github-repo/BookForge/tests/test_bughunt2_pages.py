@@ -467,5 +467,21 @@ check(len(ends) >= 7 and abs(ends[0][1] - (right - 36)) < 4 and abs(ends[1][1] -
       abs(ends[0][0] - ends[1][0]) < 5, "a Hebrew paragraph's first line is set in on the right", ends)
 d.close()
 
+# the contents page of a Hebrew book: the titles on the right, the page numbers on the left, nothing over each other
+heb = Book(title="T", author="A", language="he", chapters=[Chapter(title="\u05d4\u05d5\u05d0 \u05d4\u05dc\u05da \u05d4\u05d1\u05d9\u05ea\u05d4", blocks=[Block("para", words_h)]) for _ in range(3)])
+for kw in (dict(toc_dots=True), dict(toc_dots=True, toc_leader="Line", toc_num_size=14), dict(toc_num_pos=bf_pdf.TOC_NUM_POS[1])):
+    bf_pdf.build_pdf(heb, dict(D, title_page=False, **kw), OUT, log=lambda *a: None)
+    d = pdfium.PdfDocument(OUT)
+    tp = d[0].get_textpage()
+    rows = {}
+    for i in range(tp.count_chars()):
+        c, (x0, y0, x1, y1) = tp.get_text_range(i, 1), tp.get_charbox(i)
+        if x1 - x0 > .3 and 200 < (y0 + y1) / 2 < 680 and (c.isdigit() or c == "." or "\u0590" < c < "\u05ff"):
+            rows.setdefault(round(y0 / 12), {}).setdefault("n" if c.isdigit() else "." if c == "." else "t", []).append((x0, x1))
+    d.close()
+    good = [r for r in rows.values() if "t" in r and "n" in r and max(b for _a, b in r["n"]) < min(a for a, _b in r["t"]) and
+            max(b for _a, b in r["t"]) > 520 and all(a >= max(b for _a, b in r["n"]) - 1 and b <= min(a for a, _b in r["t"]) + 1 for a, b in r.get(".", []))]
+    check(len(good) == 3, f"a Hebrew contents page: titles on the right, numbers on the left ({', '.join(kw)})", rows)
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

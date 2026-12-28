@@ -602,11 +602,12 @@ def _num(v, default, lo, hi):
     return min(hi, max(lo, f))
 
 
-def draw_contents_number(folio, canvas, style, n, availWidth, dot, key=None, size=0.0):
+def draw_contents_number(folio, canvas, style, n, availWidth, dot, key=None, size=0.0, left=None):
     """A contents entry's page number as pictures (same pictures as on the page, at the contents' type size),
     right-aligned in the page-number column with the dot leaders before it. Returns False (draw nothing) if
     there's no picture for n - the caller then prints the number as text. size: "Page number size" of the
-    contents page (pt, 0 = the type size): the pictures that tall, centred on the entry's line."""
+    contents page (pt, 0 = the type size): the pictures that tall, centred on the entry's line. left: a right-to-left entry, whose
+    words end there: the number stands at the left edge."""
     parts = folio.parts(n)
     if not parts:
         return False
@@ -624,7 +625,12 @@ def draw_contents_number(folio, canvas, style, n, availWidth, dot, key=None, siz
         h *= max(0.2, k)
         sz = folio.sizes(parts, h)
         w = sum(a for a, _b in sz) + gap * (len(sz) - 1)
-    if dot:
+    if left is not None:
+        if dot:
+            from bf_pdf import _dots_right_of
+            _dots_right_of(canvas, style, dot, w, left, y)
+        availWidth = w
+    elif dot:
         dotw = stringWidth(dot, style.fontName, style.fontSize)
         dotsn = max(0, int((availWidth - x - w) / dotw))
         if dotsn:

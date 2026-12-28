@@ -83,7 +83,8 @@ what is still open. Please report anything else through GitHub Issues.
 - A project with a design is saved as project format 2: BookForge 2.1 and older say it was made by a newer
   version. A project without a design is the same as before.
 - Other writing systems need a font with their letters on the computer; CFF fonts (such as Noto CJK) can't be
-  used by the PDF engine. The contents page isn't mirrored for right-to-left books.
+  used by the PDF engine. Books in Arabic, Hebrew or Urdu are bound on the left like other books: the printing sheets
+  can't be made for binding on the right yet.
 - OCR needs Tesseract installed and can misread letters; pictures inside a scanned page can't be separated from
   it.
 - Title Case follows English rules for the small words it keeps small (a, the, of, and…); in other languages

@@ -154,7 +154,8 @@ def style_for(style, markup):
     if flags[1] == "RTL":
         # ReportLab's right-to-left alignment (a right-aligned last line, the bullet on the right); the words of
         # each line are put in reading order when it is drawn (_draw_para)
-        kw.update(wordWrap="RTL", leftIndent=style.rightIndent, rightIndent=style.leftIndent)      # (set in where it starts)
+        # (set in where it starts: on the right; a contents entry's page number goes to the left, see BookTOC)
+        kw.update(wordWrap="RTL", leftIndent=style.rightIndent, rightIndent=style.leftIndent)
         if style.alignment == TA_LEFT:
             kw.update(alignment=TA_RIGHT)
     elif flags[2]:
