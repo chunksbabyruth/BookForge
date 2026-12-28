@@ -436,8 +436,11 @@ ARABIC = next((n for n in pdfmetrics.getRegisteredFontNames() if n.startswith("B
 if ARABIC is None:
     print("SKIP  no font on this computer has Arabic letters")
 else:
+    # (as in fonts that have no letter code for the shape of an alef at a word's end)
+    face = pdfmetrics.getFont(ARABIC).face
+    face.glyphToChar.pop(face.charToGlyph.get(0xFE8E), None)
     # every word is told by its width: they are all of another length
-    line = ["\u0628" * n + "\u0646\u064b\u0627" for n in (1, 2, 3, 4, 5, 6)]
+    line = ["\u0628" * n + ("\u0646\u064b\u0627" if n in (2, 3, 6) else "\u0628\u0628\u0628") for n in (1, 2, 3, 4, 5, 6)]
     from reportlab.pdfgen.canvas import Canvas  # noqa: E402,F401
     out = [str(w.text) for w in seen_order(" ".join(line), True) if str(w.text).strip()]
     sizes = [len(x) for x in out]
