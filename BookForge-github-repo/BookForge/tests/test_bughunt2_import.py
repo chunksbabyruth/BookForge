@@ -557,6 +557,41 @@ b = page("".join(f"<h2>Chapter {i}</h2><h3>Monday</h3>{PP}<h3>Tuesday</h3>{PP}" 
 check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)] and [x.kind for x in b.chapters[0].blocks] == ["head", "para"] * 2,
       "headings inside a chapter stay inside it", heads(b))
 
+# ---- what stands over a chapter's title ------------------------------------------------------------------------------------
+DOT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+
+
+def files(bodies, lang="en"):
+    """An e-book with every one of these as a file of its own."""
+    p = tempfile.mktemp(suffix=".epub", dir=HOME)
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("META-INF/container.xml", '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile '
+                   'full-path="c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+        ids = range(len(bodies))
+        z.writestr("c.opf", '<package xmlns="http://www.idpf.org/2007/opf"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
+                   f'<dc:title>The Long Road</dc:title><dc:language>{lang}</dc:language></metadata><manifest>' + "".join(
+                       f'<item id="a{i}" href="a{i}.xhtml" media-type="application/xhtml+xml"/>' for i in ids) + "</manifest><spine>" +
+                   "".join(f'<itemref idref="a{i}"/>' for i in ids) + "</spine></package>")
+        for i, t in enumerate(bodies):
+            z.writestr(f"a{i}.xhtml", '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>x</title></head><body>' + t + "</body></html>")
+    return p
+
+
+for lab, lang in (("Chapter {}", "en"), ("{}", "en"), ("Cap\u00edtulo {}", "es")):
+    b = load(files([f'<p class="number">{lab.format(i)}</p><h2>The {w} Road</h2>{PP}{PP}' for i, w in enumerate(NAMES, 1)], lang))[0]
+    check(heads(b) == [(1, lab.format(i), f"The {w} Road") for i, w in enumerate(NAMES, 1)] and {len(c.blocks) for c in b.chapters} == {2},
+          f"\u201c{lab.format(2)}\u201d as a line over the title isn't the end of the chapter before", heads(b))
+b = load(files([f'<img src="{DOT}"/><p>{i}</p><h2>The {w} Road</h2>{PP}{PP}' for i, w in enumerate(NAMES, 1)]), include_images=True)[0]
+check(heads(b) == [(1, str(i), f"The {w} Road") for i, w in enumerate(NAMES, 1)] and
+      [[x.kind for x in c.blocks] for c in b.chapters] == [["image", "para", "para"]] * 4, "... nor is the picture over it",
+      [(c.label, [x.kind for x in c.blocks]) for c in b.chapters])
+b = load(files([f"<p>Ann</p><h2>The {w} Road</h2>{PP}{PP}" for w in NAMES]))[0]
+check([bf_core.plain(c.blocks[0].text) for c in b.chapters] == ["Ann"] * 4, "... nor the name of the one who tells it", heads(b))
+b = load(files([f"<h2>The {w} Road</h2>{PP}{PP}" for w in NAMES] + [f"<p>He went.</p><h2>The End</h2>{PP}"]))[0]
+check(bf_core.plain(b.chapters[3].blocks[-1].text) == "He went.", "a last line in the next file stays the last line", len(b.chapters))
+b = page("".join(f"<p>Chapter {i}</p><h2>The {w} Road</h2>{PP}{PP}" for i, w in enumerate(NAMES, 1)))
+check(heads(b) == [(1, f"Chapter {i}", f"The {w} Road") for i, w in enumerate(NAMES, 1)], "the same in one web page", heads(b))
+
 # ---- Word again ---------------------------------------------------------------------------------------------------------------
 d = docx.Document()
 p = d.add_paragraph()

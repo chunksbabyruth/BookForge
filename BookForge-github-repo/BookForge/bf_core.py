@@ -1678,7 +1678,7 @@ def _front_heads(events, meta, s):
         mine = t and (t == title or title and title.startswith(t) and len(t) >= 5 and twice[t] > 1 or t == "by" or
                       author and t.endswith(author) and len(t) <= len(author) + 14 or t in lists)
         again = any(norm(events[j][2]) == t for j in at[k + 1:12])
-        if mine and (size <= 1500 or t in lists or again):            # (one with a text is a story with the book's name)
+        if mine and (size <= 300 or t in lists or again):             # (one with a text is a story with the book's name)
             marks.append((i, k))
         elif size > 1500 or is_label(events[i][2], s) or PARA_CHAPTER_RE.match(events[i][2]):
             break
@@ -1688,6 +1688,46 @@ def _front_heads(events, meta, s):
         return events
     for i, _k in marks:
         out[i] = ("head", FRONT_LEVEL, events[i][2])
+    return out
+
+
+def _chapter_number(text, s=None):
+    """Is this short line only a chapter's number: "Chapter 4", "IV", "12." - and, when the book's language isn't known yet (s is None),
+    any word with a number, "Cap\u00edtulo 4"?"""
+    t = text.strip()
+    return len(t) < 40 and not AO3_LABEL_RE.match(t) and (is_label(t, s) or s is None and bool(re.match(
+        r"[^\W\d_]{2,14}\.?\s+([ivxlc]+|\d+)\.?$", t, re.I)))
+
+
+def _number_paras(events, chap_level, s):
+    """"Chapter 2" as an ordinary line right over the chapter's title (many e-books and Word files have it so) is the chapter's number
+    line, not the last line of the chapter before."""
+    marks = []
+    heads = [i for i, e in enumerate(events) if e[0] == "head" and e[1] == chap_level]
+    for i in heads:
+        j = i - 1
+        while j >= 0 and events[j][0] == "image":
+            j -= 1
+        if j >= 0 and events[j][0] == "para" and _chapter_number(plain(events[j][1]), s) and not is_label(events[i][2], s):
+            marks.append((i, j, plain(events[j][1]).strip()))
+    if not marks:
+        return events
+    worded = [m for m in marks if not NUM_RE.match(m[2])]
+    nums = [_number_of(m[2]) for m in marks if NUM_RE.match(m[2])]
+    rising = sum(1 for a, b in zip(nums, nums[1:]) if b == a + 1)
+    if len(nums) < 2 or rising < 0.7 * (len(nums) - 1) or len(nums) < 0.3 * len(heads):
+        marks = worded                          # (a bare "2" now and then is something else)
+    move = {j: ("head", chap_level, t) for _i, j, t in marks}
+    over = {i: j for i, j, _t in marks}
+    out = []
+    for k, e in enumerate(events):
+        if k in move:
+            out.append(move[k])
+        elif k in over and over[k] < k - 1:     # (a picture between the number and the title comes after the title)
+            pics = out[-(k - 1 - over[k]):]
+            out[-len(pics):] = [e] + pics
+        else:
+            out.append(e)
     return out
 
 
@@ -1814,6 +1854,7 @@ def events_to_book(events, s, meta=None, images=None, log=None):
 
     if chap_level is not None:
         if mode == "Auto" and not para_mode:
+            events = _number_paras(events, chap_level, s)
             events, part_level = _head_roles(events, s, chap_level, part_level)
         events = _openings(events, s, chap_level, part_level)
     book = Book(title=meta.get("title", ""), author=meta.get("author", ""),
@@ -2210,12 +2251,36 @@ def parse_epub(path, s, log=None):
             bf_keepfmt.set_current(None)
 
 
+def _openings_first(docs):
+    """The parts of an e-book, with what stands over a part's first heading put under it: the chapter's ornament, its number
+    ("Chapter 2" as a small line over the title; it stays right above it), a name or a date. They were the last lines of the
+    chapter before."""
+    plans = []
+    for k, ev in enumerate(docs):
+        h = next((i for i, e in enumerate(ev) if e[0] == "head"), None)
+        pre = ev[:h] if h else []
+        if not pre or len(pre) > 6 or not all(e[0] in ("image", "scene") or e[0] == "para" and len(plain(e[1])) <= 80 for e in pre):
+            continue
+        j = h
+        while j < len(ev) and ev[j][0] == "head":
+            j += 1
+        number = [e for e in pre if e[0] == "para" and _chapter_number(plain(e[1]))]
+        rest = [e for e in pre if e not in number]
+        plans.append((k, number + ev[h:j] + rest + ev[j:], any(e[0] == "para" for e in rest)))
+    usual = sum(1 for _k, _ev, words in plans if words)
+    heads = sum(1 for ev in docs if any(e[0] == "head" for e in ev))
+    for k, ev, words in plans:
+        if not words or usual >= 2 and usual >= 0.5 * heads:         # (once only: it can be the last line of the chapter before)
+            docs[k] = ev
+    return docs
+
+
 def _epub_spine(z, files, opf, manifest, meta, s, log):
     names, gone, lost = files.names, 0, 0
     spine = [ir.get("idref") for ir in opf.find("{*}spine")
              if ir.get("linear", "yes") != "no"]
     events, images = [], {}
-    first_doc = True
+    first_doc, docs, hrefs = True, [], []
     for idref in spine:
         if idref not in manifest:
             continue
@@ -2238,6 +2303,9 @@ def _epub_spine(z, files, opf, manifest, meta, s, log):
                 first_doc = False
                 continue
         first_doc = False
+        docs.append(doc_events)
+        hrefs.append(href)
+    for doc_events, href in zip(_openings_first(docs), hrefs):
         ddir = posixpath.dirname(href)
         for e in doc_events:
             if e[0] == "image":
