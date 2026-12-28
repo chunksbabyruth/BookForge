@@ -1811,7 +1811,7 @@ def _front_heads(events, meta, s):
         elif size > 1500 or is_label(events[i][2], s) or PARA_CHAPTER_RE.match(events[i][2]):
             break
     # (only when the headings that are left still say what the chapters are)
-    left = Counter(events[i][1] for i in at if i not in {m for m, _k in marks})
+    left = Counter(events[i][1] for i in at if i not in {m for m, _k in marks} and not FIC_FRONT_RE.match(events[i][2]))
     if not any(n >= 2 for n in left.values()):
         return events
     for i, _k in marks:
