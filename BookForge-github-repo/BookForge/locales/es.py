@@ -3127,6 +3127,7 @@ STRINGS = {
     's557ff11716': 'Este libro electrónico no se puede leer: el archivo está dañado, se descargó solo en parte o no es realmente un EPUB. Si se abre en un programa de libros electrónicos, guárdalo de nuevo desde allí como EPUB y elige ese archivo.',
     'se378e4e0cd': 'Este documento de Word no se puede leer: el archivo está dañado, protegido con contraseña o no es realmente un archivo .docx. Si se abre en Word, guárdalo de nuevo como documento de Word (.docx) sin contraseña y elige ese archivo.',
     's35d8ff3683': 'BookForge no puede leer este tipo de archivo. Ábrelo en el programa con el que se hizo, guárdalo como documento de Word (.docx), EPUB o texto sin formato y elige ese archivo.',
+    's889534accd': 'no es una imagen que se pueda leer',
 }
 
 TEMPLATES = {
@@ -3674,4 +3675,9 @@ TEMPLATES = {
     'sa1f7309006': '{0} parte(s) de este libro electrónico no están en su orden de lectura (suelen ser notas o extras), así que se dejaron fuera.',
     's5b93973e4c': '{0}: escribe un número de {1} a {2}.',
     'sd502f1c7c2': 'Word: se dejaron fuera unas {0} palabra(s) de texto oculto (Word tampoco las imprime).',
+    'sa97acf074e': 'Se dejaron fuera los títulos sin texto debajo: {0}. Desmarca “Descartar capítulos vacíos” en el paso Importar libro para conservarlos.',
+    'sa4e4189dd1': 'Una imagen ({0}) está dañada: solo se imprime la parte que se puede leer.',
+    'sea76539e7f': 'imagen {0}.png',
+    's645e44552f': 'Preparando la fuente «{0}» para los PDF: tiene muchísimos caracteres, así que tarda unos minutos (solo la primera vez)...',
+    'scb947eb860': 'Otras {0} imágenes no se pudieron usar y se omitieron.',
 }

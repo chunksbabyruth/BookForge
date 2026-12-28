@@ -3127,6 +3127,7 @@ STRINGS = {
     's557ff11716': 'Bu e-kitap okunamıyor: dosya bozuk, yalnızca bir kısmı indirilmiş ya da aslında EPUB değil. Bir e-kitap programında açılıyorsa oradan yeniden EPUB olarak kaydedin ve o dosyayı seçin.',
     'se378e4e0cd': "Bu Word belgesi okunamıyor: dosya bozuk, parola korumalı ya da aslında .docx dosyası değil. Word'de açılıyorsa parolasız bir Word belgesi (.docx) olarak yeniden kaydedin ve o dosyayı seçin.",
     's35d8ff3683': 'BookForge bu tür dosyaları okuyamaz. Dosyayı hazırlandığı programda açın, Word belgesi (.docx), EPUB ya da düz metin olarak kaydedin ve o dosyayı seçin.',
+    's889534accd': 'okunabilen bir resim değil',
 }
 
 TEMPLATES = {
@@ -3674,4 +3675,9 @@ TEMPLATES = {
     'sa1f7309006': 'Bu e-kitabın {0} parçası okuma sırasında değil (çoğunlukla notlar ya da ekler), bu yüzden dışarıda bırakıldı.',
     's5b93973e4c': '{0}: {1} ile {2} arasında bir sayı yazın.',
     'sd502f1c7c2': 'Word: gizli metindeki yaklaşık {0} sözcük alınmadı (Word de bunları yazdırmaz).',
+    'sa97acf074e': 'Altında metin olmayan başlıklar dışarıda bırakıldı: {0}. Onları korumak için Kitap içe aktarma adımında “Boş bölümleri at” işaretini kaldırın.',
+    'sa4e4189dd1': 'Bir resim ({0}) hasarlı: yalnızca okunabilen kısmı basılır.',
+    'sea76539e7f': 'resim {0}.png',
+    's645e44552f': "“{0}” yazı tipi PDF'ler için hazırlanıyor: çok fazla karakteri var, bu yüzden birkaç dakika sürer (yalnızca ilk kullanımda)...",
+    'scb947eb860': '{0} resim daha kullanılamadı ve dışarıda bırakıldı.',
 }

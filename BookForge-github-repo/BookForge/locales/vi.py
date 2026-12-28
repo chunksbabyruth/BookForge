@@ -3127,6 +3127,7 @@ STRINGS = {
     's557ff11716': 'Không đọc được sách điện tử này: tệp bị hỏng, mới tải về một phần hoặc thực ra không phải là EPUB. Nếu nó mở được trong một chương trình đọc sách điện tử, hãy lưu lại từ đó dưới dạng EPUB rồi chọn tệp đó.',
     'se378e4e0cd': 'Không đọc được tài liệu Word này: tệp bị hỏng, có mật khẩu bảo vệ hoặc thực ra không phải là tệp .docx. Nếu nó mở được trong Word, hãy lưu lại thành tài liệu Word (.docx) không có mật khẩu rồi chọn tệp đó.',
     's35d8ff3683': 'BookForge không đọc được loại tệp này. Hãy mở nó trong chương trình đã tạo ra nó, lưu thành tài liệu Word (.docx), EPUB hoặc văn bản thuần rồi chọn tệp đó.',
+    's889534accd': 'không phải là hình đọc được',
 }
 
 TEMPLATES = {
@@ -3674,4 +3675,9 @@ TEMPLATES = {
     'sa1f7309006': '{0} phần của sách điện tử này không nằm trong thứ tự đọc (thường là ghi chú hoặc phần thêm) nên đã bị bỏ qua.',
     's5b93973e4c': '{0}: hãy nhập một số từ {1} đến {2}.',
     'sd502f1c7c2': 'Word: khoảng {0} từ của văn bản ẩn đã được bỏ qua (Word cũng không in chúng).',
+    'sa97acf074e': 'Các tiêu đề không có văn bản bên dưới đã bị bỏ ra: {0}. Hãy bỏ chọn “Bỏ các chương trống” ở bước Nhập sách để giữ chúng.',
+    'sa4e4189dd1': 'Một hình ({0}) bị hỏng: chỉ in phần còn đọc được.',
+    'sea76539e7f': 'hình {0}.png',
+    's645e44552f': 'Đang chuẩn bị phông “{0}” cho tệp PDF: phông này có rất nhiều ký tự nên mất vài phút (chỉ lần dùng đầu tiên)...',
+    'scb947eb860': 'Thêm {0} hình không dùng được và đã bị bỏ ra.',
 }
