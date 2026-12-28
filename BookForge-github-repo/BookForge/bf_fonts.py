@@ -442,8 +442,8 @@ def _otf_to_ttf(ft):
     ft.sfntVersion = "\000\001\000\000"
 
 
-def embeddable(path, index=0):
-    """Return (path, index) of a TrueType file reportlab can embed, converting if needed."""
+def _needs_converting(path, index=0):
+    """None when the PDF engine can use the file as it is, else the file name of its converted copy (there already or not)."""
     from fontTools.ttLib import TTFont as FT
     low = path.lower()
     needs = low.endswith((".otf", ".otc", ".woff", ".woff2"))
@@ -455,12 +455,42 @@ def embeddable(path, index=0):
             ft = FT(path, fontNumber=index, lazy=True)
             needs = "CFF " in ft or "CFF2" in ft
     if not needs:
-        return path, index
+        return None
     st = os.stat(path)
     key = hashlib.sha1(f"{path}|{index}|{st.st_mtime}|{st.st_size}".encode()).hexdigest()[:16]
-    cdir = os.path.join(appdata_dir(), "fontcache")
-    os.makedirs(cdir, exist_ok=True)
-    out = os.path.join(cdir, key + ".ttf")
+    return os.path.join(appdata_dir(), "fontcache", key + ".ttf")
+
+
+def takes_long(files):
+    """Does this family still have to be converted, and has it so many characters (a Chinese font) that it takes minutes?"""
+    from fontTools.ttLib import TTFont as FT
+    for path, index in set(files.values()):
+        try:
+            out = _needs_converting(path, index)
+            if out and not os.path.exists(out) and FT(path, fontNumber=index, lazy=True)["maxp"].numGlyphs > 10000:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def quick(s):
+    """The settings with Times for a font that takes minutes to convert: for small pictures of a page made in the window itself,
+    which stood still meanwhile. (The PDF converts it, once.)"""
+    out = dict(s)
+    for k in ("font_family", "heading_font", "dropcap_font"):
+        if s.get(k) and s[k] not in (SAME_BODY, SAME_HEAD) and s[k] not in BUILTIN and s[k] not in INCLUDED and takes_long(family_files(s[k], s)):
+            out[k] = "Times (built-in)"
+    return out
+
+
+def embeddable(path, index=0):
+    """Return (path, index) of a TrueType file reportlab can embed, converting if needed."""
+    from fontTools.ttLib import TTFont as FT
+    out = _needs_converting(path, index)
+    if out is None:
+        return path, index
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     if os.path.exists(out):
         return out, 0
     ft = FT(path, fontNumber=index)
@@ -576,6 +606,8 @@ def resolve(display, s, log=print, or_times=True):
     try:
         import time
         t0 = time.time()
+        if takes_long(files):
+            log(f'Preparing the font "{display}" for PDFs: it has very many characters, so this takes some minutes (first use only)...')
         names = register_family(display, files)
         if time.time() - t0 > 2:
             log(f'Prepared the font "{display}" for PDFs in {time.time() - t0:.0f} s (first use only - it is saved '

@@ -13016,7 +13016,7 @@ class App(tk.Tk):
                 from PIL import ImageTk
                 pw, ph = page_size_inches(st)
                 import bf_pdf
-                body, head, _d = bf_pdf.font_roles(st, lambda m: None)
+                body, head, _d = bf_pdf.font_roles(bf_fonts.quick(st), lambda m: None)
                 folio = bf_folio.Folio(st, book)
                 n = {"odd": 13, "even": 12}.get(tab, 7)
                 ctx = {"fonts": bf_design.Fonts(st, body, head), "fields": dict(

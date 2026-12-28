@@ -184,10 +184,11 @@ for name, lang, sentence in RTL:
         check(words(got[1])[:3] == ["English", "words", "around"] and same(words(got[1])[3:5], words(want[1])[3:5]),
               f"{name}: an English paragraph with {name} words reads left to right around them")
     right, left = max(c["x1"] for c in lines[0]), min(c["x0"] for c in lines[0])
-    edge = max(c["x1"] for ch in lines for c in ch)         # (the English paragraph's justified line)
+    # (the first line of a paragraph is set in from the right, where it starts: until 3.1.0 the space was left at its other end)
+    edge = (8.5 - float(s["margin_outer"]) - float(s["indent"])) * 72
     eleft = min(c["x0"] for c in lines[1])
     check(abs(right - edge) < 1.5 and left > eleft + 20,
-          f"{name}: a right-to-left paragraph set as “Left” is aligned on the right (ends at {right:.1f}, the "
+          f"{name}: a right-to-left paragraph set as “Left” is aligned on the right (starts at {right:.1f}, the "
           f"text area at {edge:.1f})")
     if name != "Hebrew":
         joined = sum(1 for t in got for c in t if "ﭐ" <= c <= "﻿" or "" <= c <= "")

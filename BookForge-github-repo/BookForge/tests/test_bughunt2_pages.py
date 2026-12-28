@@ -403,5 +403,66 @@ except Exception as e:                                      # noqa: BLE001
     n = f"{type(e).__name__}: {e}"
 check(isinstance(n, int) and n > 2, "an Arabic title in the running head doesn't stop the book", n)
 
+# ---------------------------------------------------------------- right-to-left lines: the order of their words, the indent, lists
+import bf_script  # noqa: E402
+
+
+def seen_order(markup, rtl, **style):
+    """The words of a one-line paragraph from left to right, as their places in the text ("a b c" -> [0, 1, 2])."""
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.pdfgen.canvas import Canvas
+    from reportlab.platypus import Paragraph
+    got = []
+    was = bf_script._orig_draw_para
+
+    def note(self, debug=0):
+        got.append([w for ln in self.blPara.lines for w in (ln.words[::-1] if self.style.wordWrap == "RTL" else ln.words)] if self.blPara.kind == 1 else [])
+        return was(self, debug)
+    bf_script._orig_draw_para = note
+    try:
+        q = Paragraph(markup, bf_script.style_for(ParagraphStyle("x", fontName=ARABIC, fontSize=12, leading=15, **style), markup))
+        c = Canvas(io.BytesIO())
+        q.wrapOn(c, 460, 700)
+        q.drawOn(c, 0, 0)
+    finally:
+        bf_script._orig_draw_para = was
+    return got[0]
+
+
+bf_pdf.build_pdf(Book(title="T", author="A", language="ar", chapters=[Chapter(title="One", blocks=[Block("para", "\u0643\u062a\u0627\u0628")])]), dict(D), OUT,
+                 log=lambda *a: None)
+from reportlab.pdfbase import pdfmetrics  # noqa: E402
+ARABIC = next((n for n in pdfmetrics.getRegisteredFontNames() if n.startswith("BFfb_") and 0x643 in getattr(pdfmetrics.getFont(n).face, "charToGlyph", {})), None)
+if ARABIC is None:
+    print("SKIP  no font on this computer has Arabic letters")
+else:
+    # every word is told by its width: they are all of another length
+    line = ["\u0628" * n + "\u0646\u064b\u0627" for n in (1, 2, 3, 4, 5, 6)]
+    from reportlab.pdfgen.canvas import Canvas  # noqa: E402,F401
+    out = [str(w.text) for w in seen_order(" ".join(line), True) if str(w.text).strip()]
+    sizes = [len(x) for x in out]
+    check(sizes == sorted(sizes, reverse=True) and len(sizes) == 6, "Arabic words whose shapes have no letter code stay in their order", sizes)
+    held = [str(w.text) for w in seen_order(" ".join(line[:4]) + "\u00a0" + line[4], True) if str(w.text).strip()]
+    sizes = [len(x) for x in held if x != "\u00a0"]
+    check(sizes == sorted(sizes, reverse=True), "... also the last two, which are held together", sizes)
+    number = "".join(str(w.text) for w in seen_order("\u05d1\u05d1 2010, \u05d1\u05d1\u05d1", True))
+    check(re.sub(r"[^\d, ]", "", number).strip() == ",2010", "a comma after a number stands on its left in a Hebrew line", number)
+words_h = " ".join(["\u05d4\u05d5\u05d0 \u05d4\u05dc\u05da \u05d4\u05d1\u05d9\u05ea\u05d4"] * 14)
+heb = Book(title="T", author="A", language="he", chapters=[Chapter(title="One", blocks=[Block("para", words_h), Block("item", words_h, bullet="\u2022"), Block("para", words_h, indent=2)])])
+bf_pdf.build_pdf(heb, dict(D, indent=0.5, toc=False, title_page=False, align="Justified"), OUT, log=lambda *a: None)
+d = pdfium.PdfDocument(OUT)
+tp = d[0].get_textpage()
+rows = {}
+for i in range(tp.count_chars()):
+    x0, y0, x1, y1 = tp.get_charbox(i)
+    if x1 - x0 > .5 and "\u0590" < tp.get_text_range(i, 1) < "\u05ff":
+        r = rows.setdefault(round((y0 + y1) / 28), [999, 0])
+        r[0], r[1] = min(r[0], x0), max(r[1], x1)
+ends = [(round(a), round(b)) for _y, (a, b) in sorted(rows.items(), reverse=True)]
+right = max(b for _a, b in ends)
+check(len(ends) >= 7 and abs(ends[0][1] - (right - 36)) < 4 and abs(ends[1][1] - right) < 4 and min(a for a, _b in ends) == min(ends[0][0], ends[1][0], *(a for a, _b in ends)) and
+      abs(ends[0][0] - ends[1][0]) < 5, "a Hebrew paragraph's first line is set in on the right", ends)
+d.close()
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

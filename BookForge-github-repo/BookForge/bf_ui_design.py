@@ -166,9 +166,10 @@ class PageDesigner:
             return False
 
     def _fonts(self):
+        import bf_fonts
         import bf_pdf
         try:
-            body, head, _d = bf_pdf.font_roles(self.settings, lambda m: None)
+            body, head, _d = bf_pdf.font_roles(bf_fonts.quick(self.settings), lambda m: None)
         except Exception:
             body = head = bd.BUILTIN_FONTS
         return bd.Fonts(self.settings, body, head)

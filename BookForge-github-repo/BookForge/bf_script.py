@@ -154,7 +154,7 @@ def style_for(style, markup):
     if flags[1] == "RTL":
         # ReportLab's right-to-left alignment (a right-aligned last line, the bullet on the right); the words of
         # each line are put in reading order when it is drawn (_draw_para)
-        kw.update(wordWrap="RTL")
+        kw.update(wordWrap="RTL", leftIndent=style.rightIndent, rightIndent=style.leftIndent)      # (set in where it starts)
         if style.alignment == TA_LEFT:
             kw.update(alignment=TA_RIGHT)
     elif flags[2]:
@@ -216,13 +216,13 @@ def _shape_word(w, *args, **kwargs):
             else:
                 groups.append((key, [(f, s)]))
         if len(groups) == 1:
-            return _no_joiner_gaps(_orig_shape_word(w, *args, **kwargs))
+            return _note_shapes(_no_joiner_gaps(_orig_shape_word(w, *args, **kwargs)), "".join(s for _f, s in frags if isinstance(s, str)))
         out, total, changed = [], 0.0, False
         for key, g in groups:
             gw = sum(_width(f, s) for f, s in g)
             if key is not None and any(isinstance(s, str) and COMPLEX.search(s) for _f, s in g):
                 piece = w.__class__([gw] + g)
-                sh = _no_joiner_gaps(_orig_shape_word(piece, *args, **kwargs))
+                sh = _note_shapes(_no_joiner_gaps(_orig_shape_word(piece, *args, **kwargs)), "".join(s for _f, s in g if isinstance(s, str)))
                 if sh is not piece:
                     changed = True
                     out.extend(sh[1:])
@@ -323,102 +323,82 @@ def cjkFragSplit(frags, maxWidths, calcBounds, encoding="utf8"):
     return _rlp.ParaLines(kind=1, lines=lines)
 
 
-def _direction(text):
-    """'R', 'L', 'N' (a number) or '' (neutral) for one word."""
-    num = False
-    for c in text:
-        d = unicodedata.bidirectional(c)
+# Letter shapes a font has no Unicode sign for get one of their own (U+E000...) when a word is shaped, and Unicode counts those as
+# left-to-right: Arabic words that start with such a shape changed places with their neighbours. (font, sign) -> "R" / "AL" / "L"
+_SHAPES = {}
+
+
+def _own_sign(c):
+    return "\ue000" <= c <= "\uf8ff" or c >= "\U000f0000"
+
+
+def _note_shapes(word, text):
+    """Remember what kind of letters (Unicode's R, AL or L) the shapes of this word come from."""
+    way = next((d for d in (unicodedata.bidirectional(c) for c in text if not _own_sign(c)) if d in ("R", "AL", "L")), None)
+    if way:
+        for f, s in word[1:]:
+            if isinstance(s, str):
+                for c in s:
+                    if _own_sign(c):
+                        _SHAPES[(getattr(f, "fontName", ""), c)] = way
+    return word
+
+
+def _stands_for(frag, part):
+    """The letter a shaped Hebrew or Arabic word counts as when a line is put in order (numbers go differently after the two), or None
+    for a word of another script, which is still in the order it is written."""
+    font = getattr(frag, "fontName", "")
+    for c in part:
+        d = _SHAPES.get((font, c)) if _own_sign(c) else unicodedata.bidirectional(c)
         if d in ("R", "AL"):
-            return "R"
-        if d == "L":
-            return "L"
-        if d in ("EN", "AN"):
-            num = True
-    return "N" if num else ""
-
-
-def _clusters_reversed(text):
-    out = []
-    for c in text:
-        if out and (unicodedata.combining(c) or unicodedata.category(c) in ("Mn", "Me")):
-            out[-1] += c
-        else:
-            out.append(c)
-    return "".join(reversed(out))
+            return "\u05d0" if d == "R" else "\u0627"
+    return None
 
 
 def visual_words(words, rtl):
-    """A line's frags (ReportLab FragLine.words, in reading order) as frags in the order they are seen, word by
-    word (Unicode bidi rules L1-L2 at the level of words): right-to-left words and groups of them reversed,
-    numbers and left-to-right words inside right-to-left text kept left to right. Shaped right-to-left words are
-    already in visual order (HarfBuzz); unshaped ones are reversed letter by letter."""
-    toks, spaces = [[]], []
+    """A line's frags (ReportLab FragLine.words, in reading order) as frags in the order they are seen: Unicode's rules for
+    right-to-left text (python-bidi, as in log2vis), with each shaped Hebrew or Arabic word as one letter - HarfBuzz has put its shapes
+    in the order they are seen already."""
+    cells = []                                     # (its letter, its frag, where its text stands in the frag's)
     for f in words:
         t = getattr(f, "text", "")
         if hasattr(f, "cbDefn") or not isinstance(t, str) or not t:
-            toks[-1].append(f)
+            cells.append(("\ufffc", f, None, 0))
             continue
-        parts = t.split(" ") if not isinstance(t, _rlttf.ShapedStr) else None
-        if parts is None:                          # (a shaped text: cut at its spaces, keeping each glyph's data)
-            parts, a = [], 0
-            for i, c in enumerate(t):
-                if c == " ":
-                    parts.append(t[a:i])
-                    a = i + 1
-            parts.append(t[a:])
-        for k, p in enumerate(parts):
-            if k:
-                spaces.append(f)
-                toks.append([])
-            if p:
-                toks[-1].append(f.clone(text=p))
-    texts = ["".join(str(getattr(f, "text", "")) for f in tk) for tk in toks]
-    dirs = [_direction(t) for t in texts]
-    base = 1 if rtl else 0
-    levels = []
-    for i, d in enumerate(dirs):
-        if d == "R":
-            levels.append(1)
-        elif d == "L":
-            levels.append(2 if rtl else 0)
-        elif d == "N":
-            prev = next((dirs[j] for j in range(i - 1, -1, -1) if dirs[j] in ("R", "L")), "R" if rtl else "L")
-            levels.append(2 if (rtl or prev == "R") else 0)
-        else:
-            levels.append(None)
-    for i, lv in enumerate(levels):              # neutrals: the direction around them, else the paragraph's
-        if lv is None:
-            a = next((levels[j] for j in range(i - 1, -1, -1) if levels[j] is not None), base)
-            b = next((levels[j] for j in range(i + 1, len(levels)) if levels[j] is not None), base)
-            da, db = (a % 2 if a else 0), (b % 2 if b else 0)
-            levels[i] = (1 if da else 0) if da == db and a and b else base
-    order = list(range(len(toks)))
-    hi = max(levels) if levels else 0
-    lo = min((l for l in levels if l % 2), default=None)
-    if lo is not None:
-        for level in range(hi, lo - 1, -1):      # L2: reverse every run at this level or higher
-            i = 0
-            while i < len(order):
-                if levels[order[i]] >= level:
-                    j = i
-                    while j < len(order) and levels[order[j]] >= level:
-                        j += 1
-                    order[i:j] = order[i:j][::-1]
+        shaped, i = isinstance(t, _rlttf.ShapedStr), 0
+        while i < len(t):
+            j = i + 1
+            if shaped and t[i] != " ":
+                j = t.find(" ", i) if " " in t[i:] else len(t)
+                one = _stands_for(f, t[i:j])
+                if one:
+                    cells.append((one, f, i, j))
                     i = j
-                else:
-                    i += 1
-    out = []
-    for n, k in enumerate(order):
-        tk = toks[k]
-        if levels[k] % 2 and dirs[k] == "R" and not any(isinstance(getattr(f, "text", ""), _rlttf.ShapedStr)
-                                                         for f in tk):
-            tk = [f.clone(text=_clusters_reversed(f.text)) if isinstance(getattr(f, "text", ""), str) else f
-                  for f in reversed(tk)]
-        if n and out:
-            sp = spaces[min(k, order[n - 1]) if min(k, order[n - 1]) < len(spaces) else -1] if spaces else None
-            if sp is not None:
-                out.append(sp.clone(text=" "))
-        out.extend(tk)
+                    continue
+                j = i + 1
+            while not shaped and j < len(t) and unicodedata.category(t[j]) in ("Mn", "Me"):
+                j += 1
+            cells.append(("a" if _own_sign(t[i]) else t[i], f, i, j))
+            i = j
+    if not any(unicodedata.bidirectional(c[0]) in ("R", "AL", "AN") for c in cells) and not rtl:
+        return words
+    order, out, last = [], [], None
+    seen = log2vis("".join(c[0] for c in cells), "RTL" if rtl else "LTR", clean=False, positions_V_to_L=order)
+    for shown, k in zip(seen, order):
+        letter, f, i, j = cells[k]
+        if i is None:
+            out.append(f)
+            last = None
+            continue
+        if letter in _BIDI_CONTROLS:
+            continue
+        same = shown == letter or letter in ("a", "\u05d0", "\u0627")
+        if last and last[0] is f and last[2] == i and same and last[3] and " " not in (f.text[i], f.text[last[2] - 1]):
+            out[-1].text = f.text[last[1]:j]                       # (the next letters of the same piece)
+            last = (f, last[1], j, True)
+        else:
+            out.append(f.clone(text=f.text[i:j] if same else shown + str(f.text[i + 1:j])))
+            last = (f, i, j, same)
     return out
 
 
@@ -483,6 +463,21 @@ def _draw_para(self, debug=0):
     them in reading order when they are shaped or in more than one font)."""
     d = getattr(self.style, "_bf_dir", "")
     bl = getattr(self, "blPara", None)
+    first = self.style.firstLineIndent
+    if d == "R" and first and bl is not None and not self.bulletText and not getattr(self, "_bf_placed", False):
+        # the first line is set in on the right, where it starts (ReportLab leaves the space at its end)
+        was, n = getattr(self, "_offsets", None), len(bl.lines)
+        off = list(was or [0])
+        off += [off[-1]] * (n - len(off))
+        self._offsets, self._bf_placed = [off[0] - first] + off[1:], True
+        try:
+            return _draw_para(self, debug)
+        finally:
+            self._bf_placed = False
+            if was is None:
+                del self._offsets
+            else:
+                self._offsets = was
     if not d or bl is None or getattr(bl, "kind", 0) != 1:
         return _orig_draw_para(self, debug)
     saved = [(ln, ln.words) for ln in bl.lines]
