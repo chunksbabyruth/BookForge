@@ -217,6 +217,21 @@ for key, bad in (("spine_width", [1, 2]), ("flyleafs", float("inf")), ("body_siz
     except Exception as e:                                      # noqa: BLE001
         got = repr(e)[:80]
     check(got == (was, "Kept"), f"a settings file with {key} = {bad}: that one keeps what it had", got)
+
+# ---------------------------------------------------------------- the window made again (dark / light, language, layout) with pages formatted in Book Editor
+load()
+for key in app.MATTER_BOXES:                       # (the back-cover text: the new window stopped half made, with two of its seven steps)
+    app.set_section(key, [Block("para", f"Some <b>bold</b> words: {key}")])
+    idle()
+    for dark in (True, False):
+        try:
+            app._rebuild(dark=dark)
+            idle()
+            got = len(app.pages)
+        except tk.TclError as e:
+            got = str(e)[:80]
+    check(got == len(BF.th.TABS), f"dark and light with the {key} formatted in Book Editor: the window has all its steps", got)
+
 check(not errors, "no error in the window", errors[:1])
 app.destroy()
 

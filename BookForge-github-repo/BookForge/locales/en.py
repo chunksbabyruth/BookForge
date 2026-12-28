@@ -1413,194 +1413,194 @@ STRINGS = {
     's6bd4438629': 'Automatic: made from the settings. Designed: lay the page out yourself - text, pictures and lines anywhere, or one picture over the whole page.',  # BookForge.py:13103
     's9407e9ca65': 'Interface language',  # BookForge.py:13127
     's5a97999d2b': 'Wait until the preview or the printing files are made, then choose the language again.',  # BookForge.py:13127
-    's30baa24967': 'Folder',  # BookForge.py:13225
-    'sf84e1d744d': '↻  Check for updates',  # BookForge.py:13234
-    's736b9062b3': 'Check for updates',  # BookForge.py:13254
-    'sdb1ea38835': 'Checking GitHub for the newest BookForge...',  # BookForge.py:13264
-    'sbbb3b3a5fe': 'Open the releases page',  # BookForge.py:13281
-    's1c6953c91c': "Couldn't check for updates",  # BookForge.py:13312
-    's54b6d27fc9': 'You can also look for new versions on the releases page:',  # BookForge.py:13314
-    's92dfd13345': 'Open the download page',  # BookForge.py:13325
-    's56560c0f88': 'BookForge is up to date',  # BookForge.py:13327
-    's20a342124a': '(no notes)',  # BookForge.py:13330
-    'sd2de1a2831': 'Open link',  # BookForge.py:13340
-    's79b3e4ab79': 'Settings & storage',  # BookForge.py:13401
-    'seb499b2ffc': 'The interface language, light or dark, where BookForge keeps its own files and your fonts, and the update check.',  # BookForge.py:13404
-    's5523d687ad': "BookForge's own language.",  # BookForge.py:13418
-    'sceee9f9535': 'Machine-drafted translation - it needs checking by a native speaker.',  # BookForge.py:13420
-    's0a6b354c12': "Changes BookForge's own menus and controls, not your book (its language is chosen on the Chapters & Contents step). Saved for next time; projects and presets never change it. Texts not translated yet are shown in English.",  # BookForge.py:13423
-    's972ad8d8a5': 'Layout',  # BookForge.py:13450
-    's804329195e': 'The Experimental layout is new and still being tried out. Both use the same books, settings and projects, and you can swap at any time without restarting.',  # BookForge.py:13468
-    's9cf83d1f40': 'Dark mode',  # BookForge.py:13491
-    's3d3791aae5': 'Light mode',  # BookForge.py:13491
-    's134d207372': 'Custom colours',  # BookForge.py:13491
-    's0fe096e33d': 'Customize colours...',  # BookForge.py:13494
-    's0a3020a2b1': "Dark mode and Light mode are BookForge's own colours. Custom colours are your own: choose them with Customize colours... (one set built on dark, one on light).",  # BookForge.py:13497
-    'scab3ae0ee7': 'Where BookForge keeps its own files',  # BookForge.py:13502
-    's821c0d0a0e': 'Your remembered settings (settings.json), the font list cache, fonts prepared for printing (fontcache) and the last error report. Deleting this folder is safe: BookForge starts fresh with default settings.',  # BookForge.py:13508
-    's7cf0d568c4': 'Clear remembered settings',  # BookForge.py:13531
-    'sdc02ba4c99': 'remembered settings',  # BookForge.py:13532
-    's9b42bf4e8d': 'Clear prepared fonts',  # BookForge.py:13533
-    's3432c65291': 'prepared fonts',  # BookForge.py:13534
-    's2a5992c298': 'Your fonts folder',  # BookForge.py:13536
-    'sca9cc203d5': 'Choose a folder for your fonts',  # BookForge.py:13542
-    's687a7d6271': 'Change...',  # BookForge.py:13550
-    'sd7c9a7ca75': 'Open fonts folder',  # BookForge.py:13551
-    's879826f7e2': 'Put any .ttf / .otf / .ttc font files in this folder and they appear in every font list (after restarting BookForge, or after choosing the folder here). Fonts installed in Windows work too, and "My fonts..." on the Page Design step builds a family from any font files.',  # BookForge.py:13553
-    'sffe688a501': 'Fonts',  # BookForge.py:13557
-    's08c3229a99': 'still looking...',  # BookForge.py:13563
-    's189800bce3': 'Font report',  # BookForge.py:13579
-    'sdcdc88b558': 'Rescan fonts',  # BookForge.py:13586
-    'sf82705f15a': 'Font report...',  # BookForge.py:13587
-    's6e4e52c7c5': 'Fonts & licences...',  # BookForge.py:13588
-    'sc76d18079a': 'Updates',  # BookForge.py:13590
-    'se00876cd93': 'Check for a new version when BookForge starts',  # BookForge.py:13591
-    's75f54c848e': 'Check now...',  # BookForge.py:13594
-    's7c038f7f84': 'BookForge only asks GitHub for the newest version number and its notes. Nothing is downloaded or installed - if there is a new version, you get a link to its download page.',  # BookForge.py:13596
-    'sc33c2bb7d9': 'The fonts that come with BookForge and their licences.',  # BookForge.py:13609
-    's1787aa4099': 'Included fonts',  # BookForge.py:13612
-    'sf6968073f2': '— not included —',  # BookForge.py:13619
-    's28790f36e0': 'Licence file missing from this copy of BookForge.',  # BookForge.py:13633
-    's6fb9612c01': "These fonts are commercial or come with Windows / Microsoft Office, so they can't be shipped with BookForge:",  # BookForge.py:13635
-    's7a847b97b1': 'If they are installed on your PC (or put in your fonts folder) they appear in the font lists automatically.',  # BookForge.py:13637
-    's28bbe06803': 'Open that folder',  # BookForge.py:13663
-    'sf60bdc17e4': "Start a new book? Your changes to the current book (chapters, text, front and back pages) will be lost if you haven't saved them as a project.",  # BookForge.py:13672
-    'sa901255fdb': 'New book: there is nothing to preview yet. Pick a source, then click Update preview.',  # BookForge.py:13694
-    's2be63b876c': 'New book. Pick a source, check the chapters, then click Preview book.',  # BookForge.py:13705
-    'sa5bec880c1': 'Save your edits?',  # BookForge.py:13711
-    's2714b8653b': "You've edited this book. Save your edits as a BookForge project before closing?\n\nYes = save   No = close without saving   Cancel = keep working",  # BookForge.py:13711
-    's61d8394277': 'No included fonts were found in this copy of BookForge - see Settings & storage > Font report.',  # BookForge.py:13750
-    'sc0b1f8ceba': 'looking for installed fonts...',  # BookForge.py:13754
-    's97706b2eb3': 'Bold Italic',  # BookForge.py:13789
-    's25d4c1faad': 'My fonts',  # BookForge.py:13800
-    'sfc8194bfee': 'Font families you make from your own font files, for every font list.',  # BookForge.py:13804
-    's3f9e7daea1': 'Choose a font file',  # BookForge.py:13829
-    's13810a2cdd': 'Font files',  # BookForge.py:13829
-    's926ad41d80': 'Family name',  # BookForge.py:13861
-    's8d4e4ef3ea': 'Regular',  # BookForge.py:13861
-    's1616e2e540': 'Italic',  # BookForge.py:13861
-    's19e07430ee': 'Bold',  # BookForge.py:13861
-    's488c5a79ce': 'Bold italic',  # BookForge.py:13861
-    'sdb5cf4959d': 'Give the family a name and choose at least the Regular file.',  # BookForge.py:13874
-    's8c015ec367': 'Add / update family',  # BookForge.py:13900
-    'sf38b8091a8': 'Remove selected',  # BookForge.py:13901
-    's584c62d19f': 'Choose a book or text file',  # BookForge.py:13906
-    's1241319f35': 'Books and text',  # BookForge.py:13906
-    's199adfaf4d': "Only a file can be dropped here: drop the book's file (EPUB, PDF, Word, TXT, Markdown or HTML).",  # BookForge.py:13958
-    'sd2a492e180': "BookForge is busy, so the dropped file wasn't read yet: it is read when you go on, or press Re-read source.",  # BookForge.py:13965
-    'sdfef6ef18a': "For “Rebuild as an editable book”: Tesseract reads the words of scanned pages. Automatic = the book's language.",  # BookForge.py:13977
-    's154585248c': "Needs Tesseract, a free OCR program, which isn't installed on this computer (see Help for how to install it).",  # BookForge.py:13980
-    's1ae2c1dc99': 'Printer paper size:',  # BookForge.py:14031
-    's37c5a0a89e': 'turned 90° when printed',  # BookForge.py:14035
-    'sd84b553b27': 'Cover picture',  # BookForge.py:14127
-    's48ef24cdab': '  (file not found - using the copy saved in the project)',  # BookForge.py:14155
-    's8db0d7b92a': '  File not found.',  # BookForge.py:14155
-    'sf6653387a3': "  This file isn't a picture BookForge can read.",  # BookForge.py:14167
-    'sbee4572b01': 'Where should books be saved?',  # BookForge.py:14186
-    'sf498a5f03a': 'Cancelling...',  # BookForge.py:14269
-    's15ddae287a': 'Cancelling... (BookForge stops at the next page)',  # BookForge.py:14270
-    's904ad2d94a': 'Find chapters again?',  # BookForge.py:14288
-    's0b0df33e7f': 'Reading the source...',  # BookForge.py:14299
-    'sad04e2859a': 'BookForge started this book with the page settings it remembered from last time. They leave the text only a small part of the page.',  # BookForge.py:14340
-    's50414f806d': 'The margins now: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.',  # BookForge.py:14342
-    'sa37dc1d633': 'The standard margins: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.',  # BookForge.py:14344
-    's5672eab2e0': 'The text is set back too, from {0} pt to {1} pt.',  # BookForge.py:14347
-    's5bd6979520': "The printing sheets' own margins shrink every page to {0} % of its size, so they are set to 0 too.",  # BookForge.py:14351
-    's42c82631db': 'Use the standard page for this book?',  # BookForge.py:14353
-    's41e465a783': 'Your page settings',  # BookForge.py:14354
-    's240c23182f': 'The standard page is set. Page Design changes it at any time.',  # BookForge.py:14362
-    's8c78f55b9e': "Auto: the book's own language (an EPUB says it) or a guess from its letters; that language's chapter words are used too. English books are read as before.",  # BookForge.py:14386
-    's8db9274921': "English: BookForge's own Chapter / Part finding, as before.",  # BookForge.py:14389
-    'sdebdad849f': 'Its chapter words:',  # BookForge.py:14393
-    's48b1d6a3af': 'Part words:',  # BookForge.py:14393
-    'sb2d0e41376': "Its chapter words aren't used (only yours below).",  # BookForge.py:14395
-    's4b75bc7f56': 'Chapter number lines are written in this language too (Page Design → Chapter styling).',  # BookForge.py:14396
-    'sf57d5adcef': 'Chapter words',  # BookForge.py:14406
-    's4b6df4402e': "Choose the book's language first (not Auto-detect or English).",  # BookForge.py:14406
-    'se80bd9a7b6': '• chapter changes (renamed, left out, moved, merged, added or deleted chapters)',  # BookForge.py:14436
-    'seeb2b8ff50': '• text, formatting and pictures changed in Book Editor',  # BookForge.py:14436
-    'sf2defcc503': '• your Edit contents changes (renamed entries, typed page numbers...)',  # BookForge.py:14439
-    's22ba943419': '(Your own pages - title page, dedication, end pages... - are kept.)',  # BookForge.py:14444
-    'sf392fa268f': "The paste box is empty. Paste or type the book's text there, or choose a file instead.",  # BookForge.py:14451
-    'seefa2b335e': "No file is chosen. Click Browse... and pick the book's file, or paste its text instead.",  # BookForge.py:14455
-    's427c70fce6': 'Re-read source',  # BookForge.py:14470
-    'sae8e21aeb3': 'Re-read source?',  # BookForge.py:14473
-    'sf8fb5868f2': 'Not read yet: BookForge reads the source when you open the next steps, or press Re-read source.',  # BookForge.py:14500
-    's304737813b': '  The source has changed since then: press Re-read source.',  # BookForge.py:14502
-    's869f8fab4b': 'The source changed after you edited the book. Your edits are kept in the book until you choose: Preview will ask, or press Re-read source to start again from the source (your edits will be lost).',  # BookForge.py:14505
-    's3982d1f854': 'The book has your changes (Chapters & Contents, Book Editor, Edit contents). They are kept in the book and never written into this source; Re-read source starts again from the source.',  # BookForge.py:14508
-    's2bff8046b4': 'The source has changed since it was read: it will be read again when you go on, or press Re-read source.',  # BookForge.py:14511
-    'sfaebc896f0': 'Read: 1 chapter. After changing the text or the file, press Re-read source.',  # BookForge.py:14514
-    's8bd9bf6c64': 'Each starts on a new page and is listed in the Contents.',  # BookForge.py:14558
-    's6ff4396bd5': 'Each starts on a new page.',  # BookForge.py:14558
-    's14887c9074': 'Each starts on a right-hand page and is listed in the Contents.',  # BookForge.py:14560
-    's677a16a55a': 'Each starts on a right-hand page.',  # BookForge.py:14560
-    's879e49da94': 'Each follows straight on and is listed in the Contents.',  # BookForge.py:14562
-    's67ed981c29': 'Each follows straight on.',  # BookForge.py:14562
-    's0e779bc42b': '1 chapter will be printed.',  # BookForge.py:14569
-    's811da19351': "  (You've made changes - they'll be used when you build.)",  # BookForge.py:14572
-    'see29e0a1b8': 'Choose a chapter in the list to see how it starts.',  # BookForge.py:14627
-    'sbdef20fe9e': '{0} chapters chosen: Skip / include works on all of them.',  # BookForge.py:14629
-    's3b232c810a': 'A part heading',  # BookForge.py:14633
-    'see19a16b3b': 'Printed',  # BookForge.py:14633
-    's2665c0f669': 'Left out: not printed',  # BookForge.py:14633
-    'sab59fac2c4': 'Starts on a right-hand page',  # BookForge.py:14638
-    'sffa90a7235': 'Follows straight on',  # BookForge.py:14639
-    's6a56068b8e': 'Starts on a new page',  # BookForge.py:14640
-    's6b4d87df28': 'Chapter {0}',  # BookForge.py:14641
-    's2b84555075': 'Heading found in your text:',  # BookForge.py:14643
-    's2c924e3088': 'Note',  # BookForge.py:14652
-    'sdb70f8c2ee': '[picture]',  # BookForge.py:14658
-    's25e5417f3c': 'Chapter moved. “Undo all changes” puts the chapters back as they were found.',  # BookForge.py:14816
-    's554b5b8839': 'the chapter before it',  # BookForge.py:14853
-    's95aef60d9a': 'Merge cancelled - nothing was changed.',  # BookForge.py:14871
-    's619f24f0d8': 'Keep your chapter changes?',  # BookForge.py:14918
-    'se46b303845': "This PDF's pages are printed as they are, so BookForge doesn't add a contents page to it. Choose “Rebuild as an editable book” for PDF files on the Import Book step to make a new contents page.",  # BookForge.py:14939
-    'sa7ac8e37d8': 'Pick a source and check the chapters first (Import Book and Chapters & Contents steps). The contents can be edited once BookForge knows the chapters.',  # BookForge.py:14944
-    's7eb44d2d3d': "Reading the book's source",  # BookForge.py:14998
-    's9e1d07fb03': 'Checking the book and its settings',  # BookForge.py:14998
-    's82e07ddeef': 'Typesetting the pages',  # BookForge.py:14999
-    'sd6c45c82f7': 'Imposing the pages for binding',  # BookForge.py:14999
-    's32fadf3b14': 'Making the cover',  # BookForge.py:14999
-    's539de2d60c': 'Writing the EPUB e-book',  # BookForge.py:15000
-    's3f359add84': 'Writing the Word document',  # BookForge.py:15000
-    's0ec1375c88': 'Writing the web page',  # BookForge.py:15000
-    's36f141dcf7': 'Writing the plain text file',  # BookForge.py:15001
-    'sed70bc7f5b': 'Writing the printing notes',  # BookForge.py:15001
-    's8d6d397057': 'Checking the finished files',  # BookForge.py:15002
-    'sfe206f1988': 'Putting the finished files in the folder',  # BookForge.py:15002
-    's3aa91ad15a': "Nothing was made: the files in the folder weren't changed.",  # BookForge.py:15029
-    's711106f72b': 'Choose another folder for the printing files',  # BookForge.py:15037
-    's62e447f755': "Cancelled. No files were made: the output folder wasn't changed.",  # BookForge.py:15058
-    's4a805b1fa6': "The files couldn't be saved - see the message.",  # BookForge.py:15065
-    'sd9523a4a7e': "A file in the folder couldn't be replaced (it may be open in another program, such as a PDF viewer):",  # BookForge.py:15069
-    'saf02f3887a': "A file couldn't be put in the folder:",  # BookForge.py:15072
-    'sfdf419e800': 'Nothing in the folder was changed. Close the file and generate again, or choose another folder.',  # BookForge.py:15074
-    's1b3de7633d': 'Replace existing files?',  # BookForge.py:15085
-    'sf7474f5280': 'These printing files from an earlier build are in the folder. Generating again replaces them; nothing else in the folder is changed.',  # BookForge.py:15089
-    's57cb579c18': 'Folder:',  # BookForge.py:15095
-    's69992f1747': 'removed',  # BookForge.py:15097
-    's647b27f413': "The files marked “removed” are signature files of an earlier build that this build doesn't make. They are removed, so the Signatures folder has only this build's signatures.",  # BookForge.py:15117
-    'sa647c8d60d': 'Replace existing files',  # BookForge.py:15129
-    'saf3575d789': 'Choose another folder',  # BookForge.py:15131
-    's546dd41b10': 'Nothing to print',  # BookForge.py:15177
-    's099876b3df': 'Making the preview...',  # BookForge.py:15182
-    'sc9eff683b7': 'Nothing to make',  # BookForge.py:15218
-    's6819fd8fd5': 'Building your book...',  # BookForge.py:15241
-    'sae7e887517': 'Saving...',  # BookForge.py:15294
-    's332c48c90d': "The pages were already finished, so the files are being saved (this can't be cancelled now)...",  # BookForge.py:15296
-    'sd3e4142ff7': 'Cancelled.',  # BookForge.py:15302
-    's6909e159b6': 'Preview cancelled. Nothing was saved.',  # BookForge.py:15306
-    's7739468e79': 'The source changed, so this preview showed the previous book. It is being made again…',  # BookForge.py:15347
-    's9370a339c0': 'Book finished',  # BookForge.py:15415
-    'saa19f88b3a': 'Nothing to print — see the message.',  # BookForge.py:15421
-    's8c16036980': "Cancelled. The book wasn't changed.",  # BookForge.py:15426
-    'se1a593adc2': 'This PDF is scanned pages — see the message.',  # BookForge.py:15431
-    's48b9487373': 'Recognize the text?',  # BookForge.py:15434
-    's2974d207d3': "Read the words of the scanned pages with Tesseract now? It takes a few seconds a page; the PDF itself isn't changed. OCR can misread letters, so check the text afterwards.",  # BookForge.py:15434
-    'sd136f517f5': 'Something went wrong — see the message.',  # BookForge.py:15445
-    's1baa06b4c8': 'Problem',  # BookForge.py:15461
-    'sefdb55bab7': 'FAIL: no printing sheets in the preview',  # BookForge.py:15610
+    's30baa24967': 'Folder',  # BookForge.py:13228
+    'sf84e1d744d': '↻  Check for updates',  # BookForge.py:13237
+    's736b9062b3': 'Check for updates',  # BookForge.py:13257
+    'sdb1ea38835': 'Checking GitHub for the newest BookForge...',  # BookForge.py:13267
+    'sbbb3b3a5fe': 'Open the releases page',  # BookForge.py:13284
+    's1c6953c91c': "Couldn't check for updates",  # BookForge.py:13315
+    's54b6d27fc9': 'You can also look for new versions on the releases page:',  # BookForge.py:13317
+    's92dfd13345': 'Open the download page',  # BookForge.py:13328
+    's56560c0f88': 'BookForge is up to date',  # BookForge.py:13330
+    's20a342124a': '(no notes)',  # BookForge.py:13333
+    'sd2de1a2831': 'Open link',  # BookForge.py:13343
+    's79b3e4ab79': 'Settings & storage',  # BookForge.py:13404
+    'seb499b2ffc': 'The interface language, light or dark, where BookForge keeps its own files and your fonts, and the update check.',  # BookForge.py:13407
+    's5523d687ad': "BookForge's own language.",  # BookForge.py:13421
+    'sceee9f9535': 'Machine-drafted translation - it needs checking by a native speaker.',  # BookForge.py:13423
+    's0a6b354c12': "Changes BookForge's own menus and controls, not your book (its language is chosen on the Chapters & Contents step). Saved for next time; projects and presets never change it. Texts not translated yet are shown in English.",  # BookForge.py:13426
+    's972ad8d8a5': 'Layout',  # BookForge.py:13453
+    's804329195e': 'The Experimental layout is new and still being tried out. Both use the same books, settings and projects, and you can swap at any time without restarting.',  # BookForge.py:13471
+    's9cf83d1f40': 'Dark mode',  # BookForge.py:13494
+    's3d3791aae5': 'Light mode',  # BookForge.py:13494
+    's134d207372': 'Custom colours',  # BookForge.py:13494
+    's0fe096e33d': 'Customize colours...',  # BookForge.py:13497
+    's0a3020a2b1': "Dark mode and Light mode are BookForge's own colours. Custom colours are your own: choose them with Customize colours... (one set built on dark, one on light).",  # BookForge.py:13500
+    'scab3ae0ee7': 'Where BookForge keeps its own files',  # BookForge.py:13505
+    's821c0d0a0e': 'Your remembered settings (settings.json), the font list cache, fonts prepared for printing (fontcache) and the last error report. Deleting this folder is safe: BookForge starts fresh with default settings.',  # BookForge.py:13511
+    's7cf0d568c4': 'Clear remembered settings',  # BookForge.py:13534
+    'sdc02ba4c99': 'remembered settings',  # BookForge.py:13535
+    's9b42bf4e8d': 'Clear prepared fonts',  # BookForge.py:13536
+    's3432c65291': 'prepared fonts',  # BookForge.py:13537
+    's2a5992c298': 'Your fonts folder',  # BookForge.py:13539
+    'sca9cc203d5': 'Choose a folder for your fonts',  # BookForge.py:13545
+    's687a7d6271': 'Change...',  # BookForge.py:13553
+    'sd7c9a7ca75': 'Open fonts folder',  # BookForge.py:13554
+    's879826f7e2': 'Put any .ttf / .otf / .ttc font files in this folder and they appear in every font list (after restarting BookForge, or after choosing the folder here). Fonts installed in Windows work too, and "My fonts..." on the Page Design step builds a family from any font files.',  # BookForge.py:13556
+    'sffe688a501': 'Fonts',  # BookForge.py:13560
+    's08c3229a99': 'still looking...',  # BookForge.py:13566
+    's189800bce3': 'Font report',  # BookForge.py:13582
+    'sdcdc88b558': 'Rescan fonts',  # BookForge.py:13589
+    'sf82705f15a': 'Font report...',  # BookForge.py:13590
+    's6e4e52c7c5': 'Fonts & licences...',  # BookForge.py:13591
+    'sc76d18079a': 'Updates',  # BookForge.py:13593
+    'se00876cd93': 'Check for a new version when BookForge starts',  # BookForge.py:13594
+    's75f54c848e': 'Check now...',  # BookForge.py:13597
+    's7c038f7f84': 'BookForge only asks GitHub for the newest version number and its notes. Nothing is downloaded or installed - if there is a new version, you get a link to its download page.',  # BookForge.py:13599
+    'sc33c2bb7d9': 'The fonts that come with BookForge and their licences.',  # BookForge.py:13612
+    's1787aa4099': 'Included fonts',  # BookForge.py:13615
+    'sf6968073f2': '— not included —',  # BookForge.py:13622
+    's28790f36e0': 'Licence file missing from this copy of BookForge.',  # BookForge.py:13636
+    's6fb9612c01': "These fonts are commercial or come with Windows / Microsoft Office, so they can't be shipped with BookForge:",  # BookForge.py:13638
+    's7a847b97b1': 'If they are installed on your PC (or put in your fonts folder) they appear in the font lists automatically.',  # BookForge.py:13640
+    's28bbe06803': 'Open that folder',  # BookForge.py:13666
+    'sf60bdc17e4': "Start a new book? Your changes to the current book (chapters, text, front and back pages) will be lost if you haven't saved them as a project.",  # BookForge.py:13675
+    'sa901255fdb': 'New book: there is nothing to preview yet. Pick a source, then click Update preview.',  # BookForge.py:13697
+    's2be63b876c': 'New book. Pick a source, check the chapters, then click Preview book.',  # BookForge.py:13708
+    'sa5bec880c1': 'Save your edits?',  # BookForge.py:13714
+    's2714b8653b': "You've edited this book. Save your edits as a BookForge project before closing?\n\nYes = save   No = close without saving   Cancel = keep working",  # BookForge.py:13714
+    's61d8394277': 'No included fonts were found in this copy of BookForge - see Settings & storage > Font report.',  # BookForge.py:13753
+    'sc0b1f8ceba': 'looking for installed fonts...',  # BookForge.py:13757
+    's97706b2eb3': 'Bold Italic',  # BookForge.py:13792
+    's25d4c1faad': 'My fonts',  # BookForge.py:13803
+    'sfc8194bfee': 'Font families you make from your own font files, for every font list.',  # BookForge.py:13807
+    's3f9e7daea1': 'Choose a font file',  # BookForge.py:13832
+    's13810a2cdd': 'Font files',  # BookForge.py:13832
+    's926ad41d80': 'Family name',  # BookForge.py:13864
+    's8d4e4ef3ea': 'Regular',  # BookForge.py:13864
+    's1616e2e540': 'Italic',  # BookForge.py:13864
+    's19e07430ee': 'Bold',  # BookForge.py:13864
+    's488c5a79ce': 'Bold italic',  # BookForge.py:13864
+    'sdb5cf4959d': 'Give the family a name and choose at least the Regular file.',  # BookForge.py:13877
+    's8c015ec367': 'Add / update family',  # BookForge.py:13903
+    'sf38b8091a8': 'Remove selected',  # BookForge.py:13904
+    's584c62d19f': 'Choose a book or text file',  # BookForge.py:13909
+    's1241319f35': 'Books and text',  # BookForge.py:13909
+    's199adfaf4d': "Only a file can be dropped here: drop the book's file (EPUB, PDF, Word, TXT, Markdown or HTML).",  # BookForge.py:13961
+    'sd2a492e180': "BookForge is busy, so the dropped file wasn't read yet: it is read when you go on, or press Re-read source.",  # BookForge.py:13968
+    'sdfef6ef18a': "For “Rebuild as an editable book”: Tesseract reads the words of scanned pages. Automatic = the book's language.",  # BookForge.py:13980
+    's154585248c': "Needs Tesseract, a free OCR program, which isn't installed on this computer (see Help for how to install it).",  # BookForge.py:13983
+    's1ae2c1dc99': 'Printer paper size:',  # BookForge.py:14034
+    's37c5a0a89e': 'turned 90° when printed',  # BookForge.py:14038
+    'sd84b553b27': 'Cover picture',  # BookForge.py:14130
+    's48ef24cdab': '  (file not found - using the copy saved in the project)',  # BookForge.py:14158
+    's8db0d7b92a': '  File not found.',  # BookForge.py:14158
+    'sf6653387a3': "  This file isn't a picture BookForge can read.",  # BookForge.py:14170
+    'sbee4572b01': 'Where should books be saved?',  # BookForge.py:14189
+    'sf498a5f03a': 'Cancelling...',  # BookForge.py:14272
+    's15ddae287a': 'Cancelling... (BookForge stops at the next page)',  # BookForge.py:14273
+    's904ad2d94a': 'Find chapters again?',  # BookForge.py:14291
+    's0b0df33e7f': 'Reading the source...',  # BookForge.py:14302
+    'sad04e2859a': 'BookForge started this book with the page settings it remembered from last time. They leave the text only a small part of the page.',  # BookForge.py:14343
+    's50414f806d': 'The margins now: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.',  # BookForge.py:14345
+    'sa37dc1d633': 'The standard margins: {0} in inside, {1} in outside, {2} in at the top, {3} in at the bottom.',  # BookForge.py:14347
+    's5672eab2e0': 'The text is set back too, from {0} pt to {1} pt.',  # BookForge.py:14350
+    's5bd6979520': "The printing sheets' own margins shrink every page to {0} % of its size, so they are set to 0 too.",  # BookForge.py:14354
+    's42c82631db': 'Use the standard page for this book?',  # BookForge.py:14356
+    's41e465a783': 'Your page settings',  # BookForge.py:14357
+    's240c23182f': 'The standard page is set. Page Design changes it at any time.',  # BookForge.py:14365
+    's8c78f55b9e': "Auto: the book's own language (an EPUB says it) or a guess from its letters; that language's chapter words are used too. English books are read as before.",  # BookForge.py:14389
+    's8db9274921': "English: BookForge's own Chapter / Part finding, as before.",  # BookForge.py:14392
+    'sdebdad849f': 'Its chapter words:',  # BookForge.py:14396
+    's48b1d6a3af': 'Part words:',  # BookForge.py:14396
+    'sb2d0e41376': "Its chapter words aren't used (only yours below).",  # BookForge.py:14398
+    's4b75bc7f56': 'Chapter number lines are written in this language too (Page Design → Chapter styling).',  # BookForge.py:14399
+    'sf57d5adcef': 'Chapter words',  # BookForge.py:14409
+    's4b6df4402e': "Choose the book's language first (not Auto-detect or English).",  # BookForge.py:14409
+    'se80bd9a7b6': '• chapter changes (renamed, left out, moved, merged, added or deleted chapters)',  # BookForge.py:14439
+    'seeb2b8ff50': '• text, formatting and pictures changed in Book Editor',  # BookForge.py:14439
+    'sf2defcc503': '• your Edit contents changes (renamed entries, typed page numbers...)',  # BookForge.py:14442
+    's22ba943419': '(Your own pages - title page, dedication, end pages... - are kept.)',  # BookForge.py:14447
+    'sf392fa268f': "The paste box is empty. Paste or type the book's text there, or choose a file instead.",  # BookForge.py:14454
+    'seefa2b335e': "No file is chosen. Click Browse... and pick the book's file, or paste its text instead.",  # BookForge.py:14458
+    's427c70fce6': 'Re-read source',  # BookForge.py:14473
+    'sae8e21aeb3': 'Re-read source?',  # BookForge.py:14476
+    'sf8fb5868f2': 'Not read yet: BookForge reads the source when you open the next steps, or press Re-read source.',  # BookForge.py:14503
+    's304737813b': '  The source has changed since then: press Re-read source.',  # BookForge.py:14505
+    's869f8fab4b': 'The source changed after you edited the book. Your edits are kept in the book until you choose: Preview will ask, or press Re-read source to start again from the source (your edits will be lost).',  # BookForge.py:14508
+    's3982d1f854': 'The book has your changes (Chapters & Contents, Book Editor, Edit contents). They are kept in the book and never written into this source; Re-read source starts again from the source.',  # BookForge.py:14511
+    's2bff8046b4': 'The source has changed since it was read: it will be read again when you go on, or press Re-read source.',  # BookForge.py:14514
+    'sfaebc896f0': 'Read: 1 chapter. After changing the text or the file, press Re-read source.',  # BookForge.py:14517
+    's8bd9bf6c64': 'Each starts on a new page and is listed in the Contents.',  # BookForge.py:14561
+    's6ff4396bd5': 'Each starts on a new page.',  # BookForge.py:14561
+    's14887c9074': 'Each starts on a right-hand page and is listed in the Contents.',  # BookForge.py:14563
+    's677a16a55a': 'Each starts on a right-hand page.',  # BookForge.py:14563
+    's879e49da94': 'Each follows straight on and is listed in the Contents.',  # BookForge.py:14565
+    's67ed981c29': 'Each follows straight on.',  # BookForge.py:14565
+    's0e779bc42b': '1 chapter will be printed.',  # BookForge.py:14572
+    's811da19351': "  (You've made changes - they'll be used when you build.)",  # BookForge.py:14575
+    'see29e0a1b8': 'Choose a chapter in the list to see how it starts.',  # BookForge.py:14630
+    'sbdef20fe9e': '{0} chapters chosen: Skip / include works on all of them.',  # BookForge.py:14632
+    's3b232c810a': 'A part heading',  # BookForge.py:14636
+    'see19a16b3b': 'Printed',  # BookForge.py:14636
+    's2665c0f669': 'Left out: not printed',  # BookForge.py:14636
+    'sab59fac2c4': 'Starts on a right-hand page',  # BookForge.py:14641
+    'sffa90a7235': 'Follows straight on',  # BookForge.py:14642
+    's6a56068b8e': 'Starts on a new page',  # BookForge.py:14643
+    's6b4d87df28': 'Chapter {0}',  # BookForge.py:14644
+    's2b84555075': 'Heading found in your text:',  # BookForge.py:14646
+    's2c924e3088': 'Note',  # BookForge.py:14655
+    'sdb70f8c2ee': '[picture]',  # BookForge.py:14661
+    's25e5417f3c': 'Chapter moved. “Undo all changes” puts the chapters back as they were found.',  # BookForge.py:14819
+    's554b5b8839': 'the chapter before it',  # BookForge.py:14856
+    's95aef60d9a': 'Merge cancelled - nothing was changed.',  # BookForge.py:14874
+    's619f24f0d8': 'Keep your chapter changes?',  # BookForge.py:14921
+    'se46b303845': "This PDF's pages are printed as they are, so BookForge doesn't add a contents page to it. Choose “Rebuild as an editable book” for PDF files on the Import Book step to make a new contents page.",  # BookForge.py:14942
+    'sa7ac8e37d8': 'Pick a source and check the chapters first (Import Book and Chapters & Contents steps). The contents can be edited once BookForge knows the chapters.',  # BookForge.py:14947
+    's7eb44d2d3d': "Reading the book's source",  # BookForge.py:15001
+    's9e1d07fb03': 'Checking the book and its settings',  # BookForge.py:15001
+    's82e07ddeef': 'Typesetting the pages',  # BookForge.py:15002
+    'sd6c45c82f7': 'Imposing the pages for binding',  # BookForge.py:15002
+    's32fadf3b14': 'Making the cover',  # BookForge.py:15002
+    's539de2d60c': 'Writing the EPUB e-book',  # BookForge.py:15003
+    's3f359add84': 'Writing the Word document',  # BookForge.py:15003
+    's0ec1375c88': 'Writing the web page',  # BookForge.py:15003
+    's36f141dcf7': 'Writing the plain text file',  # BookForge.py:15004
+    'sed70bc7f5b': 'Writing the printing notes',  # BookForge.py:15004
+    's8d6d397057': 'Checking the finished files',  # BookForge.py:15005
+    'sfe206f1988': 'Putting the finished files in the folder',  # BookForge.py:15005
+    's3aa91ad15a': "Nothing was made: the files in the folder weren't changed.",  # BookForge.py:15032
+    's711106f72b': 'Choose another folder for the printing files',  # BookForge.py:15040
+    's62e447f755': "Cancelled. No files were made: the output folder wasn't changed.",  # BookForge.py:15061
+    's4a805b1fa6': "The files couldn't be saved - see the message.",  # BookForge.py:15068
+    'sd9523a4a7e': "A file in the folder couldn't be replaced (it may be open in another program, such as a PDF viewer):",  # BookForge.py:15072
+    'saf02f3887a': "A file couldn't be put in the folder:",  # BookForge.py:15075
+    'sfdf419e800': 'Nothing in the folder was changed. Close the file and generate again, or choose another folder.',  # BookForge.py:15077
+    's1b3de7633d': 'Replace existing files?',  # BookForge.py:15088
+    'sf7474f5280': 'These printing files from an earlier build are in the folder. Generating again replaces them; nothing else in the folder is changed.',  # BookForge.py:15092
+    's57cb579c18': 'Folder:',  # BookForge.py:15098
+    's69992f1747': 'removed',  # BookForge.py:15100
+    's647b27f413': "The files marked “removed” are signature files of an earlier build that this build doesn't make. They are removed, so the Signatures folder has only this build's signatures.",  # BookForge.py:15120
+    'sa647c8d60d': 'Replace existing files',  # BookForge.py:15132
+    'saf3575d789': 'Choose another folder',  # BookForge.py:15134
+    's546dd41b10': 'Nothing to print',  # BookForge.py:15180
+    's099876b3df': 'Making the preview...',  # BookForge.py:15185
+    'sc9eff683b7': 'Nothing to make',  # BookForge.py:15221
+    's6819fd8fd5': 'Building your book...',  # BookForge.py:15244
+    'sae7e887517': 'Saving...',  # BookForge.py:15297
+    's332c48c90d': "The pages were already finished, so the files are being saved (this can't be cancelled now)...",  # BookForge.py:15299
+    'sd3e4142ff7': 'Cancelled.',  # BookForge.py:15305
+    's6909e159b6': 'Preview cancelled. Nothing was saved.',  # BookForge.py:15309
+    's7739468e79': 'The source changed, so this preview showed the previous book. It is being made again…',  # BookForge.py:15350
+    's9370a339c0': 'Book finished',  # BookForge.py:15418
+    'saa19f88b3a': 'Nothing to print — see the message.',  # BookForge.py:15424
+    's8c16036980': "Cancelled. The book wasn't changed.",  # BookForge.py:15429
+    'se1a593adc2': 'This PDF is scanned pages — see the message.',  # BookForge.py:15434
+    's48b9487373': 'Recognize the text?',  # BookForge.py:15437
+    's2974d207d3': "Read the words of the scanned pages with Tesseract now? It takes a few seconds a page; the PDF itself isn't changed. OCR can misread letters, so check the text afterwards.",  # BookForge.py:15437
+    'sd136f517f5': 'Something went wrong — see the message.',  # BookForge.py:15448
+    's1baa06b4c8': 'Problem',  # BookForge.py:15464
+    'sefdb55bab7': 'FAIL: no printing sheets in the preview',  # BookForge.py:15613
     'scb16f56f71': 'no book has been read from the source yet.',  # bf_build.py:39
     'sc1a4fea266': 'it has no chapters with any text in them.',  # bf_build.py:48
     'sc060ed9d87': 'it has no chapters (they were all deleted).',  # bf_build.py:49
@@ -3240,71 +3240,71 @@ TEMPLATES = {
     's14862bb0e8': 'Typography preset applied: {0} settings from {1}. Nothing else was changed.',  # BookForge.py:12310
     'saa3455a1b4': '{0} - before Forgemaster.bookforge',  # BookForge.py:12647
     's1f766e6763': "The copy couldn't be saved ({0}).",  # BookForge.py:12657
-    's2856b8a658': '★  Update: {0}',  # BookForge.py:13234
-    's3585bb5a26': 'You have BookForge {0}.',  # BookForge.py:13267
-    's50e9a2acf0': "The check didn't work ({0}).",  # BookForge.py:13294
-    's253731ba22': 'You have BookForge {0}. {1}',  # BookForge.py:13313
-    'sb40b6f9e61': 'You have BookForge {0}. ',  # BookForge.py:13313
-    'sa05ac18c62': 'BookForge {0} is available',  # BookForge.py:13322
-    'sb00fec234e': "You have {0}. The new version{1} can be downloaded from its release page. BookForge doesn't download or install anything itself.",  # BookForge.py:13323
-    'sa61865d288': 'You have {0}; the newest published release is {1}{2}.',  # BookForge.py:13328
-    's3475cd4f81': "What's new in {0}:",  # BookForge.py:13330
-    'sf425440d33': "Delete BookForge's {0}?",  # BookForge.py:13513
-    'sa755af8214': 'Done. The {0} were deleted.',  # BookForge.py:13528
-    'sfc35e553d6': 'Included with BookForge (SIL Open Font License 1.1, licences ship with the program): {0} families.   Installed on this PC or in your fonts folder: {1}',  # BookForge.py:13563
-    's1e4cd9ec46': '{0} families.',  # BookForge.py:13563
-    'sec132149ea': 'Included with BookForge (SIL Open Font License 1.1, licences ship with the program): {0} families.   Installed on this PC or in your fonts folder: ',  # BookForge.py:13563
-    'scf10fdacb0': '{0} {1} (build {2})\n{3}',  # BookForge.py:13583
-    's42a17b0602': 'About {0}',  # BookForge.py:13646
-    's6bfb875863': '{0} {1}  (build {2})',  # BookForge.py:13651
-    'sb6c6bb73bf': "Made by {0}.  Free and open source (MIT License).\n\nTurns EPUBs, text and Word files into print-ready books with page numbers, contents, imposition and covers.\n\nIncludes {1} font families licensed under the SIL Open Font License 1.1 (original files from Google Fonts). Each font's licence ships with the program.\n\nBookForge's own files are kept in:\n{2}",  # BookForge.py:13653
-    'sec52b8cc17': "Made by {0}.  Free and open source (MIT License).\n\nTurns EPUBs, text and Word files into print-ready books with page numbers, contents, imposition and covers.\n\nIncludes {1} font families licensed under the SIL Open Font License 1.1 (original files from Google Fonts). Each font's licence ships with the program.\n\nBookForge's own files are kept in:\n",  # BookForge.py:13653
-    'sadcbf6158e': '{0} fonts included with BookForge + {1}',  # BookForge.py:13754
-    's8ed6927c80': '{0} installed on this PC',  # BookForge.py:13754
-    's93449c201f': '{0} fonts included with BookForge + ',  # BookForge.py:13755
-    's7bc94a61d7': "The {0} file can't be used: {1}.",  # BookForge.py:13789
-    'sf55a9d021a': "That font can't be used ({0}: {1}).",  # BookForge.py:13793
-    'sde7bb1d3b8': "Make a font family from any font files (.ttf, .otf, .ttc, .woff). Choose one file and BookForge fills in the family's other styles from the same folder. Only Regular is required.\nTip: to use Medium weights, pick Medium as Regular and Medium Italic as Italic.\n\nIncluded with BookForge (free licence): {0}.\nCommercial fonts can't be included: {1} appear in the font lists automatically once installed on this PC (several come with Windows or Microsoft Office).",  # BookForge.py:13808
-    's99fb5ef1ad': '{0}   (1 style)',  # BookForge.py:13826
-    's90621b50ac': '{0}   ({1} styles)',  # BookForge.py:13826
-    'sa1b9d54f40': "That file can't be used: {0}.",  # BookForge.py:13835
-    's511ffe88fd': 'This file is the {0} style of "{1}", but you chose it for {2}. Use it for {3} anyway?',  # BookForge.py:13838
-    'sb4783edbc1': 'Several files were dropped. BookForge makes one book at a time, so it used {0}.',  # BookForge.py:13968
-    's4778ef6369': 'Printer paper size: {0} – {1}',  # BookForge.py:14037
-    's96cd6d1e5b': ' The last valid custom size ({0}) is kept.',  # BookForge.py:14103
-    'sd896dc1311': 'Finding the chapters again reads the source again and replaces the book, so these changes will be lost:\n\n{0}\n\nThe source itself is never changed. Continue?',  # BookForge.py:14288
-    'sdd14f412c8': '• your changes to these pages read from the source: {0}',  # BookForge.py:14442
-    'sba3b415d48': "The file can't be found any more:\n{0}\n\nClick Browse... to pick it again.",  # BookForge.py:14457
-    's5ce771121e': 'Reading the source again replaces the book with what the source holds now, so these changes will be lost:\n\n{0}\n\nThe source itself is never changed. To keep this version, click No and use Save project... first.\n\nRead the source again?',  # BookForge.py:14473
-    's0e6ef7b372': 'Read: a PDF of {0} pages, printed as they are.{1}',  # BookForge.py:14502
-    's73b5bf2a60': 'Read: a PDF of {0} pages, printed as they are.',  # BookForge.py:14502
-    's22a0331798': 'Read: {0} chapters. After changing the text or the file, press Re-read source.',  # BookForge.py:14514
-    's2c382ab4ec': "This PDF's {0} pages will be printed as they are, so there are no chapters to check. To change its text or fonts, choose “Rebuild as an editable book” next to “PDF files” on the Import Book step.",  # BookForge.py:14528
-    'se18d632cf6': '1 chapter will be printed, {0} left out.',  # BookForge.py:14566
-    's654195c106': '{0} chapters will be printed, {1} left out.',  # BookForge.py:14567
-    's165e520ace': '{0} chapters will be printed.',  # BookForge.py:14569
-    's5f070ad271': "Both chapters have a page number typed for their contents entry:\n\n   “{0}”: {1}\n   “{2}”: {3}\n\nAfter merging, “{4}” has the only entry, so only one number can stay. (A typed number is only what the contents page prints; the chapter starts where the layout puts it.)\n\nYes = keep {5}\nNo = keep {6}\nCancel = don't merge",  # BookForge.py:14862
-    's983c765ad7': "The page number typed for its contents entry ({0}) is kept: the contents page now prints it beside “{1}” (a typed number doesn't move the chapter).",  # BookForge.py:14895
-    's10566c047c': 'Its contents entry keeps the page number you chose ({0}).',  # BookForge.py:14898
-    's046edee52f': 'Its own contents changes ({0}) no longer apply.',  # BookForge.py:14902
-    's1744629446': '“{0}” is now part of “{1}”. {2}',  # BookForge.py:14904
-    's65c7018f83': '“{0}” is now part of “{1}”. ',  # BookForge.py:14904
-    's6e1ebd82c7': 'Find the chapters again from the source? These changes will be lost:\n\n{0}',  # BookForge.py:14907
-    's14e773029b': 'The source or the source settings changed after you edited the book.\n\nYes = keep your edited book (the changed source is not used)\nNo = read the source again; these changes will be lost:\n\n{0}',  # BookForge.py:14918
-    's8fc1be1dd1': 'Generating the printing files stopped at this step: {0}.',  # BookForge.py:15067
-    's0040b89e49': '{0} file(s) would be replaced and {1} removed.',  # BookForge.py:15112
-    'saac8e281a9': '{0} file(s) would be replaced.',  # BookForge.py:15113
-    's0f86218eb2': "The preview couldn't be made: {0}",  # BookForge.py:15176
-    'sdce72a98d1': 'PDF ready: {0} pages, kept as they are. Click Preview book.',  # BookForge.py:15343
-    's59b8af5c57': 'Found {0} chapters. Check the list, then click Preview book.',  # BookForge.py:15345
-    'sb6498b25b4': 'The source was read, but {0}',  # BookForge.py:15350
-    'sc5d1980d7d': 'Preview ready: {0} pages. Nothing has been saved yet.',  # BookForge.py:15371
-    's86347db866': 'Finished! {0} file(s) saved in {1}',  # BookForge.py:15402
-    'sb283439a8d': "Saved to:\n{0}\n\n{1}\n\nPrinting tips are in 'READ ME - printing notes.txt'.",  # BookForge.py:15415
-    'sf7e5e070b1': "The preview couldn't be made (see the message), so the pages that were here are not shown: they were made before the latest changes.\n\n{0}",  # BookForge.py:15446
-    's7f8317968f': '{0}\n\n(Details saved to last_error.txt in {1})',  # BookForge.py:15461
-    'sc4b0eb4713': "A setting can't be used: {0}",  # BookForge.py:15578
-    's3b612a0474': "Generating the printing files stopped at this step: {0}. Nothing was made: the files in the folder weren't changed.",  # BookForge.py:15586
+    's2856b8a658': '★  Update: {0}',  # BookForge.py:13237
+    's3585bb5a26': 'You have BookForge {0}.',  # BookForge.py:13270
+    's50e9a2acf0': "The check didn't work ({0}).",  # BookForge.py:13297
+    's253731ba22': 'You have BookForge {0}. {1}',  # BookForge.py:13316
+    'sb40b6f9e61': 'You have BookForge {0}. ',  # BookForge.py:13316
+    'sa05ac18c62': 'BookForge {0} is available',  # BookForge.py:13325
+    'sb00fec234e': "You have {0}. The new version{1} can be downloaded from its release page. BookForge doesn't download or install anything itself.",  # BookForge.py:13326
+    'sa61865d288': 'You have {0}; the newest published release is {1}{2}.',  # BookForge.py:13331
+    's3475cd4f81': "What's new in {0}:",  # BookForge.py:13333
+    'sf425440d33': "Delete BookForge's {0}?",  # BookForge.py:13516
+    'sa755af8214': 'Done. The {0} were deleted.',  # BookForge.py:13531
+    'sfc35e553d6': 'Included with BookForge (SIL Open Font License 1.1, licences ship with the program): {0} families.   Installed on this PC or in your fonts folder: {1}',  # BookForge.py:13566
+    's1e4cd9ec46': '{0} families.',  # BookForge.py:13566
+    'sec132149ea': 'Included with BookForge (SIL Open Font License 1.1, licences ship with the program): {0} families.   Installed on this PC or in your fonts folder: ',  # BookForge.py:13566
+    'scf10fdacb0': '{0} {1} (build {2})\n{3}',  # BookForge.py:13586
+    's42a17b0602': 'About {0}',  # BookForge.py:13649
+    's6bfb875863': '{0} {1}  (build {2})',  # BookForge.py:13654
+    'sb6c6bb73bf': "Made by {0}.  Free and open source (MIT License).\n\nTurns EPUBs, text and Word files into print-ready books with page numbers, contents, imposition and covers.\n\nIncludes {1} font families licensed under the SIL Open Font License 1.1 (original files from Google Fonts). Each font's licence ships with the program.\n\nBookForge's own files are kept in:\n{2}",  # BookForge.py:13656
+    'sec52b8cc17': "Made by {0}.  Free and open source (MIT License).\n\nTurns EPUBs, text and Word files into print-ready books with page numbers, contents, imposition and covers.\n\nIncludes {1} font families licensed under the SIL Open Font License 1.1 (original files from Google Fonts). Each font's licence ships with the program.\n\nBookForge's own files are kept in:\n",  # BookForge.py:13656
+    'sadcbf6158e': '{0} fonts included with BookForge + {1}',  # BookForge.py:13757
+    's8ed6927c80': '{0} installed on this PC',  # BookForge.py:13757
+    's93449c201f': '{0} fonts included with BookForge + ',  # BookForge.py:13758
+    's7bc94a61d7': "The {0} file can't be used: {1}.",  # BookForge.py:13792
+    'sf55a9d021a': "That font can't be used ({0}: {1}).",  # BookForge.py:13796
+    'sde7bb1d3b8': "Make a font family from any font files (.ttf, .otf, .ttc, .woff). Choose one file and BookForge fills in the family's other styles from the same folder. Only Regular is required.\nTip: to use Medium weights, pick Medium as Regular and Medium Italic as Italic.\n\nIncluded with BookForge (free licence): {0}.\nCommercial fonts can't be included: {1} appear in the font lists automatically once installed on this PC (several come with Windows or Microsoft Office).",  # BookForge.py:13811
+    's99fb5ef1ad': '{0}   (1 style)',  # BookForge.py:13829
+    's90621b50ac': '{0}   ({1} styles)',  # BookForge.py:13829
+    'sa1b9d54f40': "That file can't be used: {0}.",  # BookForge.py:13838
+    's511ffe88fd': 'This file is the {0} style of "{1}", but you chose it for {2}. Use it for {3} anyway?',  # BookForge.py:13841
+    'sb4783edbc1': 'Several files were dropped. BookForge makes one book at a time, so it used {0}.',  # BookForge.py:13971
+    's4778ef6369': 'Printer paper size: {0} – {1}',  # BookForge.py:14040
+    's96cd6d1e5b': ' The last valid custom size ({0}) is kept.',  # BookForge.py:14106
+    'sd896dc1311': 'Finding the chapters again reads the source again and replaces the book, so these changes will be lost:\n\n{0}\n\nThe source itself is never changed. Continue?',  # BookForge.py:14291
+    'sdd14f412c8': '• your changes to these pages read from the source: {0}',  # BookForge.py:14445
+    'sba3b415d48': "The file can't be found any more:\n{0}\n\nClick Browse... to pick it again.",  # BookForge.py:14460
+    's5ce771121e': 'Reading the source again replaces the book with what the source holds now, so these changes will be lost:\n\n{0}\n\nThe source itself is never changed. To keep this version, click No and use Save project... first.\n\nRead the source again?',  # BookForge.py:14476
+    's0e6ef7b372': 'Read: a PDF of {0} pages, printed as they are.{1}',  # BookForge.py:14505
+    's73b5bf2a60': 'Read: a PDF of {0} pages, printed as they are.',  # BookForge.py:14505
+    's22a0331798': 'Read: {0} chapters. After changing the text or the file, press Re-read source.',  # BookForge.py:14517
+    's2c382ab4ec': "This PDF's {0} pages will be printed as they are, so there are no chapters to check. To change its text or fonts, choose “Rebuild as an editable book” next to “PDF files” on the Import Book step.",  # BookForge.py:14531
+    'se18d632cf6': '1 chapter will be printed, {0} left out.',  # BookForge.py:14569
+    's654195c106': '{0} chapters will be printed, {1} left out.',  # BookForge.py:14570
+    's165e520ace': '{0} chapters will be printed.',  # BookForge.py:14572
+    's5f070ad271': "Both chapters have a page number typed for their contents entry:\n\n   “{0}”: {1}\n   “{2}”: {3}\n\nAfter merging, “{4}” has the only entry, so only one number can stay. (A typed number is only what the contents page prints; the chapter starts where the layout puts it.)\n\nYes = keep {5}\nNo = keep {6}\nCancel = don't merge",  # BookForge.py:14865
+    's983c765ad7': "The page number typed for its contents entry ({0}) is kept: the contents page now prints it beside “{1}” (a typed number doesn't move the chapter).",  # BookForge.py:14898
+    's10566c047c': 'Its contents entry keeps the page number you chose ({0}).',  # BookForge.py:14901
+    's046edee52f': 'Its own contents changes ({0}) no longer apply.',  # BookForge.py:14905
+    's1744629446': '“{0}” is now part of “{1}”. {2}',  # BookForge.py:14907
+    's65c7018f83': '“{0}” is now part of “{1}”. ',  # BookForge.py:14907
+    's6e1ebd82c7': 'Find the chapters again from the source? These changes will be lost:\n\n{0}',  # BookForge.py:14910
+    's14e773029b': 'The source or the source settings changed after you edited the book.\n\nYes = keep your edited book (the changed source is not used)\nNo = read the source again; these changes will be lost:\n\n{0}',  # BookForge.py:14921
+    's8fc1be1dd1': 'Generating the printing files stopped at this step: {0}.',  # BookForge.py:15070
+    's0040b89e49': '{0} file(s) would be replaced and {1} removed.',  # BookForge.py:15115
+    'saac8e281a9': '{0} file(s) would be replaced.',  # BookForge.py:15116
+    's0f86218eb2': "The preview couldn't be made: {0}",  # BookForge.py:15179
+    'sdce72a98d1': 'PDF ready: {0} pages, kept as they are. Click Preview book.',  # BookForge.py:15346
+    's59b8af5c57': 'Found {0} chapters. Check the list, then click Preview book.',  # BookForge.py:15348
+    'sb6498b25b4': 'The source was read, but {0}',  # BookForge.py:15353
+    'sc5d1980d7d': 'Preview ready: {0} pages. Nothing has been saved yet.',  # BookForge.py:15374
+    's86347db866': 'Finished! {0} file(s) saved in {1}',  # BookForge.py:15405
+    'sb283439a8d': "Saved to:\n{0}\n\n{1}\n\nPrinting tips are in 'READ ME - printing notes.txt'.",  # BookForge.py:15418
+    'sf7e5e070b1': "The preview couldn't be made (see the message), so the pages that were here are not shown: they were made before the latest changes.\n\n{0}",  # BookForge.py:15449
+    's7f8317968f': '{0}\n\n(Details saved to last_error.txt in {1})',  # BookForge.py:15464
+    'sc4b0eb4713': "A setting can't be used: {0}",  # BookForge.py:15581
+    's3b612a0474': "Generating the printing files stopped at this step: {0}. Nothing was made: the files in the folder weren't changed.",  # BookForge.py:15589
     's44ebea92ce': "the PDF it was made from can't be found any more ({0}).",  # bf_build.py:43
     'sb5fd0b4c77': 'its chapters have no text or pictures{0}',  # bf_build.py:55
     's490c7c7d63': "There's nothing to print: {0}\n\nTo fix it, press Re-read source on the Import Book step to make the book again from the source, bring left-out chapters back with Skip / include on the Chapters & Contents step, or use Undo in Book Editor.",  # bf_build.py:61

@@ -13164,6 +13164,9 @@ class App(tk.Tk):
         for w in list(self.children.values()):
             if w not in keep:                 # (the Customize colours window and the page designer stay open)
                 w.destroy()
+        # (the old window's text boxes are gone: with the back-cover text formatted in Book Editor, the steps made before "Print & Export"
+        # wrote it into the old box, and the new window stopped half made, with two of its seven steps)
+        self.texts, self.matter_notes, self.matter_states = {}, {}, {}
         self._drop_old_window()
         th.apply(self)
         self.font_combos = []
