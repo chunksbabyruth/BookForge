@@ -461,7 +461,8 @@ def norm_ws(m):
         m = m.replace("\ue0fe", "\u00a0")
     m = re.sub(r"\s*<br/>\s*", "<br/>", m)
     for _ in range(4):
-        m = re.sub(r"<(i|b|super|sub|strike|u)>\s*</\1>", "", m)
+        # (a space in italics of its own is a space: "<i>really</i><i> </i><i>cool</i>" became "reallycool")
+        m = re.sub(r" ?<(i|b|super|sub|strike|u)>(\s*)</\1>( ?)", lambda f: " " if f.group(0)[0] == " " or f.group(2) or f.group(3) else "", m)
         m = re.sub(r"^\s*(<br/>\s*)+|(\s*<br/>)+\s*$", "", m)
     return m.strip()
 
@@ -3155,6 +3156,10 @@ def parse_docx(path, s, log=None):
         if lv is None or not 0 <= lv <= 8 or len(p.text) > 120:
             return None
         return lv + 1
+    if not named_heads:                         # (a third or deeper level with no first or second one: notes in a list, not chapters)
+        deep = {own_heading(Paragraph(x, d._body)) for x in d.element.body.iter(W_P)} - {None}
+        if deep and min(deep) > 2:
+            named_heads = True
 
     def do_paragraph(p):
         runs = runs_of(p)

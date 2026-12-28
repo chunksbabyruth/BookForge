@@ -251,6 +251,7 @@ check(bf_core.decode_text(t.encode() + b"it\x92s")[0] == t + "it\u2019s", "one d
 
 # ---------------------------------------------------------------- Word
 import docx  # noqa: E402
+from docx.shared import Pt  # noqa: E402
 from pypdf import PdfReader  # noqa: E402
 from docx.oxml import parse_xml  # noqa: E402
 from docx.oxml.ns import nsdecls  # noqa: E402
@@ -555,6 +556,36 @@ check(heads(b) == [(1, f"Chapter {i}", f"The {w}") for i, w in enumerate(NAMES, 
 b = page("".join(f"<h2>Chapter {i}</h2><h3>Monday</h3>{PP}<h3>Tuesday</h3>{PP}" for i in (1, 2, 3)))
 check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)] and [x.kind for x in b.chapters[0].blocks] == ["head", "para"] * 2,
       "headings inside a chapter stay inside it", heads(b))
+
+# ---- Word again ---------------------------------------------------------------------------------------------------------------
+d = docx.Document()
+p = d.add_paragraph()
+for t, look in (("Really", "i"), (" ", "i"), ("cool", "i"), (" and plain ", ""), ("bold", "b"), (" ", "b"), ("too", ""), ("", "i"), (".", "")):
+    r = p.add_run(t)
+    r.italic, r.bold = look == "i" or None, look == "b" or None
+for i in range(2):
+    q = d.add_paragraph(f"Goal {i}: everybody finds the road")
+    q._p.get_or_add_pPr().append(parse_xml(f'<w:outlineLvl {nsdecls("w")} w:val="2"/>'))
+q = d.add_paragraph("The end of the road")
+q.alignment, q.paragraph_format.space_before = 2, Pt(12)
+f = tempfile.mktemp(suffix=".docx", dir=HOME)
+d.save(f)
+b = load(f)[0]
+check(b.chapters[0].blocks[0].text == "<i>Really</i> <i>cool</i> and plain <b>bold</b> too.", "a space with a format of its own stays",
+      b.chapters[0].blocks[0].text)
+check(len(b.chapters) == 1 and len(b.chapters[0].blocks) == 4, "a deep outline level alone doesn't make chapters", heads(b))
+strict = tempfile.mktemp(suffix=".docx", dir=HOME)
+with zipfile.ZipFile(f) as z, zipfile.ZipFile(strict, "w") as w:
+    for n in z.namelist():
+        t = z.read(n)
+        if n.endswith((".xml", ".rels")):
+            for a, c in bf_core._STRICT_NS:
+                t = t.replace(c.encode(), a.encode())
+            t = t.replace(b'<w:jc w:val="right"/>', b'<w:jc w:val="end"/>')
+        w.writestr(n, t)
+b2 = load(strict, keep_format=True)[0]
+check([x.text for x in b2.chapters[0].blocks] == [x.text for x in load(f, keep_format=True)[0].chapters[0].blocks] and
+      b2.chapters[0].blocks[-1].align == "right", "a Word file saved as Strict Open XML", [x.text for x in b2.chapters[0].blocks])
 
 # ---- a PDF of two columns ---------------------------------------------------------------------------------------------------
 def columns(numbers=12):
