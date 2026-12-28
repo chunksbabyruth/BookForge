@@ -82,8 +82,8 @@ what is still open. Please report anything else through GitHub Issues.
   first preview the list has no numbers yet. The PDF always prints the right ones.
 - A project with a design is saved as project format 2: BookForge 2.1 and older say it was made by a newer
   version. A project without a design is the same as before.
-- Other writing systems need a font with their letters on the computer; CFF fonts (such as Noto CJK) can't be
-  used by the PDF engine. Books in Arabic, Hebrew or Urdu are bound on the left like other books: the printing sheets
+- Other writing systems need a font with their letters on the computer.
+  Books in Arabic, Hebrew or Urdu are bound on the left like other books: the printing sheets
   can't be made for binding on the right yet.
 - OCR needs Tesseract installed and can misread letters; pictures inside a scanned page can't be separated from
   it.

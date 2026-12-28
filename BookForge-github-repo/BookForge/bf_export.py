@@ -5,6 +5,7 @@ import html
 import io
 import math
 import re
+import unicodedata
 import uuid
 import zipfile
 from datetime import datetime, timezone
@@ -920,7 +921,7 @@ def build_epub(book, s, out_path):
            f'<dc:language>{esc(lang)}</dc:language>' +
            (f"<dc:creator>{esc(book.author)}</dc:creator>" if book.author else "") +
            f'{cover_meta}<meta property="dcterms:modified">{mod}</meta></metadata><manifest>' + "".join(manifest) +
-           '</manifest><spine toc="ncx">' + "".join(f'<itemref idref="{x}"/>' for x in spine) +
+           f'</manifest><spine toc="ncx"{" page-progression-direction=" + chr(34) + "rtl" + chr(34) if RTL_DIR(lang) else ""}>' + "".join(f'<itemref idref="{x}"/>' for x in spine) +
            "</spine></package>")
     files["OEBPS/content.opf"] = opf
     with zipfile.ZipFile(out_path, "w") as z:
@@ -1056,6 +1057,72 @@ def new_place_docx(d, b, tw, th, pw, ph, new_page=False):
     inline.getparent().replace(inline, an)
 
 
+_AFTER_BIDI = {"adjustRightInd", "snapToGrid", "spacing", "ind", "contextualSpacing", "mirrorIndents", "suppressOverlap", "jc", "textDirection",
+               "textAlignment", "textboxTightWrap", "outlineLvl", "divId", "cnfStyle", "rPr", "sectPr", "pPrChange"}
+_AFTER_RTL = {"cs", "em", "lang", "eastAsianLayout", "specVanish", "oMath"}
+
+
+def _word_rtl(root):
+    """Arabic, Hebrew... in a Word file: Word wants to be told which paragraphs and which words run from right to left (they were
+    left-to-right paragraphs, their full stops and numbers on the wrong side), and takes those words' size, bold and italic from
+    settings of their own."""
+    from copy import deepcopy
+
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    def way(text):
+        return next((d for d in map(unicodedata.bidirectional, text) if d in ("L", "R", "AL")), "")
+
+    def put(parent, el, later):
+        at = next((k for k, c in enumerate(parent) if c.tag.rpartition("}")[2] in later), len(parent))
+        parent.insert(at, el)
+    for p in root.iter(qn("w:p")):
+        runs = [(r, "".join(t.text or "" for t in r.iter(qn("w:t")))) for r in p.iter(qn("w:r"))]
+        if not any(bf_script.RTL_STRONG.search(t) for _r, t in runs):
+            continue
+        if way("".join(t for _r, t in runs)) != "L":
+            ppr = p.find(qn("w:pPr"))
+            if ppr is None:
+                ppr = OxmlElement("w:pPr")
+                p.insert(0, ppr)
+            if ppr.find(qn("w:bidi")) is None:
+                put(ppr, OxmlElement("w:bidi"), _AFTER_BIDI)
+        for r, t in runs:
+            if not bf_script.RTL_STRONG.search(t):
+                continue
+            rpr = r.find(qn("w:rPr"))
+            if rpr is None:
+                rpr = OxmlElement("w:rPr")
+                r.insert(0, rpr)
+            for a, b in (("w:b", "w:bCs"), ("w:i", "w:iCs"), ("w:sz", "w:szCs")):
+                x = rpr.find(qn(a))
+                if x is not None and rpr.find(qn(b)) is None:
+                    y = OxmlElement(b)
+                    for k, v in deepcopy(x).attrib.items():
+                        y.set(k, v)
+                    x.addnext(y)
+            if rpr.find(qn("w:rtl")) is None:
+                put(rpr, OxmlElement("w:rtl"), _AFTER_RTL)
+
+
+def _same_for_rtl(style):
+    """A style's font, size, bold and italic for Arabic, Hebrew... words too."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    rpr = style.element.get_or_add_rPr()
+    rpr.get_or_add_rFonts().set(qn("w:cs"), style.font.name or "Times New Roman")
+    for a, b in (("w:b", "w:bCs"), ("w:i", "w:iCs"), ("w:sz", "w:szCs")):
+        x, y = rpr.find(qn(a)), rpr.find(qn(b))
+        if y is not None:
+            rpr.remove(y)
+        if x is not None:
+            y = OxmlElement(b)
+            for k, v in x.attrib.items():
+                y.set(k, v)
+            x.addnext(y)
+
+
 def build_docx(book, s, out_path):
     book, s = for_files(reflowed(book)), for_files(s)
     import docx
@@ -1093,6 +1160,7 @@ def build_docx(book, s, out_path):
     normal.font.name = font
     normal.element.rPr.rFonts.set(qn("w:eastAsia"), font)
     normal.font.size = Pt(size)
+    _same_for_rtl(normal)
     pf = normal.paragraph_format
     pf.first_line_indent = Inches(float(s["indent"]))
     pf.space_after = Pt(float(s["para_space"]))
@@ -1117,6 +1185,7 @@ def build_docx(book, s, out_path):
         fonts.set(qn("w:eastAsia"), hfont)
         h.font.size = Pt(tl["part_size"] or ts * 1.2) if part else Pt(ts)
         h.font.color.rgb = RGBColor(0, 0, 0)
+        _same_for_rtl(h)
         h.paragraph_format.alignment = AL[tl["part_align"] if part else tl["ch_align"]]
         h.paragraph_format.space_after = Pt(16)
         h.paragraph_format.first_line_indent = Inches(0)
@@ -1556,6 +1625,11 @@ def build_docx(book, s, out_path):
             r._r.append(el)
     d.core_properties.title = clean_chars(book.title)[:255]       # (Word's own limit: a longer title stopped the document)
     d.core_properties.author = clean_chars(book.author)[:255]
+    _word_rtl(d.element)
+    for x in d.sections:
+        for part in (x.header, x.footer, x.even_page_header, x.even_page_footer, x.first_page_header, x.first_page_footer):
+            if not part.is_linked_to_previous:
+                _word_rtl(part._element)
     d.save(out_path)
 
 

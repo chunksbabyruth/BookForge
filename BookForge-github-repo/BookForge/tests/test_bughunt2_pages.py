@@ -483,5 +483,19 @@ for kw in (dict(toc_dots=True), dict(toc_dots=True, toc_leader="Line", toc_num_s
             max(b for _a, b in r["t"]) > 520 and all(a >= max(b for _a, b in r["n"]) - 1 and b <= min(a for a, _b in r["t"]) + 1 for a, b in r.get(".", []))]
     check(len(good) == 3, f"a Hebrew contents page: titles on the right, numbers on the left ({', '.join(kw)})", rows)
 
+# the same book as an e-book and a Word file
+heb.chapters[0].blocks = [Block("para", words_h), Block("item", words_h, bullet="1."), Block("para", "Latin words.")]
+bf_export.build_epub(heb, dict(D), os.path.join(HOME, "heb.epub"))
+bf_export.build_docx(heb, dict(D, title_size=20), os.path.join(HOME, "heb.docx"))
+with zipfile.ZipFile(os.path.join(HOME, "heb.epub")) as z:
+    check('page-progression-direction="rtl"' in z.read("OEBPS/content.opf").decode(), "a Hebrew e-book's pages turn from right to left")
+with zipfile.ZipFile(os.path.join(HOME, "heb.docx")) as z:
+    doc, styles = z.read("word/document.xml").decode(), z.read("word/styles.xml").decode()
+paras_ = re.findall(r"<w:p>.*?</w:p>", doc, re.S)
+hebrew_ = [x for x in paras_ if "\u05d4\u05d5\u05d0" in x]
+check(len(hebrew_) >= 5 and all("<w:bidi/>" in x and "<w:rtl/>" in x for x in hebrew_) and not any("<w:bidi/>" in x for x in paras_ if "Latin" in x),
+      "a Word file says which paragraphs run from right to left", (len(hebrew_), sum("<w:bidi/>" in x for x in hebrew_)))
+check('<w:szCs w:val="40"/>' in re.search(r'w:styleId="Heading1".*?</w:style>', styles, re.S).group(0), "... and their titles have the titles' size")
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
