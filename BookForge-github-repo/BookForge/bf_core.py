@@ -535,6 +535,29 @@ def _box(*nodes):
     return x
 
 
+def _heading_lines(c):
+    """A heading's words as [title], or [number line, title] when it says "Chapter 4" on a line of its own and its title under it
+    (they were run together: "CHAPTER IV JONATHAN HARKER'S JOURNAL")."""
+    whole = _heading_text(c)
+    if not whole:
+        return []
+    first = None
+    if c.find("br") is not None:
+        copy_ = c.__copy__()
+        for br in copy_.find_all("br"):
+            br.replace_with("\ue0fd")
+        rows = [r for r in (norm_ws(r).strip() for r in _heading_text(copy_).split("\ue0fd")) if r]
+        first = rows[0] if len(rows) > 1 else None
+    else:
+        kids = [k for k in c.children if isinstance(k, Tag) or str(k).strip()]
+        if len(kids) > 1 and isinstance(kids[0], Tag):
+            first = _heading_text(kids[0])
+            first = first if first and not NUM_RE.match(first) else None           # ("I am ..." isn't chapter one)
+    if first and LABEL_RE.match(first) and whole.startswith(first) and whole[len(first):].strip():
+        return [first, whole[len(first):].strip()]
+    return [whole]
+
+
 def _heading_text(c):
     """A heading's words (plain text), one space at every join."""
     if c.find(["ruby", "math"]) is not None:
@@ -1108,10 +1131,10 @@ def walk(node, out, strip_pg, depth=0):
                     continue
                 cn = ch.name.lower()
                 if re.fullmatch(r"h[1-6]", cn):
-                    t = _heading_text(ch) or _picture_words(ch)
-                    if t:
-                        out.append(("head", int(cn[1]), t))
-                        lvl = int(cn[1])
+                    for t in _heading_lines(ch) or [_picture_words(ch)]:
+                        if t:
+                            out.append(("head", int(cn[1]), t))
+                            lvl = int(cn[1])
                     out.extend(("image", src) for src in _pictures(ch))
                 elif cn in ("p", "div", "span"):
                     m = norm_ws(inline_markup(ch))
@@ -1129,9 +1152,9 @@ def walk(node, out, strip_pg, depth=0):
                 else:
                     walk(ch, out, strip_pg, depth)
         elif re.fullmatch(r"h[1-6]", n):
-            t = _heading_text(c) or _picture_words(c)
-            if t:
-                out.append(("head", int(n[1]), t))
+            for t in _heading_lines(c) or [_picture_words(c)]:
+                if t:
+                    out.append(("head", int(n[1]), t))
             out.extend(("image", src) for src in _pictures(c))      # (3.1.0: a chapter heading that is a picture was left out)
         elif n == "img":
             out.append(("image", c.get("src", "")))
@@ -2275,6 +2298,102 @@ def _openings_first(docs):
     return docs
 
 
+# the parts of a book that its list of contents names, but that aren't chapters
+_TOC_FRONT = re.compile(r"^\W*(front\s+)?(cover|title\s*page|half[\s-]*title(\s+page)?|copyright(\s+page)?|(table\s+of\s+)?contents|imprint|"
+                        r"dedication|epigraph|frontispiece|start|begin(ning)?(\s+reading)?)\W*$", re.I)
+
+
+def _toc_marks(z, files, manifest):
+    """[(file, the place in it or "", level, title)]: the chapters of an e-book as its list of contents names them."""
+    out = []
+
+    def ends(base, href):
+        path, _hash, frag = (href or "").strip().partition("#")
+        return files.find(base, path), _unquote(frag)
+    for _id, (href, mt, props) in manifest.items():
+        if href not in files.names or not ("nav" in props.split() or mt == "application/x-dtbncx+xml"):
+            continue
+        got, base = [], posixpath.dirname(href)
+        try:
+            page = BeautifulSoup(z.read(href), "html.parser")
+        except Exception:
+            continue
+        if "nav" in props.split():
+            nav = next((n for n in page.find_all("nav") if "toc" in str(n.get("epub:type") or n.get("role") or "")), page.find("nav"))
+            for a in nav.find_all("a", href=True) if nav is not None else ():
+                got.append(ends(base, a["href"]) + (len(a.find_parents("ol")), norm_ws(a.get_text(" ")).strip()))
+        else:
+            for p in page.find_all("navpoint"):
+                label, src = p.find("navlabel"), p.find("content")
+                if label is not None and src is not None:
+                    got.append(ends(base, src.get("src")) + (len(p.find_parents("navpoint")) + 1, norm_ws(label.get_text(" ")).strip()))
+        got = [g for g in got if g[0] in files.names and g[3]]
+        if len(got) > len(out):
+            out = got
+    seen, places = [], set()
+    for g in out:
+        if g[:2] not in places:                 # (two entries for one place: the first)
+            places.add(g[:2])
+            seen.append(g)
+    return seen
+
+
+_TOC_SIGN = "\ue0fc"
+
+
+def _mark_chapters(soup, marks):
+    """Put the chapters that an e-book's list of contents names into its page as headings (signed, so that they are known again)."""
+    body = soup.body or soup
+    for _href, frag, level, title in marks:
+        new = soup.new_tag(f"h{min(level, 6)}")
+        new.string = _TOC_SIGN + title
+        at = body.find(id=frag) or body.find("a", attrs={"name": frag}) if frag else None
+        while at is not None and at.parent is not None and at.parent is not body and \
+                (at.name in INLINE or at.parent.name in ("p", "li", "tr", "td", "table") or at.name in ("li", "tr", "td")):
+            at = at.parent
+        if at is not None and at is not body:
+            at.insert_before(new)
+        else:
+            body.insert(0, new)
+
+
+def _toc_heads(events):
+    """The signed headings of _mark_chapters as chapter headings: the page's own lines with the same words ("CHAPTER ONE" / "The Road")
+    are that heading, not text under it."""
+    def norm(t):
+        return re.sub(r"[\W_]+", "", t).lower()
+    out, i = [], 0
+    while i < len(events):
+        e = events[i]
+        if e[0] != "head" or not e[2].startswith(_TOC_SIGN):
+            out.append(e)
+            i += 1
+            continue
+        title, i = e[2][len(_TOC_SIGN):], i + 1
+        t, acc, used, pics = norm(title), "", [], []
+        while i < len(events) and len(used) + len(pics) < 6:
+            x = events[i]
+            if x[0] == "image":
+                pics.append(x)
+                i += 1
+                continue
+            words = plain(x[1]) if x[0] in ("para", "subtitle") else x[2] if x[0] == "head" else ""
+            n = norm(words)
+            if not n or x[0] == "head" and x[2].startswith(_TOC_SIGN) or not (
+                    t.startswith(acc + n) or not acc and len(n) > 3 and t.endswith(n) or
+                    len(used) == 1 and _chapter_number(used[0]) and acc == t and len(words) < 90 and x[0] == "head"):
+                break
+            used.append(" ".join(words.split()))
+            acc = acc + n if t.startswith(acc + n) else t
+            i += 1
+        if len(used) > 1 and acc == t and _chapter_number(used[0]):
+            out += [("head", e[1], used[0]), ("head", e[1], " ".join(used[1:]))]
+        else:
+            out.append(("head", e[1], title))
+        out += pics
+    return out
+
+
 def _epub_spine(z, files, opf, manifest, meta, s, log):
     names, gone, lost = files.names, 0, 0
     spine = [ir.get("idref") for ir in opf.find("{*}spine")
@@ -2305,6 +2424,21 @@ def _epub_spine(z, files, opf, manifest, meta, s, log):
         first_doc = False
         docs.append(doc_events)
         hrefs.append(href)
+    # an e-book without headings (its chapter titles are ordinary lines in big letters): its list of contents says where they are
+    marks = _toc_marks(z, files, manifest) if s.get("split_mode", "Auto") == "Auto" else []
+    real = [m for m in marks if m[0] in hrefs and not _TOC_FRONT.match(m[3])]
+    heads = sum(1 for ev in docs for e in ev if e[0] == "head")
+    lines = sum(1 for ev in docs for e in ev if e[0] == "para" and len(e[1]) < 80 and PARA_CHAPTER_RE.match(plain(e[1]).strip()) and
+                _chapter_number(plain(e[1]), s))
+    if len(real) >= 3 and heads < len(real) / 3 and lines * 0.8 <= len(real):
+        first = min(hrefs.index(m[0]) for m in real)
+        for k, href in enumerate(hrefs):
+            mine = [m for m in marks if m[0] == href and (m in real or k > first)]
+            if mine:
+                soup, docs[k] = _page(z.read(href)), []
+                _mark_chapters(soup, [m for m in mine if m[1]] + [m for m in reversed(mine) if not m[1]])
+                walk(soup.body or soup, docs[k], s.get("strip_gutenberg", True))
+                docs[k] = _toc_heads(docs[k])
     for doc_events, href in zip(_openings_first(docs), hrefs):
         ddir = posixpath.dirname(href)
         for e in doc_events:

@@ -561,17 +561,31 @@ check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)] and [x.kind for x
 DOT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 
 
-def files(bodies, lang="en"):
-    """An e-book with every one of these as a file of its own."""
+def files(bodies, lang="en", toc=(), nav=False):
+    """An e-book with every one of these as a file of its own. toc: its list of contents, (title, place, level)."""
     p = tempfile.mktemp(suffix=".epub", dir=HOME)
     with zipfile.ZipFile(p, "w") as z:
         z.writestr("META-INF/container.xml", '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile '
                    'full-path="c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
         ids = range(len(bodies))
         z.writestr("c.opf", '<package xmlns="http://www.idpf.org/2007/opf"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
-                   f'<dc:title>The Long Road</dc:title><dc:language>{lang}</dc:language></metadata><manifest>' + "".join(
+                   f'<dc:title>The Long Road</dc:title><dc:language>{lang}</dc:language></metadata><manifest>' + (
+                       '<item id="t" href="t.xhtml" media-type="application/xhtml+xml" properties="nav"/>' if nav else
+                       '<item id="t" href="t.ncx" media-type="application/x-dtbncx+xml"/>' if toc else "") + "".join(
                        f'<item id="a{i}" href="a{i}.xhtml" media-type="application/xhtml+xml"/>' for i in ids) + "</manifest><spine>" +
                    "".join(f'<itemref idref="a{i}"/>' for i in ids) + "</spine></package>")
+        open_, close = (("<li><a href='{1}'>{0}</a><ol>", "</ol></li>") if nav else
+                        ("<navPoint><navLabel><text>{0}</text></navLabel><content src='{1}'/>", "</navPoint>"))
+        rows, deep = "", 0
+        for t, where, level in list(toc) + [("", "", 1)]:
+            rows += close * (deep - level + 1)
+            if t:
+                rows += open_.format(t, where)
+            deep = level
+        if nav:
+            z.writestr("t.xhtml", f"<html><body><nav epub:type='toc'><ol>{rows}</ol></nav></body></html>")
+        elif toc:
+            z.writestr("t.ncx", f'<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap>{rows}</navMap></ncx>')
         for i, t in enumerate(bodies):
             z.writestr(f"a{i}.xhtml", '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>x</title></head><body>' + t + "</body></html>")
     return p
@@ -591,6 +605,33 @@ b = load(files([f"<h2>The {w} Road</h2>{PP}{PP}" for w in NAMES] + [f"<p>He went
 check(bf_core.plain(b.chapters[3].blocks[-1].text) == "He went.", "a last line in the next file stays the last line", len(b.chapters))
 b = page("".join(f"<p>Chapter {i}</p><h2>The {w} Road</h2>{PP}{PP}" for i, w in enumerate(NAMES, 1)))
 check(heads(b) == [(1, f"Chapter {i}", f"The {w} Road") for i, w in enumerate(NAMES, 1)], "the same in one web page", heads(b))
+
+# ---- e-books without headings: their list of contents --------------------------------------------------------------------------
+for nav in (False, True):
+    toc = [("Cover", "a0.xhtml", 1), ("Copyright", "a1.xhtml", 1)] + [(f"The {w} Road", f"a{i}.xhtml", 1) for i, w in enumerate(NAMES, 2)]
+    b = load(files(["<p>The Long Road</p>", "<p>All rights reserved.</p>"] + [f'<p class="c7"><b>THE {w.upper()} ROAD</b></p>{PP}{PP}' for w in NAMES],
+                   toc=toc, nav=nav))[0]
+    check(heads(b) == [(1, "", f"The {w} Road") for w in NAMES] and {len(c.blocks) for c in b.chapters} == {2},
+          "an e-book without headings: its list of contents says where the chapters are" + (" (EPUB 3)" if nav else ""), heads(b))
+b = load(files(["".join(f'<div><p class="n"><a id="c{i}"></a>Chapter {i}</p><p class="t">The {w} Road</p></div>{PP}{PP}' for i, w in enumerate(NAMES, 1))],
+               toc=[(f"Chapter {i}: The {w} Road", f"a0.xhtml#c{i}", 1) for i, w in enumerate(NAMES, 1)]))[0]
+check(heads(b) == [(1, f"Chapter {i}", f"The {w} Road") for i, w in enumerate(NAMES, 1)] and {len(c.blocks) for c in b.chapters} == {2},
+      "... with all its chapters in one file, each number and title on lines of their own", heads(b))
+toc, bodies = [], []
+for p_, part in enumerate(("The Inn", "The Sea")):
+    toc.append((f"Part {p_ + 1}: {part}", f"a{len(bodies)}.xhtml", 1))
+    bodies.append(f"<p>Part {p_ + 1}</p><p>{part}</p>")
+    for w in NAMES:
+        toc.append((f"{part}, {w}", f"a{len(bodies)}.xhtml", 2))
+        bodies.append(PP + PP)
+b = load(files(bodies, toc=toc))[0]
+check([c.level for c in b.chapters] == [0, 1, 1, 1, 1] * 2 and b.chapters[1].title == "The Inn, Long", "... with parts", heads(b))
+b = load(files([f"<h2>The {w} Road</h2>{PP}{PP}" for w in NAMES], toc=[(f"{w} I", f"a{i}.xhtml", 1) for i, w in enumerate(NAMES)]))[0]
+check(heads(b) == [(1, "", f"The {w} Road") for w in NAMES], "an e-book with headings keeps them", heads(b))
+b = page("".join(f"<h2>CHAPTER {r}<br/>THE {w.upper()} ROAD</h2>{PP}" for r, w in zip(roman, NAMES)))
+check(heads(b) == [(1, f"CHAPTER {r}", f"THE {w.upper()} ROAD") for r, w in zip(roman, NAMES)], "a heading of two lines: number and title", heads(b))
+b = page("".join(f"<h2><i>I</i> am {w}</h2>{PP}" for w in NAMES))
+check(heads(b) == [(1, "", f"I am {w}") for w in NAMES], "... but \u201cI am ...\u201d isn't chapter one", heads(b))
 
 # ---- Word again ---------------------------------------------------------------------------------------------------------------
 d = docx.Document()
