@@ -1938,8 +1938,14 @@ def _head_roles(events, s, chap_level, part_level):
     return events, part_level
 
 
+# what programs write as the author when nobody has given one
+NO_AUTHOR_RE = re.compile(r"\s*(?:anonymous|\(anonymous\)|(?i:python-docx|unknown( author)?|author|user|admin(istrator)?|microsoft office user|owner|un-named))\s*$")
+
+
 def events_to_book(events, s, meta=None, images=None, log=None):
     meta = meta or {}
+    if NO_AUTHOR_RE.match(meta.get("author") or ""):
+        meta = dict(meta, author="")
     images = images or {}
     if "_lang" not in s:                       # the book's content language and its chapter words (BF-002)
         sample, n = [], 0
@@ -2282,7 +2288,13 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             continue
         if not seen_real and BYLINE_RE.match(ch.title or ""):
             size = sum(len(plain(b.text or " ".join(b.lines or []))) for b in ch.blocks)
-            if len(ch.blocks) <= 3 and size < 400:
+            says = [re.sub(r"[\W_]+", "", plain(b.text or " ".join(b.lines or []))).lower() for b in ch.blocks]
+            later = {re.sub(r"[\W_]+", "", x).lower() for c in book.chapters for x in (c.title or "", (c.label or "") + (c.title or "")) if c is not ch}
+            named = re.match(r"\s*(?:by|By|BY)\s+((?:[A-Z\u00c0-\u00de][\w.'\u2019-]*\s*){1,5})", ch.title)
+            listed = len(ch.blocks) >= 3 and sum(1 for t in says if t in later or re.sub(r"^[\divxlc]+", "", t) in later) >= 0.6 * len(says)
+            if len(ch.blocks) <= 3 and size < 400 or listed:       # (the title page, or the title page and the list of contents)
+                if named and not book.author and re.search(r"[A-Z]\S*\s+\S*[A-Z]", named.group(1)):
+                    book.author = named.group(1).strip()
                 book.front_blocks.extend(ch.blocks)
                 continue
             if re.match(r"\s*(translated|illustrated|edited|written|retold)\s+by\s", ch.title, re.I) and size > 400 and not ch.label:
@@ -2309,6 +2321,13 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             continue
         out.append(ch)
     book.chapters = out
+    whole = " ".join((book.title or "").split())
+    name = re.sub(r"^The Project Gutenberg e-?(?:book|text) of\s+", "", whole, flags=re.I)
+    m = re.match(r"(.+?),? by ([^,]+?)\.?$", name) if name != whole or book.author else None
+    if m and (not book.author or re.sub(r"[\W_]+", "", m.group(2)).lower() == re.sub(r"[\W_]+", "", book.author).lower()):
+        book.title, book.author = m.group(1), book.author or m.group(2)      # ("Peter Pan, by J. M. Barrie")
+    elif name != (book.title or ""):
+        book.title = name
     if empty and out and log is not None:
         names = ", ".join(f"\u201c{t[:60]}\u201d" for t in empty[:6]) + (", \u2026" if len(empty) > 6 else "")
         log(f"Headings with no text under them were left out: {names}. Untick \u201cDrop empty chapters\u201d on the Import Book step to keep them.")

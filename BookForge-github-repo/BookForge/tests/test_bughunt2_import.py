@@ -911,5 +911,22 @@ b = load(put(one_gap, ".txt"))[0]
 check([(c.title or c.label).lower().endswith(x.lower()) for c, x in zip(b.chapters[-6:], titles)] == [True] * 6, "a list of contents with one empty line under it",
       [(c.label, c.title, len(c.blocks)) for c in b.chapters])
 
+# ---------------------------------------------------------------- the title page of a converted Gutenberg book
+def converted(d):
+    d.core_properties.title = "  The Project Gutenberg eBook of The Sale, by Ann B. Man  "
+    d.add_heading("THE SALE", 1)
+    d.add_heading("By Ann B. Man [Ann Betty Man]", 1)
+    for x in ("CONTENTS", "Chapter 1 THE ROAD", "Chapter 2 THE RIVER", "Chapter 3 HOME"):
+        d.add_paragraph(x)
+    for x in ("Chapter 1 THE ROAD", "Chapter 2 THE RIVER", "Chapter 3 HOME"):
+        d.add_heading(x, 1)
+        d.add_paragraph("Words of the text go on here and there. " * 9)
+
+
+b = word(converted)
+b = b[0] if isinstance(b, tuple) else b
+check((b.title, b.author) == ("The Sale", "Ann B. Man") and [c.title for c in b.chapters] == ["Chapter 1 THE ROAD", "Chapter 2 THE RIVER", "Chapter 3 HOME"],
+      "\u201cBy ...\u201d with the list of contents under it isn't the first chapter", (b.title, b.author, [c.title for c in b.chapters]))
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
