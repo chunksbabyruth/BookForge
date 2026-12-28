@@ -2786,6 +2786,8 @@ def parse_html_file(path, s, log=None):
             data, name, problem = html_picture(src, base_dir)
             if data is not None:
                 try:
+                    if bf_pictures.check(data)[0] == "part":
+                        log(f"A picture ({name or f'picture {k}.png'}) is damaged: only the part of it that can be read is printed.")
                     data, name = bf_pictures.normalise(data, name or f"picture {k}.png")
                 except ValueError as e:
                     data, problem = None, str(e)
@@ -4577,6 +4579,8 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
                 data, name, problem = html_picture(src, base_dir or "")
                 if data is not None:
                     try:
+                        if bf_pictures.check(data)[0] == "part":
+                            log(f"A picture ({name or f'picture {k}.png'}) is damaged: only the part of it that can be read is printed.")
                         data, name = bf_pictures.normalise(data, name or f"picture {k}.png")
                     except ValueError as e:
                         data, problem = None, str(e)

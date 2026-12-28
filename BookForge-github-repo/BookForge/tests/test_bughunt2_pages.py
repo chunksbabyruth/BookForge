@@ -9,7 +9,9 @@
 - impossible sizes stopped with Python's words or took all memory;
 - e-books were refused by the official checker; control characters and very long titles stopped the e-book and the Word file;
   poems, scene breaks and list items lost their alignment there; file names Windows can't have;
-- a title of about sixty letters was printed in 8 pt letters on the cover.
+- a title of about sixty letters was printed in 8 pt letters on the cover;
+- one picture that was cut off in a download, or an SVG drawing with one of 3.0's places, stopped the whole book;
+- every picture stayed unpacked in memory until the last page was made (almost 2 GB for a book with 450 of them).
 
 Run: python tests/test_bughunt2_pages.py"""
 import os
@@ -283,6 +285,81 @@ check(max(sizes) >= 14, "a title of sixty letters isn't printed tiny on the fron
 for t in ("What If . . .", "x" * 79 + " y", "CON", "nul", "COM1", "Con.air"):
     n = bf_core.safe_name(t)
     check(n and n == n.rstrip(" .") and not re.fullmatch(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", n, re.I), f"a file name Windows can have for {t[:20]!r}", n)
+
+# ---------------------------------------------------------------- damaged pictures; memory
+import io  # noqa: E402
+
+import bf_picflow  # noqa: E402
+import bf_pictures  # noqa: E402
+
+
+def picture(fmt, colour=(200, 40, 40), size=(300, 200)):
+    out, rnd = io.BytesIO(), random.Random(3)
+    im = Image.new("RGB", size, colour)
+    for _ in range(4000):
+        im.putpixel((rnd.randrange(size[0]), rnd.randrange(size[1])), tuple(rnd.randrange(256) for _ in range(3)))
+    im.save(out, fmt)
+    return out.getvalue()
+
+
+png, jpg = picture("PNG"), picture("JPEG")
+damaged = {"cut.png": (png[:len(png) // 2], True), "cut.jpg": (jpg[:len(jpg) // 2], True), "head.png": (png[:40], False),
+           "drawing.svg": (b"<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/>", False)}
+words = [Block("para", "Some words of a paragraph that goes on for a while. " * 8) for _ in range(9)]
+for place in ("", "page", "full") + tuple(sorted(bf_pictures.NEW_TYPES)):
+    worse = []
+    for name, (data, some) in damaged.items():
+        said = []
+        bad, good = Block("image", ""), Block("image", "")
+        bad.image, bad.image_name, good.image, good.image_name = data, name, png, "good.png"
+        bad.img_place = good.img_place = place
+        bad.img_width = good.img_width = 50
+        book = Book(title="T", author="A", chapters=[Chapter(title="One", blocks=list(words[:4]) + [bad] + list(words[4:])), Chapter(title="Two", blocks=[good, words[0]])])
+        try:
+            bf_pdf.build_pdf(book, dict(D), OUT, log=said.append)
+        except Exception as e:                              # noqa: BLE001
+            worse.append((name, type(e).__name__))
+            continue
+        if not any(name in x and ("damaged" if some else "left out") in x for x in said):
+            worse.append((name, said))
+    check(not worse, f"a damaged picture ({place or 'in the text'}) doesn't stop the book, and is told", worse)
+state, part = bf_pictures.check(damaged["cut.png"][0])
+im = Image.open(io.BytesIO(part))
+check(state == "part" and im.size == (300, 200) and im.getpixel((5, 5)) != (255, 255, 255) and im.getpixel((5, 195)) == (255, 255, 255),
+      "what is missing of a damaged picture is white")
+check(bf_pictures.whole(png) is png, "a sound picture stays as it is")
+
+big = [picture("JPEG", (i * 9 % 256, 90, 120), (900, 700)) for i in range(12)]
+pics = []
+for data in big:
+    b = Block("image", "")
+    b.image, b.image_name, b.img_width = data, "p.jpg", 60
+    pics += [b, words[0]]
+seen, keep = [], bf_picflow.BookPicture.KEEP
+draw = bf_picflow.BookPicture.draw
+
+
+def counted(self):
+    draw(self)
+    seen.append(self)
+
+
+bf_picflow.BookPicture.draw, bf_picflow.BookPicture.KEEP = counted, 3 * 2 * 900 * 700 * 3 + 100
+try:
+    for reader in (False, True):
+        seen.clear()
+        bf_pdf.build_pdf(Book(title="T", author="A", chapters=[Chapter(title="One", blocks=pics)]), dict(D), OUT, log=lambda *a: None)
+        held = sum(getattr(f.__dict__.get("_img"), "_data", None) is not None for f in {id(f): f for f in seen}.values())
+        if not reader:
+            check(len(seen) >= 12 and held == 3, "only so many pictures are kept unpacked", (len(seen), held))
+            bf_picflow.BookPicture.KEEP = 10 ** 10
+            first = open(OUT, "rb").read()
+    a, b = pdfium.PdfDocument(first), pdfium.PdfDocument(OUT)
+    check(len(a) == len(b) and all(a[i].render(scale=.3).to_pil().tobytes() == b[i].render(scale=.3).to_pil().tobytes() for i in range(len(a))),
+          "and the pages are the same either way")
+    a.close(), b.close()
+finally:
+    bf_picflow.BookPicture.draw, bf_picflow.BookPicture.KEEP = draw, keep
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

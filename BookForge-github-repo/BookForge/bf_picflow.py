@@ -24,6 +24,31 @@ FLOATING = ("half", "beside", "shape", "spread", "front", "behind")       # plac
 NOT_BESIDE = ("scene", "sub", "label", "plabel", "ctitle", "part", "csub", "gsub")     # these never go beside a picture
 
 
+class BookPicture(Image):
+    """ReportLab's picture, without keeping every picture of the book unpacked in memory until the last page is made (a book with 450
+    pictures took almost 2 GB): beyond KEEP bytes a picture is unpacked again when it is drawn again."""
+    KEEP = 256 * 1024 * 1024
+    kept = 0
+
+    def __init__(self, data, width, height):
+        self._bytes = data
+        Image.__init__(self, io.BytesIO(data), width=width, height=height)
+
+    def draw(self):
+        known = getattr(self.__dict__.get("_img"), "_data", None) is not None
+        Image.draw(self)
+        img = self.__dict__.get("_img")
+        size = 2 * len(getattr(img, "_data", None) or b"")           # (unpacked by Pillow, and again for the PDF)
+        if known or not size:
+            return
+        if BookPicture.kept + size <= self.KEEP:
+            BookPicture.kept += size
+        else:
+            self.__dict__.pop("_img", None)
+            bf_pictures.let_go(img)
+            self._file = io.BytesIO(self._bytes)
+
+
 def uses_types(chapters):
     """Does a chapter have a picture of one of 3.0's types? (Otherwise nothing here takes part in the making.)"""
     return any(b.kind == "image" and b.image and b.img_place in bf_pictures.NEW_TYPES for c in chapters for b in c.blocks)
@@ -67,8 +92,7 @@ def draw_cropped(canv, b, iw, ih, x, y, w, h, inches=None):
     path = canv.beginPath()
     path.rect(x, y, w, h)
     canv.clipPath(path, stroke=0, fill=0)
-    canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(b, inches or max(bw, bh) / 72))), bx, by, bw, bh,
-                   mask="auto")
+    bf_pictures.draw(canv, bf_pictures.finish(b, inches or max(bw, bh) / 72), bx, by, bw, bh)
     canv.restoreState()
 
 
@@ -100,8 +124,7 @@ class SpreadHalf(Flowable):
         path = canv.beginPath()
         path.rect(0, 0, W, H)
         canv.clipPath(path, stroke=0, fill=0)
-        canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(self.b, max(w, h) / 72))), x0, (H - h) / 2, w, h,
-                       mask="auto")
+        bf_pictures.draw(canv, bf_pictures.finish(self.b, max(w, h) / 72), x0, (H - h) / 2, w, h)
         canv.restoreState()
         if doc.places is not None:                           # (3.1.0, the live page: what shows of it on this page)
             a, z, lo, hi = max(0.0, x0), min(W, x0 + w), max(0.0, (H - h) / 2), min(H, (H + h) / 2)
@@ -185,7 +208,7 @@ class TailPicture(Flowable):
         doc, p = canv._doctemplate, canv.getPageNumber()
         w, h = self.w * self.k, self.h * self.k
         bx = {"left": x, "right": x + self.aw - w}.get(self.b.align, x + (self.aw - w) / 2)
-        canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(self.b, max(w, h) / 72))), bx, y, w, h, mask="auto")
+        bf_pictures.draw(canv, bf_pictures.finish(self.b, max(w, h) / 72), bx, y, w, h)
         band(doc, p, (bx, y, w, h), self.b)
 
 
@@ -228,7 +251,7 @@ def ornament(b, fw, fh):
     """A small picture on a line of its own, like a section break's mark."""
     iw, ih = pixels(b)
     w, h = natural_box(b, iw, ih, fw, fh, fw, fh)
-    img = Image(io.BytesIO(bf_pictures.finish(b, max(w, h) / 72)), width=w, height=h)
+    img = BookPicture(bf_pictures.finish(b, max(w, h) / 72), w, h)
     img.hAlign = {"left": "LEFT", "right": "RIGHT"}.get(b.align, "CENTER")
     img.spaceBefore, img.spaceAfter = 9, 11
     img._bf_b = b
@@ -240,7 +263,7 @@ def plain(b, fw, fh, W, H):
     iw, ih = pixels(b)
     w, h = natural_box(b, iw, ih, fw, fh, W, H)
     k = min(1.0, fw / w, (fh - GAP * 2) / h)
-    img = Image(io.BytesIO(bf_pictures.finish(b, max(w, h) * k / 72)), width=w * k, height=h * k)
+    img = BookPicture(bf_pictures.finish(b, max(w, h) * k / 72), w * k, h * k)
     side = look(b, "side") if b.img_place in ("beside", "shape") else b.align
     img.hAlign = {"left": "LEFT", "right": "RIGHT"}.get(side, "CENTER")
     from bf_pdf import Gap, noted
@@ -417,7 +440,7 @@ def place(doc, flowables):
             flowables[k:j] = got + kept
             doc.bf.setdefault("beside", []).append(p)
             return False
-    img = Image(io.BytesIO(bf_pictures.finish(b, max(w, h) / 72)), width=w, height=h)
+    img = BookPicture(bf_pictures.finish(b, max(w, h) / 72), w, h)
     if doc.places is not None:
         from bf_pdf import noted
         noted(img, ("pic", b))
@@ -445,8 +468,7 @@ class ShapeText(Flowable):
         top = y + self.height
         px = x + self.aw - self.w if self.right else x
         py = top - self.lead * 0.2 - self.h
-        canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(self.b, max(self.w, self.h) / 72))), px, py, self.w, self.h,
-                       mask="auto")
+        bf_pictures.draw(canv, bf_pictures.finish(self.b, max(self.w, self.h) / 72), px, py, self.w, self.h)
         band(doc, p, (px, py, self.w, self.h), self.b)
         for q, lx, ly, lw in self.lines:
             h = q.wrap(lw, 1e6)[1]
@@ -587,7 +609,7 @@ def draw_layer(canv, doc, p, layer):
                 doc.places.append((p, 0, H - h, W, h, ("pic", b)))
             continue
         x, top = W * look(b, "x") / 100, H - H * look(b, "y") / 100
-        canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(b, max(w, h) / 72))), x, top - h, w, h, mask="auto")
+        bf_pictures.draw(canv, bf_pictures.finish(b, max(w, h) / 72), x, top - h, w, h)
         if doc.places is not None:
             doc.places.append((p, x, top - h, w, h, ("pic", b)))
         if kind == "front":
@@ -621,7 +643,7 @@ def draw_frame(canv, b, W, H):
         return
     art = look(b, "art")
     if not art:                                              # the picture itself, stretched to the page's shape
-        canv.drawImage(ImageReader(io.BytesIO(bf_pictures.finish(b, max(w, h) / 72))), d, d, w, h, mask="auto")
+        bf_pictures.draw(canv, bf_pictures.finish(b, max(w, h) / 72), d, d, w, h)
         return
     canv.saveState()
     canv.setStrokeColor(HexColor(look(b, "line_color")))

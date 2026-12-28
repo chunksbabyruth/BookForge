@@ -125,9 +125,68 @@ def kind(data):
     return None
 
 
+_checked = {}                  # a picture's sha1 -> ("ok" / "part" / "bad", what can be read of a damaged one)
+
+
+def check(data):
+    """Can the whole picture be read? ("ok" / "part" / "bad", the part of a damaged one as PNG or None). One picture that was cut off
+    in a download stopped the whole book: only its first bytes were looked at before the pages were made."""
+    if not data:
+        return "bad", None
+    key = hashlib.sha1(data).digest()
+    if key not in _checked:
+        Image, _ = _pil()
+        try:
+            im = Image.open(io.BytesIO(data))
+            if im.format == "JPEG":
+                im.draft("L", (1, 1))              # (read to its end, but unpacked small: several times faster)
+            im.load()
+            _checked[key] = "ok", None
+        except Exception:
+            _checked[key] = _rescued(data)
+    return _checked[key]
+
+
+def _rescued(data):
+    from PIL import ImageFile
+    Image, _ = _pil()
+    was = ImageFile.LOAD_TRUNCATED_IMAGES
+    ImageFile.LOAD_TRUNCATED_IMAGES = True
+    try:
+        im = Image.open(io.BytesIO(data))
+        im.load()
+        out = io.BytesIO()
+        if im.format == "JPEG":
+            im.save(out, "JPEG", quality=95, subsampling=0)
+        else:
+            see = im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info
+            box = im.getbbox()
+            if box is None:                        # (nothing came of it but black)
+                return "bad", None
+            done = im.convert("RGBA" if see else "RGB")
+            if box[3] < im.height:                 # (what is missing stays white, not a black block)
+                done.paste((255, 255, 255) + (0,) * see, (0, box[3], im.width, im.height))
+            done.save(out, "PNG")
+        return "part", out.getvalue()
+    except Exception:
+        return "bad", None
+    finally:
+        ImageFile.LOAD_TRUNCATED_IMAGES = was
+
+
+def whole(data):
+    """The picture, or what can be read of a damaged one. Raises ValueError if nothing can."""
+    state, part = check(data)
+    if state == "bad":
+        raise ValueError("not a picture that can be read")
+    return data if part is None else part
+
+
 def normalise(data, name="picture"):
     """Picture bytes -> (bytes BookForge can use everywhere, name). Raises ValueError with a plain message."""
     Image, ImageOps = _pil()
+    if check(data)[0] == "part":
+        data = check(data)[1]
     try:
         im = Image.open(io.BytesIO(data))
         im.load()
@@ -174,6 +233,7 @@ def is_animated(data):
 def print_still(data):
     """The picture to print: an animated picture's first frame that shows something (the first frame of some GIFs
     is empty or a single colour), as PNG; any other picture as it is. E-books and web pages keep the animation."""
+    data = whole(data)
     if not is_animated(data):
         return data
     Image, _ = _pil()
@@ -217,7 +277,7 @@ def thumbnail(data, max_w, max_h):
     """A small RGB(A) PIL image of the picture, or None."""
     try:
         Image, _ = _pil()
-        im = Image.open(io.BytesIO(data))
+        im = Image.open(io.BytesIO(whole(data)))
         if getattr(im, "n_frames", 1) > 1:
             im.seek(0)
         im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "PA", "P") else "RGB")
@@ -480,6 +540,20 @@ def natural_box(b, iw, ih, fw, fh, pw, ph, unit=72, gutter=0.0):
         return inside(fw * min(100, max(3, pct or 20)) / 100, 86 * u if not pct else fh * 0.3)
     k = picture_scale(iw, ih, pct, place, fw, fh, pw, ph, unit)
     return iw * k, ih * k
+
+
+def draw(canv, data, x, y, w, h):
+    """Draw a picture (its file's bytes) on a page. ReportLab unpacks it to give it a name, and its reader refers to itself, so nothing
+    would let go of the unpacked picture for long: a book with 450 pictures took almost 2 GB of memory."""
+    from reportlab.lib.utils import ImageReader
+    img = ImageReader(io.BytesIO(data))
+    canv.drawImage(img, x, y, w, h, mask="auto")
+    let_go(img)
+
+
+def let_go(img):
+    """Free what a ReportLab ImageReader has unpacked."""
+    img._data = img._dataA = img._image = None
 
 
 def fit_box(iw, ih, bx, by, bw, bh, fill):

@@ -1179,10 +1179,10 @@ class PagePicture(Flowable):
         return []
 
     def drawOn(self, canvas, x, y, _sW=0):
+        import bf_pictures
         from bf_pictures import fit_box
         doc = canvas._doctemplate
         p = canvas.getPageNumber()
-        img = ImageReader(io.BytesIO(self.data))
         if getattr(self, "_bf_b", None) is not None:
             note_place(canvas, x, y, self.aw, self.ah, ("pic", self._bf_b))
         canvas.saveState()
@@ -1209,7 +1209,7 @@ class PagePicture(Flowable):
                 by = top - self.ah + (self.ah - bh) / 2
             bx = {"left": x, "right": x + self.aw - bw}.get(self.align, x + (self.aw - bw) / 2)
             doc.bf.setdefault("plate", {})[p] = True
-        canvas.drawImage(img, bx, by, bw, bh, mask="auto")
+        bf_pictures.draw(canvas, self.data, bx, by, bw, bh)
         if self.words is not None:             # (3.0)
             import bf_picflow
             bf_picflow.draw_words(canvas, doc, self.words, *((0, 0) + doc.pagesize if self.full else (bx, by, bw, bh)))
@@ -1259,7 +1259,8 @@ def picture_flowables(b, fw, fh):
     ir = ImageReader(io.BytesIO(data))
     iw, ih = ir.getSize()
     k = picture_scale(iw, ih, int(b.img_width or 0), "", fw, fh, fw, fh)
-    img = Image(io.BytesIO(data), width=iw * k, height=ih * k)
+    import bf_picflow
+    img = bf_picflow.BookPicture(data, iw * k, ih * k)
     img.hAlign = {"left": "LEFT", "right": "RIGHT"}.get(b.align, "CENTER")
     img._bf_b = b                          # (3.0: for the live page)
     return [Spacer(1, 6), img, Gap(1, 8)]
@@ -3810,11 +3811,20 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     import bf_picflow
     import bf_pictures
     pics_on = bf_picflow.uses_types(chapters)
-    ornament = next((b for ch in chapters for b in ch.blocks if b.kind == "image" and b.image and
+    bad_pics, parts = set(), 0
+    for b in (b for ch in chapters for b in ch.blocks if b.kind == "image" and b.image):
+        state = bf_pictures.check(b.image)[0]
+        if state == "bad":
+            bad_pics.add(id(b))
+        elif state == "part":
+            parts += 1
+            if parts <= 5:
+                log(f"A picture ({b.image_name or 'unnamed'}) is damaged: only the part of it that can be read is printed.")
+    ornament = next((b for ch in chapters for b in ch.blocks if b.kind == "image" and b.image and id(b) not in bad_pics and
                      b.img_place == "ornament" and bf_pictures.look(b, "every")), None) if pics_on else None
 
     def of_type(blocks, *places):
-        return [b for b in blocks if b.kind == "image" and b.image and b.img_place in places]
+        return [b for b in blocks if b.kind == "image" and b.image and b.img_place in places and id(b) not in bad_pics]
 
     for ci, ch in enumerate(chapters):
         now_uid[0] = ch.uid
@@ -4080,6 +4090,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
                         ornament = None
                 story.append(P(mark, st["scene"]) if art is None else art)
                 fresh = True
+            elif b.kind == "image" and id(b) in bad_pics:
+                lost_picture(b)
             elif b.kind == "image" and b.image:
                 try:
                     if b.img_place in bf_picflow.FLOATING:
@@ -4655,6 +4667,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
         story.insert(0, ZoneSettle(doc))
     if len(lost_pictures) > 5:
         log(f"{len(lost_pictures) - 5} more pictures couldn't be used and were left out.")
+    bf_picflow.BookPicture.kept = 0
     log("Typesetting pages (this can take a while for long books)...")
     if progress is not None:
         progress.check()
