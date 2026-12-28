@@ -3727,7 +3727,7 @@ def _md_inline(t):
     t = re.sub(r"\\(&(?:lt|gt|amp);)", lambda m: hold(m.group(1)), t)
     url = r"\((?:[^()\s]|\([^()\s]*\))*(?:\s+\"[^\"]*\")?\)"         # (an address may have brackets: .../Wool_(book))
     t = re.sub(r"!\[([^\]]*)\]" + url, r"\1", t)
-    t = re.sub(r"\[([^\]]+)\]" + url, r"\1", t)
+    t = re.sub(r"\[([^\]]*)\]" + url, r"\1", t)
     t = re.sub(r"&lt;((?:https?|ftp)://[^\s&]+|mailto:[^\s&]+)&gt;", r"\1", t)
     t = re.sub(r"&lt;br\s*/?&gt;", "<br/>", t, flags=re.I)
     for tag, out in MD_TAGS.items():
@@ -3758,9 +3758,69 @@ _MD_WRAP = re.compile(r"</?(?:div|p|center|span|font|a|section|article|figure|fi
 _MD_IMG = re.compile(r"^\s*(?:<p[^<>]*>|<center>|<div[^<>]*>)?\s*<img\s([^<>]*)>\s*(?:</p>|</center>|</div>)?\s*$", re.I)
 
 
+_MD_BLOCK = re.compile(r"^\s{0,3}<(table|ul|ol|dl|blockquote|h[1-6]|hr|pre)\b[^<>]*>", re.I)
+
+
+def _md_blocks(lines):
+    """HTML headings, lists, tables, quotations and lines written into Markdown -> the Markdown for them (their tags were printed)."""
+    if not any(_MD_BLOCK.match(l) for l in lines):
+        return lines
+    out, i, fence = [], 0, None
+    while i < len(lines):
+        l, fm = lines[i], MD_FENCE_RE.match(lines[i])
+        if fm and fence in (None, fm.group(1)[0]):
+            fence = fm.group(1)[0] if fence is None else None
+        m = _MD_BLOCK.match(l) if fence is None and not fm else None
+        name, j = m.group(1).lower() if m else "", i
+        if name and name != "hr":               # (as far as its end tag)
+            depth = 0
+            for j in range(i, min(i + 5000, len(lines))):
+                depth += len(re.findall(rf"<{name}\b", lines[j], re.I)) - len(re.findall(rf"</{name}\s*>", lines[j], re.I))
+                if depth <= 0:
+                    break
+            else:
+                name = ""
+        if not name:
+            out.append(l)
+            i += 1
+            continue
+        events, page = [], _page("<body>" + "\n".join(lines[i:j + 1]) + "</body>")
+        walk(page.body, events, False)
+
+        def words(t):
+            t = re.sub(r"</?(?:super|sub|strike|b|i|u)>|<br\s*/?>|<[^<>]*>", lambda m: m.group(0).replace("super", "sup") if re.match(
+                r"</?(?:super|sub|strike|b|i|u|br)\b", m.group(0)) else "", t)
+            return "".join(x if x.startswith("<") else re.sub(r"([\\`*_\[\]#~|])", r"\\\1", html.unescape(x)) for x in re.split(r"(<[^<>]*>)", t))
+        out.append("")
+        for e in events:
+            if e[0] == "head":
+                out += ["#" * max(1, min(6, e[1])) + " " + " ".join(html.unescape(e[2]).split()), ""]
+            elif e[0] == "item":
+                out.append("  " * e[3] + ("- " if not re.match(r"\d+[.)]", e[2] or "") else e[2] + " ") + words(e[1]))
+            elif e[0] == "quote":
+                out += ["> " + words(e[1]), ""]
+            elif e[0] == "scene":
+                out += ["---", ""]
+            elif e[0] == "verse":
+                out += ["```"] + [html.unescape(re.sub(r"<[^<>]*>", "", x)) for x in e[1]] + ["```", ""]
+            elif e[0] in ("para", "subtitle"):
+                out += [words(e[1]), ""]
+        out.append("")
+        i = j + 1
+    return out
+
+
 def _md_html(lines, code):
     """Markdown lines without their comments and page-layout tags (they were printed in the book); code blocks stay."""
     out, inside = [], False
+    lines = list(lines)
+    for i, l in enumerate(lines[:-1]):          # (a tag that goes on in the next line: "<img" / "src=...")
+        m = None if i in code or "`" in l else re.search(r"<(?:img|a|div|span|p|table|td|tr|br|hr)(?:\s[^<>]*)?$", l, re.I)
+        end = m and next((j for j in range(i + 1, min(i + 6, len(lines))) if j not in code and ">" in lines[j]), None)
+        if end and not any(not lines[j].strip() or "<" in lines[j].partition(">")[0] for j in range(i + 1, end + 1)):
+            whole, _gt, rest = " ".join(x.strip() for x in lines[i + 1:end + 1]).partition(">")
+            tag, first = l[m.start():].rstrip() + " " + whole + ">", l[:m.start()]
+            lines[i:end + 1] = ([first] if first.strip() else [tag]) + [""] * (end - i - 1) + [(tag if first.strip() else "") + rest]
     for i, l in enumerate(lines):
         if i in code:
             out.append(l)
@@ -3782,7 +3842,10 @@ def _md_html(lines, code):
             if at.get("src"):
                 l = f"![{at.get('alt', '').replace(']', '')}]({at['src'].replace(' ', '%20')})"
         elif not ticks and "<" in l:
-            l = _MD_WRAP.sub("", l)
+            l = re.sub(r"<img\s([^<>]*)>", lambda m: "".join(a or b for a, b in re.findall(r"\balt\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", m.group(1))[:1]),
+                       _MD_WRAP.sub("", l), flags=re.I)
+            l = re.sub(r"<q>(.*?)</q>", "\u201c\\1\u201d", re.sub(r"<rp>.*?</rp>|<rt>.*?</rt>|</?(?:cite|dfn|var|samp|ruby|rb|time|address|header|footer|main|"
+                       r"nav|label|picture|source)(?:\s[^<>]*)?/?>", "", l, flags=re.I), flags=re.I)
         out.append(l if l.strip() or not had else "")
     return out
 
@@ -3961,6 +4024,9 @@ def _listed_heads(lines, standalone):
         gap = 0 if t else gap + 1
         if len(t) > 90 and t != t.upper():
             break
+        if len(t) > 50 and i > at + 4 and i + 3 < len(lines) and all(len(l.strip()) > 50 and not re.search(r"\d$", l) for l in lines[i:i + 4]) and \
+                sum(1 for l in lines[i:i + 4] if HEAD_START_RE.match(l)) < 2 and sum(1 for l in lines[i + 1:i + 4] if l.strip()[0].islower()) >= 2:
+            break                               # (the text begins, one empty line after the list)
         if t:
             end = i + 1
         i += 1
@@ -4266,6 +4332,11 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     if s.get("strip_gutenberg"):
         st = next((i for i, l in enumerate(lines) if START_RE.search(l)), -1)
         marks = st >= 0 and not is_md
+        if is_md and sum(bool(MD_FENCE_RE.match(l)) for l in lines[:st + 1]) % 2:
+            # (the line stands in a code block: without its beginning the whole book was read as code)
+            end = next((i for i in range(st + 1, len(lines)) if MD_FENCE_RE.match(lines[i])), None)
+            if end is not None:
+                lines[end] = ""
         lines = lines[st + 1:]
         en = next((i for i, l in enumerate(lines) if END_RE.search(l)), len(lines))
         lines = lines[:en]
@@ -4285,7 +4356,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
         wide = {i for i, l in enumerate(lines) if 80 <= len(l) <= 220 and l not in long_}       # (joined from two or three lines)
     code_lines, table_lines, table_seps = set(), set(), set()
     if is_md:                                   # Markdown blocks (BF-018): code, tables, setext headings
-        lines = _md_setext(lines)
+        lines = _md_setext(_md_blocks(lines))
         fence = None
         for i, l in enumerate(lines):
             fm = MD_FENCE_RE.match(l)

@@ -893,5 +893,23 @@ check((b.title, b.author) == ("The Sale", "someone_9") and len(b.fic_meta) == 6 
       [c.title for c in b.chapters] == ["Chapter 1: One", "Chapter 2: Two"], "the PDF of an AO3 work: its title page is known",
       (b.title, b.author, b.fic_meta, len(b.fic_summary), [c.title for c in b.chapters]))
 
+# ---------------------------------------------------------------- Markdown and texts made by other programs (pandoc)
+LONG = "Words of the text go on here and there, and nobody minds it at all.\n" * 4
+b = load(put("```\nThe Project Gutenberg EBook of The Sale, by A. Man\n\nTitle: The Sale\n\nAuthor: A. Man\n\n*** START OF THIS PROJECT GUTENBERG EBOOK THE SALE ***\n\n"
+             "Produced by somebody\n```\n\n## One\n\n" + LONG + "\n## Two\n\n" + LONG, ".md"))[0]
+check([(c.title, [x.kind for x in c.blocks]) for c in b.chapters] == [("One", ["para"]), ("Two", ["para"])], "a Gutenberg header in a code block doesn't make the book code",
+      [(c.title, [x.kind for x in c.blocks]) for c in b.chapters])
+b = load(put("# One\n\n<h3 align=\"center\">A <em>raw</em> head</h3>\n\n<ul>\n<li>first</li>\n<li>second</li>\n</ul>\n\n<blockquote>said</blockquote>\n\n<hr>\n\n"
+             "<table><tr><td>a</td><td>b</td></tr></table>\n\nIn <img\nsrc=\"x.png\" alt=\"a map\" /> it, [](http://y) and <q>so</q> x < y.\n\n# Two\n\nEnd.\n", ".md"))[0]
+got = [(x.kind, bf_core.plain(x.text)) for x in b.chapters[0].blocks]
+check([k for k, _t in got] == ["head", "item", "item", "quote", "scene", "para", "para"] and got[0][1] == "A raw head" and
+      got[6][1] == "In a map it, and \u201cso\u201d x < y." and "<" not in "".join(t for _k, t in got[:6]), "HTML in a Markdown file isn't printed as tags", got)
+titles = ["The Cyclone", "The Council", "The Road", "The Rescue", "The Lion", "The Journey"]
+one_gap = "The Book\n\nContents\n\n" + "\n".join(f"      {i}.  {x}" for i, x in enumerate(titles, 1)) + "\n\n" + LONG + "\n" + "".join(
+    f"{i}. {x}\n\n{LONG}\n{LONG}\n" for i, x in enumerate(titles, 1))
+b = load(put(one_gap, ".txt"))[0]
+check([(c.title or c.label).lower().endswith(x.lower()) for c, x in zip(b.chapters[-6:], titles)] == [True] * 6, "a list of contents with one empty line under it",
+      [(c.label, c.title, len(c.blocks)) for c in b.chapters])
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
