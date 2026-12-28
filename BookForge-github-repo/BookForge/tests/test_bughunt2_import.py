@@ -941,5 +941,50 @@ b = load(files([f"<h3>The {w} Road</h3>{PP}<h5>{x}</h5>{PP}" for w, x in zip(NAM
 check([(c.title, [x.kind for x in c.blocks]) for c in b.chapters] == [(f"The {w} Road", ["para", "head", "para"]) for w in NAMES], "smaller headings with text of their own stay",
       [(c.title, [x.kind for x in c.blocks]) for c in b.chapters])
 
+# ---------------------------------------------------------------- pictures as Word shows them
+def two_colours(d):
+    from PIL import Image
+    im, g = Image.new("RGB", (400, 200), (255, 0, 0)), io.BytesIO()
+    im.paste((0, 0, 255), (200, 0, 400, 200))
+    im.save(g, "PNG")
+    d.add_heading("One", 1)
+    for how in ("", "l", "rot", "both", "box"):
+        g.seek(0)
+        d.add_paragraph("A picture:")
+        d.add_picture(g)
+        blip = next(d.paragraphs[-1]._p.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}blip"))
+        fill = blip.getparent()
+        if how in ("l", "both"):
+            cut = blip.makeelement("{http://schemas.openxmlformats.org/drawingml/2006/main}srcRect", {"l": "50000"})
+            blip.addnext(cut)
+        if how in ("rot", "both"):
+            next(fill.getparent().iter("{http://schemas.openxmlformats.org/drawingml/2006/main}xfrm")).set("rot", "5400000")
+        if how == "box":                  # (in a text box, with the copy for older programs that Word writes)
+            from copy import deepcopy
+            from lxml import etree
+            run = d.paragraphs[-1].runs[0]._r
+            W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            box = etree.fromstring(f'<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w="{W}">'
+                                   '<mc:Choice Requires="wps"><w:txbxContent><w:p/></w:txbxContent></mc:Choice>'
+                                   '<mc:Fallback><w:txbxContent><w:p/></w:txbxContent></mc:Fallback></mc:AlternateContent>')
+            for q in box.iter(f"{{{W}}}p"):
+                q.append(deepcopy(run))
+            for child in list(run):
+                run.remove(child)
+            run.append(box)
+    d.add_paragraph("End.")
+
+
+b = word(two_colours, include_images=True)
+b = b[0] if isinstance(b, tuple) else b
+from PIL import Image  # noqa: E402
+seen = []
+for x in b.chapters[0].blocks:
+    if x.image:
+        im = Image.open(io.BytesIO(x.image)).convert("RGB")
+        seen.append((im.size, im.getpixel((5, 5))[0] > 200, im.getpixel((im.width - 5, im.height - 5))[2] > 200))
+check(seen == [((400, 200), True, True), ((200, 200), False, True), ((200, 400), True, True), ((200, 200), False, True), ((400, 200), True, True)],
+      "pictures cut or turned in Word print as Word shows them, and one in a text box prints once", seen)
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

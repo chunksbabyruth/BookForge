@@ -218,6 +218,39 @@ def normalise(data, name="picture"):
     return out.getvalue(), f"{base}.{ext}"
 
 
+def cut_and_turned(data, left, top, right, bottom, turn, mirrored, over):
+    """The part of a picture that is shown (cut off: % of its width and height), turned clockwise and mirrored; None if it can't be."""
+    Image, ImageOps = _pil()
+    try:
+        im = Image.open(io.BytesIO(whole(data)))
+        jpeg = im.format == "JPEG"
+        icc = {"icc_profile": im.info["icc_profile"]} if im.info.get("icc_profile") else {}
+        if im.mode in ("P", "PA", "1", "I", "F", "I;16"):
+            im = im.convert("RGBA" if "transparency" in im.info else "RGB")
+        w, h = im.size
+        box = (round(w * left / 100), round(h * top / 100), round(w * (100 - right) / 100), round(h * (100 - bottom) / 100))
+        if box[2] - box[0] < 1 or box[3] - box[1] < 1:
+            return None
+        im = im.crop(box)
+        if mirrored:
+            im = ImageOps.mirror(im)
+        if over:
+            im = ImageOps.flip(im)
+        if turn:
+            if turn % 90 == 0:
+                im = im.transpose({90: Image.Transpose.ROTATE_270, 180: Image.Transpose.ROTATE_180, 270: Image.Transpose.ROTATE_90}[int(turn)])
+            else:                                          # (the corners stay paper)
+                im, jpeg = im.convert("RGBA").rotate(-turn, expand=True, resample=Image.BICUBIC), False
+        out = io.BytesIO()
+        if jpeg:
+            im.save(out, "JPEG", quality=95, subsampling=0, **icc)
+        else:
+            im.save(out, "PNG", **icc)
+        return out.getvalue()
+    except Exception:
+        return None
+
+
 def is_animated(data):
     """True for a picture with several frames (an animated GIF, WebP or PNG)."""
     if not data:

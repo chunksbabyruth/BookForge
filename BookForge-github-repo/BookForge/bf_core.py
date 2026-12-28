@@ -3238,14 +3238,58 @@ def parse_docx(path, s, log=None):
             rid = el.get(R_EMBED) if el.tag == qn("a:blip") else el.get(R_ID) if el.tag.endswith("}imagedata") else None
             if not rid:
                 continue
+            above = []
+            for a in el.iterancestors():
+                if a is r._r:
+                    break
+                above.append(a)
+            if any(str(a.tag).endswith("}txbxContent") for a in above):
+                continue                                   # (a picture in a text box comes with the box's own paragraphs: it was printed twice)
+            old = next((a for a in above if str(a.tag).endswith("}Fallback")), None)
+            if old is not None and old.getparent() is not None and any(True for _x in old.getparent().iter(qn("a:blip"))):
+                continue                                   # (the same picture again, for programs older than Word 2010)
             try:
                 part = d.part.related_parts[rid]
             except KeyError:
                 continue
-            name = posixpath.basename(str(part.partname)) or "picture"
-            pictures.setdefault(name, part.blob)
+            name, data = posixpath.basename(str(part.partname)) or "picture", part.blob
+            how = picture_shown(el)
+            if how:
+                import bf_pictures
+                stem, ext = posixpath.splitext(name)
+                name = stem + "-" + "-".join(f"{x:g}" for x in how) + ext
+                if name not in pictures:
+                    data = bf_pictures.cut_and_turned(data, *how) or data
+            pictures.setdefault(name, data)
             names.append(name)
         return names
+
+    def picture_shown(blip):
+        """How Word shows a picture: (cut off on the left, top, right, bottom in %, turned clockwise by, mirrored, upside down), or None
+        when it shows the whole file as it is. (The parts cut off in Word were printed.)"""
+        fill = blip.getparent()
+        pic = fill.getparent() if fill is not None else None
+        if pic is None or blip.tag != qn("a:blip"):
+            return None
+
+        def pct(v):
+            try:
+                return max(0.0, min(95.0, float(str(v).rstrip("%")) / (1 if str(v).endswith("%") else 1000)))
+            except ValueError:
+                return 0.0
+        rect = fill.find(qn("a:srcRect"))
+        cut = [pct(rect.get(k) or 0) for k in "ltrb"] if rect is not None else [0.0] * 4
+        if cut[0] + cut[2] > 97 or cut[1] + cut[3] > 97:
+            cut = [0.0] * 4
+        turn = flip = over = 0
+        xf = next(iter(pic.iter(qn("a:xfrm"))), None)
+        if xf is not None:
+            try:
+                turn = round(int(xf.get("rot") or 0) / 60000, 1) % 360
+            except ValueError:
+                turn = 0
+            flip, over = (int((xf.get(k) or "0") in ("1", "true")) for k in ("flipH", "flipV"))
+        return (*cut, turn, flip, over) if max(cut) >= 0.5 or turn or flip or over else None
 
     keep = bool(s.get("keep_format"))
 
