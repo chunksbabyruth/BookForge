@@ -186,6 +186,11 @@ make([C("Uno", [Block("para", LOREM)]), C("Dos", [Block("para", LOREM)])], toc=T
      book_language="es")
 check("ap\u00edtulo 1: Uno" in text(0), "the contents' chapter numbers in the book's language", text(0)[:80])
 
+# ---------------------------------------------------------------- a table's row
+make([C("A", [Block("para", "Tea\u2003Cup\u2003Pot"), Block("para", "Tea Cup Pot")])])
+rows = [r for r in lines(page_count() - 1) if r[4].startswith("Tea")]
+check(len(rows) == 2 and rows[0][2] - rows[1][2] > 6, "the cells of a table's row stand apart", rows)
+
 # ---------------------------------------------------------------- impossible sizes
 for k, v in (("body_size", 0), ("body_size", 0.13), ("title_size", 1e9), ("line_spacing", 1000), ("notes_pages", 10 ** 6),
              ("margin_top", -0.5), ("margin_inner", float("nan"))):

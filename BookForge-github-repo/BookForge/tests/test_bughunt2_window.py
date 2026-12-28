@@ -168,6 +168,7 @@ check(not left, "an older project doesn't take settings of the book that was ope
 # ---------------------------------------------------------------- changes in a chapter
 blocks = [Block("verse", lines=["one", "two", "", "three"]), Block("item", "point", bullet="1."), Block("item", "its second paragraph", bullet=""),
           Block("para", "Last.")]
+blocks.append(Block("para", "Tea\u2003Cup"))
 app.book = Book(title="T", author="A", chapters=[Chapter("C", blocks=blocks)])
 app.edited = app.unsaved = False
 app.fill_list()
@@ -178,8 +179,9 @@ app.editor.select(0)
 app.editor.dirty = True
 app.editor.commit()
 got = [(b.kind, b.text or b.lines, b.bullet) for b in app.book.chapters[0].blocks]
-check(got == [("verse", ["one", "two", "", "three"], ""), ("item", "point", "1."), ("item", "its second paragraph", ""), ("para", "Last.", "")],
-      "a changed chapter keeps the space between stanzas, and a list item's second paragraph has no mark", got)
+check(got == [("verse", ["one", "two", "", "three"], ""), ("item", "point", "1."), ("item", "its second paragraph", ""), ("para", "Last.", ""),
+              ("para", "Tea\u2003Cup", "")],
+      "a changed chapter keeps the space between stanzas and between a table's cells, and a list item's second paragraph has no mark", got)
 
 # ---------------------------------------------------------------- settings are written whole or not at all
 real, kept = BF.json.dump, os.path.join(HOME, "my settings.json")

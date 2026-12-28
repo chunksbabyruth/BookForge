@@ -3389,6 +3389,8 @@ def build_pdf(book, s, out_path, log=print, progress=None):
 
     def P(markup, style, **kw):
         markup = fix_fonts(markup)
+        if "\u2003" in markup:          # the gap between the cells of a table's row (it printed like the space between two words)
+            markup = markup.replace("\u2003", "\u00a0\u00a0 ")
         style = with_format(style)
         if '%"' in markup:          # sizes kept from the source are relative to the paragraph's own size
             markup = re.sub(r'(<font\b[^>]*\bsize=")([\d.]+)%"',

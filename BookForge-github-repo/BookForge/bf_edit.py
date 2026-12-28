@@ -110,7 +110,7 @@ def runs_to_markup(runs):
     """[(text, fmt), ...] -> markup understood by the typesetter and every export."""
     out = []
     for text, f in merge(runs):
-        body = esc(text).replace(BR, "<br/>")
+        body = "\u2003".join(map(esc, text.split("\u2003"))).replace(BR, "<br/>")          # (the gap between a table's cells stays)
         opening, closing = "", ""
         attrs = "".join(f' {k}="{html.escape(str(f[n]), quote=True)}"'
                         for k, n in (("face", "font"), ("size", "size"), ("color", "color")) if f.get(n))
