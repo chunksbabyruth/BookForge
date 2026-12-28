@@ -28,6 +28,8 @@ Then the new screen's own checks (not run with --app): see the second half of th
 
 One printed page isn't 2.0.0's any more (the bug hunt of 2026-12-25): "06 the five alignment buttons" - a centred paragraph's
 first line is in the middle now, not half the first-line indent to the right of it; nothing else on the page moved.
+And since 2026-12-28 a line with Greek or Russian words is written in fewer pieces: the record has the new way of writing it, and all
+526 pages were compared as pictures with those of 3.1.0 (the same, but for the centred paragraph).
 
 Run:    python tests/test_ui_book_editor.py                      (needs a display; skips without one)
 Record: python tests/test_ui_book_editor.py --app DIR --record OUT.json   (DIR: a BookForge 2.0.0 copy)"""
