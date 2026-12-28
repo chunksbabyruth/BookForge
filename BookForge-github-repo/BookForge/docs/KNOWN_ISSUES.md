@@ -104,8 +104,9 @@ what is still open. Please report anything else through GitHub Issues.
 - (3.1.0) The first time a big Chinese or Japanese font of the OpenType kind (Noto Sans CJK...) is used, preparing it for
   PDFs takes a minute or more; it is saved for the next time. No pages are made meanwhile.
 - (3.1.0) The readings over Japanese or Chinese characters (furigana) are printed behind the word in brackets, not above it.
-- (3.1.0) A book whose big headings don't say "Chapter" and have many smaller headings under them (Folding: Tools, Paper,
-  Glue; Sewing: Tools...) is read as parts with chapters. Choose the heading level under Chapter detection to change it.
+- (3.1.0) A book whose big headings don't say "Chapter", have no text of their own and have many smaller headings under them
+  (Folding: Tools, Paper, Glue; Sewing: Tools...) is read as parts with chapters. Choose the heading level under Chapter
+  detection to change it.
 - (3.1.0) A page number put at the very edge of the paper (Custom position 0 % or 100 %) prints partly off it.
 - (3.1.0) In the smallest window (1024 wide) the line at the bottom can lose its last words in some languages.
 - (3.1.0) In a book whose chapters run on (Continuous), only the first chapter starts at the top of a page, so "Top of

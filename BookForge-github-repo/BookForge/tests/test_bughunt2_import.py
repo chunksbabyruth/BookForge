@@ -557,6 +557,12 @@ b = page("".join(f"<h2>Chapter {i}</h2><h3>Monday</h3>{PP}<h3>Tuesday</h3>{PP}" 
 check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)] and [x.kind for x in b.chapters[0].blocks] == ["head", "para"] * 2,
       "headings inside a chapter stay inside it", heads(b))
 
+sections = "".join(f"<h1>{t}</h1>%s" + "".join(f"<h2>{t} {x}</h2>{PP}" for x in ("one", "two", "three")) for t in ("Folding", "Sewing", "Gluing"))
+b = page(sections % (PP, PP, PP))
+check([(c.level, c.title) for c in b.chapters] == [(1, "Folding"), (1, "Sewing"), (1, "Gluing")], "chapters with sections aren't parts", heads(b))
+b = page(sections % ("", "", ""))
+check([c.level for c in b.chapters] == [0, 1, 1, 1] * 3, "... big headings without a text of their own are", heads(b))
+
 # ---- what stands over a chapter's title ------------------------------------------------------------------------------------
 DOT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 

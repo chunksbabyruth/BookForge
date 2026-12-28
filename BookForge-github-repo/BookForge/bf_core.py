@@ -1891,8 +1891,18 @@ def events_to_book(events, s, meta=None, images=None, log=None):
                                                                     user_heading(e[2], s) == "part"))
             under = sum(1 for e in heads if deeper and e[1] == deeper[0] and (re.match(r"\s*(chapter|chap\.)\s+\S", e[2], re.I) or
                                                                               user_heading(e[2], s) == "chapter"))
+            # (big headings with a text of their own under them, before the smaller ones come, are chapters with sections, not parts)
+            big = [i for i, e in enumerate(events) if e[0] == "head" and e[1] == chap_level]
+            texts = 0
+            for i in big:
+                size = 0
+                for e in events[i + 1:]:
+                    if e[0] == "head" or size >= 300:
+                        break
+                    size += len(_ev_text(e))
+                texts += size >= 300
             if deeper and (counts[deeper[0]] >= 2 * counts[chap_level] and counts[chap_level] <= 12 and
-                           named * 2 < counts[chap_level] or
+                           named * 2 < counts[chap_level] and texts * 2 < counts[chap_level] or
                            parts * 2 > counts[chap_level] and under * 2 > counts[deeper[0]]):
                 part_level, chap_level = chap_level, deeper[0]
             elif s.get("_kw_parts") and counts.get(chap_level - 1):
