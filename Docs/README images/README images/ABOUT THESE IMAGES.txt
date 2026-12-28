@@ -1,4 +1,5 @@
-BOOKFORGE - README IMAGES (screenshots and example output: 2026-12-07, BookForge 2.1.0 and 2.2.0; 16 to 18: 2026-12-23, 3.0.0)
+BOOKFORGE - README IMAGES (screenshots 00 to 10 and 19 to 22: 2026-12-28, BookForge 3.2.0; 16 to 18: 2026-12-23, 3.0.0;
+11 to 15 and the example output: 2026-12-07, BookForge 2.1.0 and 2.2.0)
 
 Every picture here was made by BookForge itself: screenshots of the real window, and pages and sheets
 rendered from the real PDFs it made. Nothing was drawn by hand except the labels around them.
@@ -6,11 +7,14 @@ rendered from the real PDFs it made. Nothing was drawn by hand except the labels
 The example book "The Lighthouse Clockmaker" (text, title and cover pictures) was written and drawn for
 these examples, so it can be used freely in the repository.
 
+Screenshots 00 to 10 and 19 show J. M. Barrie's "Peter and Wendy", and 20 to 22 Lewis Carroll's "Alice's Adventures in
+Wonderland" (both in the public domain; Peter and Wendy is the Standard Ebooks edition, with its cover painting).
+
 The README links the pictures from this folder, for example:
   ![Page Design](Docs/README%20images/README%20images/screenshots/05-page-design.png)
 
-SCREENSHOTS (BookForge 2.1.0, dark mode, the default; the same in light mode in screenshots\light-mode\)
-- 00-home.png                         Home: Guided and Advanced, the first-book walkthrough, recent projects
+SCREENSHOTS (dark mode, the default; 00 to 10 also in light mode in screenshots\light-mode\)
+- 00-home.png                         Home: the open book at a glance, where you left off, the seven steps
 - 01-import-book.png                  step 1: choosing the source file, and what BookForge found in it
 - 02-book-details.png                 step 2: title, subtitle, author, dedication
 - 03-book-structure.png               step 3: the pages around the story (title page, contents, THE END...),
@@ -19,7 +23,7 @@ SCREENSHOTS (BookForge 2.1.0, dark mode, the default; the same in light mode in 
 - 05-page-design.png                  step 5: page size, margins, fonts, chapters, page numbers
 - 06-book-editor.png                  step 6: the Word-style editor
 - 07-print-and-export.png             step 7: binding layout, printer paper, marks, cover, files to make
-- 08-preview-book-page.png            the preview: a page of the book
+- 08-preview-book-page.png            the preview: two facing pages of the book
 - 09-preview-printing-sheet.png       the preview: a printing sheet
 - 10-preview-cover.png                the preview: the wraparound cover
 - 11-customize-colours.png            (dark only) Settings > Appearance > Customize colours: the ten
@@ -33,6 +37,10 @@ SCREENSHOTS (BookForge 2.1.0, dark mode, the default; the same in light mode in 
 - 16-experimental-page-design.png     (dark only, 3.0.0) Page Design in the Experimental layout
 - 17-experimental-book-editor.png     (dark only, 3.0.0) Book Editor in the Experimental layout: typing on the page
 - 18-picture-window.png               (dark only, 3.0.0) the Picture window: 14 ways to place a picture
+- 19-forgemaster.png                  (dark only, 3.2.0) Forgemaster: what it found in the book, with a Fix button for each
+- 20-web-pages.png                    (3.2.0) BookForge Web: the settings and two facing pages
+- 21-web-sheets.png                   (3.2.0) BookForge Web: a printing sheet
+- 22-web-cover.png                    (3.2.0) BookForge Web: the wraparound cover
 (captured on Linux; on Windows the window has the same layout)
 
 EXAMPLE OUTPUT (rendered from the PDFs BookForge 2.1.0 made for the example book, 5.5 x 8.5 in pages)

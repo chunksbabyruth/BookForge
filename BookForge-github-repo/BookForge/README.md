@@ -2,25 +2,75 @@
 
 *Made by **ChunksBabyRuth***
 
-**One-click book maker for Windows, with experimental macOS and Linux builds in development.** Turn an EPUB, a PDF, a Word document, a text file, Markdown, HTML, or text you paste in into a print-ready book, ready to print at home and perfect-bind.
+**Turn an EPUB, a PDF, a Word document, a web page, a text file or text you paste in into a real book:** typeset, arranged on printer sheets, with a cover, ready to print at home, fold and bind. Free, for Windows, macOS and Linux, and in your browser.
 
-![BookForge: the Home screen in dark mode, with the example book The Lighthouse Clockmaker open](../../Docs/README%20images/README%20images/screenshots/00-home.png)
+### 🌐 [Open BookForge Web](https://chunksbabyruth.github.io/BookForge/) (nothing to download)
 
-**[Download](#download)** · **[A tour](#a-tour-of-bookforge)** · **[What it does](#what-it-does)** · **[Binding](#binding-imposition)** · **[Output formats](#output-formats)** · **[Fonts](#fonts)** · **[Building from source](#building-from-source)**
+### 💾 [Download BookForge 3.2](https://github.com/chunksbabyruth/BookForge/releases/latest) (the full app)
+
+![BookForge 3.2: the Home screen in dark mode, with Peter and Wendy open](../../Docs/README%20images/README%20images/screenshots/00-home.png)
+
+**[New in 3.2](#new-in-32)** · **[BookForge Web](#bookforge-web)** · **[Highlights](#highlights)** · **[Download](#download)** · **[A tour](#a-tour-of-bookforge)** · **[What it does](#what-it-does)** · **[Binding](#binding-imposition)** · **[Output formats](#output-formats)** · **[Fonts](#fonts)** · **[Building from source](#building-from-source)**
+
+## New in 3.2
+
+**BookForge in your browser, and the biggest clean-up yet: 128 fixes.** The complete list is in the **[change log](../../CHANGELOG.md)**.
+
+- **[BookForge Web](https://chunksbabyruth.github.io/BookForge/):** make a print-ready book without downloading anything.
+- **Bringing in books:** short AO3 works keep their text, text pasted from Word keeps its paragraphs, Project Gutenberg texts get all their chapters (Les Misérables: 420, not 50), poems keep their lines, and one damaged picture no longer stops the book.
+- **PDFs rebuilt as a book** come back much closer to the original: for novels 97 to 100 % of the paragraphs, up from 70 to 78 %.
+- **On the page:** no more black boxes in designed contents pages in Russian, Polish, Greek or Chinese; Arabic and Hebrew lines, lists and contents pages run properly from right to left.
+- **E-books, Word files and web pages** made with BookForge were read back word by word and corrected.
+- **The window:** changing dark / light, colours, language or layout can't leave steps missing any more, and a book with 450 pictures needs 540 MB of memory instead of 1,850.
+
+## BookForge Web
+
+**https://chunksbabyruth.github.io/BookForge/**
+
+![BookForge Web: the settings on the left, two facing pages of the book on the right, and the buttons that download the PDFs](../../Docs/README%20images/README%20images/screenshots/20-web-pages.png)
+
+Open the page, drop a book on it (or try the sample), and download the files to print. It is the app's own engine running inside your browser, so **your book never leaves your computer**. The first visit loads the engine; after that it starts from your browser's own storage.
+
+| Sheets ready to fold | The wraparound cover |
+|---|---|
+| ![BookForge Web: a printing sheet with its fold line and the order to print it in](../../Docs/README%20images/README%20images/screenshots/21-web-sheets.png) | ![BookForge Web: the wraparound cover with back, spine and front](../../Docs/README%20images/README%20images/screenshots/22-web-cover.png) |
+
+| | BookForge Web | The app |
+|---|---|---|
+| Opens | EPUB, PDF, Word, web page, text, Markdown, pasted text | the same, plus text recognition (OCR) for scanned PDFs |
+| Makes | print PDF, folded printing sheets, cover | the same, plus e-book, Word, web page and text files |
+| Page size, margins, fonts, chapters to print | ✓ | ✓, with many more settings |
+| Book Editor, placing pictures, page designer, Forgemaster, saved projects | – | ✓ |
+| Your book is uploaded | never | never |
+
+## Highlights
+
+**Put pictures anywhere.** 14 ways to place a picture: text round its shape, half a page, across two pages, behind the text, a frame on every page and more, with your own page beside them while you choose.
+
+![The Picture window: 14 ways to place a picture, with your own page beside them](../../Docs/README%20images/README%20images/screenshots/18-picture-window.png)
+
+**Work on the page itself.** In the Experimental layout your real page is in the middle: click a part of it to change it, type on it, and choose styles from pictures of your own book. (**Settings & storage → Layout** swaps between it and the Legacy layout.)
+
+![Page Design in the Experimental layout: click a part of the page to change it, or choose a style](../../Docs/README%20images/README%20images/screenshots/16-experimental-page-design.png)
+
+![Book Editor in the Experimental layout: type on the page, with the book's pictures in a tray beside it](../../Docs/README%20images/README%20images/screenshots/17-experimental-book-editor.png)
+
+**Let Forgemaster look it over.** 49 checks of the whole book, each with why it matters and a **Fix** button, and an Undo for all of it. No AI, nothing sent anywhere.
+
+![Forgemaster: what it found in the book, with a Fix button for each](../../Docs/README%20images/README%20images/screenshots/19-forgemaster.png)
+
+**Design your own pages.** Title page, contents, chapter openings, odd and even pages: text, pictures, lines and page numbers wherever you want them. [See the page designer](#3-book-structure).
+
+<details>
+<summary><b>What was new in 3.1, 3.0, 2.5 and earlier</b></summary>
 
 **New in 3.1.0:** every picture on the page in Book Editor can be clicked and dragged again (some types were dead there in 3.0.0), the picture itself moves under the mouse while you drag it, and the page says what a drag did. Reading a book no longer loses anything: e-book chapters with unusual file names, prologues, old web pages, Word templates. Books in other languages keep their drop caps, italics and cover titles in the standard font. New books no longer start with odd margins left from an earlier one, the mouse wheel no longer changes settings it passes over, and several freezes are fixed, also with very long books.
 
 **New in 3.0:** pictures can go wherever you want them, and there is a new, easier layout to try.
 
 - **Pictures:** right-click (or double-click) a picture in Book Editor to choose from 14 ways to place it: in the text, text beside it, text round its own shape, half a page, a page of its own, to the edges, across two pages, at the top of a chapter, facing it or at its end, a small decoration, a frame on every page, behind the text or in front of it. Set its size, put words on it, and give it faded, soft, rounded or oval edges, while the window shows your own page with it.
-- **The Experimental layout:** your real page in the middle. In Page Design click the title, the words, the page number or a margin and its settings open; in Book Editor type on the page itself and drag pictures around on it. A search box (Ctrl+K) finds any setting, styles are chosen from pictures of your own page, a before and after shows what a change does, and Print & Export starts with three questions, can check your printer with one test sheet and can add a printed folding and binding guide. It is an experiment: please tell us on the [Issues](../../issues) page what is broken, confusing or missing.
+- **The Experimental layout:** your real page in the middle. In Page Design click the title, the words, the page number or a margin and its settings open; in Book Editor type on the page itself and drag pictures around on it. A search box (Ctrl+K) finds any setting, styles are chosen from pictures of your own page, a before and after shows what a change does, and Print & Export starts with three questions, can check your printer with one test sheet and can add a printed folding and binding guide. It is an experiment: please tell us on the [Issues](https://github.com/chunksbabyruth/BookForge/issues) page what is broken, confusing or missing.
 - **Legacy** is the layout of 2.5, with the new pictures too. Swap between the two whenever you like in **Settings & storage → Layout**, without restarting; your books, settings and projects are the same in both.
-
-![The Picture window: 14 ways to place a picture, with your own page beside them](../../Docs/README%20images/README%20images/screenshots/18-picture-window.png)
-
-![Page Design in the Experimental layout: click a part of the page to change it, or choose a style](../../Docs/README%20images/README%20images/screenshots/16-experimental-page-design.png)
-
-![Book Editor in the Experimental layout: type on the page, with the book's pictures in a tray beside it](../../Docs/README%20images/README%20images/screenshots/17-experimental-book-editor.png)
 
 **New in 2.5:** design the book's own pages ([GitHub issue #11](https://github.com/chunksbabyruth/BookForge/issues/11)). Page Design starts with **Page designs**: lay out every **odd page**, every **even page** and every **chapter title page** once in the page designer, and the whole book uses them - the page number anywhere, in its own font with words before and after it, the chapter's title, running headers, pictures, lines and boxes, in front of the text or behind it. Put the number inside the text and the text flows around it (or goes through it). **Single pages** goes through the book's real pages so you can change any one of them: a change is remembered by the page's words, so it follows its page when the book reflows and is never printed on the wrong page. **Book flow** shows the book in numbers (pages, sheets, signatures, the blank pages that finish the last sheet, the spine) and points at the pages worth a look - a short last page, uneven facing pages, a number over a picture - and **flow fixes** make a page or a spread one line long or short, or start a new page before a paragraph. Books left on Automatic print exactly as before.
 
@@ -28,9 +78,15 @@
 
 **New in 2.4:** BookForge opens at **Home**, and with a book open Home is that book's overview: **Continue where you left off** takes you back to the step (and the spot) you were on, and the seven steps are listed with what each holds now. Page previews get bigger: the preview column grows with the window and its edge can be dragged, every preview has a **Bigger view** window, and the Preview window can show **two pages side by side**. In the page designer the line a box snaps to (the middle, a margin, an edge or another box) is now shown while you drag, resized edges snap too, and the page grows with the window. Switching steps no longer flashes: each step is made ready before it is shown. Chapters (and contents entries) can be dragged to a new place in their list, and Book Structure shows the contents page as its settings make it. **New in 2.3.1:** nothing is cut off any more in any of the 11 interface languages: rows of buttons wrap instead (the page designer's Undo and Redo were hidden), and the few words left in English are translated. **New in 2.3:** "Chapter Mix" stays a word in Title Case, and the page designer's text boxes grow to fit their words. **New in 2.2:** design the title page and the contents page yourself. Choose **Designed** in Book Structure and the page designer lets you put text, pictures (one can cover the whole page), lines and boxes anywhere; a designed contents page gets its entries and real page numbers filled in, in the fonts, sizes and spacing you choose. The automatic contents page has exact settings of its own too. [See it below](#3-book-structure). (New in 2.1: [your own colours](#dark-light-or-your-own-colours).)
 
+</details>
+
 ## Download
 
-From the [Releases](../../releases) page, get **BookForge-Windows.zip** (recommended): unzip it anywhere and run `BookForge.exe` inside the folder. A single-file **BookForge.exe** is also there if you prefer, but antivirus programs are more suspicious of single-file Python apps.
+**In your browser:** [BookForge Web](https://chunksbabyruth.github.io/BookForge/) needs no download.
+
+### Windows
+
+From the [Releases](https://github.com/chunksbabyruth/BookForge/releases) page, get **BookForge-Windows.zip** (recommended): unzip it anywhere and run `BookForge.exe` inside the folder. A single-file **BookForge.exe** is also there if you prefer, but antivirus programs are more suspicious of single-file Python apps.
 
 No install needed. Until the program is code-signed, Windows may say "Windows protected your PC": click **More info → Run anyway**.
 
@@ -50,7 +106,7 @@ BookForge is built with PyInstaller, and some antivirus programs wrongly flag Py
 
 ## A tour of BookForge
 
-The pictures below are BookForge 2.1's window (3.0's Legacy layout has the same steps), making the example book *The Lighthouse Clockmaker* (a short story written and drawn for these pictures). Each step is one screen; **Back** and **Continue** go through them in order, and **Preview book** works from any of them.
+The pictures below are BookForge 3.2 in the Legacy layout, making J. M. Barrie's *Peter and Wendy* from the free [Standard Ebooks](https://standardebooks.org/ebooks/j-m-barrie/peter-and-wendy) edition. (The page designer and the finished pages show *The Lighthouse Clockmaker*, a short story written and drawn for these pictures.) Each step is one screen; **Back** and **Continue** go through them in order, and **Preview book** works from any of them.
 
 ### 1. Import Book
 
@@ -118,7 +174,7 @@ How the book will be printed and bound: folio, quarto, octavo or sextodecimo sig
 
 ![The wraparound cover: back, spine and front](../../Docs/README%20images/README%20images/example-output/cover-laid-flat.png)
 
-These are the real PDFs BookForge made for the example book: the book's pages, both sides of a printing sheet (pages arranged so that the folded sheets come out in order), and the wraparound cover with your own pictures.
+These are the real PDFs BookForge made for *The Lighthouse Clockmaker*: the book's pages, both sides of a printing sheet (pages arranged so that the folded sheets come out in order), and the wraparound cover with your own pictures.
 
 ### Dark, light or your own colours
 
@@ -236,11 +292,15 @@ Alegreya, Baskervville, Crimson Pro, EB Garamond, Gelasio, Libre Baskerville, Li
 Versions go up by 0.1 for each minor update (1.5.0, 1.6.0, 1.7.0, 1.8.0 ...), by 0.0.1 for a bug-fix or small feature update (1.5.1, 1.8.1), and to the next whole number for a big update (2.0.0). To publish one, set `APP_VERSION` in `bf_core.py` (and the numbers in `version_info.txt`), commit, then push a matching tag:
 
 ```
-git tag v3.1.0
-git push origin v3.1.0
+git tag v3.2.0
+git push origin v3.2.0
 ```
 
 GitHub then runs the tests, builds the program, checks that the fonts, their licences and the preview engine are inside it, and attaches `BookForge-Windows.zip` and `BookForge.exe` to that release; the macOS and Linux workflow attaches its packages and the release notes to the same release. Check that the tag matches `APP_VERSION` before pushing it (the workflows don't check). **Run workflow** on the Actions tab also works: with the release tag left empty (the standard) both workflows only build and test, and their files stay downloadable from that run; type a tag and they attach the files to that release (the Windows build makes the release if it doesn't exist yet).
+
+The release text is `.github/release-notes.md`, and `CHANGELOG.md` has the full list of changes: change both for a new version.
+
+**BookForge Web** is in [`web/`](../../web) and uses the app's own engine files. Every push to `main` builds it, makes books with it in Chrome, and publishes it with GitHub Pages only when that worked.
 
 ## Command line
 
