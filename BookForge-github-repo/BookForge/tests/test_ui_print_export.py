@@ -26,6 +26,9 @@ The cases, on a short book (3 chapters) and a long one (40 chapters):
   picture fits, the title over the picture, every title alignment and position, the picture as the book's first
   page, back cover text.
 
+One file isn't 2.0.0's any more (the bug hunt of 2026-12-25): the e-book's style.css, without the direction rules the
+official EPUB checker refuses (right-to-left paragraphs carry dir="auto" instead). Nothing else in that e-book changed.
+
 Then the new screen's own checks (not run with --app): see the second half of this file.
 
 Run:    python tests/test_ui_print_export.py                      (needs a display; skips without one)

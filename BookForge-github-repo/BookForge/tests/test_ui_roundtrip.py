@@ -88,6 +88,8 @@ for name in sorted(EXPECTED):
     want = dict(exp["settings"])
     for k in ADDED:                         # (settings that came after the 2.0.0 record: an old project has the
         want.setdefault(k, BF.DEFAULTS[k])  # standard value)
+    if name.endswith("_plain.bookforge"):   # (these say nothing about flyleafs. 2.0.0 left the number of the project opened
+        want["flyleafs"] = BF.DEFAULTS["flyleafs"]     # before them, 1, in them: its record has that. Fixed 2026-12-25)
     diff = sorted(k for k in set(s) | set(want) if s.get(k) != want.get(k))
     ok = not diff and chapters == exp["chapters"] and rows == exp["list_rows"] and not app.unsaved
     same += ok
