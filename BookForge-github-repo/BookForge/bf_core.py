@@ -2169,11 +2169,35 @@ def events_to_book(events, s, meta=None, images=None, log=None):
                 rest.append(b)
         return rest
 
+    def text_after(ch):
+        """Is there a chapter with text after this one? (The text of a short work - AO3's drabbles - was taken for its title page.)"""
+        k = next(k for k, c in enumerate(book.chapters) if c is ch)
+        return any(c.include and any(b.kind not in ("meta", "anote", "scene") for b in c.blocks) and
+                   not FIC_FRONT_RE.match(c.title or "") for c in book.chapters[k + 1:])
+
+    def cover_line(b):
+        """A line of a downloaded work's title page: its title, its author, where it was posted."""
+        pt = plain(b.text).strip()
+        return b.kind in ("para", "item", "head") and (
+            not pt or bool(BYLINE_RE.match(pt) or FIC_BOILER_RE.match(pt) or b.kind == "head" and FIC_FRONT_RE.match(pt)) or pt.lower() == (book.title or "").lower() or
+            "posted originally on the archive" in pt.lower())
+
     book.front_blocks = harvest(book.front_blocks)
+    if not book.author and len(book.fic_meta) + sum(b.kind == "meta" for c in book.chapters[:2] for b in c.blocks) >= 3:
+        for b in (b for bs in [book.front_blocks] + [c.blocks[:40] for c in book.chapters[:3]] for b in bs):
+            m = re.match(r"by (\S[^\n]{0,79})$", plain(b.text).strip()) if b.kind == "para" else None
+            if m:                            # (a work saved as a web page: "by name" under its title is all that tells the author)
+                book.author = m.group(1)
+                break
     for ch in book.chapters[:2]:
         if sum(1 for b in ch.blocks if b.kind == "meta") >= 3:
             ch.blocks = harvest(ch.blocks)
-            if all(b.kind in ("para", "head", "scene") and len(plain(b.text)) < 200 for b in ch.blocks):
+            if not text_after(ch) and any(not cover_line(b) for b in ch.blocks):
+                while cover_line(ch.blocks[0]):         # (the work itself comes under its title page, without a heading)
+                    ch.blocks.pop(0)
+                if FIC_FRONT_RE.match(ch.title or "") and book.title:
+                    ch.title = book.title
+            elif all(b.kind in ("para", "head", "scene") and len(plain(b.text)) < 200 for b in ch.blocks):
                 ch.include = False          # nothing but the work's title page
     if len(book.fic_meta) >= 3 and not meta.get("chapter_level"):   # a fanfic download: its "Preface" pages
         # are not chapters (an AO3 work page's preface is already apart from its chapters: see ao3_work_page)
@@ -2182,8 +2206,11 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             if not ch.include or not (FIC_FRONT_RE.match(ch.title or "") and ch.title.strip().lower() == "preface"
                                       or (tnorm and re.sub(r"\W+", "", ch.title.lower()) == tnorm)):
                 continue
-            if sum(len(plain(b.text)) for b in ch.blocks if b.kind in ("para", "verse")) > 4000:
+            if sum(len(plain(b.text)) for b in ch.blocks if b.kind in ("para", "verse")) > 4000 or not text_after(ch):
                 continue                     # real story text: leave it alone
+            if not FIC_FRONT_RE.match(ch.title or "") and ch.blocks and not any(b.kind in ("meta", "anote") or cover_line(b)
+                                                                                for b in ch.blocks):
+                continue                     # (a chapter with the work's name)
             rest = harvest(ch.blocks)
             for b in rest:                   # e.g. "Translation into ... available" lists
                 pt = plain(b.text).strip()

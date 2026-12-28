@@ -783,5 +783,29 @@ for what, k in (("letters of size 1 made bigger", dict(scaled=True)), ("pages tu
     check(got == plainly, "the same book with " + what, [(a[:2], b[:2], [y for y in b[2] if y not in a[2]][:2]) for a, b in zip(plainly, got) if a != b][:2]
           or len(got))
 
+# ---------------------------------------------------------------- short works downloaded from AO3 (their text was taken for the title page)
+def ao3_work(body, name="The Sale", after=True):
+    tags = "".join(f"<dt>{a}:</dt><dd><a>{b}</a></dd>" for a, b in (("Rating", "General Audiences"), ("Category", "Gen"), ("Fandom", "Some Books"),
+                   ("Relationship", "A/B"), ("Characters", "A, B"), ("Language", "English"), ("Stats", "Published: 2020-01-01 Words: 100 Chapters: 1/1")))
+    return ("<!DOCTYPE html><html><head><title>" + name + " - someone_9 - Some Books</title></head><body><div id='preface'><h2 class='toc-heading'>Preface</h2>"
+            f"<p class='message'><b>{name}</b><br/>Posted originally on the <a>Archive of Our Own</a> at <a>http://archiveofourown.org/works/1</a>.</p>"
+            f"<div class='meta'><dl class='tags'>{tags}</dl><h1>{name}</h1><div class='byline'>by <a rel='author'>someone_9</a></div><p>Summary</p>"
+            "<blockquote class='userstuff'><p>They meet.</p></blockquote></div></div><div id='chapters' class='userstuff'>" + body + "</div>" +
+            ("<div id='afterword'><h2 class='toc-heading'>Afterword</h2><div class='meta'><div id='endnotes'><p>End Notes</p><blockquote class='userstuff'>"
+             "<p>Thank you!</p></blockquote></div></div><p class='message'>Please <a>drop by the Archive and comment</a> to let the creator know.</p></div>"
+             if after else "") + "</body></html>")
+
+
+for what, body, after in (("with its title over it", "<h2 class='toc-heading'>The Sale</h2><p>Hundred words of a drabble.</p><p>\u201cYes,\u201d she said.</p>", True),
+                          ("without a heading", "<p>Hundred words of a drabble.</p><p>\u201cYes,\u201d she said.</p>", True),
+                          ("without a heading or an end", "<p>Hundred words of a drabble.</p><p>\u201cYes,\u201d she said.</p>", False)):
+    b = load(put(ao3_work(body, after=after).encode(), ".html"))[0]
+    got = [(c.title, [x.text for x in c.blocks if x.kind == "para"]) for c in b.chapters]
+    check(got == [("The Sale", ["Hundred words of a drabble.", "\u201cYes,\u201d she said."])] and len(b.fic_meta) >= 6 and b.author == "someone_9",
+          f"a short AO3 work {what} keeps its text", (got, len(b.fic_meta), b.author))
+b = load(put(ao3_work("".join(f"<h2 class='heading'>Chapter {n}: {t}</h2><p>Text {n}.</p>" for n, t in ((1, "The Sale"), (2, "After")))).encode(), ".html"))[0]
+check([(c.title, len(c.blocks)) for c in b.chapters] == [("Chapter 1: The Sale", 1), ("Chapter 2: After", 2)], "and one with chapters has only these",
+      [(c.title, len(c.blocks)) for c in b.chapters])
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
