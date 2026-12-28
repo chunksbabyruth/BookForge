@@ -67,17 +67,9 @@ jobs:
         with:
           path: _site
 
-  other-browsers:
-    name: Try it in ${{ matrix.browser }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - browser: firefox
-            os: ubuntu-24.04
-          - browser: safari
-            os: macos-15-intel
-    runs-on: ${{ matrix.os }}
+  firefox:
+    name: Try it in Firefox
+    runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
@@ -91,16 +83,44 @@ jobs:
         run: |
           python -m pip install pillow
           python web/build_site.py _site
-      - name: Use it in ${{ matrix.browser }}
+      - name: Use it in firefox
         run: |
           mkdir -p shots
-          if [ "${{ matrix.browser }}" = safari ]; then sudo safaridriver --enable; fi
-          SHOTS=shots node web/test_browsers.mjs ${{ matrix.browser }} _site web/src/sample.epub
+          SHOTS=shots node web/test_browsers.mjs firefox _site web/src/sample.epub
       - name: Keep the pictures of the test
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: BookForge-Web-pictures-${{ matrix.browser }}
+          name: BookForge-Web-pictures-firefox
+          path: shots
+
+  safari:                      # (Macs are scarce on GitHub: only with Run workflow on the Actions tab)
+    name: Try it in Safari
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15-intel
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Build the site
+        run: |
+          python -m pip install pillow
+          python web/build_site.py _site
+      - name: Use it in safari
+        run: |
+          mkdir -p shots
+          sudo safaridriver --enable
+          SHOTS=shots node web/test_browsers.mjs safari _site web/src/sample.epub
+      - name: Keep the pictures of the test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BookForge-Web-pictures-safari
           path: shots
 
   publish:

@@ -29,7 +29,7 @@
 
 ![BookForge Web: the settings on the left, two facing pages of the book on the right, and the buttons that download the PDFs](../../Docs/README%20images/README%20images/screenshots/20-web-pages.png)
 
-Open the page, drop a book on it (or try the sample), and download the files to print. It is the app's own engine running inside your browser, so **your book never leaves your computer**. The first visit loads the engine; after that it starts from your browser's own storage.
+Open the page, drop a book on it (or try the sample), and download the files to print. It is the app's own engine running inside your browser, so **your book never leaves your computer**. The first visit loads the engine; after that it starts from your browser's own storage. It needs an up-to-date Chrome, Edge, Firefox or Safari on a computer.
 
 | Sheets ready to fold | The wraparound cover |
 |---|---|
