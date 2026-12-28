@@ -2,7 +2,7 @@
 
 **New: BookForge Web**
 
-**https://chunksbabyruth.github.io/BookForge/**
+**[https://chunksbabyruth.github.io/BookForge/](https://chunksbabyruth.github.io/BookForge/)**
 
 Make a book without downloading anything. Open an EPUB, Word document, PDF, web page or text, choose the page size, font and how the sheets are folded, look through the real pages, and download the print PDF, the printing sheets and a cover. It runs the same engine as the app inside your browser, so **your book is never uploaded**. The app stays the full BookForge: Book Editor, pictures, page designer, Forgemaster, projects, e-book and Word files.
 
@@ -21,6 +21,8 @@ BookForge was tested with more than a hundred real books and well over a thousan
 - A book with 450 pictures needs **540 MB of memory instead of 1,850**.
 
 **Every fix in 3.2**
+
+Some lines say what went wrong, others what BookForge does now. All of it is fixed.
 
 **Bringing in a book: any kind of file**
 
@@ -82,11 +84,11 @@ BookForge was tested with more than a hundred real books and well over a thousan
 47. Long paragraphs with cut lines are no longer split at every line.
 48. **Project Gutenberg texts:** title and author come from their header, and the chapters from their list of contents. Les Misérables had 50 chapters and now has 420; Ulysses had 2 and now has 21.
 49. The old Gutenberg texts of the 1990s are read too, and their `_italics_` are italics.
-50. A title right under “Chapter 1”, or the text right under it, without an empty line between.
-51. Headings of two lines, and titles of two lines under the number.
+50. A title right under “Chapter 1”, or the text right under it, is told apart without an empty line between.
+51. Headings of two lines, and titles of two lines under the number, are one title.
 52. Lists of contents with parts, numbers, page numbers or a title under every number are no longer the book's first chapters.
 53. Lists of contents without the word “Contents”, and one before every volume.
-54. Letters before chapter 1, letters as chapters, plays (acts, scenes, speakers and verse) and stories with numbered parts.
+54. Letters before chapter 1, letters as chapters, plays (acts, scenes, speakers and verse) and stories with numbered parts are divided as they should be.
 55. Chapter numbers in brackets are found; page numbers in brackets and a lone “I.” or “M.” are not chapters.
 56. Numbered titles (“1. The Storm”) are found in texts without a list of contents.
 57. Sentences that begin with “Part” or “Chapter” are not headings.
@@ -98,22 +100,22 @@ BookForge was tested with more than a hundred real books and well over a thousan
 
 61. A **Gutenberg header in a code block** turned the whole book into code.
 62. HTML inside a Markdown file was printed as tags.
-63. Bold, italics and links that go over two lines, comments and page tags.
+63. Bold, italics and links that go over two lines work, and comments and page tags aren't printed.
 64. Headings no longer show their marks (`{#id}`, closing `##`).
-65. Headings, lists, code and line breaks inside a quotation.
+65. Headings, lists, code and line breaks inside a quotation are kept.
 66. The book's title comes from its first heading, not from the file's name.
 
 **Word documents**
 
 67. **Automatic chapter numbers** are kept. A chapter whose heading had nothing but such a number was lost.
-68. List and heading numbers as Word shows them, also numbers that come from a style.
+68. List and heading numbers are the ones Word shows, also when they come from a style.
 69. Files saved as **Strict Open XML** open.
 70. **Cropped, turned and mirrored pictures** print as Word shows them.
 71. Pictures in text boxes were printed twice.
 72. Chapters in heading styles of your own are found; very deep outline levels no longer make chapters.
-73. Word's Emphasis and Strong styles, and whole paragraphs in an italic style.
+73. Word's Emphasis and Strong styles, and whole paragraphs in an italic style, stay italic and bold.
 74. Hidden text isn't printed, and BookForge says so.
-75. Equations and the readings over Japanese characters.
+75. The text of equations and the small readings over Japanese characters are no longer lost.
 76. Paragraphs no longer get a bullet Word doesn't show.
 77. Long documents open about **ten times faster**.
 78. `.doc`, `.rtf`, `.odt` and `.mobi` files, and a `.docx` that isn't one, get a message in plain words instead of pages of garbage.
@@ -123,8 +125,8 @@ BookForge was tested with more than a hundred real books and well over a thousan
 79. **Much closer to the original.** Of 20 real books printed to PDF and rebuilt, 39 % of the paragraphs came back exactly in 3.1 and 70 % now; for novels it was 70 to 78 % and is now 97 to 100 %.
 80. Pages of short paragraphs and dialogue keep them apart, and a new speaker at the top of a page starts a paragraph.
 81. PDFs of **two columns** are read column by column.
-82. Pages turned by 90, 180 or 270 degrees, pages whose corner isn't at zero, and letters of size 1 made bigger.
-83. Chapter headings only a little bigger than the text, and their number lines.
+82. Pages turned by 90, 180 or 270 degrees are read the right way up, and unusual page corners and letter sizes no longer confuse the reading.
+83. Chapter headings only a little bigger than the text are found, with their number lines.
 84. A title that goes on at the top of the next page is one title.
 85. Page numbers of any size, running heads of two or three lines, and the printer's file name beside the page are left out.
 86. Words cut at the end of a line are joined; words with a hyphen of their own keep it.
@@ -138,8 +140,8 @@ BookForge was tested with more than a hundred real books and well over a thousan
 91. **Memory:** a book with 450 pictures needed 1,850 MB and now needs about 540 MB.
 92. A centred paragraph was half the first-line indent off centre.
 93. Lines that overlapped: a bigger word in a paragraph, and the lines after a squeezed first line.
-94. A crash when an author's note stood beside a picture.
-95. Bigger words beside a drop cap or picture that go on to the next page.
+94. An author's note beside a picture stopped the book.
+95. Bigger words beside a drop cap or picture are laid out rightly when the paragraph goes on to the next page.
 96. Long web addresses ran out of narrow columns.
 97. The quotation mark before a drop cap was cut off in a narrow margin.
 98. No blank last page after a part at the end of the book.
@@ -198,7 +200,7 @@ BookForge was tested with more than a hundred real books and well over a thousan
 **Downloads**
 
 *No download*
-- **BookForge Web:** https://chunksbabyruth.github.io/BookForge/
+- **BookForge Web:** [https://chunksbabyruth.github.io/BookForge/](https://chunksbabyruth.github.io/BookForge/)
 
 *Windows*
 - **BookForge-Windows.zip** — recommended folder build.
@@ -218,4 +220,4 @@ Built on Ubuntu 24.04; needs a desktop Linux with glibc 2.39 or newer (Ubuntu 24
 
 macOS and Linux packages are built and checked automatically on GitHub (regression tests, the packaged app's preview window, and a full book made by the packaged app). Please report any launch, font, preview, or export problems through GitHub Issues.
 
-**All releases:** https://github.com/chunksbabyruth/BookForge/releases
+**All releases:** [github.com/chunksbabyruth/BookForge/releases](https://github.com/chunksbabyruth/BookForge/releases)
