@@ -1021,5 +1021,10 @@ b = load(epub("".join(f'<section epub:type="chapter"><header><hgroup><h2 epub:ty
 check([(c.label, c.title, [x.kind for x in c.blocks]) for c in b.chapters[1:]] == [(n, x, ["quote", "para", "para"]) for n, x in (("I", "The Road"), ("II", "The River"), ("III", "The Sea"))],
       "a chapter's number and title in a group, with a motto under them", [(c.label, c.title, [x.kind for x in c.blocks]) for c in b.chapters])
 
+b = text("THE BOOK\n\n\n\n" + "\n\n\n\n".join(f"{n}.  The {x}\n\n{P1}\n\n{P1}\n\n{'LET HER GO HOME' if n == 3 else 'Then.'}\n\n{P1}" for n, x in
+                                             enumerate(("Storm", "River", "Sea", "Hill", "Road", "House"), 1)))
+check([c.title for c in b.chapters][-6:] == [f"{n}.  The {x}" for n, x in enumerate(("Storm", "River", "Sea", "Hill", "Road", "House"), 1)],
+      "numbered titles are the chapters, not two lines in capitals (BookForge's own text files)", [c.title for c in b.chapters])
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

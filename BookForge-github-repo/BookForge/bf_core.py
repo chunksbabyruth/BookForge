@@ -4623,8 +4623,10 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     if mode == "Auto" and not is_md and not listed and only_parts and kw_heads and len(capitals) >= max(3, len(kw_heads)):
         apart = set(capitals)                   # ("Part One" over "THE HILL", "THE ROAD": these are the chapters)
         kw_heads = sorted(set(kw_heads) | apart)
-    elif mode == "Auto" and not is_md and not listed and len(caps_heads) < 2 and not custom and only_parts:
+    elif mode == "Auto" and not is_md and not listed and not custom and only_parts:
         apart = set(_heads_apart(lines, standalone, code_lines))      # (no "Chapter", no capitals: only wider gaps over the titles)
+        if len(caps_heads) >= 2 and (kw_heads or len(apart) <= 2 * len(caps_heads)):
+            apart = set()                       # (two lines in capitals somewhere aren't the chapters of a book with 25 such titles)
         kw_heads = sorted(set(kw_heads) | apart)
     if mode == "Markdown # headings" or (mode == "Auto" and md_heads and (is_md or len(md_heads) >= 2)):
         head_idx, kind = md_heads, "md"
