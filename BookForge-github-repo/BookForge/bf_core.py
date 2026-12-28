@@ -4,6 +4,7 @@ Text is kept verbatim. Only whitespace that exists purely for source-file
 line wrapping is normalised; italics/bold/superscripts and line breaks are
 carried through as a tiny markup subset: <i> <b> <super> <sub> <br/>.
 """
+import bisect
 import html
 import math
 import os
@@ -1229,7 +1230,7 @@ def walk(node, out, strip_pg, depth=0):
 # --------------------------------------------------------------------------
 # Events -> Book
 # --------------------------------------------------------------------------
-START_RE = re.compile(r"\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG", re.I)
+START_RE = re.compile(r"\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG|^\s*\*END\*?\s*THE SMALL PRINT", re.I)
 END_RE = re.compile(r"(\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG|"
                     r"^\s*End of (the )?Project Gutenberg|FULL PROJECT GUTENBERG LICEN[CS]E)", re.I)
 BYLINE_RE = re.compile(r"^\s*((translated|illustrated|edited|written|retold)\s+)?by\s", re.I)
@@ -3128,9 +3129,14 @@ def parse_docx(path, s, log=None):
 # --------------------------------------------------------------------------
 # Plain text / Markdown
 # --------------------------------------------------------------------------
-KEYWORD_RE = re.compile(r"^\s*(chapter|chap\.|part|book|section|prologue|epilogue|preface|"
+KEYWORD_RE = re.compile(r"^\s*(chapter|chap\.|part|book|vol(?:ume\s|\.\s?)(?=\s*(?:the\s+)?(?:[ivxlcdm]+|\d+|" + NUM_WORDS +
+                        r")\b)|section|prologue|epilogue|preface|"
                         r"introduction|foreword|afterword|interlude|canto|stave|act)\b", re.I)
 NUM_RE = re.compile(r"^\s*([IVXLCDM]+|\d+)\.?\s*$")
+LETTER_RE = re.compile(r"^\s*letter\s+([ivxlcdm]+|\d+|" + NUM_WORDS + r")\.?\s*$", re.I)
+HEAD_START_RE = re.compile(r"^\s*(chapter|chap\.|part|book|volume|vol\.|section|canto|act|scene|letter)\s+([ivxlcdm]+|\d+|" + NUM_WORDS +
+                           r")\b", re.I)
+DRESSED_NUM_RE = re.compile(r"^\s*[\[({\u2014\u2013-]+\s*([IVXLCDM]+|\d+)\.?\s*[\])}\u2014\u2013-]+\s*$")
 SCENE_RE = re.compile(r"^\s*((\*\s*){3,}|#|~{3,}|-{3,}|_{3,}|(\u2022\s*){3,})\s*$")
 
 
@@ -3349,46 +3355,213 @@ def gutenberg_info(text):
     if not re.search(r"Project\s+Gutenberg", top[:5000], re.I):
         return "", ""
 
+    old = re.match(r"\W*(?:the\s+)?Project\s+Gutenberg(?:'s)?\s+(?:Etext|E-?book)\s+(?:of\s+)?(\S[^\n]{1,120}?),?\s+by\s+"
+                   r"([^\n]{2,80}?)\s*(?:#\d+[^\n]*)?$", top.lstrip("\ufeff \n\r\t"), re.I | re.M)     # (the files of the 1990s)
+
     def line(what):
         m = re.search(rf"^[ \t]*{what}:[ \t]*(\S.*?)[ \t]*$", top, re.M)
         return " ".join(m.group(1).split()) if m and len(m.group(1)) < 200 else ""
-    return line("Title"), line("Author")
+    title, author = line("Title"), line("Author")
+    return (title, author) if title or not old else (old.group(1).strip(), author or old.group(2).strip().rstrip("."))
 
 
 def _listed_heads(lines, standalone):
-    """The chapters of a plain text that has a list of them at its start ("Contents") and no "Chapter 1" lines: the lines that
-    say the same as the list's entries, further on. Such a book was one single chapter."""
-    def key(t):
-        return re.sub(r"[\W_]+", "", t).lower()
+    """(chapters, list): the chapters of a plain text that has a list of them at its start ("Contents") - the lines that say the
+    same as the list's entries, further on - and the lines the list itself takes. A book without "Chapter 1" lines was one single
+    chapter; and an entry that takes two lines made the list the book's first chapters."""
+    keys = [re.sub(r"[\W_]+", "", l).lower() for l in lines]
     at = next((i for i, l in enumerate(lines[:1500]) if CONTENTS_RE.match(l.strip()) and l.strip()), None)
-    if at is None:
-        return []
-    names, i, gap = [], at + 1, 0
-    while i < len(lines) and len(names) < 300 and gap < 3:
+    if at is None:                              # (a list without that word: "I. ...", "II. ...", "III. ..." line under line)
+        nums = [(i, _number_of(m.group(1))) for i, m in ((i, re.match(r"\s*([ivxlc]+|\d+)\.\s+\S", l, re.I))
+                                                         for i, l in enumerate(lines[:400])) if m]
+        for x, (i, v) in enumerate(nums):
+            row = [w for (j, w), n in zip(nums[x:], range(1, 6)) if w == n and j - i <= 2 * n]
+            if v == 1 and len(row) == 5:
+                at = i - 1
+                break
+    if at is None or at < 0:
+        return [], []
+
+    def entry(k):                               # what an entry says, with the number at its end (a page's, or its own) and without
+        t = re.sub(r"[\s.\u00b7\u2026_-]*\d+$", "", lines[k].strip())
+        bare = re.sub(r"^\s*([ivxlc]+|\d+)[.:)]\s+", "", t, flags=re.I)      # (and without the chapter's number before it)
+        out = {re.sub(r"[\W_]+", "", x).lower() for x in ((t, bare) if len(bare) > 4 else (t,))}
+        j = next((j for j in range(k + 1, min(k + (4 if LABEL_RE.match(lines[k]) else 2), len(lines))) if lines[j].strip()), None)
+        if j:                                   # (and with the line under it, for one that takes two)
+            more = re.sub(r"[\W_]+", "", re.sub(r"[\s.\u00b7\u2026_-]*\d+$", "", lines[j].strip())).lower()
+            out |= {x + more for x in out if x and more}
+        return (out | {keys[k]}) - {""}
+    end, gap, i = at + 1, 0, at + 1             # (the list as far as it goes on in one piece)
+    while i < len(lines) and i - at < 4000 and (gap < 3 or end == at + 1):
         t = lines[i].strip()
         gap = 0 if t else gap + 1
-        if not t and not names:
-            gap = 0
+        if len(t) > 90 and t != t.upper():
+            break
         if t:
-            if len(t) > 90:
-                break
-            names.append(key(re.sub(r"[\s.\u00b7\u2026_-]*\d+$", "", t)) or key(t))
+            end = i + 1
         i += 1
-    names = [x for x in names if x]
+    names = [(k, e) for k, e in ((k, entry(k)) for k in range(at + 1, end)) if e]
+    if not names:
+        return [], []
     # (the list ends where the text begins, which can start with its first entry)
-    out, j = [], at + 1 + sum(1 for l in lines[at + 1:i] if not l.strip())
-    first = next((k for k in range(at + 2, len(lines)) if names and key(lines[k]) == names[0] and k > at + len(set(names)) // 2
-                  and standalone(k)), None)
-    if first is None:
-        return []
-    names = [key(re.sub(r"[\s.\u00b7\u2026_-]*\d+$", "", l.strip())) or key(l) for l in lines[at + 1:first] if l.strip()]
-    j = first
-    for name in names:
-        k = next((k for k in range(j, len(lines)) if name and key(lines[k]) == name and standalone(k)), None)
-        if k is not None:
-            out.append(k)
-            j = k + 1
-    return out if len(out) >= 3 and len(out) >= 0.6 * len(names) else []
+    least = at + len({min(e) for _k, e in names}) // 2
+    where = {}
+    for k in range(at + 1, len(lines)):
+        if keys[k] and standalone(k):
+            where.setdefault(keys[k], []).append(k)
+            m = re.match(r"\s*[^\W\d_]{4,12}\s+(?=[ivxlc\d]+[.:])", lines[k], re.I)
+            if m:                               # ("I. A Scandal" in the list, "ADVENTURE I. A SCANDAL" in the text)
+                where.setdefault(re.sub(r"[\W_]+", "", lines[k][m.end():]).lower(), []).append(k)
+    first = next((min(ks) for ks in ([k for e in name for k in where.get(e, ()) if k > max(least, row)] for row, name in names[:3]) if ks),
+                 None)
+    if first is None or first - at > 5000:
+        return [], []
+    # (after a wide gap the list can go on - volume two - as far as there is no text)
+    prose = next((k for k in range(end, first) if all(len(l.strip()) > 50 for l in lines[k:k + 4]) and
+                  sum(1 for l in lines[k:k + 4] if HEAD_START_RE.match(l)) < 2), first)
+
+    def before(k):                              # is the line above a number line ("Chapter 4"), whose title this one is?
+        k = next((j for j in range(k - 1, max(k - 7, 0), -1) if lines[j].strip()), None)
+        return k is not None and bool(LABEL_RE.match(lines[k]))
+    for a in ([first, end] if first < end else [first]):
+        rows = [k for k in range(at + 1, min(a, max(end, prose))) if entry(k)]
+        labels = sum(1 for k in rows if LABEL_RE.match(lines[k]))
+        titled = labels >= 3 and labels >= 0.2 * len(rows)
+        # the entries found, in their order (the longest row of them)
+        pairs = [(r, k) for r, row in enumerate(rows)
+                 for k in sorted({x for e in entry(row) for x in where.get(e, ()) if x >= a}, reverse=True)[-400:]]
+        tails, ends, back = [], [], []
+        for r, k in pairs:
+            n = bisect.bisect_left(ends, k)
+            back.append(tails[n - 1] if n else None)
+            tails[n:n + 1], ends[n:n + 1] = [len(back) - 1], [k]
+        hit, t = {}, tails[-1] if tails else None
+        while t is not None:
+            hit[pairs[t][0]] = pairs[t][1]
+            t = back[t]
+        if 0 < sum(1 for r in hit if rows[r] >= end) < 3:            # (only the book's title, say)
+            hit = {r: k for r, k in hit.items() if rows[r] < end}
+        titled = titled and any(LABEL_RE.match(lines[rows[r]]) for r in hit)
+        since, asked = 9, 0                     # (a title under its number isn't asked for: the text can cut it otherwise)
+        for r, row in enumerate(rows):
+            since = 0 if LABEL_RE.match(lines[row]) else since + 1
+            two = r - 1 in hit and row - rows[r - 1] <= 3 and len(keys[hit[r - 1]]) > len(keys[rows[r - 1]]) and keys[hit[r - 1]] != keys[rows[r - 1]]       # (its second line)
+            asked += r in hit or row < end and not two and not (titled and 0 < since <= 3)
+        under = {r for r, row in enumerate(rows) if titled and before(row)}       # (in the list, the title under a number)
+        out = sorted(k for r, k in hit.items() if LABEL_RE.match(lines[k]) or
+                     not (titled and before(k) or r in under and labels >= 0.4 * len(rows)))
+        if len(hit) < 3 or len(hit) < 0.6 * asked or not out:
+            continue
+        stop, known = min(end, a), {rows[r] for r in hit}
+        for k in range(stop, a):                # (the list goes on after a bigger gap: no text between)
+            if k in known:
+                stop = k + 1
+                while stop < a and lines[stop].strip():
+                    stop += 1
+        lead = re.compile(r"\s*(?:chapter\s+)?([ivxlc]+|\d+)[.:)]\s+\S", re.I)
+        for x, y in list(zip(out, out[1:])):    # ("10. The Guardian of the Gates" in the list, "... of the Gate" in the text)
+            m1, m2 = lead.match(lines[x]), lead.match(lines[y])
+            v = _number_of(m1.group(1)) + 1 if m1 and m2 else 0
+            for k in range(x + 1, y) if v and _number_of(m2.group(1)) > v else ():
+                m = lead.match(lines[k])
+                if m and _number_of(m.group(1)) == v and len(lines[k].strip()) < 80 and standalone(k):
+                    out.append(k)
+                    v += 1
+        out.sort()
+        if before(out[0]) and not LABEL_RE.match(lines[out[0]]):      # (the number line over the first chapter's title is the text's)
+            stop = min(stop, next(j for j in range(out[0] - 1, 0, -1) if lines[j].strip()))
+        return out, list(range(at, stop))
+    return [], []
+
+
+def _head_lists(lines, heads):
+    """The lines of every list of chapters among a plain text's chapter lines: five or more of them with nothing but their titles
+    between, most of which come again further on."""
+    key = {i: re.sub(r"[\W_]+", "", lines[i]).lower() for i in heads}
+    out, run = [], []
+
+    def entry(l):                               # "  IV. Works Corresponding to Words"
+        return bool(re.match(r"\s*([ivxlc]+|\d+)[.)]\s+\S.{0,80}$", l, re.I))
+
+    def titles(a, b):                           # is there nothing but titles between two chapter lines?
+        rows = [l.strip() for l in lines[a + 1:b] if l.strip()]
+        return len(rows) <= 4 and sum(map(len, rows)) <= 300 or \
+            len(rows) <= 80 and max(map(len, rows)) <= 90 and sum(map(entry, rows)) >= 0.6 * len(rows)
+
+    def done():
+        after, limit = [i for i in heads if i > run[-1]], len(lines)
+        later = {key[i] for i in after}
+        while run and key[run[-1]] not in later:                      # (what comes after the list is the book's)
+            limit = run.pop()
+        if len(run) >= 5:
+            if sum(key[i] in later for i in run) >= 0.7 * len(run):
+                end = run[-1] + 1
+                while end < limit and end - run[-1] <= 4 and lines[end].strip():
+                    end += 1
+                nxt = next((k for k in range(end, limit) if lines[k].strip()), limit)
+                while nxt < limit and (entry(lines[nxt]) or end - run[-1] > 1 and lines[nxt - 1].strip() and lines[nxt].strip()):
+                    end = nxt = nxt + 1         # (and the last one's own entries)
+                out.append(range(run[0], end))
+    for i in heads:
+        if run:
+            if not titles(run[-1], i) or key[i] in [key[j] for j in run]:           # (the text can start right after it)
+                done()
+                run = []
+        run.append(i)
+    if run:
+        done()
+    return out
+
+
+def _open_heads(lines, s):
+    """The lines of a plain text with its chapter lines on lines of their own: "Chapter 3" with its title or its text right under
+    it (a book written that way was one single chapter), and headings that take two or three lines ("CHAPTER VI -- CONCERNING NEW
+    PRINCIPALITIES WHICH ARE / ACQUIRED BY ONE'S OWN ARMS")."""
+    def number_line(l):                         # "Chapter 3", "PART TWO.": not a number alone
+        return len(l) < 60 and not NUM_RE.match(l) and is_label(l.strip(), s) and not AO3_LABEL_RE.match(l)
+
+    def blank(k):
+        return not 0 <= k < len(lines) or not lines[k].strip()
+
+    def caps(t):
+        return t == t.upper() and sum(c.isalpha() for c in t) > 3
+
+    def run(k):                                 # the lines from k to the next empty one (three at most, or nothing)
+        e = k
+        while not blank(e) and e - k < 4:
+            e += 1
+        return e if 1 <= e - k <= 3 and sum(len(lines[x].strip()) for x in range(k, e)) <= 220 else None
+    mark = {i for i, l in enumerate(lines) if l.strip() and number_line(l)}
+    mark = {i for i in mark if i - 1 not in mark and i + 1 not in mark}      # (a list of them isn't the chapters)
+    if len(mark) < 2:
+        mark = set()
+    titled = re.compile(HEAD_START_RE.pattern + r"\s*(?:[.:\u2014\u2013]|--)\s*\S", re.I)          # "CHAPTER 56. Of the ..."
+    many = sum(1 for i, l in enumerate(lines) if len(l) < 90 and titled.match(l) and blank(i - 1) and blank(i + 1)) >= 4
+    out, skip = [], 0
+    for i, l in enumerate(lines):
+        if i < skip:
+            continue
+        if i in mark:
+            if out and out[-1].strip():
+                out.append("")
+            out += [l, ""]
+            j = i + 1
+            while j < len(lines) and blank(j) and j - i < 6:
+                j += 1
+            e = run(j) if not blank(j) and j not in mark else None
+            if e and e - j > 1 and caps(" ".join(lines[j:e])) and e < len(lines) and \
+                    not any(HEAD_START_RE.match(x) for x in lines[j:e]):    # a title of two or three lines
+                out += [""] * (j - i - 1) + [" ".join(x.strip() for x in lines[j:e]), ""]
+                skip = e
+            continue
+        if blank(i - 1) and not blank(i + 1) and HEAD_START_RE.match(l):
+            e = run(i)
+            if e and (caps(" ".join(lines[i:e])) or many and titled.match(l) and e < len(lines) and blank(e)) and not any(HEAD_START_RE.match(x) for x in lines[i + 1:e]):
+                out += [" ".join(x.strip() for x in lines[i:e])]
+                skip = e
+                continue
+        out.append(l)
+    return out
 
 
 def _is_poem(para, base):
@@ -3403,6 +3576,59 @@ def _is_poem(para, base):
     return max(size) <= 0.8 * base[1] or room >= 0.3 * (len(raw) - 1)
 
 
+def _number_of(line):
+    """The number a line with only a number says ("12", "IV."), or 0."""
+    t = line.strip().rstrip(".").upper()
+    if t.isdigit():
+        return int(t)
+    v = [dict(I=1, V=5, X=10, L=50, C=100, D=500, M=1000).get(c, 0) for c in t]
+    return sum(-a if a < b else a for a, b in zip(v, v[1:] + [0]))
+
+
+_GUT_ITALICS = re.compile(r"(?<!\w)_(?=[^\s_])([^_]{1,1500}?)(?<=[^\s_])_(?!\w)")
+
+
+def _gut_italics(m):
+    """"_words_" of a Project Gutenberg text -> italics (each line of a poem by itself)."""
+    return _GUT_ITALICS.sub(lambda f: "<i>" + re.sub(r"\s*(\n|<br/>)\s*", r"</i>\1<i>", f.group(1)) + "</i>", m)
+
+
+def _is_wrapped(lines):
+    """Were the lines of a plain text cut at a width (about seventy letters)? Then the next line's first word had no room in most
+    of them. (A book of long paragraphs has few empty lines too: every line of Walden became a paragraph.)"""
+    text = [l.rstrip() for l in lines if l.strip()]
+    if len(text) < 20:
+        return False
+    width = sorted(map(len, text))[int(len(text) * 0.98)]
+    full = sum(1 for a, b in zip(lines, lines[1:]) if a.strip() and b.strip() and
+               len(a.rstrip()) + 1 + len(b.split()[0]) > width)
+    pairs = sum(1 for a, b in zip(lines, lines[1:]) if a.strip() and b.strip())
+    return width <= 120 and full >= 0.6 * pairs
+
+
+def _line_ends(raw, width):
+    """What stands between the lines of a plain text's paragraph: " ", or "<br/>" where the line ended on purpose - the speaker's
+    name in a play, and the lines of a verse that isn't set in (each begins with a capital, and the next word had room)."""
+    raw = [r.strip() for r in raw]
+    out = [" "] * len(raw)
+
+    def room(k, w):
+        return len(raw[k]) + 1 + len(raw[k + 1].split()[0]) <= w
+    if len(raw) > 1 and width and len(raw[0]) <= 0.6 * width and re.match(r"[^\W\d_a-z][^a-z\d]*[.:]?$", raw[0]) and \
+            sum(c.isalpha() for c in raw[0]) >= 2 and room(0, width):
+        out[0] = "<br/>"
+    rest = raw[1:] if out[0] != " " else raw
+    if len(rest) >= (2 if out[0] != " " else 3):
+        caps = sum(1 for r in rest if re.match(r"[\W_]*[^\W\d_]", r) and re.search(r"[^\W\d_]", r).group(0).isupper())
+        wide = sum(1 for k in range(len(raw) - len(rest), len(raw) - 1) if room(k, max(map(len, rest))))
+        short = max(map(len, rest)) <= (0.9 if out[0] != " " else 0.8) * width
+        goes_on = sum(1 for r in rest[:-1] if not re.search(r"[.!?\u2026][\"'\u201d\u2019)\]_]*$", r))     # (not a sentence a line)
+        if (out[0] != " " or goes_on * 3 >= len(rest) - 1) and (
+                caps == len(rest) and short or len(rest) >= 3 and caps >= 0.85 * len(rest) and wide >= 0.5 * (len(rest) - 1)):
+            out[-len(rest):] = ["<br/>"] * len(rest)
+    return out
+
+
 def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\ufeff", "")
     pg_title, pg_author = gutenberg_info(text)
@@ -3411,8 +3637,10 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     text = re.sub("[\x00-\x08\x0e-\x1f\x7f]", "", text)
     s = with_language(s, text, meta, log)       # the book's content language and its chapter words (BF-002)
     lines = text.split("\n")
+    marks = False                               # (Project Gutenberg's texts write words in italics as _italics_)
     if s.get("strip_gutenberg"):
         st = next((i for i, l in enumerate(lines) if START_RE.search(l)), -1)
+        marks = st >= 0 and not is_md
         lines = lines[st + 1:]
         en = next((i for i, l in enumerate(lines) if END_RE.search(l)), len(lines))
         lines = lines[:en]
@@ -3425,6 +3653,11 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             if j < len(lines) and lines[j].strip() and not META_RE.match(lines[j].strip()):
                 lines[i] = l.rstrip() + " " + lines[j].strip()
                 lines[j] = ""
+    wide = set()
+    if not is_md and s.get("split_mode", "Auto") in ("Auto", "Chapter / Part lines"):
+        long_ = {l for l in lines if len(l) >= 80}
+        lines = _open_heads(lines, s)
+        wide = {i for i, l in enumerate(lines) if 80 <= len(l) <= 220 and l not in long_}       # (joined from two or three lines)
     code_lines, table_lines, table_seps = set(), set(), set()
     if is_md:                                   # Markdown blocks (BF-018): code, tables, setext headings
         lines = _md_setext(lines)
@@ -3458,7 +3691,9 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     kw_parts = []
     mode = s.get("split_mode", "Auto")
     md_heads = [i for i, l in enumerate(lines) if re.match(r"^#{1,6}\s+\S", l) and i not in code_lines]
-    kw_heads = [i for i, l in enumerate(lines) if len(l.strip()) < 80 and
+    # (a heading of two or three lines is one line here)
+    kw_heads = [i for i, l in enumerate(lines) if (len(l.strip()) < 80 or len(l.strip()) <= 220 and HEAD_START_RE.match(l) and
+                                                   (l == l.upper() or i in wide)) and
                 (KEYWORD_RE.match(l) or NUM_RE.match(l)) and standalone(i) and not AO3_LABEL_RE.match(l)
                 and not keyword_sentence(l)]
     user_kind = {}                              # your own chapter / part words (BF-001), any language
@@ -3482,9 +3717,51 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
         rx = custom_pattern(s["custom_regex"])
         custom = [i for i, l in enumerate(lines) if rx.search(l)]
 
-    listed = _listed_heads(lines, standalone) if mode == "Auto" and not is_md else []
-    if listed and not user_kind and len([i for i in listed if i in kw_heads]) * 2 < len(listed) and len(kw_heads) * 2 < len(listed):
-        kw_heads, caps_heads = listed, []
+    if not is_md:                               # "Letter 1", "Letter 2": a novel's letters
+        letters = [i for i, l in enumerate(lines) if LETTER_RE.match(l) and standalone(i)]
+        if len(letters) >= 2 and len(kw_heads) >= 2:
+            kw_heads = sorted(set(kw_heads) | set(letters))
+    # a line with only a number is a chapter's when the numbers go on ("1", "2", "3"): not a letter's "M." or a lone "I."
+    nums = [(i, _number_of(lines[i])) for i in kw_heads if NUM_RE.match(lines[i])]
+    odd = {i for k, (i, v) in enumerate(nums) if not any(w in (v - 1, v + 1) for _i, w in nums[max(0, k - 1):k + 2])}
+    kw_heads = [i for i in kw_heads if i not in odd or i in user_kind]
+    dressed = {}                                # (these: is it a part's, with the first chapter's number right under it?)
+    if len(kw_heads) < 2:                       # "[ 1 ]", "- II -": numbers of chapters, not of pages (a page isn't that long)
+        nums = [(i, _number_of(m.group(1))) for i, m in ((i, DRESSED_NUM_RE.match(l)) for i, l in enumerate(lines)) if m and standalone(i)]
+        long_ = [i for k, (i, v) in enumerate(nums) if (nums[k + 1][0] if k + 1 < len(nums) else n) - i > 120]
+        if len(nums) >= 2 and nums[0][1] == 1 and len(long_) >= 0.6 * len(nums) and \
+                sum(1 for (_i, v), (_j, w) in zip(nums, nums[1:]) if w in (v + 1, 1)) >= 0.7 * (len(nums) - 1):
+            kw_heads = [i for i, v in nums]
+            for i in kw_heads:
+                j = next((j for j in range(i + 1, n) if lines[j].strip()), None)
+                dressed[i] = j in kw_heads
+    listed, contents = _listed_heads(lines, standalone) if mode == "Auto" and not is_md else ([], [])
+    if listed and not user_kind:
+        gone = set(contents)
+        kw_heads, caps_heads = [i for i in kw_heads if i not in gone], [i for i in caps_heads if i not in gone]
+        if len([i for i in listed if i in kw_heads]) * 2 < len(listed) and len(kw_heads) * 2 < len(listed):
+            kw_heads, caps_heads = listed, []
+        else:
+            bare = [i for i in kw_heads if NUM_RE.match(lines[i])]
+            named = sum(1 for i in bare if next((j for j in range(i + 1, n) if lines[j].strip()), None) in listed)
+            if len(listed) >= 5 and named * 2 < len(bare) and not any(i in listed for i in bare):
+                kw_heads = [i for i in kw_heads if i not in bare]                    # ("I." inside a story that is in the list)
+            over = {}                           # ("Letter 2" before "Chapter 1" is in the list, so a chapter; a title under its
+            for i in listed:                    # number is that chapter's title)
+                j = next((j for j in range(i - 1, max(i - 5, -1), -1) if lines[j].strip()), None)
+                if j in kw_heads and is_label(lines[j].strip(), s) and i not in kw_heads:
+                    over[i] = bool(re.match(r"^\s*(part|book|vol)", lines[j], re.I))
+            most = len(over) * 2 >= len(listed)
+            kw_heads = sorted(set(kw_heads) | {i for i in listed if i not in over or over[i] and not most})
+        if s.get("skip_contents", True):
+            for i in contents:
+                lines[i] = ""
+    if not is_md and mode in ("Auto", "Chapter / Part lines"):
+        for block in _head_lists(lines, kw_heads):                    # (a list without its own title, or volume two's)
+            kw_heads = [i for i in kw_heads if i not in block]
+            if s.get("skip_contents", True):
+                for i in block:
+                    lines[i] = ""
     if mode == "Markdown # headings" or (mode == "Auto" and md_heads and (is_md or len(md_heads) >= 2)):
         head_idx, kind = md_heads, "md"
     elif mode in ("Chapter / Part lines",) or (mode == "Auto" and len(kw_heads) >= 2):
@@ -3499,7 +3776,8 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     lp = s.get("line_paragraphs", "Auto")
     nonblank = sum(1 for l in lines if l.strip())
     blank = n - nonblank
-    each_line = lp == "Each line is a paragraph" or (lp == "Auto" and nonblank > 20 and blank < nonblank * 0.08)
+    each_line = lp == "Each line is a paragraph" or (lp == "Auto" and nonblank > 20 and blank < nonblank * 0.08 and
+                                                     not _is_wrapped(lines))
 
     # where the lines of the text begin and end (for poems, which are set in)
     filled = [l.expandtabs(4).rstrip() for l in lines if len(l.strip()) > 30]
@@ -3516,20 +3794,28 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
         item["at"] = None
         if para and not is_md and not each_line and base[1] and _is_poem([lines[k] for k in para_at], base):
             poem = [norm_ws(p) for p in para]
+            if marks:
+                poem = _gut_italics("\n".join(poem)).split("\n")
             if events and events[-1][0] == "verse" and stanza["at"] == len(events) - 1 and para_at[0] - stanza["end"] == 2:
                 events[-1] = ("verse", events[-1][1] + [""] + poem)          # (one empty line between them: the next stanza)
             else:
                 events.append(("verse", poem))
             stanza["at"], stanza["end"] = len(events) - 1, para_at[-1]
             para.clear()
+        at_ = list(para_at)
         para_at.clear()
         if para:
             if s.get("preserve_breaks"):
                 m = "<br/>".join(p.strip() for p in para)
+            elif not is_md and len(at_) == len(para) > 1:
+                m = "".join(p.strip() + (sep if k < len(para) - 1 else "") for k, (p, sep) in
+                            enumerate(zip(para, _line_ends([lines[k] for k in at_], base[1]))))
             else:
                 m = " ".join(p.strip() for p in para)
             if is_md:                              # (the paragraph as a whole: *words in italics* can go on in the next line)
                 m = _md_inline(m)
+            elif marks:
+                m = _gut_italics(m)
             m = norm_ws(m)
             if m:
                 events.append(("para", m))
@@ -3636,9 +3922,9 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
                 events.append(("head", len(mm.group(1)), plain(_md_inline(esc(words))).replace("\n", " ").strip()))
             else:
                 lvl = 1
-                if kind == "kw" and re.match(r"^\s*(part|book)\b", l, re.I) and i not in user_kind and \
-                        any(re.match(r"^\s*chapter\b", lines[j], re.I) or user_kind.get(j) == "chapter"
-                            for j in head_idx):
+                if kind == "kw" and re.match(r"^\s*(part|book|volume|vol\.)(?!\w)", l, re.I) and i not in user_kind and \
+                        any(re.match(r"^\s*chapter\b", lines[j], re.I) or NUM_RE.match(lines[j]) or
+                            user_kind.get(j) == "chapter" for j in head_idx):
                     lvl = 0
                 elif kind == "kw" and user_kind.get(i) == "part" and \
                         any(user_kind.get(j) == "chapter" or re.match(r"^\s*chapter\b", lines[j], re.I)
@@ -3646,7 +3932,10 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
                     lvl = 0
                 if lvl == 0:
                     kw_parts.append(i)            # (a part line: kept as a part even when it's the only one)
-                title = l.strip()
+                if kind == "kw" and dressed.get(i):
+                    lvl = 0
+                    kw_parts.append(i)
+                title = _GUT_ITALICS.sub(r"\1", l.strip()) if marks else l.strip()
                 # "Chapter 1" + short title line underneath -> one heading
                 j = i + 1
                 while j < n and not lines[j].strip():
@@ -3656,12 +3945,12 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
                     k2 += 1
                 has_body = k2 < n and k2 not in head_set     # text must follow, or it isn't a title
                 if kind == "kw" and is_label(title, s) and j < n and j not in head_set and has_body:
-                    cand = lines[j].strip()
+                    cand = _GUT_ITALICS.sub(r"\1", lines[j].strip()) if marks else lines[j].strip()
                     after_blank = j + 1 >= n or not lines[j + 1].strip()
                     if AO3_LABEL_RE.match(cand):
                         cand = ""                 # "Notes:" / "Summary:" under a chapter line: not its title
-                    if cand and len(cand) < 70 and after_blank and not cand.endswith((".", ",", ";")) \
-                            or (cand and cand.isupper() and len(cand) < 70 and after_blank):
+                    if cand and len(cand) < 70 and after_blank and not cand.endswith((".", ",", ";", ":", "\u2014", "--")) \
+                            or (cand and cand.isupper() and len(cand) <= 220 and after_blank):
                         events.append(("head", 2 if lvl == 1 else 1, title))
                         events.append(("head", 2 if lvl == 1 else 1, cand))
                         skip_next.add(j)

@@ -11,7 +11,9 @@ Each case is done through the window's own controls, as a person would:
 - the error messages (missing file, empty paste box, a damaged EPUB, a file type BookForge reads as text);
 - Re-read source with edits (asks first; No keeps the book).
 
-(One message isn't 2.0.0's any more: a damaged EPUB is told in plain words, not "File is not a zip file" - 2026-12-25.)
+(One message isn't 2.0.0's any more: a damaged EPUB is told in plain words, not "File is not a zip file" - 2026-12-25.
+ And the plain text's book is another since 2026-12-28: its poem keeps its four lines, so "keep line breaks" has nothing left to change
+ in it, and its contents list isn't kept with the text before chapter 1 when contents lists are left out.)
 
 Each case's book (every chapter, block, picture and setting that was used) and messages are compared with the record
 made by running these same cases in the 2.0.0 window (tests/fixtures_ui/import_expected_2.0.0.json). The step names
@@ -515,7 +517,8 @@ for name in sorted(want):
     same = all(got.get(k) == exp.get(k) for k in ("book", "said", "settings", "rows", "path"))
     extra = ""
     if "changed" in exp:
-        same = same and got.get("changed") == exp["changed"] and exp["changed"]
+        # (keep line breaks: test_bughunt2_import.py has a paragraph that it changes)
+        same = same and got.get("changed") == exp["changed"] and (exp["changed"] or name == "preserve_breaks_rich_txt")
         extra = " (the option changes the book, as in 2.0.0)" if exp["changed"] else " (NO EFFECT on this file)"
     detail = "" if same else " | " + "; ".join(f"{k}: {got.get(k)!r} != {exp.get(k)!r}"
                                                for k in ("book", "said", "settings", "rows", "path", "changed")

@@ -320,7 +320,7 @@
    "chapters": 3,
    "fixed_pages": 0,
    "front": 0,
-   "hash": "00f4f059a2ed5d639aa576ab0d7a7548",
+   "hash": "a6835ac31cdf04dcf5c6829e716a1d45",
    "kinds": {
     "para": 11,
     "scene": 7
@@ -434,7 +434,7 @@
    "chapters": 3,
    "fixed_pages": 0,
    "front": 0,
-   "hash": "70be611a896d04940a2bbcc88f4eb57c",
+   "hash": "c1f3dee23187dc250daa177cd0e1c34e",
    "kinds": {
     "para": 12,
     "scene": 6
@@ -560,7 +560,7 @@
    "chapters": 4,
    "fixed_pages": 0,
    "front": 0,
-   "hash": "3a146c5c9e8ec2202487a0fc92adda39",
+   "hash": "50b540e0021160bf450e9cb8a0c43ff1",
    "kinds": {
     "para": 11,
     "scene": 7
@@ -601,7 +601,7 @@
    "chapters": 3,
    "fixed_pages": 0,
    "front": 0,
-   "hash": "70be611a896d04940a2bbcc88f4eb57c",
+   "hash": "c1f3dee23187dc250daa177cd0e1c34e",
    "kinds": {
     "para": 12,
     "scene": 6
@@ -967,8 +967,8 @@
   "book": {
    "chapters": 3,
    "fixed_pages": 0,
-   "front": 4,
-   "hash": "8083ed3322cf25c50a94ac892ea6b92e",
+   "front": 2,
+   "hash": "5d3f2a95da7f94399cfcda21c95a3273",
    "kinds": {
     "para": 11,
     "scene": 7
@@ -1008,7 +1008,7 @@
    "chapters": 3,
    "fixed_pages": 0,
    "front": 0,
-   "hash": "1d3c858a8896981b1627e8f70b50c782",
+   "hash": "c1304f9b07cf5f62190667232774daad",
    "kinds": {
     "para": 13,
     "scene": 5
@@ -1047,7 +1047,7 @@
    "chapters": 3,
    "fixed_pages": 0,
    "front": 0,
-   "hash": "1d3c858a8896981b1627e8f70b50c782",
+   "hash": "c1304f9b07cf5f62190667232774daad",
    "kinds": {
     "para": 13,
     "scene": 5
@@ -1086,7 +1086,7 @@
    "chapters": 3,
    "fixed_pages": 0,
    "front": 0,
-   "hash": "70be611a896d04940a2bbcc88f4eb57c",
+   "hash": "c1f3dee23187dc250daa177cd0e1c34e",
    "kinds": {
     "para": 12,
     "scene": 6
@@ -1321,7 +1321,7 @@
    ]
   },
   "boxes": 1,
-  "changed": true,
+  "changed": false,
   "path": "rich.txt",
   "rows": 3,
   "said": [],
@@ -1558,7 +1558,7 @@
    "chapters": 3,
    "fixed_pages": 0,
    "front": 0,
-   "hash": "a53bc72b695fae3b222170d4a552f3de",
+   "hash": "164d3e9f78855632cf8c1463786d5984",
    "kinds": {
     "para": 13,
     "scene": 7
@@ -1598,7 +1598,7 @@
    "chapters": 3,
    "fixed_pages": 0,
    "front": 0,
-   "hash": "70be611a896d04940a2bbcc88f4eb57c",
+   "hash": "c1f3dee23187dc250daa177cd0e1c34e",
    "kinds": {
     "para": 12,
     "scene": 6

@@ -385,5 +385,107 @@ if len(b.chapters) == 3:
     check("home, old-fashioned or not" in c2[15] and "a community to" in c2[15] and "been well-known once" in c2[15],
           "words cut at the end of a line: their own hyphens stay, the others go", c2[15])
 
+# ---- plain texts as people and Project Gutenberg write them ---------------------------------------------------------------------
+P1 = ("It was a long road and nobody knew where it went, although everybody had been asked about\nit at one time or another, and "
+      "most of them had an answer ready for the traveller who came\nby, which was never the same one twice, and never the right one.")
+
+
+def text(t, **k):
+    return load(put(t.encode("utf-8"), ".txt"), **k)[0]
+
+
+def heads(b):
+    return [(c.level, c.label, c.title) for c in b.chapters]
+
+
+def words(c):
+    return [bf_core.plain(x.text or "") if x.kind != "verse" else [bf_core.plain(l) for l in x.lines] for x in c.blocks]
+
+
+NAMES = ("Long", "Short", "Old", "New")
+b = text("\n\n".join(f"Chapter {i}\nThe {w} Road\n\n{P1}\n\n{P1}" for i, w in enumerate(NAMES, 1)))
+check(heads(b) == [(1, f"Chapter {i}", f"The {w} Road") for i, w in enumerate(NAMES, 1)] and len(b.chapters[0].blocks) == 2,
+      "a text's title right under the chapter line", heads(b))
+b = text("\n\n".join(f"Chapter {i}\n{P1}\n\n{P1}" for i in range(1, 5)))
+check([c.title for c in b.chapters] == [f"Chapter {i}" for i in range(1, 5)] and words(b.chapters[0]) == [P1.replace("\n", " ")] * 2,
+      "a text's first paragraph right under the chapter line", heads(b))
+b = text("\n\n".join(f"CHAPTER {i} -- CONCERNING THE {w.upper()} ROAD, AND THOSE WHO CAME BY IT\nWITHOUT KNOWING WHERE IT WENT\n\n{P1}"
+                       for i, w in enumerate(NAMES, 1)))
+check([c.title for c in b.chapters] == [f"CHAPTER {i} -- CONCERNING THE {w.upper()} ROAD, AND THOSE WHO CAME BY IT WITHOUT KNOWING WHERE "
+                                        "IT WENT" for i, w in enumerate(NAMES, 1)], "a text's headings of two lines", heads(b))
+b = text("\n\n".join(f"CHAPTER {i}.\n\nCONCERNING THE {w.upper()} ROAD, AND THOSE WHO CAME BY IT\nWITHOUT KNOWING WHERE IT WENT\n\n\n{P1}"
+                       for i, w in enumerate(NAMES, 1)))
+check([(c.label, len(c.blocks)) for c in b.chapters] == [(f"CHAPTER {i}.", 1) for i in range(1, 5)] and
+      b.chapters[0].title.endswith("WITHOUT KNOWING WHERE IT WENT"), "a text's titles of two lines under the number", heads(b))
+b = text("\n\n".join(f"Chapter {i}. " + (f"Of the {w} Road" if i != 2 else "Of the Short Road, and of the Longer Way Round that was\nTaken "
+                                          "by Nobody") + f"\n\n{P1}" for i, w in enumerate(NAMES + ("Last", "Very Last"), 1)))
+check(len(b.chapters) == 6 and b.chapters[1].title.endswith("that was Taken by Nobody"), "one heading of two lines among others", heads(b))
+
+LIST = [("The Old Sea-dog at the Inn", "THE OLD SEA-DOG AT THE INN"), ("Black Dog Appears", "BLACK DOG APPEARS"),
+        ("The Black Spot", "THE BLACK SPOT"), ("The Sea-chest", "THE SEA-CHEST"), ("The Blind Man", "THE BLIND MAN")]
+T5 = "\n\n".join([P1] * 5)
+parts = "CONTENTS\n\nPART ONE\nThe Inn\n\n" + "\n".join(f"{i}.  {t} . . . . . {i * 9}" for i, (_a, t) in enumerate(LIST[:3], 1)) + \
+    "\n\nPART TWO\nThe Road\n\n" + "\n".join(f"{i}.  {t} . . . . . {i * 9}" for i, (_a, t) in enumerate(LIST[3:], 4)) + "\n\n\n\n"
+b = text("A Book\n\n" + parts + "PART ONE--The Inn\n\n\n" + "\n\n".join(f"{i}\n\n{a}\n\n{T5}" for i, (a, _t) in enumerate(LIST[:3], 1)) +
+         "\n\nPART TWO--The Road\n\n\n" + "\n\n".join(f"{i}\n\n{a}\n\n{T5}" for i, (a, _t) in enumerate(LIST[3:], 4)))
+check(heads(b) == [(0, "", "PART ONE--The Inn")] + [(1, str(i), a) for i, (a, _t) in enumerate(LIST[:3], 1)] +
+      [(0, "", "PART TWO--The Road")] + [(1, str(i), a) for i, (a, _t) in enumerate(LIST[3:], 4)],
+      "a contents list with parts, numbers and pages isn't the book's first chapters", heads(b))
+who = ["Jonathan Harker's Journal", "Jonathan Harker's Journal", "Letters", "Dr. Seward's Diary", "Mina Harker's Journal"]
+roman = ["I", "II", "III", "IV", "V"]
+b = text("Contents\n\n" + "\n\n".join(f"CHAPTER {r}\n\n{w}      {i}" for i, (r, w) in enumerate(zip(roman, who), 1)) + "\n\n\n\n" +
+         "\n\n".join(f"CHAPTER {r}\n\n{w.upper()}\n\n{T5}" for r, w in zip(roman, who)))
+check([(c.label, c.title) for c in b.chapters] == [(f"CHAPTER {r}", w.upper()) for r, w in zip(roman, who)],
+      "a contents list with every title under its number", heads(b))
+b = text("Contents\n\n" + "\n".join([f"Letter {i}" for i in (1, 2, 3)] + [f"Chapter {i}" for i in (1, 2, 3)]) + "\n\n\n\n" +
+         "\n\n".join(f"{k} {i}\n\nMy dear sister,\n\n{T5}" for k in ("Letter", "Chapter") for i in (1, 2, 3)))
+check([c.title for c in b.chapters] == [f"{k} {i}" for k in ("Letter", "Chapter") for i in (1, 2, 3)], "letters before chapter 1", heads(b))
+b = text("Stories\n\n" + "\n".join(f"  {r}. {a}" for r, (a, _t) in zip(roman, LIST)) + "\n\n\n\n" +
+         "\n\n".join(f"{'ADVENTURE ' if i < 3 else ''}{r}. {t}\n\n" + (f"I.\n\n{T5}\n\nII.\n\n{T5}" if not i else T5)
+                     for i, (r, (_a, t)) in enumerate(zip(roman, LIST))))
+check([c.title for c in b.chapters] == [f"{'ADVENTURE ' if i < 3 else ''}{r}. {t}" for i, (r, (_a, t)) in enumerate(zip(roman, LIST))],
+      "a list without the word Contents, and a story with numbered parts", heads(b))
+vol = "\n\n".join(f"CHAPTER {r}\nOF THE {t}" for r, (_a, t) in zip(roman, LIST))
+b = text("\n\n\n".join(f"VOLUME {v}\n\n{vol}\n\n\n\nVOLUME {v}\n\n" + "\n\n".join(f"CHAPTER {r}.\n\nOF THE {t}\n\n{T5}" for r, (_a, t) in zip(roman, LIST))
+                         for v in ("I", "II")))
+check([(c.level, c.label or c.title) for c in b.chapters] ==
+      [x for v in ("I", "II") for x in [(0, f"VOLUME {v}")] + [(1, f"CHAPTER {r}.") for r in roman]], "a list before every volume", heads(b))
+b = text("\n\n".join([T5, "I.", T5, "He signed it with one letter:", "M.", T5]))
+check(len(b.chapters) == 1, "one letter on a line isn't a chapter's number", heads(b))
+b = text("\n\n".join(f"[ {i} ]\n\n" + "\n\n".join([P1] * 60) for i in (1, 2, 3)))
+check([c.title for c in b.chapters] == ["[ 1 ]", "[ 2 ]", "[ 3 ]"], "chapter numbers in brackets", heads(b))
+b = text("\n\n".join(f"[ {i} ]\n\n{P1}" for i in range(1, 9)))
+check(len(b.chapters) == 1, "page numbers in brackets aren't chapters", heads(b))
+
+LONG = "\n".join([P1] * 30)
+b = text("\n\n".join(f"Chapter {i}\n\n{LONG}\n\n{LONG}" for i in (1, 2)))
+check([len(c.blocks) for c in b.chapters] == [2, 2], "long paragraphs with cut lines are still paragraphs", [len(c.blocks) for c in b.chapters])
+play = ("CHORUS.\nTwo households, both alike in dignity,\nIn fair Verona, where we lay our scene,\nFrom ancient grudge break to new "
+        "mutiny,\nWhere civil blood makes civil hands unclean.\n\nROMEO.\nGive me a torch, I am not for this ambling;\nBeing but heavy I "
+        "will bear the light.\n\nSERVANT.\nWhen good manners shall lie all in one or two men\u2019s hands, and they\nunwash\u2019d too, "
+        "\u2019tis a foul thing.")
+b = text("ACT I\n\n" + play + "\n\n" + P1 + "\n\nACT II\n\n" + play + "\n\n" + P1)
+check([x.text for x in b.chapters[0].blocks] == [
+    "CHORUS.<br/>Two households, both alike in dignity,<br/>In fair Verona, where we lay our scene,<br/>From ancient grudge break to new "
+    "mutiny,<br/>Where civil blood makes civil hands unclean.", "ROMEO.<br/>Give me a torch, I am not for this ambling;<br/>Being but heavy I "
+    "will bear the light.", "SERVANT.<br/>When good manners shall lie all in one or two men\u2019s hands, and they unwash\u2019d too, "
+    "\u2019tis a foul thing.", P1.replace("\n", " ")], "a play keeps its speakers and its verse", [x.text for x in b.chapters[0].blocks])
+b = text("\n\n".join(f"Chapter {i}\n\nHe came home late.\nShe was still up.\nThey said nothing.\n\n{P1}" for i in (1, 2)))
+check(b.chapters[0].blocks[0].text == "He came home late. She was still up. They said nothing.", "a sentence a line isn't a poem",
+      b.chapters[0].blocks[0].text)
+b = text("\n\n".join(f"Chapter {i}\n\n{P1}" for i in (1, 2)), preserve_breaks=True)
+check(b.chapters[0].blocks[0].text == P1.replace("\n", "<br/>"), "keep line breaks keeps them", b.chapters[0].blocks[0].text)
+gut = "*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\n%s\n\n*** END OF THE PROJECT GUTENBERG EBOOK X ***\n"
+inner = "He read _The Times_ and the\nsnake_case_name of _a very\nlong_ thing_ there.\n\n" + P1
+b = text(gut % ("\n\n".join(f"Chapter {i}\n\n{inner}" for i in (1, 2))))
+check(b.chapters[0].blocks[0].text == "He read <i>The Times</i> and the snake_case_name of <i>a very long</i> thing_ there.",
+      "a Gutenberg text's _italics_", b.chapters[0].blocks[0].text)
+b = text("\n\n".join(f"Chapter {i}\n\n{inner}" for i in (1, 2)))
+check("_The Times_" in b.chapters[0].blocks[0].text, "somebody else's text keeps its underscores", b.chapters[0].blocks[0].text)
+b = text("Project Gutenberg Etext of Romeo and Juliet by Shakespeare\n\nPlease read this.\n\n*END*THE SMALL PRINT! FOR PUBLIC DOMAIN ETEXTS"
+         "*Ver.04.29.93*END*\n\nACT I.\n\n" + play + "\n\nACT II.\n\n" + play)
+check((b.title, b.author) == ("Romeo and Juliet", "Shakespeare") and "read this" not in " ".join(str(words(c)) for c in b.chapters),
+      "a Gutenberg text of the 1990s", (b.title, b.author))
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
