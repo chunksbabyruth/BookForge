@@ -480,7 +480,7 @@ INLINE = ITAL | BOLD | {"a", "span", "sup", "sub", "small", "big", "u", "s",
                         "del", "mark", "label", "acronym", "strike", "img",
                         # (3.1.0: each of these in a <div>'s text started a new paragraph)
                         "kbd", "samp", "time", "data", "bdi", "bdo", "ruby", "wbr", "nobr", "math"}
-SKIP = {"script", "style", "head", "title", "meta", "link", "svg"}
+SKIP = {"script", "noscript", "style", "head", "title", "meta", "link", "svg"}
 # (3.1.0) tags that stand on lines of their own: they end an open <p> (_Page), and inside an inline tag their text is read as
 # paragraphs of its own (walk)
 BLOCKS = {"address", "article", "aside", "blockquote", "center", "details", "dialog", "dir", "div", "dl", "fieldset", "figcaption",
@@ -1638,6 +1638,29 @@ def is_scene(text, s, markers=None):
     return bool(s.get("scene_symbols", True) and SYMBOLS_ONLY.match(t))
 
 
+def _apart(m):
+    """A paragraph with empty lines in it (<br/><br/>, how many web pages and fanfiction sites write their paragraphs) as the paragraphs
+    it is: a whole chapter was one single paragraph. A poem in one paragraph keeps its lines and its empty lines."""
+    if "<br/><br/>" not in m:
+        return [m]
+    rows = [plain(x).strip() for x in m.split("<br/>")]
+    rows = [x for x in rows if x]
+    parts = [x for x in re.split(r"(?:<br/>){2,}", m) if plain(x).strip()]
+    if len(rows) > len(parts) and sum(map(len, rows)) < 80 * len(rows):
+        return [m]
+    out, on = [], []
+    for part in parts:
+        part = "".join(on) + part                      # (italics that go on over the empty line)
+        on = []
+        for close, tag, whole in ((f.group(1), f.group(2), f.group(0)) for f in re.finditer(r"<(/?)([a-z]+)\b[^>]*?(?<!/)>", part)):
+            if not close:
+                on.append(whole)
+            elif on:
+                on.pop()
+        out.append(norm_ws(part + "".join(f"</{re.match(r'<([a-z]+)', t).group(1)}>" for t in reversed(on))))
+    return out
+
+
 def _evfmt(ev):
     """Paragraph formatting a reader kept from the source ("keep_format"): a dict at the end of an event."""
     f = ev[-1] if len(ev) > 2 and isinstance(ev[-1], dict) else {}
@@ -1843,6 +1866,7 @@ def events_to_book(events, s, meta=None, images=None, log=None):
     events = fixed
     toc = {re.sub(r"\W+", "", t.lower()) for t in (meta or {}).get("toc_titles", [])}
     toc.discard("")
+    events = [x for e in events for x in ([(e[0], m) + tuple(e[2:]) for m in _apart(e[1])] if e[0] == "para" and "<br/><br/>" in e[1] else [e])]
     heads = [e for e in events if e[0] == "head" and not AO3_LABEL_RE.match(e[2])]
     events = [e for e in events if not (e[0] == "head" and AO3_LABEL_RE.match(e[2]))]
     # Chapters marked only by "Chapter 1." paragraphs (e.g. AO3 one-shots with chapters in the text)
@@ -1971,7 +1995,8 @@ def events_to_book(events, s, meta=None, images=None, log=None):
                 book.chapters.clear()          # ("By Rudyard Kipling" under the book's title: not its first chapter, and what
                 cur = None                     # comes before it isn't one either)
                 continue
-            if use_toc and cur is not None and not is_label(text, s) and not user_heading(text, s) and \
+            fresh = cur is not None and not cur.blocks and not cur.label and is_label(cur.title, s)      # ("ACT I", its title comes now)
+            if use_toc and cur is not None and not fresh and not is_label(text, s) and not user_heading(text, s) and \
                     not FIC_FRONT_RE.match(text) and re.sub(r"\W+", "", text.lower()) not in toc:
                 add_block(Block("head", esc(text)))         # heading inside the story text
                 continue

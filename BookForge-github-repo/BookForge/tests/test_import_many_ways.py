@@ -1,5 +1,5 @@
 """The same book written in many ways - web page, e-book, plain text, Markdown, Word - must be read as the same book: its parts,
-chapters, titles, paragraphs and scene breaks. (Found with books made at random on 2026-12-28; 3.1.0 read about two in five of these
+chapters, titles, paragraphs and scene breaks. (Found with books made at random on 2026-12-28; 3.1.0 read nearly half of these
 otherwise: chapters lost, a title page as a chapter, a chapter's number at the end of the chapter before, paragraphs run together.)
 
 Each book is made from a number, so a failure can be repeated: python tests/test_import_many_ways.py 123 txt"""

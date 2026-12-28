@@ -557,6 +557,11 @@ b = page("".join(f"<h2>Chapter {i}</h2><h3>Monday</h3>{PP}<h3>Tuesday</h3>{PP}" 
 check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)] and [x.kind for x in b.chapters[0].blocks] == ["head", "para"] * 2,
       "headings inside a chapter stay inside it", heads(b))
 
+b = page("<h2>One</h2><p>First line <i>of it.<br><br>Second one</i> here.<br/>&nbsp;<br/>Third.</p><p>Roses are red,<br/>Violets are blue.<br/><br/>"
+         "Sugar is sweet,<br/>And so on.</p><noscript>Switch on JavaScript</noscript><h2>Two</h2>" + PP)
+check([x.text for x in b.chapters[0].blocks] == ["First line <i>of it.</i>", "<i>Second one</i> here.", "Third.",
+                                                "Roses are red,<br/>Violets are blue.<br/><br/>Sugar is sweet,<br/>And so on."],
+      "paragraphs made with empty lines in one paragraph; a poem stays one", [x.text for x in b.chapters[0].blocks])
 sections = "".join(f"<h1>{t}</h1>%s" + "".join(f"<h2>{t} {x}</h2>{PP}" for x in ("one", "two", "three")) for t in ("Folding", "Sewing", "Gluing"))
 b = page(sections % (PP, PP, PP))
 check([(c.level, c.title) for c in b.chapters] == [(1, "Folding"), (1, "Sewing"), (1, "Gluing")], "chapters with sections aren't parts", heads(b))
@@ -632,6 +637,9 @@ for p_, part in enumerate(("The Inn", "The Sea")):
         bodies.append(PP + PP)
 b = load(files(bodies, toc=toc))[0]
 check([c.level for c in b.chapters] == [0, 1, 1, 1, 1] * 2 and b.chapters[1].title == "The Inn, Long", "... with parts", heads(b))
+b = load(files([f'<p>ACT {r}</p><h2>SCENE {i}. A street.</h2>{PP}' for i, r in enumerate(roman, 1)],
+               toc=[(f"ACT {r}: SCENE {i}. A street.", f"a{i - 1}.xhtml", 1) for i, r in enumerate(roman, 1)]))[0]
+check(heads(b) == [(1, f"ACT {r}", f"SCENE {i}. A street.") for i, r in enumerate(roman, 1)], "a list of contents with number and title together", heads(b))
 b = load(files([f"<h2>The {w} Road</h2>{PP}{PP}" for w in NAMES], toc=[(f"{w} I", f"a{i}.xhtml", 1) for i, w in enumerate(NAMES)]))[0]
 check(heads(b) == [(1, "", f"The {w} Road") for w in NAMES], "an e-book with headings keeps them", heads(b))
 b = page("".join(f"<h2>CHAPTER {r}<br/>THE {w.upper()} ROAD</h2>{PP}" for r, w in zip(roman, NAMES)))
