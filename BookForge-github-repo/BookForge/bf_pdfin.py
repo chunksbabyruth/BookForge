@@ -12,6 +12,7 @@ Two ways to use a PDF as the source of a book:
 """
 import io
 import os
+import math
 import re
 import threading
 from collections import Counter
@@ -289,6 +290,27 @@ def _page_objects(page):
     return imgs, texts, drawn, dbox
 
 
+def _as_shown(page):
+    """(matrix, turn, trim): the matrix from the PDF's own places to those on the page as it is shown (turned pages, and pages whose
+    corner isn't 0, 0), how far it is turned clockwise, and the part of it that is left when the paper is cut (or None).
+    The text of a turned page was read sideways: every line was a paragraph."""
+    try:
+        left, bottom, right, top = page.get_cropbox()
+        turn = int(page.get_rotation() or 0) % 360
+    except Exception:
+        return (1.0, 0.0, 0.0, 1.0, 0.0, 0.0), 0, None
+    m = {90: (0.0, -1.0, 1.0, 0.0, -bottom, right), 180: (-1.0, 0.0, 0.0, -1.0, right, top),
+         270: (0.0, 1.0, -1.0, 0.0, top, -left)}.get(turn, (1.0, 0.0, 0.0, 1.0, -left, -bottom))
+    trim = None
+    try:
+        box = page.get_trimbox(fallback_ok=False)
+        if box and _area(box) > 0.4 * (right - left) * (top - bottom):
+            trim = _through(m, box)
+    except Exception:
+        pass
+    return m, turn, trim
+
+
 def _merge_split_lines(lines):
     """pdfium ends a text line after a raised footnote marker (or any superscript) and starts the rest of the
     same printed line as a new one, which then looked like a new, indented paragraph (BF-016): join them."""
@@ -331,7 +353,7 @@ def _read_lines(doc, log):
     pages = []
     buf = ctypes.create_string_buffer(256)
     r_, g_, b_, a_ = (ctypes.c_uint() for _ in range(4))
-    fl = ctypes.c_int()
+    fl, mat, size = ctypes.c_int(), raw.FS_MATRIX(), 10.0
     l, rr, bb, t = (ctypes.c_double() for _ in range(4))
     with PDFIUM_LOCK:
         n_pages = len(doc)
@@ -341,6 +363,8 @@ def _read_lines(doc, log):
         tp = page.get_textpage()
         n = tp.count_chars()
         lines, cur = [], None
+        shown, turn, trim = _as_shown(page)
+        plain_page = shown == (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
         last_font_key, last_style = None, (False, False, "")
         for i in range(n):
             u = raw.FPDFText_GetUnicode(tp, i)
@@ -361,10 +385,15 @@ def _read_lines(doc, log):
                     cur = None
                 continue
             raw.FPDFText_GetCharBox(tp, i, l, rr, bb, t)
-            size = raw.FPDFText_GetFontSize(tp, i)
+            if not plain_page:
+                l.value, bb.value, rr.value, t.value = _through(shown, (l.value, bb.value, rr.value, t.value))
             fkey = raw.FPDFText_GetTextObject(tp, i)
             fkey = ctypes.cast(fkey, ctypes.c_void_p).value if fkey else None
             if fkey != last_font_key:
+                # (many programs write every letter in size 1 and make the text bigger: then all the book's text had one size, and
+                # no heading was found)
+                scale = math.hypot(mat.c, mat.d) if raw.FPDFText_GetMatrix(tp, i, mat) else 1.0
+                scale = scale if 0.01 < scale < 1000 else 1.0
                 k = raw.FPDFText_GetFontInfo(tp, i, buf, len(buf), ctypes.byref(fl))
                 name = buf.raw[:max(0, min(k, len(buf)) - 1)].decode("utf-8", "ignore") if k else ""
                 weight = raw.FPDFText_GetFontWeight(tp, i)
@@ -377,6 +406,7 @@ def _read_lines(doc, log):
                     if max(rgb) > 60 and min(rgb) < 230:       # not black/near-black, not white
                         color = "#%02x%02x%02x" % rgb
                 fam = re.sub(r"^[A-Z]{6}\+", "", name)
+                size = raw.FPDFText_GetFontSize(tp, i) * scale
                 last_style = (bold, italic, color, fam, round(size * 2) / 2)
                 last_font_key = fkey
             gen = bool(raw.FPDFText_IsGenerated(tp, i))
@@ -405,12 +435,21 @@ def _read_lines(doc, log):
             text = "".join(t for t, _s in ln["runs"])
             if not text.strip() or ln["x0"] > 1e8:
                 continue
+            x, y = (ln["x0"] + ln["x1"]) / 2, (ln["bot"] + ln["top"]) / 2
+            if not (-1 <= x <= pw + 1 and -1 <= y <= ph + 1) or trim and not (trim[0] - 1 <= x <= trim[2] + 1 and trim[1] - 1 <= y <= trim[3] + 1):
+                continue                        # (beside the page: crop marks, the printer's file name and date)
             ln["text"], ln["raw"] = text.strip(), text
             ln["size"] = ln["sizes"].most_common(1)[0][0] if ln["sizes"] else 10
             ln["sup"] = _superscripts(ln)
             out.append(ln)
         out = _merge_split_lines(out)
         imgs, texts, drawn, dbox = _page_objects(page)
+        if not plain_page:
+            for im in imgs:
+                im["own"] = (im["box"], im["vis"], turn)
+                im["box"], im["vis"] = (_through(shown, b) if b is not None else None for b in im["own"][:2])
+            texts = [(_through(shown, b), hidden, z) for b, hidden, z in texts]
+            dbox = _through(shown, dbox) if dbox is not None else None
         pages.append({"lines": out, "images": imgs, "texts": texts, "drawn": drawn, "drawn_box": dbox,
                       "w": pw, "h": ph, "page": page, "tp": tp})
     return pages
@@ -612,6 +651,7 @@ def _edge_lines(pg):
         return [ln for ln in lines if ln["top"] > h * 0.88 or ln["bot"] < h * 0.12]
     gaps = sorted(a["bot"] - b["top"] for a, b in zip(lines, lines[1:]) if a["bot"] - b["top"] > 0)
     med = gaps[len(gaps) // 2] if gaps else 0
+    med = min(med, sorted(ln["size"] for ln in lines)[len(lines) // 2])       # (two columns whose lines aren't level: no such gap)
     out = []
     first, second = lines[0], lines[1]
     if first["top"] > h * 0.85 and first["bot"] - second["top"] > max(med * 1.6, 3):
@@ -620,6 +660,9 @@ def _edge_lines(pg):
     if last["bot"] < h * 0.15 and before["bot"] - last["top"] > max(med * 1.6, 3):
         out.append(last)
     return out
+
+
+_PAGE_NO = re.compile(r"^[\u2014\u2013\-\s]*(\d{1,4})[\u2014\u2013\-\s]*$")
 
 
 def _strip_furniture(pages):
@@ -631,7 +674,13 @@ def _strip_furniture(pages):
         for ln in pg["lines"]:
             sizes[ln["size"]] += len(ln["text"])
     body = sizes.most_common(1)[0][0] if sizes else 10.0
-    edges = [[ln for ln in _edge_lines(pg) if ln["size"] <= body * 1.15] for pg in pages]   # headings are bigger
+    found = [_edge_lines(pg) for pg in pages]
+    # numbers that go up with the pages are page numbers in any size
+    steps = Counter(int(m.group(1)) - i for i, e in enumerate(found) for m in (_PAGE_NO.match(ln["text"]) for ln in e) if m)
+    step = steps.most_common(1)[0] if steps else (0, 0)
+    sure = {id(ln) for i, e in enumerate(found) for ln in e for m in [_PAGE_NO.match(ln["text"])]
+            if m and step[1] >= 3 and int(m.group(1)) - i == step[0]}
+    edges = [[ln for ln in e if ln["size"] <= body * 1.15 or id(ln) in sure] for e in found]   # headings are bigger
     counts = Counter()
     for e in edges:
         counts.update({_norm(ln["text"]) for ln in e})
@@ -655,6 +704,77 @@ def _strip_furniture(pages):
     return removed
 
 
+def _gutter(pg):
+    """Where a page's two columns part, or None: no words there for most of its height, and lines of about the same length on both
+    sides (a table, or a play with its speakers at the side, isn't a page of two columns)."""
+    lines, w = pg["lines"], pg["w"]
+    if len(lines) < 12:
+        return None
+    best = None
+    for step in range(35, 66):
+        x = w * step / 100
+        left, right = [ln for ln in lines if ln["x1"] <= x], [ln for ln in lines if ln["x0"] >= x]
+        if min(len(left), len(right)) < 5 or len(left) + len(right) < 0.8 * len(lines):
+            continue
+        clear = min(ln["x0"] for ln in right) - max(ln["x1"] for ln in left)
+        if clear < 5 or best and best[0] >= (len(left) + len(right), clear):
+            continue
+        wide = [sorted(ln["x1"] - ln["x0"] for ln in side)[int(len(side) * 0.8)] for side in (left, right)]
+        text = [sorted(len(ln["text"]) for ln in side)[len(side) // 2] for side in (left, right)]
+        low, high = max(min(ln["bot"] for ln in s) for s in (left, right)), min(max(ln["top"] for ln in s) for s in (left, right))
+        tall = min(max(ln["top"] for ln in s) - min(ln["bot"] for ln in s) for s in (left, right))
+        if min(wide) >= 0.75 * max(wide) and min(wide) >= 0.2 * w and min(text) >= 12 and high - low >= 0.5 * tall:
+            best = ((len(left) + len(right), clear), (max(ln["x1"] for ln in left) + min(ln["x0"] for ln in right)) / 2)
+    return best[1] if best else None
+
+
+def _columns(pages):
+    """The pages, with every column of a page of two columns as a page of its own (its margin, its first lines and the paragraph that
+    goes on at its top are read as a page's). Lines over both columns stay where they are, between them."""
+    for i, pg in enumerate(pages):
+        pg["no"] = i + 1
+    full = [pg for pg in pages if len(pg["lines"]) >= 12]
+    cuts = {id(pg): _gutter(pg) for pg in full}
+    if sum(1 for x in cuts.values() if x) < max(1, 0.5 * len(full)):
+        return pages
+    out = []
+    for pg in pages:
+        x = cuts.get(id(pg))
+        if not x:
+            out.append(pg)
+            continue
+        over = sorted((ln for ln in pg["lines"] if ln["x0"] < x - 2 and ln["x1"] > x + 2), key=lambda ln: -ln["top"])
+        parts, floor = [], pg["h"] * 2
+        for ln in over + [None]:                # (from the top: the columns down to a line over both, that line, ...)
+            low = ln["top"] - 1 if ln is not None else -pg["h"]
+            for side in (0, 1):
+                here = [o for o in pg["lines"] if o not in over and (o["x0"] + o["x1"] > 2 * x) == bool(side) and low <= o["bot"] < floor]
+                if here:
+                    parts.append(here)
+            if ln is not None:
+                if parts and parts[-1][-1] in over:
+                    parts[-1].append(ln)
+                else:
+                    parts.append([ln])
+                floor = ln["top"] - 1
+        rest = list(pg["images"])
+        for k, lines in enumerate(parts):
+            new = dict(pg, lines=lines)
+            if k:
+                new["drawn"] = 0
+            x0, x1 = (0, x) if max(ln["x1"] for ln in lines) <= x + 2 else (x, pg["w"]) if min(ln["x0"] for ln in lines) >= x - 2 else (0, pg["w"])
+            top, bottom = max(ln["top"] for ln in lines), min(ln["bot"] for ln in lines)
+            mine = [im for im in rest if k == len(parts) - 1 or
+                    x0 <= (im["box"][0] + im["box"][2]) / 2 <= x1 and bottom - 1 <= im["box"][3] <= max(top, im["box"][3] if not k else top)]
+            new["images"] = mine
+            rest = [im for im in rest if not any(im is m for m in mine)]
+            out.append(new)
+    for i, pg in enumerate(out):
+        for ln in pg["lines"]:
+            ln["page"] = i
+    return out
+
+
 def _is_contents_page(pg):
     lines = pg["lines"]
     if len(lines) < 4:
@@ -675,7 +795,7 @@ def _page_picture(pg, dpi=150):
     return out.getvalue()
 
 
-def _image_bytes(obj, box=None, vis=None):
+def _image_bytes(obj, box=None, vis=None, turn=0):
     """An image object's picture as PNG/JPEG bytes, or None. With its box on the page and the part of it that
     shows (vis, from its clipping path), only that part: a picture cropped in the PDF stays cropped - before,
     the whole stored picture came in, words hidden around it and all (BF-014)."""
@@ -697,6 +817,8 @@ def _image_bytes(obj, box=None, vis=None):
                 im = im.crop(cut)
     if im.width < 24 or im.height < 24:
         return None
+    if turn:                                    # (on a turned page)
+        im = im.rotate(-turn, expand=True)
     out = io.BytesIO()
     if im.mode in ("RGBA", "LA", "P"):
         im.convert("RGBA").save(out, "PNG")
@@ -850,6 +972,8 @@ def pdf_events(path, s, log=print):
         removed = _strip_furniture(pages)
         if removed:
             log(f"PDF: left out {removed} running head / page number line(s).")
+        pages = _columns(pages)
+        read, n = n, len(pages)
         events, images = [], {}
         outline = {}
         try:
@@ -999,20 +1123,20 @@ def pdf_events(path, s, log=print):
             lines = pg["lines"]
             page_notes = []
             if skip_contents and pi < max(3, n // 6) and _is_contents_page(pg):
-                log(f"PDF: page {pi + 1} looks like a contents page and was left out.")
+                log(f"PDF: page {pg['no']} looks like a contents page and was left out.")
                 continue
             if not lines:
                 if pg["images"] or pg.get("drawn"):
-                    textless.append(pi + 1)
+                    textless.append(pg["no"])
                     if include:
                         flush()
                         pic_n += 1
-                        name = f"page{pi + 1:03d}.jpg"
+                        name = f"page{pg['no']:03d}.jpg"
                         images[name] = _page_picture(pg)
                         events.append(("image", name))
                 continue
             if pg.get("drawn", 0) >= 3 and _area(pg.get("drawn_box")) >= 0.1 * pg["w"] * pg["h"]:
-                drawing_pages.append(pi + 1)
+                drawing_pages.append(pg["no"])
             body_lines = [ln for ln in lines if abs(ln["size"] - body) < 0.6]
             left = lefts[pi] if lefts[pi] is not None else min(ln["x0"] for ln in lines)
             right = max((ln["x1"] for ln in body_lines), default=max(ln["x1"] for ln in lines))
@@ -1028,7 +1152,7 @@ def pdf_events(path, s, log=print):
                 if hidden >= 2 and hidden >= over:
                     # a picture of text with its words in the PDF as a hidden layer (a scan with OCR): the
                     # words are read as text, so the picture would only print them a second time (BF-014)
-                    ocr_pages.add(pi + 1)
+                    ocr_pages.add(pg["no"])
                     if include:
                         ocr_pics += 1
                     continue
@@ -1042,7 +1166,7 @@ def pdf_events(path, s, log=print):
 
             def take(im):
                 nonlocal pic_n, backgrounds, overlaid
-                data = _image_bytes(im["obj"], im["box"], im.get("vis"))
+                data = _image_bytes(im["obj"], *(im.get("own") or (im["box"], im.get("vis"))))
                 if not data:
                     return
                 vis = im.get("vis") or im["box"]
@@ -1208,7 +1332,7 @@ def pdf_events(path, s, log=print):
             placed = sum(1 for m in marks if m["done"])
             msg = f"PDF: {placed} footnote(s) placed after the paragraph with their marker."
             if unmatched:                       # (one whole message, so it can be translated - BF-002)
-                pages_u = sorted({nd["page"] + 1 for nd in unmatched})
+                pages_u = sorted({pages[nd["page"]]["no"] for nd in unmatched})
                 where = ", ".join(map(str, pages_u[:8])) + ("..." if len(pages_u) > 8 else "")
                 msg = (f"PDF: {placed} footnote(s) placed after the paragraph with their marker. WARNING: "
                        f"{len(unmatched)} note(s) whose marker wasn't found in the text (page(s) {where}) stay after "
@@ -1240,7 +1364,7 @@ def pdf_events(path, s, log=print):
             log(f"PDF: drawings made of lines and shapes (charts, diagrams, table borders) on page(s) {where} "
                 "aren't brought into the book - only their words are. Choose “Keep the pages as they "
                 "are” to print such pages exactly.")
-        log(f"PDF: read {n} pages{f', {pic_n} picture(s)' if pic_n else ''}. Check the chapters and text - "
+        log(f"PDF: read {read} pages{f', {pic_n} picture(s)' if pic_n else ''}. Check the chapters and text - "
             "PDFs don't store paragraphs, so BookForge rebuilt them from the line positions.")
         return events, meta, images
     finally:

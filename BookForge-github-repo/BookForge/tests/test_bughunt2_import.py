@@ -251,6 +251,7 @@ check(bf_core.decode_text(t.encode() + b"it\x92s")[0] == t + "it\u2019s", "one d
 
 # ---------------------------------------------------------------- Word
 import docx  # noqa: E402
+from pypdf import PdfReader  # noqa: E402
 from docx.oxml import parse_xml  # noqa: E402
 from docx.oxml.ns import nsdecls  # noqa: E402
 
@@ -533,18 +534,20 @@ def page(body, title="The Long Road"):
     return load(put(f"<html><head><title>{title}</title></head><body>{body}</body></html>", ".html"))[0]
 
 
-three = "".join(f"<h2>Chapter {i}</h2>{PP}{PP}" for i in (1, 2, 3))
-b = page("<h1>The Long Road</h1><p>1912</p><h1>THE LONG ROAD</h1>" + three)
+chapters3 = "".join(f"<h2>Chapter {i}</h2>{PP}{PP}" for i in (1, 2, 3))
+b = page("<h2>By Jane Austen</h2>" + "<p>A line of the title page.</p>" * 5 + chapters3)
+check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)] and b.author == "Jane Austen", "the author's name as a heading", (heads(b), b.author))
+b = page("<h1>The Long Road</h1><p>1912</p><h1>THE LONG ROAD</h1>" + chapters3)
 check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)], "the book's title twice in the biggest heading", heads(b))
 b = page("<h1>The Long Road</h1><h2>By Ann Author</h2><h2>Contents</h2>" + "".join(f"<p>{i}. The {w}</p>" for i, w in enumerate(NAMES, 1)) +
          "<h1>THE LONG ROAD</h1>" + "".join(f"<h3>{i}. The {w}</h3>{PP}" for i, w in enumerate(NAMES, 1)))
 check(heads(b) == [(1, "", f"{i}. The {w}") for i, w in enumerate(NAMES, 1)], "... with its author and contents list, over small chapter headings", heads(b))
 b = page("<h1>The Long Road</h1>" + PP * 9 + "<h1>The River</h1>" + PP * 3 + "<h1>The Hill</h1>" + PP * 3)
 check([c.title for c in b.chapters] == ["The Long Road", "The River", "The Hill"], "a story with the book's name stays", heads(b))
-b = page("<h2>PART ONE</h2>" + three + "<h2>PART TWO: The River</h2>" + three)
+b = page("<h2>PART ONE</h2>" + chapters3 + "<h2>PART TWO: The River</h2>" + chapters3)
 check(heads(b) == [x for t in ("PART ONE", "PART TWO: The River") for x in [(0, "", t)] + [(1, "", f"Chapter {i}") for i in (1, 2, 3)]],
       "parts in the same heading size as the chapters", heads(b))
-b = page("<h1>PART ONE</h1>" + three + "<h2>PART TWO</h2>" + three)
+b = page("<h1>PART ONE</h1>" + chapters3 + "<h2>PART TWO</h2>" + chapters3)
 check([c.level for c in b.chapters] == [0, 1, 1, 1, 0, 1, 1, 1], "... and only the first in a bigger one", heads(b))
 b = page("".join(f"<h2>Chapter {i}</h2><h5></h5><h3>The {w}</h3>{PP}{PP}" for i, w in enumerate(NAMES, 1)))
 check(heads(b) == [(1, f"Chapter {i}", f"The {w}") for i, w in enumerate(NAMES, 1)] and [x.kind for x in b.chapters[0].blocks] == ["para", "para"],
@@ -552,6 +555,102 @@ check(heads(b) == [(1, f"Chapter {i}", f"The {w}") for i, w in enumerate(NAMES, 
 b = page("".join(f"<h2>Chapter {i}</h2><h3>Monday</h3>{PP}<h3>Tuesday</h3>{PP}" for i in (1, 2, 3)))
 check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)] and [x.kind for x in b.chapters[0].blocks] == ["head", "para"] * 2,
       "headings inside a chapter stay inside it", heads(b))
+
+# ---- a PDF of two columns ---------------------------------------------------------------------------------------------------
+def columns(numbers=12):
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.platypus import BaseDocTemplate, Frame, NextPageTemplate, PageBreak, PageTemplate, Paragraph
+    p = tempfile.mktemp(suffix=".pdf", dir=HOME)
+    body = ParagraphStyle("b", fontName="Times-Roman", fontSize=10, leading=12, firstLineIndent=12, alignment=4)
+    big = ParagraphStyle("h", fontName="Times-Bold", fontSize=20, leading=24, alignment=1)
+    story, texts = [], []
+    for c in (1, 2):
+        story += [Paragraph(f"Chapter {c}", big), NextPageTemplate("b")]
+        for i in range(30):
+            t = f"Paragraph {c}.{i} begins here. " + " ".join(FULL) * (1 + i % 3) + f" That was {c}.{i}."
+            story.append(Paragraph(t, body))
+            texts.append(t)
+        story += [NextPageTemplate("a"), PageBreak()]
+    d = BaseDocTemplate(p, pagesize=(612, 792))
+
+    def number(c, _d):
+        c.setFont("Helvetica", numbers)
+        c.drawCentredString(306, 30, str(c.getPageNumber()))
+    d.addPageTemplates([PageTemplate("a", [Frame(54, 700, 504, 40, 0, 0, 0, 0), Frame(54, 54, 240, 630, 0, 0, 0, 0), Frame(318, 54, 240, 630, 0, 0, 0, 0)],
+                                     onPage=number),
+                        PageTemplate("b", [Frame(54, 54, 240, 684, 0, 0, 0, 0), Frame(318, 54, 240, 684, 0, 0, 0, 0)], onPage=number)])
+    d.build(story)
+    return p, texts
+
+
+p, texts = columns()
+b, said = load(p, pdf_mode=bf_core.PDF_MODES[1])
+got = [bf_core.plain(x.text) for c in b.chapters for x in c.blocks]
+check([c.title for c in b.chapters] == ["Chapter 1", "Chapter 2"] and got == [" ".join(t.split()) for t in texts],
+      "a PDF of two columns: its paragraphs go on from column to column, and its page numbers aren't text",
+      (len(got), len(texts), [(a[-50:], w[-50:]) for a, w in zip(got, texts) if a != w][:2]))
+check(any(f"read {len(PdfReader(p).pages)} pages" in x for x in said), "... and its pages are counted as they are", said)
+
+# ---- how programs write their PDFs ------------------------------------------------------------------------------------------
+def drawn(turn=0, scaled=False, corner=0, slug=False):
+    """The book of `one`, `two` and `three` above, as other programs write it: in letters of size 1 made bigger, on turned pages, on
+    pages whose corner isn't 0, 0, or with the printer's marks around them."""
+    from reportlab.pdfgen import canvas
+    p = tempfile.mktemp(suffix=".pdf", dir=HOME)
+    W, H = 432, 648
+    page = (H, W) if turn in (90, 270) else (W, H)
+    c = canvas.Canvas(p, pagesize=page)
+    for no, rows in enumerate([one, two, three], 1):
+        c.setPageSize(page)
+        c.saveState()
+        c.transform(*{0: (1, 0, 0, 1, 0, 0), 90: (0, 1, -1, 0, H, 0), 180: (-1, 0, 0, -1, W, H), 270: (0, -1, 1, 0, 0, W)}[turn])
+        c.translate(corner, corner)
+
+        def put_text(font, size, x, y, t, mid=False):
+            if mid:
+                x -= c.stringWidth(t, font, size) / 2
+            o = c.beginText()
+            o.setFont(font, 1 if scaled else size)
+            o.setTextTransform(*((size, 0, 0, size) if scaled else (1, 0, 0, 1)), x, y)
+            o.textOut(t)
+            c.drawText(o)
+        y = 590
+        for kind, x, t in rows:
+            big = kind == "head"
+            put_text("Times-Bold" if big else "Times-Roman", 16 if big else 11, 216 if big or kind == "label" else x, y, t, big or kind == "label")
+            y -= 26 if big else 14
+        if slug:
+            put_text("Helvetica", 6, 60, 646 - 8, f"the-road.indb   {no}   03/04/2019   10:2{no}")
+        c.restoreState()
+        c.showPage()
+    c.save()
+    if corner or slug or turn:
+        from pypdf import PdfWriter
+        from pypdf.generic import RectangleObject
+        w = PdfWriter(clone_from=p)
+        for g in w.pages:
+            if turn:
+                g.rotate(turn)
+            elif corner:
+                g.mediabox = g.cropbox = RectangleObject((corner, corner, corner + W, corner + H))
+            else:
+                g.trimbox = RectangleObject((20, 20, W - 20, H - 20))
+        w.write(p)
+    return p
+
+
+def shape(b):
+    return [(c.label, c.title, [(x.kind, bf_core.plain(x.text)) for x in c.blocks]) for c in b.chapters]
+
+
+plainly = shape(load(drawn(), pdf_mode=bf_core.PDF_MODES[1])[0])
+check(len(plainly) == 3 and plainly[0][:2] == ("Chapter 1", "The Road"), "a PDF drawn plainly", plainly[:1])
+for what, k in (("letters of size 1 made bigger", dict(scaled=True)), ("pages turned by 90", dict(turn=90)), ("... by 180", dict(turn=180)),
+                ("... by 270", dict(turn=270)), ("pages whose corner isn't 0, 0", dict(corner=300)),
+                ("the printer's file name beside the page", dict(slug=True))):
+    got = shape(load(drawn(**k), pdf_mode=bf_core.PDF_MODES[1])[0])
+    check(got == plainly, "the same book with " + what, [(a[:2], b[:2], [y for y in b[2] if y not in a[2]][:2]) for a, b in zip(plainly, got) if a != b][:2]
+          or len(got))
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

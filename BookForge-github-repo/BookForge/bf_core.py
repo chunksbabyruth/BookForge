@@ -6,6 +6,7 @@ carried through as a tiny markup subset: <i> <b> <super> <sub> <br/>.
 """
 import bisect
 import html
+import io
 import math
 import os
 import posixpath
@@ -1862,6 +1863,10 @@ def events_to_book(events, s, meta=None, images=None, log=None):
         if k == "head" and chap_level is not None and (ev[1] == chap_level or ev[1] == part_level):
             pending_label = None
             text = ev[2].strip()
+            by = re.match(r"[Bb][Yy]\s+((?:[A-Z][\w.'\u2019-]*\s+){1,4}[A-Z][\w.'\u2019-]+)$", text)
+            if by and not book.author and not any(c.blocks for c in book.chapters) and \
+                    next((is_label(e[2], s) or bool(PARA_CHAPTER_RE.match(e[2])) for e in events[idx + 1:] if e[0] == "head"), False):
+                book.author = by.group(1)      # (a file that doesn't say its author: this heading of its title page does)
             who = re.findall(r"[^\W\d_]+", book.author.lower())
             if who and re.match(r"by\s", text, re.I) and len(text) < 90 and who[-1] in text.lower() and \
                     not any(c.blocks for c in book.chapters):
@@ -2532,18 +2537,60 @@ def word_symbol(font, code):
     return ""
 
 
-def parse_docx(path, s, log=None):
+_STRICT_NS = (("http://purl.oclc.org/ooxml/officeDocument/relationships", "http://schemas.openxmlformats.org/officeDocument/2006/relationships"),
+              ("http://purl.oclc.org/ooxml/officeDocument/", "http://schemas.openxmlformats.org/officeDocument/2006/"),
+              ("http://purl.oclc.org/ooxml/wordprocessingml/main", "http://schemas.openxmlformats.org/wordprocessingml/2006/main"),
+              ("http://purl.oclc.org/ooxml/drawingml/", "http://schemas.openxmlformats.org/drawingml/2006/"))
+
+
+def _open_docx(path):
+    """The Word document at path. python-docx only knows Word's usual kind of .docx: one saved as "Strict Open XML Document" (a choice
+    in Word's Save As) is put into the usual words first, and so is one that has macros or is a template."""
     import docx
+    try:
+        return docx.Document(path)
+    except (KeyError, ValueError):
+        out = io.BytesIO()
+        with zipfile.ZipFile(path) as z, zipfile.ZipFile(out, "w") as new:
+            for n in z.namelist():
+                data = z.read(n)
+                if n.endswith((".xml", ".rels")):
+                    t = data.decode("utf-8")
+                    if n == "[Content_Types].xml":
+                        t = re.sub(r"application/vnd\.(?:ms-word\.(?:document|template)\.macroEnabled|openxmlformats-officedocument\."
+                                   r"wordprocessingml\.template)\.main\+xml",
+                                   "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml", t)
+                    strict = "http://purl.oclc.org/ooxml/" in t
+                    for a, b in _STRICT_NS:
+                        t = t.replace(a, b)
+                    if strict:                  # (its own words for left and right)
+                        t = re.sub(r'(<w:(?:jc|lvlJc)\b[^>]*w:val=")(start|end)"', lambda m: m.group(1) + dict(start="left", end="right")[m.group(2)] + '"', t)
+                    data = t.encode("utf-8")
+                new.writestr(n, data)
+        out.seek(0)
+        return docx.Document(out)
+
+
+def parse_docx(path, s, log=None):
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
     from collections import Counter
     log = log or (lambda m: None)
     try:
-        d = docx.Document(path)
+        d = _open_docx(path)
     except PermissionError:
         raise
     except Exception as e:
         raise ValueError(DOCX_PROBLEM) from e
+    # python-docx looks through all the styles for every word that has a format: a document with Word's 370 styles took ten seconds
+    # for thirty pages
+    known, look_up = {}, d.part.get_style
+
+    def get_style(style_id, style_type):
+        if (style_id, style_type) not in known:
+            known[style_id, style_type] = look_up(style_id, style_type)
+        return known[style_id, style_type]
+    d.part.get_style = get_style
     numbering = None
     try:
         numbering = d.part.numbering_part.element
