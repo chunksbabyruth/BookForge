@@ -135,7 +135,7 @@ def build_cover(book, s, out_path, n_pages):
         spine = float(s["spine_width"])                   # measured by the user
     W, H = (2 * tw + spine) * 72, th * 72
     c = canvas.Canvas(out_path, pagesize=(W, H))
-    c.setTitle(f"{book.title} - cover")
+    c.setTitle(bf_core.no_halves(f"{book.title} - cover"))
     fill = s.get("cover_image_fit", COVER_FITS[0]) == COVER_FITS[0]
     arts = {}
     for which, x0 in (("back", 0), ("front", (tw + spine) * 72)):
@@ -1756,7 +1756,7 @@ def build_html(book, s, out_path):
         out.append("<hr>" + (f"<h2>{esc(xhead)}</h2>" if xhead else "") + blocks_html(xm, imgmap, s))
     out.append("</body></html>")
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(out))
+        f.write(bf_core.no_halves("\n".join(out)))
 
 
 def build_txt(book, s, out_path):
@@ -1830,4 +1830,4 @@ def build_txt(book, s, out_path):
     if xm is not None and (bf_matter.has_text(xm) or xhead):
         out += ["", ""] + ([xhead, ""] if xhead else []) + blocks_text(xm, s)
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(out))
+        f.write(bf_core.no_halves("\n".join(out)))

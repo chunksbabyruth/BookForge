@@ -875,7 +875,7 @@ class Anchor(Marker):
         doc.bf.setdefault("anchors", {})[self.key] = p      # where each chapter starts (for the preview)
         doc.bf["cur_uid"] = self.uid or "#" + self.key      # (2.5.0) Single pages: the section the next pages are in
         canv.bookmarkPage(self.key)
-        canv.addOutlineEntry(self.outline, self.key, level=self.olevel, closed=True)
+        canv.addOutlineEntry(bf_core.no_halves(self.outline or ""), self.key, level=self.olevel, closed=True)
 
 
 class Rule(Flowable):
@@ -4453,7 +4453,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     odd_f = Frame(mi, mb, fw, fh, 0, 0, 0, 0, id="odd")
     even_f = Frame(mo, mb, fw, fh, 0, 0, 0, 0, id="even")
     doc = BookDoc(out_path, s, book, pagesize=(W, H), leftMargin=mi, rightMargin=mo,
-                  topMargin=mt, bottomMargin=mb, title=book.title, author=book.author,
+                  topMargin=mt, bottomMargin=mb, title=bf_core.no_halves(book.title or ""), author=bf_core.no_halves(book.author or ""),
                   creator="BookForge by ChunksBabyRuth")
     doc.folio = folio
     if places is not None:

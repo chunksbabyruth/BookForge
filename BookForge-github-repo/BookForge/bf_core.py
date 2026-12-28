@@ -11,6 +11,7 @@ import math
 import os
 import posixpath
 import re
+import time
 import unicodedata
 import zipfile
 import xml.etree.ElementTree as ET
@@ -398,6 +399,29 @@ _INVISIBLE[0x2011] = "-"
 # Control characters (the end mark of old DOS text files, rubbish from a copy): no letters, and one of them made the Word
 # document fail and the e-book unreadable
 _INVISIBLE.update(dict.fromkeys([*range(0x00, 0x09), *range(0x0E, 0x20), 0x7F, 0xFFFE, 0xFFFF]))
+_INVISIBLE.update(dict.fromkeys(range(0xD800, 0xE000)))       # (half an emoji: Backspace in a Windows text box can leave one)
+
+
+def no_halves(t):
+    """Text without half characters, which no file can hold: two halves that belong together are joined, others removed."""
+    if not re.search("[\ud800-\udfff]", t):
+        return t
+    return t.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "ignore")
+
+
+def swap_in(new, path):
+    """Put a finished file in another's place in one step. On Windows a file that OneDrive or a virus scanner is just reading can't be
+    replaced for a moment: that is waited for."""
+    for wait in (0.05, 0.1, 0.2, 0.4, 0.8):
+        try:
+            return os.replace(new, path)
+        except PermissionError:
+            if os.name != "nt":
+                raise
+            time.sleep(wait)
+    os.replace(new, path)
+
+
 # The joiners U+200C / U+200D inside Persian, Urdu, Hindi, Bengali... words are part of the spelling (they were removed,
 # which joined letters that stand apart or built another letter group)
 _JOINERS = re.compile("(?<=[\u0620-\u06ff\u0750-\u08ff\u0900-\u0dff])[\u200c\u200d](?=[\u0620-\u06ff\u0750-\u08ff\u0900-\u0dff])")
@@ -420,6 +444,7 @@ EMOJI_SEQ_RE = re.compile(f"{_RI}{_RI}|[0-9#*]\ufe0f?\u20e3|{EMOJI_UNIT}(?:\u200
 
 
 def clean_chars(t):
+    t = no_halves(t)
     if ("\u200c" in t or "\u200d" in t) and _JOINERS.search(t):
         out, last = [], 0
         for m in _JOINERS.finditer(t):

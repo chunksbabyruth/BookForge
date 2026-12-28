@@ -13,7 +13,7 @@ import os
 import tempfile
 from html.parser import HTMLParser
 
-from bf_core import Book, Chapter, Block, esc, plain
+from bf_core import Book, Chapter, Block, esc, no_halves, plain, swap_in
 import bf_i18n
 
 # paragraph styles offered in the editor (Block kinds)
@@ -294,9 +294,12 @@ def save_project(path, book, settings, app_version):
     _drop_unset(data["book"])                      # (2.5.0: "New page before" kept only where it is set)
     fd, tmp = tempfile.mkstemp(prefix=".bookforge_", suffix=".tmp", dir=folder)
     try:
+        text = json.dumps(data, ensure_ascii=False)         # (several times faster than json.dump)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False)
-        os.replace(tmp, path)
+            f.write(no_halves(text))
+            f.flush()
+            os.fsync(f.fileno())                             # (on the disk before it takes the old project's place)
+        swap_in(tmp, path)
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)

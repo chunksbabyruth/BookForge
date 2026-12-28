@@ -361,5 +361,27 @@ try:
 finally:
     bf_picflow.BookPicture.draw, bf_picflow.BookPicture.KEEP = draw, keep
 
+# ---------------------------------------------------------------- half an emoji (Backspace in a Windows text box can leave one)
+import bf_edit  # noqa: E402
+
+half = "Joy \ud83d here"
+book = Book(title=half, author=half, chapters=[Chapter(title=half, blocks=[Block("para", half), Block("verse", lines=[half])])])
+worse = []
+for name, make in (("PDF", lambda: bf_pdf.build_pdf(book, dict(D), OUT, log=lambda *a: None)), ("cover", lambda: bf_export.build_cover(book, dict(D), OUT, 90)),
+                   ("e-book", lambda: bf_export.build_epub(book, dict(D), os.path.join(HOME, "h.epub"))),
+                   ("Word file", lambda: bf_export.build_docx(book, dict(D), os.path.join(HOME, "h.docx"))),
+                   ("web page", lambda: bf_export.build_html(book, dict(D), os.path.join(HOME, "h.html"))),
+                   ("text file", lambda: bf_export.build_txt(book, dict(D), os.path.join(HOME, "h.txt"))),
+                   ("project", lambda: bf_edit.save_project(os.path.join(HOME, "h.bookforge"), book, dict(D, dedication=half), "3"))):
+    try:
+        make()
+    except Exception as e:                                  # noqa: BLE001
+        worse.append((name, type(e).__name__))
+check(not worse, "half an emoji doesn't stop any file or the project", worse)
+if not worse:
+    b2, s2 = bf_edit.load_project(os.path.join(HOME, "h.bookforge"))
+    check(b2.title == "Joy  here" and s2["dedication"] == "Joy  here", "and the rest of the text is kept", (b2.title, s2["dedication"]))
+check(bf_core.no_halves("a\ud83d\ude00b") == "a\U0001f600b" and bf_core.no_halves("\U0001f600 x") == "\U0001f600 x", "two halves of one emoji are joined")
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

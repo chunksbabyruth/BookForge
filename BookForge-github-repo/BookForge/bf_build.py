@@ -531,7 +531,7 @@ def _move(a, b):
     """Move a file: renamed in place when it can be (on the same drive: a new name in one step), else copied to a
     temporary name beside b, renamed, and the original removed."""
     try:
-        os.replace(a, b)
+        bf_core.swap_in(a, b)
     except OSError as e:
         if getattr(e, "errno", None) != errno.EXDEV:
             raise

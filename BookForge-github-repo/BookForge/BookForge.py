@@ -45,7 +45,7 @@ from bf_core import (DEFAULTS, PAGE_SIZES, PAPERS, PDF_MODES, BLANK_PAGES_MAX, p
                      TITLE_ALIGNS, TITLE_LAYOUT_KEYS, PAGE_NUMBER_KEYS, COVER_ALIGNS,
                      APP_NAME, APP_VERSION, APP_AUTHOR, BUILD_DATE,
                      load_book, apply_info, plain, esc, Block, Chapter, page_size_inches, custom_page_inches,
-                     not_the_source)
+                     not_the_source, swap_in)
 import bf_fonts
 from bf_fonts import SAME_BODY, SAME_HEAD
 from bf_pdf import (HYPH_LANGS, TOC_SPACING, TOC_LEADERS, TOC_NUM_POS, TOC_SAME_ENTRIES, TOC_NUM_SIZE_MAX,
@@ -12227,7 +12227,7 @@ class App(tk.Tk):
         with open(part, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1)
         try:
-            os.replace(part, path)
+            swap_in(part, path)
         except OSError:                           # (Windows, while another program reads the old file: written into it, as before)
             with open(part, encoding="utf-8") as f, open(path, "w", encoding="utf-8") as g:
                 g.write(f.read())
