@@ -878,7 +878,7 @@ def build_epub(book, s, out_path):
         manifest.append(f'<item id="c{i}" href="{fn}" media-type="application/xhtml+xml"/>')
         spine.append(f"c{i}")
         disp = f"{lbl} \u2014 {title}" if lbl and title else (title or lbl)
-        navitems.append((fn, disp if disp.strip() else book.title))
+        navitems.append((fn, disp if disp.strip() else (book.title or "").strip() or "Untitled"))
     appendix = bf_matter.notes_appendix(book, s)
     if appendix is not None:
         files["OEBPS/authornotes.xhtml"] = page(appendix[0], f"<h2>{esc(appendix[0])}</h2>" +
@@ -894,7 +894,7 @@ def build_epub(book, s, out_path):
         manifest.append('<item id="endpages" href="endpages.xhtml" media-type="application/xhtml+xml"/>')
         spine.append("endpages")
     # (an entry without words - a chapter without a title - can't be in an e-book's list: a list with nothing else has the book)
-    listed = [x for x in contents_list(book, s, heads) if x[1].strip()] or [(1, book.title)]
+    listed = [x for x in contents_list(book, s, heads) if x[1].strip()] or [(1, (book.title or "").strip() or "Untitled")]
     nav = ("<nav epub:type=\"toc\" id=\"toc\"><h2>" + esc(bf_core.setting_word(s, "toc_title") or bf_core.book_word(s, "Contents")) + "</h2><ol>" +
            "".join(f'<li><a href="authornotes.xhtml">{esc(t)}</a></li>' if n == NOTES else
                    f'<li><a href="{navitems[n - 1][0]}">{esc(t)}</a></li>' if n else f"<li><span>{esc(t)}</span></li>"
@@ -905,7 +905,7 @@ def build_epub(book, s, out_path):
         spine.insert(nav_at, "nav")
     ncx = ('<?xml version="1.0" encoding="utf-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" '
            f'version="2005-1"><head><meta name="dtb:uid" content="{uid}"/></head>'
-           f"<docTitle><text>{esc(book.title)}</text></docTitle><navMap>" +
+           f"<docTitle><text>{esc((book.title or "").strip() or "Untitled")}</text></docTitle><navMap>" +
            "".join(f'<navPoint id="n{i}" playOrder="{i}"><navLabel><text>{esc(t)}</text></navLabel>'
                    f'<content src="{fn}"/></navPoint>' for i, (fn, t) in enumerate(navitems, 1)) +
            "</navMap></ncx>")
@@ -916,7 +916,7 @@ def build_epub(book, s, out_path):
     mod = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     opf = ('<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" '
            'version="3.0" unique-identifier="bookid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
-           f'<dc:identifier id="bookid">{uid}</dc:identifier><dc:title>{esc(book.title)}</dc:title>'
+           f'<dc:identifier id="bookid">{uid}</dc:identifier><dc:title>{esc((book.title or "").strip() or "Untitled")}</dc:title>'
            f'<dc:language>{esc(lang)}</dc:language>' +
            (f"<dc:creator>{esc(book.author)}</dc:creator>" if book.author else "") +
            f'{cover_meta}<meta property="dcterms:modified">{mod}</meta></metadata><manifest>' + "".join(manifest) +
@@ -1681,7 +1681,7 @@ def build_html(book, s, out_path):
         if ext:
             imgmap[id(b)] = f"data:{mt};base64," + base64.b64encode(b.image).decode()
     out = [f'<!DOCTYPE html><html lang="{esc_attr(book.language or "en")}"{RTL_DIR(book.language)}><head><meta charset="utf-8">'
-           f"<title>{esc(book.title)}</title><style>{CSS}{title_css(s)}"
+           f"<title>{esc((book.title or "").strip() or "Untitled")}</title><style>{CSS}{title_css(s)}"
            " body{max-width:40em;margin:0 auto;padding:2em}"
            "</style></head><body>"]
     art = front_art(book, s) if s.get("cover_art_in_book") else None

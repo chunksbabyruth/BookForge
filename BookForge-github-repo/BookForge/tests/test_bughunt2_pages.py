@@ -231,6 +231,12 @@ if not err:
             except ET.ParseError as e:
                 bad.append((nme, str(e)))
     check(not bad, "every page of the e-book is valid, with no empty title or contents entry", bad[:3])
+    ep2 = os.path.join(HOME, "b.epub")
+    bf_export.build_epub(Book(chapters=[C("", [Block("para", "x")]), C("", [Block("para", "y")])]), s, ep2)
+    with zipfile.ZipFile(ep2) as z2:
+        names = [el.text for n in ("OEBPS/content.opf", "OEBPS/toc.ncx", "OEBPS/nav.xhtml") if n in z2.namelist()
+                 for el in ET.fromstring(z2.read(n)).iter() if el.tag.split("}")[-1] in ("title", "text", "a")]
+    check(names and all((t or "").strip() for t in names), "a book without a title or chapter titles: no empty names in the e-book", names)
     css = b"".join(z.read(x) for x in z.namelist() if x.endswith(".css")).decode()
     check("unicode-bidi" not in css and "direction" not in css, "nothing the e-book checker refuses in its styles")
     body = b"".join(z.read(x) for x in z.namelist() if x.endswith(".xhtml")).decode()
