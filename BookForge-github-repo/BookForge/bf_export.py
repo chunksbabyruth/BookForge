@@ -1071,10 +1071,19 @@ def build_docx(book, s, out_path):
     sec.top_margin, sec.bottom_margin = Inches(float(s["margin_top"])), Inches(float(s["margin_bottom"]))
     sec.left_margin, sec.right_margin = Inches(float(s["margin_inner"])), Inches(float(s["margin_outer"]))
     st_el = d.settings.element
-    st_el.append(OxmlElement("w:mirrorMargins"))
     uf = OxmlElement("w:updateFields")
     uf.set(qn("w:val"), "true")
-    st_el.append(uf)
+    # (each at its place in the file's fixed order)
+    for el, after in ((OxmlElement("w:mirrorMargins"), ("writeProtection", "view", "zoom", "removePersonalInformation", "removeDateAndTime",
+                                                        "doNotDisplayPageBoundaries", "displayBackgroundShape", "printPostScriptOverText",
+                                                        "printFractionalCharacterWidth", "printFormsData", "embedTrueTypeFonts",
+                                                        "embedSystemFonts", "saveSubsetFonts", "saveFormsData")), (uf, None)):
+        last = ("hdrShapeDefaults", "footnotePr", "endnotePr", "compat", "docVars", "rsids", "mathPr", "attachedSchema", "themeFontLang",
+                "clrSchemeMapping", "doNotIncludeSubdocsInStats", "doNotAutoCompressPictures", "forceUpgrade", "captions", "readModeInkLockDown",
+                "smartTagType", "schemaLibrary", "shapeDefaults", "doNotEmbedSmartTags", "decimalSymbol", "listSeparator")
+        kids = [c.tag.rpartition("}")[2] for c in st_el]
+        k = next((k for k, name in enumerate(kids) if (name not in after if after else name in last)), len(kids))
+        st_el.insert(k, el)
 
     font = WORD_FONT.get(s["font_family"], s["font_family"])
     hfam = s.get("heading_font") or "Same as body text"
@@ -1102,6 +1111,10 @@ def build_docx(book, s, out_path):
         part = has_parts and hn == "Heading 1"
         h = d.styles[hn]
         h.font.name, h.font.bold = hfont, bool(s.get("heading_bold", True))
+        fonts = h.element.rPr.rFonts
+        for a in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):       # (Word took these: every title was in Calibri)
+            fonts.attrib.pop(qn("w:" + a), None)
+        fonts.set(qn("w:eastAsia"), hfont)
         h.font.size = Pt(tl["part_size"] or ts * 1.2) if part else Pt(ts)
         h.font.color.rgb = RGBColor(0, 0, 0)
         h.paragraph_format.alignment = AL[tl["part_align"] if part else tl["ch_align"]]

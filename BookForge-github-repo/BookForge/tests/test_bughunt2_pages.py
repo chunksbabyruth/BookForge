@@ -383,5 +383,16 @@ if not worse:
     check(b2.title == "Joy  here" and s2["dedication"] == "Joy  here", "and the rest of the text is kept", (b2.title, s2["dedication"]))
 check(bf_core.no_halves("a\ud83d\ude00b") == "a\U0001f600b" and bf_core.no_halves("\U0001f600 x") == "\U0001f600 x", "two halves of one emoji are joined")
 
+# ---------------------------------------------------------------- the Word file's title font
+wf = os.path.join(HOME, "font.docx")
+bf_export.build_docx(Book(title="T", author="A", chapters=[Chapter(title="One", blocks=[words[0]])]), dict(D, font_family="Georgia", heading_font="Garamond"), wf)
+with zipfile.ZipFile(wf) as z:
+    styles, settings = z.read("word/styles.xml").decode(), z.read("word/settings.xml").decode()
+for n, want in (("Heading1", "Garamond"), ("Heading2", "Garamond")):
+    rf = re.search(rf'w:styleId="{n}".*?(<w:rFonts[^>]*>)', styles, re.S).group(1)
+    check("Theme" not in rf and f'w:ascii="{want}"' in rf, f"chapter titles in a Word file have the title font ({n}), not Word's own", rf)
+check(0 < settings.index("<w:mirrorMargins") < settings.index("<w:defaultTabStop") < settings.index("<w:updateFields") < settings.index("<w:compat"),
+      "the Word file's settings stand in their fixed order")
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
