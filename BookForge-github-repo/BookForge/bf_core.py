@@ -2219,6 +2219,11 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             "posted originally on the archive" in pt.lower())
 
     book.front_blocks = harvest(book.front_blocks)
+    if meta.get("title_is_file") and meta["title_is_file"] == book.title:
+        for b in (b for c in book.chapters[:1] for b in c.blocks[:3]):          # (the first line of an AO3 work's own page)
+            m = re.match(r"(.{1,200}?)\s*Posted originally on the Archive of Our Own", " ".join(plain(b.text).split()), re.I)
+            if m and m.group(1).strip():
+                book.title = m.group(1).strip()
     if not book.author and len(book.fic_meta) + sum(b.kind == "meta" for c in book.chapters[:2] for b in c.blocks) >= 3:
         for b in (b for bs in [book.front_blocks] + [c.blocks[:40] for c in book.chapters[:3]] for b in bs):
             m = re.match(r"by (\S[^\n]{0,79})$", plain(b.text).strip()) if b.kind == "para" else None
@@ -2270,7 +2275,7 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             only.title = book.title
 
     # ---- clean up
-    out = []
+    out, empty = [], []
     seen_real = False
     for ch in book.chapters:
         if not ch.include:
@@ -2300,9 +2305,13 @@ def events_to_book(events, s, meta=None, images=None, log=None):
                 out[-1].blocks.extend(ch.blocks)
             continue
         if s.get("drop_empty") and ch.level == 1 and not ch.blocks:
+            empty.append((ch.label + " " + ch.title).strip())
             continue
         out.append(ch)
     book.chapters = out
+    if empty and out and log is not None:
+        names = ", ".join(f"\u201c{t[:60]}\u201d" for t in empty[:6]) + (", \u2026" if len(empty) > 6 else "")
+        log(f"Headings with no text under them were left out: {names}. Untick \u201cDrop empty chapters\u201d on the Import Book step to keep them.")
     if not s.get("keep_front_text"):
         n = sum(len(plain(b.text or " ".join(b.lines or [])).split()) for b in book.front_blocks)
         if n >= 60 and log is not None:                      # (3.1.0: it was left out without a word)

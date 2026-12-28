@@ -23,6 +23,7 @@
 
 Run: python tests/test_bughunt2_import.py"""
 import os
+import random
 import sys
 import tempfile
 import zipfile
@@ -821,6 +822,76 @@ b = load(put("<html><head><title>The Change</title></head><body><h1>The Change</
 check([c.title for c in b.chapters] == ["I", "II", "III"], "the first chapter isn't called \u201cTranslated by\u201d", [c.title for c in b.chapters])
 b = load(put("<html><head><title>Tales</title></head><body><h2>By the River</h2>" + P2 + "<h2>At Home</h2>" + P2 + "</body></html>", ".html"))[0]
 check([c.title for c in b.chapters] == ["By the River", "At Home"], "a first chapter called \u201cBy the River\u201d stays", [c.title for c in b.chapters])
+
+# ---------------------------------------------------------------- PDFs printed from a browser: space between paragraphs, no first-line indent
+def printed(pages, head=()):
+    """Pages of lines (x, size, text, space above in lines); x None = centred. head: lines at the top of every page."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    from reportlab.pdfgen import canvas
+    p = tempfile.mktemp(suffix=".pdf", dir=HOME)
+    c = canvas.Canvas(p, pagesize=(432, 648))
+    c.setAuthor("")
+    for page in pages:
+        for k, h in enumerate(head):
+            c.setFont("Times-Roman", 8)
+            c.drawString(54, 628 - 10 * k, h)
+        y = 580
+        for x, size, line, above in page:
+            y -= 14 * (1 + above)
+            c.setFont("Times-Bold" if size > 12 else "Times-Roman", size)
+            c.drawString(216 - stringWidth(line, "Times-Roman", size) / 2 if x is None else x, y, line)
+        c.showPage()
+    c.save()
+    return p
+
+
+def full(start="", end="."):
+    """A line of text that fills the page's width."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    rnd, line = random.Random(start + end), start
+    while stringWidth(line + end, "Times-Roman", 11) < 312:
+        line += (" " if line else "") + rnd.choice("some more words are said here and there by people who know it well".split())
+    return line + end
+
+
+def para(k, lines, end="."):
+    return [(54, 11, full(f"Paragraph {k} starts", "" if lines > 1 else end), 1)] + [
+        (54, 11, full("and", "" if n < lines - 2 else end), 0) for n in range(lines - 1)]
+
+
+def shape_of(p, **kw):
+    """(the book, its paragraphs without the last chapter's)"""
+    b = load(p, pdf_mode=bf_core.PDF_MODES[1], **kw)[0]
+    return b, [(x.kind, bf_core.plain(x.text or " / ".join(x.lines))) for c in b.chapters[:-1] for x in c.blocks]
+
+
+last_one = [[(54, 16, "Chapter 2", 0)] + para(90, 6)]
+start = [(54, 16, "Chapter 1", 0)]
+b, got = shape_of(printed([start + sum((para(k, 1 + (k % 5 == 0)) for k in range(12)), []), sum((para(k, 1 + (k % 4 == 0)) for k in range(12, 24)), [])] + last_one))
+check(len(got) >= 23 and all(t.startswith("Paragraph") for _k, t in got), "a page of short paragraphs keeps them apart, also with full lines", len(got))
+talk = [(54, 11, full("\u201cI say", ".\u201d"), 1), (54, 11, full("\u201cAnd I say", ".\u201d"), 1)]
+b, got = shape_of(printed([start + para(1, 5) + para(2, 6) + talk[:1], talk[1:] + para(3, 6) + para(4, 4)] + last_one))
+check(len(got) == 6, "someone else speaking at the top of a page starts a paragraph", [t[:20] for _k, t in got])
+poem = [(110, 9, x, a) for x, a in (("The arts and sciences,", 1), ("And a thousand things,", 0), ("The wind that blows", 0), ("Is all that anybody knows.", 0))]
+b, got = shape_of(printed([start + para(1, 6) + para(2, 6) + para(3, 6) + para(4, 6) + poem + para(5, 3), para(6, 6) + para(7, 3)] + last_one))
+check([k for k, _t in got] == ["para"] * 4 + ["verse"] + ["para"] * 2 and got[4][1].count(" / ") == 3,
+      "a poem in small letters low on a page stays a poem in its place (not a footnote)", [(k, t[:24]) for k, t in got])
+b, got = shape_of(printed([start + para(1, 6) + para(2, 6), para(3, 6), para(4, 6), para(5, 4)] + last_one, head=("12/28/26 The Long Title of This Book, and Another", "Book, by Somebody")))
+check(got and "Somebody" not in str(got), "a running head of two lines is left out", [t[-40:] for _k, t in got])
+long_head = [(54, 16, "Chapter 2: Of the Way to Govern Cities or", 2)]
+b, got = shape_of(printed([start + para(1, 6) + para(2, 6) + long_head, [(54, 16, "Lands That Lived Under Their Own Laws", 0)] + para(3, 6) + para(4, 6)]))
+check([c.title for c in b.chapters] == ["Chapter 1", "Chapter 2: Of the Way to Govern Cities or Lands That Lived Under Their Own Laws"],
+      "a chapter's title that goes on at the top of the next page is one title", [c.title for c in b.chapters])
+labels = []
+for a, v in (("Rating:", "Explicit"), ("Category:", "Gen"), ("Fandom:", "Some Books"), ("Characters:", "Ann, Bob"), ("Language:", "English"), ("Stats:", "Words: 1,000")):
+    labels += [(54, 11, a, 0 if labels else 1), (84, 11, v, 0)]
+
+b, got = shape_of(printed([[(54, 16, "Preface", 0), (None, 11, "The Sale", 1), (None, 11, "Posted originally on the Archive of Our Own at http://a/works/1.", 0)] + labels +
+                           [(None, 16, "The Sale", 1), (None, 11, "by someone_9", 0), (54, 11, "Summary", 1), (84, 11, "They meet.", 1)],
+                           [(54, 16, "Chapter 1: One", 0)] + para(1, 6) + para(2, 6), [(54, 16, "Chapter 2: Two", 0)] + para(3, 6) + para(4, 6)]))
+check((b.title, b.author) == ("The Sale", "someone_9") and len(b.fic_meta) == 6 and "Rating: Explicit" in bf_core.plain(b.fic_meta[0]) and len(b.fic_summary) == 1 and
+      [c.title for c in b.chapters] == ["Chapter 1: One", "Chapter 2: Two"], "the PDF of an AO3 work: its title page is known",
+      (b.title, b.author, b.fic_meta, len(b.fic_summary), [c.title for c in b.chapters]))
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

@@ -99,6 +99,7 @@ def pdf_meta(path):
     title = (md.get("Title") or "").strip()
     if not title or title.lower() in ("untitled", "microsoft word") or title.lower().endswith((".doc", ".docx", ".pdf")):
         title = os.path.splitext(os.path.basename(path))[0]
+        return {"title": title, "author": (md.get("Author") or "").strip(), "pages": n, "title_is_file": title}
     return {"title": title, "author": (md.get("Author") or "").strip(), "pages": n}
 
 
@@ -636,8 +637,10 @@ def _text_edges(pages, body):
             if lefts[i] is not None and 0.8 * body < lefts[i] - margin < 5 * body and (
                     any(abs(ln["x0"] - margin) < 2 for ln in lines[i]) or step and abs(lefts[i] - margin - step) <= 1):
                 lefts[i] = margin
+    ends = [max((ln["x1"] for ln in ls), default=0) for ls in lines]
     indents = Counter(round(a["x0"] - lefts[i]) for i, ls in enumerate(lines) for a, b in zip(ls, ls[1:])
-                      if abs(b["x0"] - lefts[i]) < 2 and 0.8 * body < a["x0"] - lefts[i] < 5 * body)
+                      if abs(b["x0"] - lefts[i]) < 2 and 0.8 * body < a["x0"] - lefts[i] < 5 * body and
+                      a["x1"] > ends[i] - (ends[i] - lefts[i]) * 0.2)         # (its next line is at the margin, so it is full)
     top = indents.most_common(1)
     many = max(2, sum(map(len, lines)) * 0.02)            # (a few terms or quotations that are set in don't make a first-line indent)
     return lefts, (top[0][0] if top and top[0][1] >= many else 0)
@@ -663,11 +666,60 @@ def _edge_lines(pg):
     return out
 
 
+def _edge_block(pg):
+    """Up to three lines at the very top or bottom of a page with a clear gap between them and the text."""
+    h, out = pg["h"], []
+    lines = sorted(pg["lines"], key=lambda ln: -ln["top"])
+    gaps = sorted(a["bot"] - b["top"] for a, b in zip(lines, lines[1:]) if a["bot"] - b["top"] > 0)
+    clear = max(3, gaps[len(gaps) // 2] * 1.6) if len(lines) > 4 and gaps else None
+    for ls in ((lines, lines[::-1]) if clear else ()):
+        for k in (1, 2, 3):
+            a, b = ls[k - 1], ls[k]
+            if not (a["top"] > h * 0.88 or a["bot"] < h * 0.12):
+                break
+            if max(a["bot"], b["bot"]) - min(a["top"], b["top"]) > clear:
+                out += ls[:k]
+                break
+    return out
+
+
 _PAGE_NO = re.compile(r"^[\u2014\u2013\-\s]*(\d{1,4})[\u2014\u2013\-\s]*$")
 
 
+# (a title whose line ends like this isn't at its end)
+_OPEN_TITLE = re.compile(r"[,;:\u2014\u2013-]\s*$|\b(a|an|the|and|or|of|to|in|on|by|for|with|from|at|as|is|was|not|his|her|their|its|de|la|le|les|"
+                         r"du|des|et|el|los|las|y|der|die|das|und|von|di|il|e|o|que|en)\s*$", re.I)
 _QUOTE_END = re.compile("[.!?,\u2026\u2014][\"\u201d\u00bb]$")
 _QUOTE_START = re.compile("[\"\u201c\u00ab]\\w")
+
+
+def in_prose(lines, k):
+    """Are the lines above and below, set in like this one, those of a text (some start with a small letter) and not of a poem?"""
+    me = lines[k]
+    for step in (-1, 1):
+        j = k + step
+        while 0 <= j < len(lines) and abs(lines[j]["x0"] - me["x0"]) < 1.5 and lines[j]["size"] == me["size"] and abs(j - k) < 12:
+            if lines[j]["text"][:1].islower():
+                return True
+            j += step
+    return False
+
+
+def _poems(events, lines):
+    """Three lines and more that are set in, end before the right side and stand under each other without space are a poem (or an
+    address, a sum), not paragraphs of one line each."""
+    out, k = [], 0
+    while k < len(events):
+        j = k + 1
+        if id(events[k]) in lines and events[k][0] == "para":
+            while j < len(events) and events[j][0] == "para" and lines.get(id(events[j])) == "follows":
+                j += 1
+        if j - k >= 3:
+            out.append(("verse", [e[1] for e in events[k:j]]))
+        else:
+            out += events[k:j]
+        k = j
+    return out
 
 
 def _work_info(events, set_in):
@@ -739,6 +791,19 @@ def _strip_furniture(pages):
                     drop.add(id(ln))
         removed += len(drop)
         pg["lines"] = [ln for ln in pg["lines"] if id(ln) not in drop]
+    for _again in range(2):         # a running head of two or three lines
+        if n < 3:
+            break
+        found = [[ln for ln in _edge_block(pg) if ln["size"] <= body * 1.15] for pg in pages]
+        counts = Counter(t for e in found for t in {_norm(ln["text"]) for ln in e})
+        more = 0
+        for pg, e in zip(pages, found):
+            drop = {id(ln) for ln in e if counts[_norm(ln["text"])] >= need}
+            more += len(drop)
+            pg["lines"] = [ln for ln in pg["lines"] if id(ln) not in drop]
+        removed += more
+        if not more:
+            break
     return removed
 
 
@@ -1058,13 +1123,15 @@ def pdf_events(path, s, log=print):
             log(f"PDF: left out {dropped} running head(s) repeating a chapter title.")
         skip_contents = bool(s.get("skip_contents"))
         lefts, first_in = _text_edges(pages, body)
-        from bf_core import is_label, with_language
+        near = max(1.0, body * 0.15)         # (a line that starts with a quotation mark starts a little further in)
+        from bf_core import PARA_CHAPTER_RE, is_label, with_language
         s_words = with_language(s, " ".join(ln["text"] for pg in pages[:40] for ln in pg["lines"])[:200000], meta)
         hyphens = _Hyphens(pages, s_words.get("_lang") or meta.get("language"))
         para, para_fmt = None, {}
         pic_n = 0
         left_now = [0.0]                     # the text's left edge on the page being read (for flush)
         set_in = {}                          # paragraphs that stand in from the margin (by id)
+        verse_lines = {}                     # those of one line that isn't full: does it follow the one before without a space?
         book_started = False
         prev = None                          # the line before (it may be on the page before)
         # footnotes (BF-016): the markers met in the text, each {"sym", "page", "ev" (its paragraph's event, once
@@ -1096,6 +1163,8 @@ def pdf_events(path, s, log=print):
                     written = True
                     if xs and min(xs) - left_now[0] > body * 0.8:
                         set_in[id(events[-1])] = events[-1]
+                        if len(xs) == 1 and para.get("one"):
+                            verse_lines[id(events[-1])] = para["one"]
                 if written:
                     for m in para.get("marks", ()):
                         m["ev"] = len(events) - 1
@@ -1161,7 +1230,7 @@ def pdf_events(path, s, log=print):
                         events.append(("__note__", nd))
 
         inner = [g for pg in pages for g in _inner_gaps(pg["lines"], body)]
-        inner = sorted(inner)[len(inner) // 2] if len(inner) >= 10 else None
+        inner = sorted(inner)[len(inner) // 2] if len(inner) >= 5 else None
 
         for pi, pg in enumerate(pages):
             lines = pg["lines"]
@@ -1236,7 +1305,9 @@ def pdf_events(path, s, log=print):
                 sup = ln.get("sup", set())
                 markup = _markup(ln["runs"], body, keep, base_fam, sup).strip()
                 is_head = size in level_of or _norm(text) in outline
-                note = size <= body * 0.85 and ln["bot"] < pg["h"] * 0.3 and len(text) > 2
+                note = size <= body * 0.85 and ln["bot"] < pg["h"] * 0.3 and len(text) > 2 and not any(
+                    # (small lines with the text going on under them - a poem, a quotation - aren't footnotes)
+                    o["top"] <= ln["bot"] + 1 and abs(o["size"] - body) < 0.6 and o["x0"] < ln["x1"] and o["x1"] > ln["x0"] for o in lines[li + 1:])
                 below = lines[li + 1] if li + 1 < len(lines) else next(iter(pages[pi + 1]["lines"]), None) if pi + 1 < n else None
                 centred = abs((ln["x0"] - left) - (right - ln["x1"])) < body * 1.2 and (ln["x1"] - ln["x0"]) < width * 0.8
                 if centred and ln["x0"] - left > body * 0.8 and any(
@@ -1251,7 +1322,9 @@ def pdf_events(path, s, log=print):
                     continue
                 if below is not None and size < below["size"] and below["size"] in level_of and \
                         is_label(text, s_words) and (below["page"] != ln["page"] or
-                                                     0 <= ln["bot"] - below["top"] < 3 * below["size"]):
+                                                     0 <= ln["bot"] - below["top"] < 3 * below["size"]) and not (
+                            prev is not None and prev["page"] == ln["page"] and prev["size"] == size and abs(prev["x0"] - ln["x0"]) < 2 and
+                            prev["bot"] - ln["top"] <= gap + body * 0.6):          # ("1409." as the last line of a note)
                     # "Chapter 2" in small letters above the chapter's title: its number line (it became the last words of the
                     # chapter before it)
                     flush()
@@ -1262,8 +1335,12 @@ def pdf_events(path, s, log=print):
                 if is_head:
                     lvl = level_of.get(size) or outline.get(_norm(text), 1)
                     if events and events[-1][0] == "head" and events[-1][1] == lvl and para is None and \
-                            prev is not None and prev.get("head") and prev["page"] == ln["page"] and \
-                            prev["bot"] - ln["top"] < size * 1.2:
+                            prev is not None and prev.get("head") and (
+                                prev["page"] == ln["page"] and prev["bot"] - ln["top"] < size * 1.2 or
+                                # (a long title goes on at the top of the next page: its first half was left out as an empty chapter)
+                                prev["page"] != ln["page"] and li == 0 and prev["size"] == size and len(prev["text"]) > 12 and
+                                not prev["text"].rstrip().endswith(_TERMINAL) and not is_label(text, s_words) and
+                                not PARA_CHAPTER_RE.match(text) and _OPEN_TITLE.search(prev["text"])):
                         events[-1] = ("head", lvl, events[-1][2] + " " + text)
                     else:
                         flush()
@@ -1285,7 +1362,9 @@ def pdf_events(path, s, log=print):
                     edge = prev.get("right", right)
                     word = (ln.get("x2") or ln["x1"]) - ln["x0"]
                     full = prev["x1"] >= edge - width * 0.15 or prev["x1"] + word > edge - max(0.0, off) - body * 0.5
-                if not full and off > body * 0.8 and text[:1].islower():      # (set in from the right too: its own widest line)
+                if not full and off > body * 0.8 and (text[:1].islower() or prev is not None and in_prose(lines, li) and
+                                                       not prev["text"].rstrip().endswith(_TERMINAL)):
+                    # (set in from the right too: its own widest line)
                     full = prev is not None and prev["x1"] - prev["x0"] >= 0.8 * max(
                         o["x1"] - o["x0"] for o in lines if abs(o["x0"] - ln["x0"]) < 1.5 and o["size"] == size)
                 open_end = prev is not None and not prev["text"].rstrip().endswith(_TERMINAL)
@@ -1295,17 +1374,17 @@ def pdf_events(path, s, log=print):
                 elif not new and prev is not None and para.get("item") and not centred and not ended and \
                         full and abs(size - prev["size"]) <= 0.6 and \
                         (abs(off - para["text_x"]) < body * 0.5 or prev is para["line"] and
-                         (off > para["mark_x"] + body * 0.3 and abs(off - first_in) > 1 or abs(off) < 2)):
+                         (off > para["mark_x"] + body * 0.3 and abs(off - first_in) > near or abs(off) < 2)):
                     para["text_x"] = off                       # the next line of a list item
                 elif not new and para.get("item"):             # (the text after a list was joined to its last item)
                     new = True
                 elif not new and prev is not None and not centred and not prev.get("centred") and not ended and \
                         off > body * 0.8 and abs(size - prev["size"]) <= 0.6 and off_prev > body * 0.8 and \
-                        off <= off_prev + body * 0.3 and (full and open_end or abs(off - first_in) > 1 and
+                        off <= off_prev + body * 0.3 and (full and open_end or abs(off - first_in) > near and
                                                          (full or open_end and off < off_prev - body * 0.3)):
                     pass            # the next line of a paragraph that is set in as a whole (every line became a paragraph)
                 elif not new and prev is not None and first_in and abs(off) < 2 and off_prev > body * 0.8 and \
-                        abs(off_prev - first_in) > 1 and not prev.get("centred") and len(para.get("x0s", ())) > 1:
+                        abs(off_prev - first_in) > near and not prev.get("centred") and len(para.get("x0s", ())) > 1:
                     new = True                                 # (the text goes on at the margin after such a paragraph)
                 elif not new and prev is not None:
                     gap_here = prev["bot"] - ln["top"] if prev["page"] == ln["page"] else None
@@ -1331,6 +1410,9 @@ def pdf_events(path, s, log=print):
                 if new:
                     flush()
                     para = {"text": markup, "x0s": [ln["x0"]]}
+                    if not centred and abs(off - first_in) > near and ln["x1"] < right - width * 0.1:
+                        para["one"] = "follows" if prev is not None and not ended and not prev.get("head") and (
+                            prev["page"] != ln["page"] or 0 < prev["top"] - ln["top"] <= gap + body * 1.9) else "starts"
                     para_fmt = {}
                     if bullet:
                         mark = bullet.group(1)
@@ -1379,7 +1461,7 @@ def pdf_events(path, s, log=print):
                 mark = f"<super>{esc_(nd['sym'])}</super> " if nd["sym"] else ""
                 if body_t or mark:
                     out.append(("para", mark + body_t, {"note": nd["sym"] or "*"}))    # (a footnote: Block.note)
-        events = _work_info(out, set_in)
+        events = _poems(_work_info(out, set_in), verse_lines)
         if note_total[0]:
             placed = sum(1 for m in marks if m["done"])
             msg = f"PDF: {placed} footnote(s) placed after the paragraph with their marker."
