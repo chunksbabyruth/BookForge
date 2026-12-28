@@ -1693,10 +1693,17 @@ def _front_heads(events, meta, s):
     def norm(t):
         return re.sub(r"[\W_]+", "", t).lower()
     title, author = norm(meta.get("title") or ""), norm(meta.get("author") or "")
+    if title and meta.get("title_is_file") == meta.get("title"):       # (only the file's name)
+        title = ""
     lists = ("contents", "tableofcontents", "listofillustrations")
     at = [i for i, e in enumerate(events) if e[0] == "head" and e[2].strip()]
     if len(at) < 3:
         return events
+    if not title and at[0] < at[1] and len(at) >= 4 and events[at[0]][1] == events[at[1]][1] == min(events[i][1] for i in at) and \
+            not is_label(events[at[0]][2], s) and not PARA_CHAPTER_RE.match(events[at[0]][2]) and \
+            sum(len(_ev_text(e)) for e in events[at[0] + 1:at[1]]) <= 60 and events[at[0]][1] != FRONT_LEVEL:
+        meta["title"] = events[at[0]][2].strip()           # ("# My Book", "# Part One", "## Chapter 1": the first one has no text)
+        title = norm(meta["title"])
     out, twice, marks = list(events), Counter(norm(events[i][2]) for i in at[:12]), []
     for k, i in enumerate(at[:12]):
         t = norm(events[i][2])
@@ -1708,6 +1715,10 @@ def _front_heads(events, meta, s):
             size = 0                            # (a list of the chapters under the title)
         mine = t and (t == title or title and title.startswith(t) and len(t) >= 5 and twice[t] > 1 or t == "by" or
                       author and t.endswith(author) and len(t) <= len(author) + 14 or t in lists)
+        if not author and marks and marks[-1][0] == i - 1 and re.fullmatch(r"(?:[A-Z][\w.'\u2019-]*\s+){1,3}[A-Z][\w.'\u2019-]+", events[i][2].strip()) \
+                and i + 1 < len(events) and events[i + 1][0] == "para" and CONTENTS_RE.match(plain(events[i + 1][1]).strip()):
+            meta["author"], mine = events[i][2].strip(), True            # (title, author, "Contents": the author's name isn't a chapter)
+            size = 0
         again = any(norm(events[j][2]) == t for j in at[k + 1:12])
         if mine and (size <= 300 or t in lists or again):             # (one with a text is a story with the book's name)
             marks.append((i, k))
@@ -1778,6 +1789,10 @@ def _head_roles(events, s, chap_level, part_level):
                 events[after[i]][1] == chap_level:
             parts.append(i)
             chapters -= 1
+    others = [i for i in same if i not in parts and not any(after.get(p) == i for p in parts)]
+    if parts and not chapters and len(others) >= 2 * len(parts) and all(events[after[p]][1] == chap_level for p in parts if p in after) and \
+            all(p in after for p in parts):
+        chapters = len(others)                  # ("Part One", "The River", "The Sea" ...: it isn't the number line of "The River")
     if chapters >= 3 and 0 < len(parts) <= chapters:
         events = list(events)
         part_level = PART_LEVEL if part_level is None else part_level
@@ -3292,7 +3307,7 @@ def parse_docx(path, s, log=None):
             yield Paragraph(c, d._body) if c.tag == W_P else Table(c, d._body)
 
     counters = {}
-    events = []
+    events, titles = [], []
     W_TXBX, MC_FALLBACK = qn("w:txbxContent"), "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
 
     def note_events():
@@ -3377,7 +3392,10 @@ def parse_docx(path, s, log=None):
         own = own_heading(p) if not named_heads else None
         if sty.startswith("heading") or sty == "title" or own:
             lvl = own or (1 if sty == "title" else int(re.sub(r"\D", "", sty) or 1))
-            text = norm_ws("".join(plain_text(r) for r in runs).replace("\n", " "))
+            text = "".join(plain_text(r) for r in runs).strip()
+            above = re.match(r"([^\n]{1,40})\n+(?=\s*\S)", text)              # "Chapter 1", a new line, "The Road"
+            above = above.group(1).strip() if above and LABEL_RE.match(above.group(1)) else None
+            text = norm_ws((text[text.index("\n"):] if above else text).replace("\n", " "))
             # its automatic number ("Chapter 1", "2.1"): Word shows it, but it isn't in the text. A chapter with nothing else in its
             # heading was lost
             num = num_of(p) if sty != "title" else None
@@ -3389,8 +3407,12 @@ def parse_docx(path, s, log=None):
                     events.append(("head", lvl, bare))
                 else:
                     text = f"{mark} {text}".strip()
+            if above:
+                events.append(("head", lvl, above))
             if text:
                 events.append(("head", lvl, text))
+                if sty == "title":
+                    titles.append(events[-1])
             for r in runs:
                 events.extend(("image", n) for n in run_pictures(r))
             return
@@ -3478,7 +3500,12 @@ def parse_docx(path, s, log=None):
         log(f"Word: {n_fn} footnote(s) follow the paragraph with their number" +
             (f"; {n_en} endnote(s) are at the end of the book" if n_en else "") + ".")
     cp = d.core_properties
-    return events_to_book(events, s, {"title": cp.title or "", "author": cp.author or ""}, pictures, log)
+    title = cp.title or ""
+    if len(titles) == 1 and sum(1 for e in events if e[0] == "head") >= 3:
+        # one line in Word's "Title" style is the book's title, not a chapter in the size of "Heading 1"
+        title = title or titles[0][2]
+        events = [("head", FRONT_LEVEL, e[2]) if e is titles[0] else e for e in events]
+    return events_to_book(events, s, {"title": title, "author": cp.author or ""}, pictures, log)
 
 
 # --------------------------------------------------------------------------
@@ -3829,6 +3856,44 @@ def _listed_heads(lines, standalone):
     return [], []
 
 
+def _heads_apart(lines, standalone, but=()):
+    """The titles of a plain text whose chapters begin with a short line after a wider gap ("The Storm", with two or more empty lines
+    over it, in a text that has one between its paragraphs), or nothing."""
+    rows = [i for i, l in enumerate(lines) if l.strip()]
+    wide = [b for a, b in zip([-3] + rows, rows) if b - a >= 3]
+    near = sum(1 for a, b in zip(rows, rows[1:]) if b - a <= 2)
+    heads = [i for i in wide if standalone(i) and i not in but and 2 < len(lines[i].strip()) <= 60 and
+             re.match(r"[\"'\u201c\u2018\u00ab(\u00bf\u00a1]*[^\W_a-z]", lines[i].strip()) and not re.search(r"[.,;:\u2014-]$", lines[i].strip()) and
+             not SCENE_RE.match(lines[i]) and not SYMBOLS_ONLY.match(lines[i].strip()) and not BYLINE_RE.match(lines[i])]
+    size = {}
+
+    def sizes(heads):
+        for i, j in zip(heads, heads[1:] + [len(lines)]):
+            size[i] = sum(len(l.strip()) for l in lines[i + 1:j])
+    # "1 The Winter", "2. The House": numbers that go on, with a chapter's text after each
+    numbered, v = [], 1
+    for i in rows:
+        m = re.match(r"\s*([ivxlcdm]+|[IVXLCDM]+|\d+)[.:)]?\s+(?=[\"'\u201c\u2018]?[^\W_a-z\d])", lines[i])
+        if m and _number_of(m.group(1)) == v and standalone(i) and len(lines[i].strip()) <= 80 and i not in but and \
+                not re.search(r"[.,;:]$", lines[i].strip()):
+            numbered.append(i)
+            v += 1
+    if len(numbered) >= 2:
+        sizes(numbered)
+        if sum(1 for i in numbered if size[i] >= 300) >= 0.8 * len(numbered):
+            return numbered
+    # of two such lines one right after the other, the one that ends like a sentence is the first line of the text
+    row = {b: a for a, b in zip(rows, rows[1:])}
+    heads = [i for i in heads if not (row.get(i) in heads and re.search(r"[.!?\"\u201d\u2019']$", lines[i].strip()))]
+    sizes(heads)
+    good = [i for i in heads if size[i] >= 300]
+    after = {b for a, b in zip(rows, rows[1:]) if a in good}           # (the first paragraph, after a gap like the one over the title)
+    others = [i for i in wide if i not in good and i not in after]
+    if len(good) < 3 or len(others) > 0.6 * len(good) or near < 2 * len(good):
+        return []
+    return [i for i in heads if i in good or i > good[0] and size[i] and not re.search(r"[.!?\"\u201d\u2019']$", lines[i].strip())]
+
+
 def _head_lists(lines, heads):
     """The lines of every list of chapters among a plain text's chapter lines: five or more of them with nothing but their titles
     between, most of which come again further on."""
@@ -3888,6 +3953,10 @@ def _open_heads(lines, s):
         return e if 1 <= e - k <= 3 and sum(len(lines[x].strip()) for x in range(k, e)) <= 220 else None
     mark = {i for i, l in enumerate(lines) if l.strip() and number_line(l)}
     mark = {i for i in mark if i - 1 not in mark and i + 1 not in mark}      # (a list of them isn't the chapters)
+    nums = [(i, _number_of(l)) for i, l in enumerate(lines) if NUM_RE.match(l) and blank(i - 1) and not blank(i + 1) and
+            run(i + 1) and (blank(i + 2) and len(lines[i + 1].strip()) < 80)]
+    if len(nums) >= 2 and all(b == a + 1 for (_i, a), (_j, b) in zip(nums, nums[1:])):
+        mark |= {i for i, _v in nums}           # ("1" / "The Night", "2" / "The Promise", ...)
     if len(mark) < 2:
         mark = set()
     titled = re.compile(HEAD_START_RE.pattern + r"\s*(?:[.:\u2014\u2013]|--)\s*\S", re.I)          # "CHAPTER 56. Of the ..."
@@ -3946,6 +4015,25 @@ _GUT_ITALICS = re.compile(r"(?<!\w)_(?=[^\s_])([^_]{1,1500}?)(?<=[^\s_])_(?!\w)"
 def _gut_italics(m):
     """"_words_" of a Project Gutenberg text -> italics (each line of a poem by itself)."""
     return _GUT_ITALICS.sub(lambda f: "<i>" + re.sub(r"\s*(\n|<br/>)\s*", r"</i>\1<i>", f.group(1)) + "</i>", m)
+
+
+def _indented_starts(lines):
+    """The lines that begin a paragraph only by being set in, in a text without empty lines between its paragraphs: the lines at the
+    usual indent, right under another line that ends a sentence. (All the paragraphs of a chapter ran together.)"""
+    def indent(l):
+        l = l.replace("\u3000", "    ").expandtabs(4)
+        return len(l) - len(l.lstrip(" "))
+    ends = re.compile(r"[.!?:;\u2026\u2014\u3002\uff01\uff1f\"'\u201d\u2019\u00bb)\]*_]\s*$|[-\u2013]\s*$")
+    pairs = [(i, indent(lines[i])) for i in range(1, len(lines)) if lines[i].strip() and lines[i - 1].strip()]
+    set_in = [(i, n) for i, n in pairs if n >= 2]
+    if len(set_in) < 3:
+        return set()
+    usual = Counter(n for _i, n in set_in).most_common(1)[0][0]
+    set_in = [i for i, n in set_in if n == usual]
+    if len(set_in) < 3 or sum(1 for i in set_in if ends.search(lines[i - 1])) < 0.85 * len(set_in):
+        return set()
+    long_ = sum(1 for i in set_in if len(lines[i].strip()) > 45)
+    return set(set_in) if long_ >= 0.4 * len(set_in) else set()       # (short lines set in: a poem)
 
 
 def _is_wrapped(lines):
@@ -4117,6 +4205,15 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             if s.get("skip_contents", True):
                 for i in block:
                     lines[i] = ""
+    apart = set()
+    only_parts = sum(1 for i in kw_heads if not re.match(r"^\s*(part|book|volume)\b", lines[i], re.I)) < 2
+    capitals = [i for i in caps_heads if i not in kw_heads]
+    if mode == "Auto" and not is_md and not listed and only_parts and kw_heads and len(capitals) >= max(3, len(kw_heads)):
+        apart = set(capitals)                   # ("Part One" over "THE HILL", "THE ROAD": these are the chapters)
+        kw_heads = sorted(set(kw_heads) | apart)
+    elif mode == "Auto" and not is_md and not listed and len(caps_heads) < 2 and not custom and only_parts:
+        apart = set(_heads_apart(lines, standalone, code_lines))      # (no "Chapter", no capitals: only wider gaps over the titles)
+        kw_heads = sorted(set(kw_heads) | apart)
     if mode == "Markdown # headings" or (mode == "Auto" and md_heads and (is_md or len(md_heads) >= 2)):
         head_idx, kind = md_heads, "md"
     elif mode in ("Chapter / Part lines",) or (mode == "Auto" and len(kw_heads) >= 2):
@@ -4134,14 +4231,40 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     each_line = lp == "Each line is a paragraph" or (lp == "Auto" and nonblank > 20 and blank < nonblank * 0.08 and
                                                      not _is_wrapped(lines))
 
+    starts = _indented_starts(lines) if not is_md and not each_line and lp == "Auto" else set()
     # where the lines of the text begin and end (for poems, which are set in)
     filled = [l.expandtabs(4).rstrip() for l in lines if len(l.strip()) > 30]
     base = (Counter(len(l) - len(l.lstrip(" ")) for l in filled).most_common(1)[0][0] if filled else 0,
             min(100, sorted(map(len, filled))[int(len(filled) * 0.9)]) if filled else 0)
 
+    def title_under(i):
+        """The line under a chapter's number line, when it is its title: (its place, its words), or None."""
+        j = i + 1
+        while j < n and not lines[j].strip():
+            j += 1
+        k2 = j + 1
+        while k2 < n and not lines[k2].strip():
+            k2 += 1
+        if not (k2 < n and k2 not in head_set and j not in head_set):              # text must follow, or it isn't a title
+            return None
+        cand = _GUT_ITALICS.sub(r"\1", lines[j].strip()) if marks else lines[j].strip()
+        after_blank = j + 1 >= n or not lines[j + 1].strip()
+        if AO3_LABEL_RE.match(cand):
+            return None                       # "Notes:" / "Summary:" under a chapter line: not its title
+        if len(cand) < 70 and after_blank and not cand.endswith((".", ",", ";", ":", "\u2014", "--")) or \
+                cand.isupper() and len(cand) <= 220 and after_blank:
+            return j, cand
+        return None
+
     events = []
     markers = scene_markers(s)
     head_set = set(head_idx)
+    under = {}
+    if kind == "kw":
+        numbers = [i for i in head_idx if is_label(lines[i].strip(), s)]
+        under = {i: t for i, t in ((i, title_under(i)) for i in numbers) if t}
+        if len(under) < 0.5 * len(numbers):   # ("Nobody answered!" is the first line of the one chapter, not its title)
+            under = {i: t for i, t in under.items() if not re.search(r"[!?\"'\u201d\u2019)]$", t[1])}
     skip_next = set()
     para, para_at, stanza = [], [], {"at": None, "end": -9}     # (para_at: the numbers of para's lines)
 
@@ -4301,7 +4424,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             else:
                 lvl = 1
                 if kind == "kw" and re.match(r"^\s*(part|book|volume|vol\.)(?!\w)", l, re.I) and i not in user_kind and \
-                        any(re.match(r"^\s*chapter\b", lines[j], re.I) or NUM_RE.match(lines[j]) or
+                        any(re.match(r"^\s*chapter\b", lines[j], re.I) or NUM_RE.match(lines[j]) or j in listed or j in apart or
                             user_kind.get(j) == "chapter" for j in head_idx):
                     lvl = 0
                 elif kind == "kw" and user_kind.get(i) == "part" and \
@@ -4315,30 +4438,19 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
                     kw_parts.append(i)
                 title = _GUT_ITALICS.sub(r"\1", l.strip()) if marks else l.strip()
                 # "Chapter 1" + short title line underneath -> one heading
-                j = i + 1
-                while j < n and not lines[j].strip():
-                    j += 1
-                k2 = j + 1
-                while k2 < n and not lines[k2].strip():
-                    k2 += 1
-                has_body = k2 < n and k2 not in head_set     # text must follow, or it isn't a title
-                if kind == "kw" and is_label(title, s) and j < n and j not in head_set and has_body:
-                    cand = _GUT_ITALICS.sub(r"\1", lines[j].strip()) if marks else lines[j].strip()
-                    after_blank = j + 1 >= n or not lines[j + 1].strip()
-                    if AO3_LABEL_RE.match(cand):
-                        cand = ""                 # "Notes:" / "Summary:" under a chapter line: not its title
-                    if cand and len(cand) < 70 and after_blank and not cand.endswith((".", ",", ";", ":", "\u2014", "--")) \
-                            or (cand and cand.isupper() and len(cand) <= 220 and after_blank):
-                        events.append(("head", 2 if lvl == 1 else 1, title))
-                        events.append(("head", 2 if lvl == 1 else 1, cand))
-                        skip_next.add(j)
-                        continue
+                if i in under:
+                    j, cand = under[i]
+                    events.append(("head", 2 if lvl == 1 else 1, title))
+                    events.append(("head", 2 if lvl == 1 else 1, cand))
+                    skip_next.add(j)
+                    continue
                 events.append(("head", 2 if lvl == 1 else 1, title))
             continue
         if not l.strip():
             flush()
             continue
-        if SCENE_RE.match(l) or is_scene(l, s, markers):
+        if (SCENE_RE.match(l) or is_scene(l, s, markers)) and not (
+                len(st) <= 3 and len(para) > 1 and st[0] in "\u2014\u2013-.!?\u2026\"'\u201d\u2019)"):          # (the last marks of a cut line)
             flush()
             events.append(("scene", esc(l.strip())))
             continue
@@ -4367,6 +4479,8 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             para.append(t)
             flush()
         else:
+            if para and i in starts:
+                flush()
             para.append(t)
             para_at.append(i)
     close_note()
@@ -4459,7 +4573,7 @@ def load_book(s, paste_text="", log=None):
                 log(f"This text file isn't saved as UTF-8: it was read as {enc}. If letters look wrong, save it "
                     "as UTF-8 (\u201cSave As\u201d > Encoding: UTF-8 in most editors) and read it again.")
             book = parse_text(txt, s, is_md=ext in (".md", ".markdown"),
-                              meta={"title": os.path.splitext(os.path.basename(p))[0]},
+                              meta={"title": os.path.splitext(os.path.basename(p))[0], "title_is_file": os.path.splitext(os.path.basename(p))[0]},
                               base_dir=os.path.dirname(os.path.abspath(p)), log=log)
     return book
 
