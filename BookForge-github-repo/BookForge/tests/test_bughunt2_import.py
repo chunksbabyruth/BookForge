@@ -928,5 +928,18 @@ b = b[0] if isinstance(b, tuple) else b
 check((b.title, b.author) == ("The Sale", "Ann B. Man") and [c.title for c in b.chapters] == ["Chapter 1 THE ROAD", "Chapter 2 THE RIVER", "Chapter 3 HOME"],
       "\u201cBy ...\u201d with the list of contents under it isn't the first chapter", (b.title, b.author, [c.title for c in b.chapters]))
 
+# ---------------------------------------------------------------- a small heading over every title
+hebrew = ["\u05e8\u05d0\u05e9\u05d5\u05df", "\u05e9\u05e0\u05d9", "\u05e9\u05dc\u05d9\u05e9\u05d9", "\u05e8\u05d1\u05d9\u05e2\u05d9"]
+for toc in ((), [(f"The {w} Road", f"a{i}.xhtml", 1) for i, w in enumerate(NAMES)]):
+    b = load(files([f"<h5>\u05e4\u05e8\u05e7 {h}</h5><h3>The {w} Road</h3>{PP}{PP}" for h, w in zip(hebrew, NAMES)], "he", toc))[0]
+    check(heads(b) == [(1, f"\u05e4\u05e8\u05e7 {h}", f"The {w} Road") for h, w in zip(hebrew, NAMES)] and {len(c.blocks) for c in b.chapters} == {2},
+          "a small heading over every chapter's title is its number line, in any language", heads(b))
+b = load(files([f"<h5>The Long Road</h5><h3>The {w} River</h3>{PP}{PP}" for w in NAMES]))[0]
+check([c.title for c in b.chapters] == [f"The {w} River" for w in NAMES] and {len(c.blocks) for c in b.chapters} == {2}, "the book's title over every chapter isn't its text",
+      [(c.title, len(c.blocks)) for c in b.chapters])
+b = load(files([f"<h3>The {w} Road</h3>{PP}<h5>{x}</h5>{PP}" for w, x in zip(NAMES, ("One", "Two", "Three", "Four"))]))[0]
+check([(c.title, [x.kind for x in c.blocks]) for c in b.chapters] == [(f"The {w} Road", ["para", "head", "para"]) for w in NAMES], "smaller headings with text of their own stay",
+      [(c.title, [x.kind for x in c.blocks]) for c in b.chapters])
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

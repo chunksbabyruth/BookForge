@@ -496,6 +496,18 @@ def _draw_para(self, debug=0):
             ln.words = w
 
 
+def _set_rise(tx, rise):
+    """ReportLab's setRise fails when a word starts with a raised sign and nothing has been written before it in its font (an Arabic
+    title in the running head stopped the whole book), and loses count of the height when it replaces its own last move."""
+    from reportlab.pdfgen.textobject import fp_str
+    if tx._code and tx._code[-1].endswith(" Ts"):
+        tx._y += tx._rise
+        tx._code.pop()
+    tx._rise = rise
+    tx._y -= rise
+    tx._code.append(f"{fp_str(rise)} Ts")
+
+
 def install():
     """Put the hooks in place (once)."""
     if getattr(_rlp.Paragraph.__init__, "_bf_script", False):
@@ -509,6 +521,8 @@ def install():
     _rlp._centerDrawParaLineX = _center_line_x
     _rlp._rightDrawParaLineX = _right_line_x
     _rlp.Paragraph.breakLinesCJK = _break_lines_cjk
+    from reportlab.pdfgen.textobject import PDFTextObject
+    PDFTextObject.setRise = _set_rise
 
 
 install()

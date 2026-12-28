@@ -1895,6 +1895,28 @@ def _number_paras(events, chap_level, s):
     return out
 
 
+def _small_heads_over(events, meta, s, chap_level):
+    """(events, labels): a smaller heading right over the title of (nearly) every chapter is its number line, in any language ("\u05e4\u05e8\u05e7 \u05e9\u05e0\u05d9");
+    the book's title there is only a running title. They ended the chapter before."""
+    at = [i for i, e in enumerate(events) if e[0] == "head"]
+    chapters = [i for i in at if events[i][1] == chap_level]
+    follows = {i: j for i, j in zip(at, at[1:]) if events[j][1] == chap_level and all(e[0] == "image" for e in events[i + 1:j]) and
+               not is_label(events[j][2], s)}
+    for lvl in sorted({events[i][1] for i in at if events[i][1] > chap_level}):
+        mine = [i for i in at if events[i][1] == lvl]
+        over = [i for i in mine if i in follows]
+        texts = Counter(events[i][2].strip() for i in over)
+        if len(over) < 3 or len(over) < 0.8 * len(mine) or len(over) < 0.6 * len(chapters) or any(len(t) > 40 for t in texts):
+            continue
+        if len(texts) == 1:
+            if re.sub(r"[\W_]+", "", next(iter(texts))).lower() == re.sub(r"[\W_]+", "", meta.get("title") or "").lower():
+                return [e for i, e in enumerate(events) if i not in over], set()
+            continue
+        if len(texts) >= 0.8 * len(over):
+            return [("head", chap_level, e[2]) if i in over else e for i, e in enumerate(events)], set(texts)
+    return events, set()
+
+
 def _head_roles(events, s, chap_level, part_level):
     """(events, part level): "PART ONE" and "VOLUME II" in the same heading size as "Chapter 1" are parts (with no text of their own
     they were left out as empty chapters), and a smaller heading right under "Chapter 1", in every chapter, is its title."""
@@ -2037,10 +2059,12 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             elif s.get("_kw_parts") and counts.get(chap_level - 1):
                 part_level = chap_level - 1   # "Part One" lines in a text file are parts, even just one (2.0)
 
+    small_labels = set()
     if chap_level is not None:
         if mode == "Auto" and not para_mode:
             events = _number_paras(events, chap_level, s)
             events, part_level = _head_roles(events, s, chap_level, part_level)
+            events, small_labels = _small_heads_over(events, meta, s, chap_level)
         events = _openings(events, s, chap_level, part_level)
     book = Book(title=meta.get("title", ""), author=meta.get("author", ""),
                 language=meta.get("language") or s.get("_lang") or "en")
@@ -2100,14 +2124,14 @@ def events_to_book(events, s, meta=None, images=None, log=None):
                 book.chapters.clear()          # ("By Rudyard Kipling" under the book's title: not its first chapter, and what
                 cur = None                     # comes before it isn't one either)
                 continue
-            fresh = cur is not None and not cur.blocks and not cur.label and is_label(cur.title, s)      # ("ACT I", its title comes now)
-            if use_toc and cur is not None and not fresh and not is_label(text, s) and not user_heading(text, s) and \
+            fresh = cur is not None and not cur.blocks and not cur.label and (is_label(cur.title, s) or cur.title in small_labels)      # ("ACT I", its title comes now)
+            if use_toc and cur is not None and not fresh and text not in small_labels and not is_label(text, s) and not user_heading(text, s) and \
                     not FIC_FRONT_RE.match(text) and re.sub(r"\W+", "", text.lower()) not in toc:
                 add_block(Block("head", esc(text)))         # heading inside the story text
                 continue
             lvl = 0 if ev[1] == part_level else 1
             if cur is not None and not cur.blocks and cur.level == lvl and \
-                    is_label(cur.title, s) and not cur.label and not is_label(text, s):
+                    (is_label(cur.title, s) or cur.title in small_labels) and not cur.label and not is_label(text, s):
                 cur.label, cur.title = cur.title, text
                 continue
             cur = Chapter(title=text, level=lvl,

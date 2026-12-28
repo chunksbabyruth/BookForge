@@ -394,5 +394,14 @@ for n, want in (("Heading1", "Garamond"), ("Heading2", "Garamond")):
 check(0 < settings.index("<w:mirrorMargins") < settings.index("<w:defaultTabStop") < settings.index("<w:updateFields") < settings.index("<w:compat"),
       "the Word file's settings stand in their fixed order")
 
+# ---------------------------------------------------------------- an Arabic title in the running head
+arabic = Book(title="Book", author="X", language="ar", chapters=[Chapter(title="\u0645\u0646 \u0623\u064a\u0646 \u062a\u0623\u062a\u064a \u0627\u0644\u062d\u064a\u0627\u0629\u061f",
+                                                                          blocks=[words[0]] * 12)])
+try:
+    n = bf_pdf.build_pdf(arabic, dict(D, running_heads=True, title="Book", author="X"), OUT, log=lambda *a: None)
+except Exception as e:                                      # noqa: BLE001
+    n = f"{type(e).__name__}: {e}"
+check(isinstance(n, int) and n > 2, "an Arabic title in the running head doesn't stop the book", n)
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
