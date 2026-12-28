@@ -188,14 +188,14 @@ def _width(f, s):
 
 def _no_joiner_gaps(w):
     """A shaped word without the empty glyphs HarfBuzz leaves for U+200C / U+200D: ReportLab holds them as spaces of no width, and
-    a right-to-left word was cut in two there, its halves changing places."""
+    a right-to-left word was cut in two there, its halves changing places. (3.2.0) A space that is left was a no-break space (many
+    fonts, also Windows' own, have one glyph for both): it becomes one again, or the two words it holds changed places."""
     for i in range(1, len(w)):
         f, s = w[i]
         if isinstance(s, _rlttf.ShapedStr) and " " in s:
             data = s.__shapeData__
             keep = [k for k, c in enumerate(s) if c != " " or abs(data[k].x_advance) > 1e-6]
-            if len(keep) < len(s):
-                w[i] = (f, _rlttf.ShapedStr("".join(s[k] for k in keep), [data[k] for k in keep]))
+            w[i] = (f, _rlttf.ShapedStr("".join(s[k] for k in keep).replace(" ", "\u00a0"), [data[k] for k in keep]))
     return w
 
 

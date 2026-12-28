@@ -181,9 +181,15 @@ make([C("A", [Block("para", LOREM)]), C("The Last Part", [], level=0)], chapter_
 check(text(page_count() - 1).strip() != "", "no blank page after a part at the end of the book", page_count())
 make([C("A", [Block("para", LOREM * 30)]), C("B", [Block("para", LOREM * 60)])], pn_position="Top center", running_heads=True)
 pg = [i for i in range(page_count()) if len(lines(i)) > 5][-1]
-top = [r for r in lines(pg)[:3] if r[4].strip("-\u2013 ").isdigit()]
-check(top and abs((top[0][0] + top[0][2]) / 2 - W / 2) > 60, "a page number at the top centre isn't printed over the running header",
-      [r[4] for r in lines(pg)[:3]])
+d = pdfium.PdfDocument(OUT)
+tp = d[pg].get_textpage()
+# (letter by letter: the number and the header count as one line or as two, depending on the computer's Times)
+head = [(tp.get_text_range(i, 1), tp.get_charbox(i)) for i in range(tp.count_chars())]
+head = [(c, b[0], b[2]) for c, b in head if c.strip() and b[1] > d[pg].get_height() - 45]
+d.close()
+num, title = [h for h in head if h[0].isdigit()], [h for h in head if h[0] == "T"]
+check(num and title and min(max(n[1] - x[2], x[1] - n[2]) for n in num for x in title) > 60,
+      "a page number at the top centre isn't printed over the running header", head[:12])
 make([C("Uno", [Block("para", LOREM)]), C("Dos", [Block("para", LOREM)])], toc=True, toc_numbers="Chapter N:",
      book_language="es")
 check("ap\u00edtulo 1: Uno" in text(0), "the contents' chapter numbers in the book's language", text(0)[:80])
@@ -445,9 +451,16 @@ else:
     out = [str(w.text) for w in seen_order(" ".join(line), True) if str(w.text).strip()]
     sizes = [len(x) for x in out]
     check(sizes == sorted(sizes, reverse=True) and len(sizes) == 6, "Arabic words whose shapes have no letter code stay in their order", sizes)
-    held = [str(w.text) for w in seen_order(" ".join(line[:4]) + "\u00a0" + line[4], True) if str(w.text).strip()]
-    sizes = [len(x) for x in held if x != "\u00a0"]
-    check(sizes == sorted(sizes, reverse=True), "... also the last two, which are held together", sizes)
+    # (many fonts, also Windows' own, have one glyph for a space and a no-break space; then the two words changed places. Both kinds.)
+    hard, was = next((g for g, signs in face.glyphToChar.items() if 0xA0 in signs), None), dict(face.glyphToChar)
+    for signs, kind in (([0xA0], "with a glyph of its own"), ([0x20, 0xA0], "with the same glyph as a space")):
+        if hard is not None:
+            face.glyphToChar[hard] = signs
+        held = [str(w.text) for w in seen_order(" ".join(line[:4]) + "\u00a0" + line[4], True)]
+        sizes = [len(x) for w in held for x in re.split("[ \u00a0]", w) if x]
+        check(sizes == sorted(sizes, reverse=True) and len(sizes) == 5, "... also the last two, held together by a no-break space " + kind, sizes)
+    face.glyphToChar.clear()
+    face.glyphToChar.update(was)
     number = "".join(str(w.text) for w in seen_order("\u05d1\u05d1 2010, \u05d1\u05d1\u05d1", True))
     check(re.sub(r"[^\d, ]", "", number).strip() == ",2010", "a comma after a number stands on its left in a Hebrew line", number)
 words_h = " ".join(["\u05d4\u05d5\u05d0 \u05d4\u05dc\u05da \u05d4\u05d1\u05d9\u05ea\u05d4"] * 14)
