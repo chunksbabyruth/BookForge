@@ -22,7 +22,7 @@ from bs4 import BeautifulSoup, CData, NavigableString, Tag, Comment
 
 APP_NAME = "BookForge"
 APP_VERSION = "3.1.0"
-BUILD_DATE = "2026-12-24"     # shown next to the version so different builds can be told apart
+BUILD_DATE = "2026-12-28"     # shown next to the version so different builds can be told apart
 APP_AUTHOR = "ChunksBabyRuth"
 
 # --------------------------------------------------------------------------

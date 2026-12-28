@@ -512,9 +512,10 @@ TIPS
   and text file keep the emoji as text. Running heads and the cover show
   emoji only as plain characters.
 - Scripts that need shaping (Hindi, Bengali, Arabic-script Punjabi or Urdu)
-  are kept exactly in the e-book, Word file, web page and text file, but the
-  print PDF can't join their letters correctly yet; Hebrew and Arabic-script
-  lines aren't fully reordered right to left. See docs/LANGUAGE_SUPPORT.md.
+  have their letters joined in the print PDF, and Arabic, Urdu and Hebrew
+  lines run from right to left. Such books are bound on the left like other
+  books: the printing sheets can't be made for binding on the right yet.
+  See docs/LANGUAGE_SUPPORT.md.
 - Page numbers anywhere: Page Design → Page numbers & headers → Position →
   "Custom position" puts the
   middle of the number at a point you give in percent of the whole finished

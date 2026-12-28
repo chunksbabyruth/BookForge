@@ -28,6 +28,8 @@ The cases, on a short book (3 chapters) and a long one (40 chapters):
 
 One file isn't 2.0.0's any more (the bug hunt of 2026-12-25): the e-book's style.css, without the direction rules the
 official EPUB checker refuses (right-to-left paragraphs carry dir="auto" instead). Nothing else in that e-book changed.
+And two parts of the Word file since 2026-12-28: styles.xml (the chapter titles are in the book's heading font; they were in Word's
+own) and settings.xml (its lines in the order Microsoft's schema asks for). The text of that Word file is as it was.
 
 Then the new screen's own checks (not run with --app): see the second half of this file.
 

@@ -35,6 +35,9 @@ trimmed size and note, the text area and the page count; Page preview (a Sample 
 pages - chapter opening, text page, title page - the arrows, Spread, Out of date); Apply typography preset asking
 first; the other theme; narrow and short windows.
 
+One line isn't 2.0.0's any more (2026-12-28): the title page of the two footnote cases has no author. It said "python-docx", the name of the
+program that made the Word file; nothing else on their pages changed.
+
 Run:    python tests/test_ui_layout.py                      (needs a display; skips without one)
 Record: python tests/test_ui_layout.py --app DIR --record OUT.json   (DIR: a BookForge 2.0.0 copy)
         (--keep DIR also keeps some of the PDFs, for pictures of the pages)"""
