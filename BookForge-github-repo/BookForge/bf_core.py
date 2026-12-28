@@ -1650,6 +1650,84 @@ def _openings(events, s, chap_level, part_level):
     return out
 
 
+FRONT_LEVEL = -9            # a heading of the title page
+PART_LEVEL = -8             # "PART ONE" in the same heading size as the chapters
+
+
+def _front_heads(events, meta, s):
+    """The book's title, its author and "Contents" as headings before the text, often twice (the title page and the half title): not
+    counted when the chapters' heading level is looked for. With two titles in the biggest heading a whole book was one chapter."""
+    def norm(t):
+        return re.sub(r"[\W_]+", "", t).lower()
+    title, author = norm(meta.get("title") or ""), norm(meta.get("author") or "")
+    lists = ("contents", "tableofcontents", "listofillustrations")
+    at = [i for i, e in enumerate(events) if e[0] == "head" and e[2].strip()]
+    if len(at) < 3:
+        return events
+    out, twice, marks = list(events), Counter(norm(events[i][2]) for i in at[:12]), []
+    for k, i in enumerate(at[:12]):
+        t = norm(events[i][2])
+        end = at[k + 1] if k + 1 < len(at) else len(events)
+        body = [len(_ev_text(e)) for e in events[i + 1:end] if e[0] in ("para", "quote", "verse", "item")]
+        size = sum(body)
+        if len(body) >= 8 and max(body) <= 160 and size <= 80 * len(body) and not any(_ev_text(e).rstrip().endswith((".", "!", "?", "\u201d", '"'))
+                                                                                      for e in events[i + 1:end][-3:]):
+            size = 0                            # (a list of the chapters under the title)
+        mine = t and (t == title or title and title.startswith(t) and len(t) >= 5 and twice[t] > 1 or t == "by" or
+                      author and t.endswith(author) and len(t) <= len(author) + 14 or t in lists)
+        again = any(norm(events[j][2]) == t for j in at[k + 1:12])
+        if mine and (size <= 1500 or t in lists or again):            # (one with a text is a story with the book's name)
+            marks.append((i, k))
+        elif size > 1500 or is_label(events[i][2], s) or PARA_CHAPTER_RE.match(events[i][2]):
+            break
+    # (only when the headings that are left still say what the chapters are)
+    left = Counter(events[i][1] for i in at if i not in {m for m, _k in marks})
+    if not any(n >= 2 for n in left.values()):
+        return events
+    for i, _k in marks:
+        out[i] = ("head", FRONT_LEVEL, events[i][2])
+    return out
+
+
+def _head_roles(events, s, chap_level, part_level):
+    """(events, part level): "PART ONE" and "VOLUME II" in the same heading size as "Chapter 1" are parts (with no text of their own
+    they were left out as empty chapters), and a smaller heading right under "Chapter 1", in every chapter, is its title."""
+    at = [i for i, e in enumerate(events) if e[0] == "head" and e[1] != FRONT_LEVEL]
+    same = [i for i in at if events[i][1] == chap_level]
+    chapters = sum(1 for i in same if re.match(r"\s*(chapter|chap\.)\s+\S", events[i][2], re.I) or NUM_RE.match(events[i][2]) or
+                   DRESSED_NUM_RE.match(events[i][2]) or user_heading(events[i][2], s) == "chapter")
+    parts = [i for i in at if (events[i][1] == chap_level or events[i][1] < chap_level and part_level is None) and
+             (re.match(r"\s*(part|book|volume|vol\.)\s+([ivxlcdm]+|\d+|" + NUM_WORDS + r")\b", events[i][2], re.I) and
+              not keyword_sentence(events[i][2]) or user_heading(events[i][2], s) == "part")]
+    after = {i: j for i, j in zip(at, at[1:]) if not any(_ev_text(e).strip() for e in events[i + 1:j])}
+    for i in same:                              # ("- II -" right over "[ 4 ]")
+        if DRESSED_NUM_RE.match(events[i][2]) and i in after and DRESSED_NUM_RE.match(events[after[i]][2]) and \
+                events[after[i]][1] == chap_level:
+            parts.append(i)
+            chapters -= 1
+    if chapters >= 3 and 0 < len(parts) <= chapters:
+        events = list(events)
+        part_level = PART_LEVEL if part_level is None else part_level
+        for i in parts:
+            events[i] = ("head", part_level, events[i][2])
+    labels = [i for i in same if i not in parts and is_label(events[i][2], s)]
+    under = Counter(events[after[i]][1] for i in labels if i in after and events[after[i]][1] > chap_level and
+                    not is_label(events[after[i]][2], s))
+    if under and len(labels) >= 2:
+        lvl, n = under.most_common(1)[0]
+        if n >= 0.7 * len(labels) and sum(1 for i in at if events[i][1] == lvl) <= 1.3 * n + 1:
+            out, done = [], set()
+            for i, e in enumerate(events):
+                j = after.get(i) if i in labels else None
+                if j is not None and events[j][1] == lvl and not is_label(events[j][2], s):
+                    out += [e, ("head", chap_level, events[j][2])]         # (a picture between them comes after the title)
+                    done.add(j)
+                elif i not in done:
+                    out.append(e)
+            events = out
+    return events, part_level
+
+
 def events_to_book(events, s, meta=None, images=None, log=None):
     meta = meta or {}
     images = images or {}
@@ -1694,10 +1772,14 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             for i in para_marks:
                 events[i] = ("head", 99, plain(events[i][1]).strip())
             heads = [e for e in events if e[0] == "head"]
+    mode = s.get("split_mode", "Auto")
+    if mode == "Auto" and not para_mode:
+        events = _front_heads(events, meta, s)
+        heads = [e for e in events if e[0] == "head"]
     counts = {}
     for e in heads:
-        counts[e[1]] = counts.get(e[1], 0) + 1
-    mode = s.get("split_mode", "Auto")
+        if e[1] != FRONT_LEVEL:
+            counts[e[1]] = counts.get(e[1], 0) + 1
     part_level = None
     if para_mode:
         chap_level = 99
@@ -1729,6 +1811,8 @@ def events_to_book(events, s, meta=None, images=None, log=None):
                 part_level = chap_level - 1   # "Part One" lines in a text file are parts, even just one (2.0)
 
     if chap_level is not None:
+        if mode == "Auto" and not para_mode:
+            events, part_level = _head_roles(events, s, chap_level, part_level)
         events = _openings(events, s, chap_level, part_level)
     book = Book(title=meta.get("title", ""), author=meta.get("author", ""),
                 language=meta.get("language") or s.get("_lang") or "en")
@@ -1767,6 +1851,13 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             continue
         if k == "notelabel":
             note_label = ev[1].strip().rstrip(":").strip()
+            continue
+        if k == "head" and ev[1] == FRONT_LEVEL:
+            if chap_level is not None and sum(len(plain(b.text or "")) for c in book.chapters for b in c.blocks) < 300:
+                for c in book.chapters:        # (what comes before it is the title page's too)
+                    book.front_blocks.extend(c.blocks)
+                book.chapters.clear()
+                cur = None
             continue
         if k == "head" and chap_level is not None and (ev[1] == chap_level or ev[1] == part_level):
             pending_label = None
@@ -2055,7 +2146,9 @@ def parse_epub(path, s, log=None):
             raise ValueError("This EPUB is DRM-protected and can't be opened.")
     try:
         try:
-            root = _xml(z.read("META-INF/container.xml")).find(".//{*}rootfile")
+            roots = _xml(z.read("META-INF/container.xml")).findall(".//{*}rootfile")
+            root = next((r for r in roots if "oebps-package" in (r.get("media-type") or "")),       # (not the PDF that is in it too)
+                        roots[0] if roots else None)
             opf_path = files.find("", root.get("full-path"))
             if opf_path not in names:
                 raise KeyError(opf_path)
@@ -3832,15 +3925,18 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             note["open"], note["left"] = False, None
 
     seen_head = False
-    md = {"code": None, "quote": [], "pics": []}
+    md = {"code": None, "quote": [], "pics": [], "fence": None}
     hard_break = False
 
     def flush_quote():
         if md["quote"]:
-            q = norm_ws(_md_inline(" ".join(md["quote"])))
+            q = re.sub(r"(<br/>)+$", "", norm_ws(_md_inline(" ".join(md["quote"]))))
             if q:
                 events.append(("quote", q))
             md["quote"] = []
+        if md["fence"]:
+            events.append(("quote", "<br/>".join(md["fence"])))
+        md["fence"] = None
     for i, raw in enumerate(lines):
         if i in skip_next:
             continue
@@ -3866,10 +3962,30 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
             qm = MD_QUOTE_RE.match(l)
             if qm and i not in head_set:           # a quoted block ("> ..."): a quotation
                 flush()
-                if qm.group(1).strip():
-                    md["quote"].append(esc(qm.group(1).strip()))
-                else:
+                inner = qm.group(1)
+                while md["fence"] is None and MD_QUOTE_RE.match(inner):         # (a quotation in a quotation)
+                    inner = MD_QUOTE_RE.match(inner).group(1)
+                fm, hm = MD_FENCE_RE.match(inner), re.match(r"\s*#{1,6}\s+(\S.*?)(\s+#+)?\s*$", inner)
+                lm = MD_LIST_RE.match(inner)
+                if md["fence"] is not None or fm:                # code in it: its lines as written
+                    if fm:
+                        start = md["fence"] is None
+                        flush_quote()
+                        md["fence"] = [] if start else None
+                    else:
+                        md["fence"].append("&#160;" * (len(inner) - len(inner.lstrip(" "))) + esc(inner.strip()))
+                elif not inner.strip():
                     flush_quote()
+                elif hm:                                         # a heading in it: a line in bold letters
+                    flush_quote()
+                    md["quote"].append("**" + esc(hm.group(1)) + "**")
+                    flush_quote()
+                else:
+                    if lm:                                       # a list in it: every point on its own
+                        flush_quote()
+                        inner = (BULLETS[0] if not lm.group(2)[0].isdigit() else lm.group(2)) + " " + lm.group(3)
+                    brk = inner.endswith("  ") or raw.rstrip("\r\n").endswith("  ") or inner.endswith("\\")
+                    md["quote"].append(esc(inner.strip().rstrip("\\") if inner.endswith("\\") else inner.strip()) + ("<br/>" if brk else ""))
                 continue
             flush_quote()
             if i in table_seps:

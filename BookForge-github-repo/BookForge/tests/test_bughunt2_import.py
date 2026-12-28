@@ -487,5 +487,71 @@ b = text("Project Gutenberg Etext of Romeo and Juliet by Shakespeare\n\nPlease r
 check((b.title, b.author) == ("Romeo and Juliet", "Shakespeare") and "read this" not in " ".join(str(words(c)) for c in b.chapters),
       "a Gutenberg text of the 1990s", (b.title, b.author))
 
+p = epub("<h2>Chapter 2</h2><p>More words.</p>", container='<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>'
+         '<rootfile full-path="PDF/book.pdf" media-type="application/pdf"/><rootfile full-path="O/c.opf" '
+         'media-type="application/oebps-package+xml"/></rootfiles></container>')
+b = load(p)[0]
+check(len(b.chapters) == 2, "an e-book that has a PDF of the book in it too", heads(b))
+
+b = load(put("""# One
+
+> ### A note
+>
+> In this *chapter
+> we* walk.
+> - one point
+>   that goes on
+>
+> > nested words
+>
+> ```
+> def f(x):
+>     return x < 1
+> ```
+> Roses are red,  
+> Violets are blue
+
+> ```
+> not closed
+
+Text after.
+
+# Two
+
+Text.
+""", ".md"))[0]
+check([(x.kind, x.text) for x in b.chapters[0].blocks] == [
+    ("quote", "<b>A note</b>"), ("quote", "In this <i>chapter we</i> walk."), ("quote", "\u2022 one point that goes on"), ("quote", "nested words"),
+    ("quote", "def f(x):<br/>&#160;&#160;&#160;&#160;return x &lt; 1"), ("quote", "Roses are red,<br/>Violets are blue"), ("quote", "not closed"),
+    ("para", "Text after.")], "a heading, a list, code and line breaks in a Markdown quotation", [(x.kind, x.text) for x in b.chapters[0].blocks])
+
+# ---- the headings of web pages and e-books ----------------------------------------------------------------------------------
+PP = "<p>" + "Words that go on and on until the end of the road is seen. " * 8 + "</p>"
+
+
+def page(body, title="The Long Road"):
+    return load(put(f"<html><head><title>{title}</title></head><body>{body}</body></html>", ".html"))[0]
+
+
+three = "".join(f"<h2>Chapter {i}</h2>{PP}{PP}" for i in (1, 2, 3))
+b = page("<h1>The Long Road</h1><p>1912</p><h1>THE LONG ROAD</h1>" + three)
+check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)], "the book's title twice in the biggest heading", heads(b))
+b = page("<h1>The Long Road</h1><h2>By Ann Author</h2><h2>Contents</h2>" + "".join(f"<p>{i}. The {w}</p>" for i, w in enumerate(NAMES, 1)) +
+         "<h1>THE LONG ROAD</h1>" + "".join(f"<h3>{i}. The {w}</h3>{PP}" for i, w in enumerate(NAMES, 1)))
+check(heads(b) == [(1, "", f"{i}. The {w}") for i, w in enumerate(NAMES, 1)], "... with its author and contents list, over small chapter headings", heads(b))
+b = page("<h1>The Long Road</h1>" + PP * 9 + "<h1>The River</h1>" + PP * 3 + "<h1>The Hill</h1>" + PP * 3)
+check([c.title for c in b.chapters] == ["The Long Road", "The River", "The Hill"], "a story with the book's name stays", heads(b))
+b = page("<h2>PART ONE</h2>" + three + "<h2>PART TWO: The River</h2>" + three)
+check(heads(b) == [x for t in ("PART ONE", "PART TWO: The River") for x in [(0, "", t)] + [(1, "", f"Chapter {i}") for i in (1, 2, 3)]],
+      "parts in the same heading size as the chapters", heads(b))
+b = page("<h1>PART ONE</h1>" + three + "<h2>PART TWO</h2>" + three)
+check([c.level for c in b.chapters] == [0, 1, 1, 1, 0, 1, 1, 1], "... and only the first in a bigger one", heads(b))
+b = page("".join(f"<h2>Chapter {i}</h2><h5></h5><h3>The {w}</h3>{PP}{PP}" for i, w in enumerate(NAMES, 1)))
+check(heads(b) == [(1, f"Chapter {i}", f"The {w}") for i, w in enumerate(NAMES, 1)] and [x.kind for x in b.chapters[0].blocks] == ["para", "para"],
+      "a chapter's title in a smaller heading under its number", heads(b))
+b = page("".join(f"<h2>Chapter {i}</h2><h3>Monday</h3>{PP}<h3>Tuesday</h3>{PP}" for i in (1, 2, 3)))
+check(heads(b) == [(1, "", f"Chapter {i}") for i in (1, 2, 3)] and [x.kind for x in b.chapters[0].blocks] == ["head", "para"] * 2,
+      "headings inside a chapter stay inside it", heads(b))
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
