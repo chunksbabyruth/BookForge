@@ -198,5 +198,5 @@ Some lines say what went wrong, others what BookForge does now. All of it is fix
 **Checked**
 - The full test suite (96 test files) on Windows, macOS (Apple Silicon and Intel) and Linux, with more than 250 new checks for the fixes above.
 - 1,300 random books in five formats, 400 books with random settings with every word followed, 107 real books saved in every format and read back, and robots clicking through both layouts for 66,000 steps.
-- BookForge Web: tested in Chrome on GitHub before every publication.
+- BookForge Web: the full test in Chrome before every publication, and the main steps in Firefox and Safari. Phones and tablets haven't been tested.
 - The six new messages and one Help text are translated into the 10 other languages (machine-drafted).
