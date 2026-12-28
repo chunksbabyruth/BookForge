@@ -14871,7 +14871,8 @@ class App(tk.Tk):
                 return
             choice = p_keep if ans else p_gone
         page = merged_contents_page(p_keep, p_gone, choice)
-        prev.blocks.append(Block("head" if ch.heading_kind == "head" else "para", esc(heading)))
+        if heading:                       # (a chapter without a title left an empty heading in the text)
+            prev.blocks.append(Block("head" if ch.heading_kind == "head" else "para", esc(heading)))
         prev.blocks.extend(ch.blocks)
         del self.book.chapters[i]
         if toc:
