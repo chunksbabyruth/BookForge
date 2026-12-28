@@ -1244,7 +1244,13 @@ def walk(node, out, strip_pg, depth=0):
             out.append(("note_close",))
             continue
         if n in ("header", "hgroup") and c.find(re.compile(r"^h[1-6]$")):
+            kids = []                      # (<header><hgroup>number, title</hgroup>, a motto</header>: the title was a paragraph)
             for ch in c.children:
+                if isinstance(ch, Tag) and ch.name.lower() in ("header", "hgroup") and ch.find(re.compile(r"^h[1-6]$")):
+                    kids.extend(ch.children)
+                else:
+                    kids.append(ch)
+            for ch in kids:
                 if not isinstance(ch, Tag):
                     if type(ch) is NavigableString and ch.strip():
                         out.append(("para", norm_ws(esc(str(ch)))))
@@ -1269,6 +1275,10 @@ def walk(node, out, strip_pg, depth=0):
                         out.append(("head", lvl, plain(m)))
                     else:
                         out.append(("subtitle", m))
+                elif cn == "blockquote":
+                    sub = []
+                    walk(ch, sub, strip_pg, depth)
+                    out.extend(("quote",) + tuple(ev[1:]) if ev[0] == "para" else ev for ev in sub)
                 else:
                     walk(ch, out, strip_pg, depth)
         elif re.fullmatch(r"h[1-6]", n):

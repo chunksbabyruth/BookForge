@@ -1015,5 +1015,11 @@ b = load(paste="\n".join(textwrap.fill(x, 70) for x in PP))[0]
 got = [bf_core.plain(x.text) for c in b.chapters for x in c.blocks]
 check(sum(x in PP for x in got) >= 30, "a text cut at a width, with nothing between its paragraphs: a new one begins where a line ended early", len(got))
 
+b = load(epub("".join(f'<section epub:type="chapter"><header><hgroup><h2 epub:type="ordinal">{n}</h2><p epub:type="title">{x}</p></hgroup>'
+                      f'<blockquote epub:type="epigraph"><p>\u201cA motto.\u201d</p></blockquote></header><p>{P1}</p><p>{P1}</p></section>'
+                      for n, x in (("I", "The Road"), ("II", "The River"), ("III", "The Sea")))))[0]
+check([(c.label, c.title, [x.kind for x in c.blocks]) for c in b.chapters[1:]] == [(n, x, ["quote", "para", "para"]) for n, x in (("I", "The Road"), ("II", "The River"), ("III", "The Sea"))],
+      "a chapter's number and title in a group, with a motto under them", [(c.label, c.title, [x.kind for x in c.blocks]) for c in b.chapters])
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)
