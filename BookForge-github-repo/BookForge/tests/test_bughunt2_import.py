@@ -22,6 +22,7 @@
 - e-books with small mistakes in their lists didn't open; other kinds of files made pages of rubbish; errors in Python's words.
 
 Run: python tests/test_bughunt2_import.py"""
+import textwrap
 import os
 import random
 import sys
@@ -1007,6 +1008,12 @@ for what, gap in (("without empty lines", ""), ("with empty lines round the titl
     b = load(put("".join(f"{gap}Chapter {n}\n{t}\n{gap}{W1}\n{W1}\n\u201cNo.\u201d\nHe went home.\n{W1}\n" for n, t in enumerate(("The Road", "The River", "The Sea"), 1)), ".txt"))[0]
     check([(c.label, c.title, len(c.blocks)) for c in b.chapters] == [(f"Chapter {n}", t, 5) for n, t in enumerate(("The Road", "The River", "The Sea"), 1)],
           f"... and the chapters of such a text are found ({what})", [(c.label, c.title, len(c.blocks)) for c in b.chapters])
+
+W2 = ["the night was long and she did not know what he had meant by it".split()[(7 * k + 3 * n) % 15] for n in range(40) for k in range(30)]
+PP = [" ".join(W2[30 * n:30 * n + 14 + n % 13]).capitalize() + "." for n in range(40)]
+b = load(paste="\n".join(textwrap.fill(x, 70) for x in PP))[0]
+got = [bf_core.plain(x.text) for c in b.chapters for x in c.blocks]
+check(sum(x in PP for x in got) >= 36, "a text cut at a width, with nothing between its paragraphs: a new one begins where a line ended early", len(got))
 
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

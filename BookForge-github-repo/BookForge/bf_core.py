@@ -4391,6 +4391,19 @@ def _indented_starts(lines):
     return set(set_in) if long_ >= 0.4 * len(set_in) else set()       # (short lines set in: a poem)
 
 
+def _short_line_ends(lines):
+    """The lines that begin a paragraph only because the line before them ended early, in a text cut at a width with no empty lines and
+    nothing set in: a sentence ended there, and the next word still had room. (The whole book became one paragraph.)"""
+    if sum(1 for l in lines if not l.strip()) > 0.08 * len(lines) or not _is_wrapped(lines):
+        return set()
+    width = sorted(len(l.rstrip()) for l in lines if l.strip())
+    width = width[int(len(width) * 0.98)]
+    early = [i for i in range(1, len(lines)) if lines[i - 1].strip() and lines[i].strip() and
+             len(lines[i - 1].rstrip()) + 1 + len(lines[i].split()[0]) <= width]
+    ends = [i for i in early if re.search(r"[.!?\u2026:][\"'\u201d\u2019\u00bb)\]*_]*\s*$", lines[i - 1])]
+    return set(ends) if len(ends) >= 0.8 * len(early) else set()
+
+
 def _line_is_paragraph(lines, s, is_md):
     """Is every line a paragraph? A text saved or copied from Word has each paragraph in one long line, also when there are empty lines
     around its headings: paragraphs that stood under each other were all joined."""
@@ -4606,7 +4619,9 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     else:
         head_idx, kind = [], "none"
 
-    starts = _indented_starts(lines) if not is_md and not each_line and s.get("line_paragraphs", "Auto") == "Auto" else set()
+    starts = set()
+    if not is_md and not each_line and s.get("line_paragraphs", "Auto") == "Auto":
+        starts = _indented_starts(lines) or _short_line_ends(lines)
     # where the lines of the text begin and end (for poems, which are set in)
     filled = [l.expandtabs(4).rstrip() for l in lines if len(l.strip()) > 30]
     base = (Counter(len(l) - len(l.lstrip(" ")) for l in filled).most_common(1)[0][0] if filled else 0,
