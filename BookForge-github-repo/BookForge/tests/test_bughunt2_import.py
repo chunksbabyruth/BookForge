@@ -998,5 +998,15 @@ b = bf_core.load_book(dict(bf_core.DEFAULTS, source_path=os.path.join(pics_dir, 
 check([x.image_name for x in b.chapters[0].blocks if x.image] == ["a.png", "b.png", "c.png", "d.png"], "pictures a website loads later, and pictures as objects",
       ([x.image_name for x in b.chapters[0].blocks if x.image], said))
 
+# ---------------------------------------------------------------- texts saved or copied from Word: every paragraph is one long line
+W1 = "This is a paragraph from a letter that goes on for a while, with several sentences in it, as people write. " * 3
+b = load(paste="\n".join([W1, W1, "\u201cYes,\u201d she said.", W1]))[0]
+check([bf_core.plain(x.text)[:9] for c in b.chapters for x in c.blocks] == ["This is a", "This is a", "\u201cYes,\u201d sh", "This is a"],
+      "paragraphs copied from Word, without empty lines between them, stay apart", [bf_core.plain(x.text)[:9] for c in b.chapters for x in c.blocks])
+for what, gap in (("without empty lines", ""), ("with empty lines round the titles only", "\n")):
+    b = load(put("".join(f"{gap}Chapter {n}\n{t}\n{gap}{W1}\n{W1}\n\u201cNo.\u201d\nHe went home.\n{W1}\n" for n, t in enumerate(("The Road", "The River", "The Sea"), 1)), ".txt"))[0]
+    check([(c.label, c.title, len(c.blocks)) for c in b.chapters] == [(f"Chapter {n}", t, 5) for n, t in enumerate(("The Road", "The River", "The Sea"), 1)],
+          f"... and the chapters of such a text are found ({what})", [(c.label, c.title, len(c.blocks)) for c in b.chapters])
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

@@ -4391,6 +4391,21 @@ def _indented_starts(lines):
     return set(set_in) if long_ >= 0.4 * len(set_in) else set()       # (short lines set in: a poem)
 
 
+def _line_is_paragraph(lines, s, is_md):
+    """Is every line a paragraph? A text saved or copied from Word has each paragraph in one long line, also when there are empty lines
+    around its headings: paragraphs that stood under each other were all joined."""
+    lp = s.get("line_paragraphs", "Auto")
+    if lp != "Auto":
+        return lp == "Each line is a paragraph"
+    nonblank = sum(1 for l in lines if l.strip())
+    if nonblank > 20 and len(lines) - nonblank < nonblank * 0.08:
+        return not _is_wrapped(lines)
+    sizes = [(len(a.strip()), len(b.strip())) for a, b in zip(lines, lines[1:]) if a.strip() and b.strip()]
+    long_ones = sum(max(p) > 160 for p in sizes)
+    return not is_md and long_ones > 0 and (long_ones >= 0.5 * len(sizes) or nonblank > 20 and long_ones >= 0.15 * nonblank) and \
+        not _is_wrapped(lines)
+
+
 def _is_wrapped(lines):
     """Were the lines of a plain text cut at a width (about seventy letters)? Then the next line's first word had no room in most
     of them. (A book of long paragraphs has few empty lines too: every line of Walden became a paragraph.)"""
@@ -4457,7 +4472,13 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
                 lines[i] = l.rstrip() + " " + lines[j].strip()
                 lines[j] = ""
     wide = set()
-    if not is_md and s.get("split_mode", "Auto") in ("Auto", "Chapter / Part lines"):
+    each_line = _line_is_paragraph(lines, s, is_md)
+    tight = set()                               # (lines with another right above or below them, in such a text)
+    if each_line and not is_md:
+        blank = [not l.strip() for l in lines]
+        tight = {2 * i for i in range(len(lines)) if not (i == 0 or blank[i - 1]) or not (i + 1 >= len(lines) or blank[i + 1])}
+        lines = [x for l in lines for x in (l, "")]
+    elif not is_md and s.get("split_mode", "Auto") in ("Auto", "Chapter / Part lines"):
         long_ = {l for l in lines if len(l) >= 80}
         lines = _open_heads(lines, s)
         wide = {i for i, l in enumerate(lines) if 80 <= len(l) <= 220 and l not in long_}       # (joined from two or three lines)
@@ -4497,7 +4518,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     # (a heading of two or three lines is one line here)
     kw_heads = [i for i, l in enumerate(lines) if (len(l.strip()) < 80 or len(l.strip()) <= 220 and HEAD_START_RE.match(l) and
                                                    (l == l.upper() or i in wide)) and
-                (KEYWORD_RE.match(l) or NUM_RE.match(l)) and standalone(i) and not AO3_LABEL_RE.match(l)
+                (KEYWORD_RE.match(l) or NUM_RE.match(l) and i not in tight) and standalone(i) and not AO3_LABEL_RE.match(l)
                 and not keyword_sentence(l)]
     user_kind = {}                              # your own chapter / part words (BF-001), any language
     if any(_all_words(s)):
@@ -4512,7 +4533,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
         kw_heads = [i for i in kw_heads if i not in chap_lines or i in numbered or i in user_kind]
     if user_kind:
         kw_heads = sorted(set(kw_heads) | set(user_kind))
-    caps_heads = [i for i, l in enumerate(lines) if 3 < len(l.strip()) <= 60 and standalone(i)
+    caps_heads = [i for i, l in enumerate(lines) if 3 < len(l.strip()) <= 60 and standalone(i) and i not in tight
                   and l.strip() == l.strip().upper() and re.search(r"[A-Z]{3}", l)
                   and not l.strip().endswith(("!", "?", ",")) and not SCENE_RE.match(l)]
     custom = []
@@ -4521,7 +4542,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
         custom = [i for i, l in enumerate(lines) if rx.search(l)]
 
     if not is_md:                               # "Letter 1", "Letter 2": a novel's letters
-        letters = [i for i, l in enumerate(lines) if LETTER_RE.match(l) and standalone(i)]
+        letters = [i for i, l in enumerate(lines) if LETTER_RE.match(l) and standalone(i) and i not in tight]
         if len(letters) >= 2 and len(kw_heads) >= 2:
             kw_heads = sorted(set(kw_heads) | set(letters))
     # a line with only a number is a chapter's when the numbers go on ("1", "2", "3"): not a letter's "M." or a lone "I."
@@ -4530,7 +4551,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     kw_heads = [i for i in kw_heads if i not in odd or i in user_kind]
     dressed = {}                                # (these: is it a part's, with the first chapter's number right under it?)
     if len(kw_heads) < 2:                       # "[ 1 ]", "- II -": numbers of chapters, not of pages (a page isn't that long)
-        nums = [(i, _number_of(m.group(1))) for i, m in ((i, DRESSED_NUM_RE.match(l)) for i, l in enumerate(lines)) if m and standalone(i)]
+        nums = [(i, _number_of(m.group(1))) for i, m in ((i, DRESSED_NUM_RE.match(l)) for i, l in enumerate(lines)) if m and standalone(i) and i not in tight]
         long_ = [i for k, (i, v) in enumerate(nums) if (nums[k + 1][0] if k + 1 < len(nums) else n) - i > 120]
         if len(nums) >= 2 and nums[0][1] == 1 and len(long_) >= 0.6 * len(nums) and \
                 sum(1 for (_i, v), (_j, w) in zip(nums, nums[1:]) if w in (v + 1, 1)) >= 0.7 * (len(nums) - 1):
@@ -4585,13 +4606,7 @@ def parse_text(text, s, is_md=False, meta=None, base_dir=None, log=None):
     else:
         head_idx, kind = [], "none"
 
-    lp = s.get("line_paragraphs", "Auto")
-    nonblank = sum(1 for l in lines if l.strip())
-    blank = n - nonblank
-    each_line = lp == "Each line is a paragraph" or (lp == "Auto" and nonblank > 20 and blank < nonblank * 0.08 and
-                                                     not _is_wrapped(lines))
-
-    starts = _indented_starts(lines) if not is_md and not each_line and lp == "Auto" else set()
+    starts = _indented_starts(lines) if not is_md and not each_line and s.get("line_paragraphs", "Auto") == "Auto" else set()
     # where the lines of the text begin and end (for poems, which are set in)
     filled = [l.expandtabs(4).rstrip() for l in lines if len(l.strip()) > 30]
     base = (Counter(len(l) - len(l.lstrip(" ")) for l in filled).most_common(1)[0][0] if filled else 0,
