@@ -986,5 +986,17 @@ for x in b.chapters[0].blocks:
 check(seen == [((400, 200), True, True), ((200, 200), False, True), ((200, 400), True, True), ((200, 200), False, True), ((400, 200), True, True)],
       "pictures cut or turned in Word print as Word shows them, and one in a text box prints once", seen)
 
+# ---------------------------------------------------------------- pictures of saved web pages
+pics_dir = tempfile.mkdtemp(dir=HOME)
+for n in "abcd":
+    Image.new("RGB", (40, 30), (200, 0, 0)).save(os.path.join(pics_dir, n + ".png"))
+with open(os.path.join(pics_dir, "x.html"), "w", encoding="utf-8") as f:
+    f.write("<html><body><h1>One</h1><p>A</p><img src='data:image/gif;base64,R0lGODlhAQABAAAAACw=' data-src='a.png'/><p>B</p><img srcset='b.png 2x, no.png 1x'/>"
+            "<p>C</p><object data='c.png' type='image/png'>words</object><p>D</p><img src='d.png' data-src='no.png'/></body></html>")
+said = []
+b = bf_core.load_book(dict(bf_core.DEFAULTS, source_path=os.path.join(pics_dir, "x.html"), include_images=True), "", said.append)
+check([x.image_name for x in b.chapters[0].blocks if x.image] == ["a.png", "b.png", "c.png", "d.png"], "pictures a website loads later, and pictures as objects",
+      ([x.image_name for x in b.chapters[0].blocks if x.image], said))
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

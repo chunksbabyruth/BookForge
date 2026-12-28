@@ -585,6 +585,26 @@ def _page(raw):
         if t.parent is not None and t.parent.name == "a" and \
                 re.search(r"\.(jpe?g|png|gif|webp)$", t.parent.get("href") or "", re.I):
             t.decompose()
+    for t in page.find_all("img"):
+        # a page saved from a website holds the picture's place with an empty one until it is scrolled to; the picture's own address
+        # stands beside it
+        src = (t.get("src") or "").strip()
+        if src and not (src.startswith("data:") and len(src) < 400) and not re.search(
+                r"(^|/)(blank|spacer|placeholder|lazy|loading|pixel|transparent|1x1)[\w-]*\.(gif|png|svg)$", src, re.I):
+            continue
+        sizes = []
+        for part in re.split(r",\s+", t.get("data-srcset") or t.get("srcset") or ""):
+            m = re.match(r"(\S+)(?:\s+([\d.]+)[wx])?\s*$", part.strip())
+            if m:
+                sizes.append((float(m.group(2) or 1), m.group(1)))
+        other = next((t.get(a) for a in ("data-src", "data-lazy-src", "data-original", "data-lazy", "data-image-src") if (t.get(a) or "").strip()),
+                     max(sizes)[1] if sizes else None)
+        if other:
+            t["src"] = other.strip()
+    for t in page.find_all("object"):
+        if (t.get("type") or "").startswith("image/") or re.search(r"\.(jpe?g|png|gif|webp|bmp)$", t.get("data") or "", re.I):
+            if t.get("data") and t.find("img") is None:
+                t.replace_with(page.new_tag("img", src=t["data"], alt=" ".join(t.get_text(" ").split())))
     return page
 
 
