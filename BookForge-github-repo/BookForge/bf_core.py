@@ -527,9 +527,17 @@ def _page(raw):
     return page
 
 
+_LOOSE = BeautifulSoup("", "html.parser")           # (makes tags that belong to no page; one for each word took a third of the time)
+
+
+def _has(node, names):
+    """Is there a tag with one of these names in this one?"""
+    return any(isinstance(d, Tag) and d.name in names for d in node.descendants)
+
+
 def _box(*nodes):
     """Copies of some nodes in a tag of their own (for walk and inline_markup)."""
-    x = BeautifulSoup("", "html.parser").new_tag("x")
+    x = _LOOSE.new_tag("x")
     for c in nodes:
         x.append(c.__copy__() if isinstance(c, Tag) else NavigableString(str(c)))
     return x
@@ -560,15 +568,15 @@ def _heading_lines(c):
 
 def _heading_text(c):
     """A heading's words (plain text), one space at every join."""
-    if c.find(["ruby", "math"]) is not None:
+    if _has(c, ("ruby", "math")):
         return plain(norm_ws(inline_markup(c)).replace("<br/>", " "))
     return html.unescape(norm_ws(esc(c.get_text(" "))))
 
 
 def _pictures(node, but=()):
     """The sources of the pictures in a tag, in their order: <img>, and the <image> of an SVG (a cover, a picture page)."""
-    return [t.get("src") or t.get("xlink:href") or t.get("href") or "" for t in node.find_all(True)
-            if t.name.lower().split(":")[-1] in ("img", "image") and not any(t is b for b in but)]
+    return [t.get("src") or t.get("xlink:href") or t.get("href") or "" for t in node.descendants
+            if isinstance(t, Tag) and t.name.lower().split(":")[-1] in ("img", "image") and not any(t is b for b in but)]
 
 
 def _picture_words(node):
@@ -1083,7 +1091,7 @@ def walk(node, out, strip_pg, depth=0):
         if strip_pg and _is_pg(c):
             flush()
             continue
-        if n in INLINE and n not in ("img", "math") and c.find(list(BLOCKS)) is not None:
+        if n in INLINE and n not in ("img", "math") and _has(c, BLOCKS):
             # (3.1.0) <font>, <a name>, <span>... round whole paragraphs and headings: they became one paragraph
             flush()
             sub = []
@@ -1101,12 +1109,12 @@ def walk(node, out, strip_pg, depth=0):
                 buf.append("<br/>")
             elif _layout_block(c):                 # a name, time stamp... shown on a line of its own (BF-013)
                 flush()
-                tmp = BeautifulSoup("", "html.parser").new_tag("x")
+                tmp = _LOOSE.new_tag("x")
                 tmp.append(c.__copy__())
                 buf.append(inline_markup(tmp))
                 flush()
             else:
-                tmp = BeautifulSoup("", "html.parser").new_tag("x")
+                tmp = _LOOSE.new_tag("x")
                 tmp.append(c.__copy__())
                 buf.append(inline_markup(tmp))
             for src in _pictures(c):
@@ -1190,11 +1198,11 @@ def walk(node, out, strip_pg, depth=0):
             direct = [x for x in c.children if isinstance(x, Tag) and x.name.lower() == "img"] \
                 if PICTURES_IN_PLACE else []
             if direct:                             # pictures between the words: in their place (BF-011)
-                part = BeautifulSoup("", "html.parser").new_tag("x")
+                part = _LOOSE.new_tag("x")
                 for x in list(c.children):
                     if isinstance(x, Tag) and x.name.lower() == "img":
                         para(inline_markup(part))
-                        part = BeautifulSoup("", "html.parser").new_tag("x")
+                        part = _LOOSE.new_tag("x")
                         out.append(("image", x.get("src", "")))
                     else:
                         part.append(x.__copy__() if isinstance(x, Tag) else NavigableString(str(x))
