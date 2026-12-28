@@ -25,7 +25,7 @@
 
 ## BookForge Web
 
-**https://chunksbabyruth.github.io/BookForge/**
+**[https://chunksbabyruth.github.io/BookForge/](https://chunksbabyruth.github.io/BookForge/)**
 
 ![BookForge Web: the settings on the left, two facing pages of the book on the right, and the buttons that download the PDFs](Docs/README%20images/README%20images/screenshots/20-web-pages.png)
 
