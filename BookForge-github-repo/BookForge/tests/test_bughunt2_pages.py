@@ -497,5 +497,33 @@ check(len(hebrew_) >= 5 and all("<w:bidi/>" in x and "<w:rtl/>" in x for x in he
       "a Word file says which paragraphs run from right to left", (len(hebrew_), sum("<w:bidi/>" in x for x in hebrew_)))
 check('<w:szCs w:val="40"/>' in re.search(r'w:styleId="Heading1".*?</w:style>', styles, re.S).group(0), "... and their titles have the titles' size")
 
+# ---------------------------------------------------------------- designed pages: letters the font hasn't got (they were black boxes)
+import bf_design  # noqa: E402
+s_ = dict(bf_core.DEFAULTS, toc_dots=True)
+pw_, ph_ = (x * 72 for x in bf_core.page_size_inches(s_))
+for what, names, body in (("Russian and Polish", ["\u0413\u043b\u0430\u0432\u0430 \u043f\u0435\u0440\u0432\u0430\u044f", "\u0141\u00f3d\u017a w nocy", "The end"], "Text. "),
+                          ("Hebrew", ["\u05e4\u05e8\u05e7 \u05e8\u05d0\u05e9\u05d5\u05df", "\u05d4\u05e1\u05d5\u05e3 \u05e9\u05dc \u05d4\u05e1\u05e4\u05e8"], "\u05d4\u05d5\u05d0 \u05d4\u05dc\u05da. ")):
+    b = Book(title=names[0], author="A", chapters=[C(n, [Block("para", body * 20)]) for n in names])
+    b.designs = {"contents": bf_design.from_automatic("contents", b, s_, pw_, ph_)}
+    out = tempfile.mktemp(suffix=".pdf")
+    bf_pdf.build_pdf(b, s_, out, log=lambda m: None)
+    pdf = pdfium.PdfDocument(out)
+    page = next(p for p in pdf if "CONTENTS" in p.get_textpage().get_text_range())
+    tp = page.get_textpage()
+    words_ = tp.get_text_range()
+    left_ = {}
+    for i in range(tp.count_chars()):
+        ch = tp.get_text_range(i, 1)
+        if ch.isalnum() and ch not in "CONTENTS":
+            left_.setdefault(ch.isdigit(), []).append(tp.get_charbox(i)[0])
+    if what == "Hebrew":
+        check(left_ and max(left_[True]) < min(left_[False]), "a designed contents list with Hebrew titles is mirrored: numbers left, titles right",
+              {k: (min(v), max(v)) for k, v in left_.items()})
+    else:
+        check(all(n.lower() in words_.lower() for n in names) and min(left_[True]) > max(left_[False]), f"a designed contents list prints its titles in {what}", words_)
+fo = bf_design.Fonts(s_, *(bf_pdf.font_roles(s_, lambda m: None)[:2]))
+check("<font" in fo.letters("\u0416\u0416", fo.pick(""), 12) and fo.letters("Plain", fo.pick(""), 12) == "Plain",
+      "... and so do the designer's page and the title page's picture for the e-book", fo.letters("\u0416\u0416", fo.pick(""), 12))
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

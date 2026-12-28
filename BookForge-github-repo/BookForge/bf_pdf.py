@@ -3348,6 +3348,7 @@ def build_pdf(book, s, out_path, log=print, progress=None):
     # (2.2.0) designed title / contents pages (bf_design): their fonts, Book Details words and glyph fallbacks
     dctx = {"fonts": bf_design.Fonts(s, (R, B, I, BI), (HR, HB, HI, HBI), log), "fields": bf_design.fields_of(book),
             "log": log, "cov_for": cov_for}
+    dctx["fonts"].cov_for = cov_for
     # (2.5.0, GitHub issue #11) the odd and even page designs, or None: the automatic page furniture as before
     pdes = bf_design.page_designs(book)
     cdes = bf_design.chapter_design(book)              # (2.5.0) the chapter title page design, or None

@@ -496,6 +496,26 @@ class Fonts:
         self.s, self.body, self.head, self.log = s, body, head, log
         self.cache = {}
         self.numbers = {}
+        self.cov_for = None                     # (the book's own, when it is typeset: bf_pdf)
+
+    def letters(self, markup, font, size):
+        """The words with the letters that font hasn't got in one that has them, as in the book. (A contents list, the page shown in
+        the designer and the title page's picture in the e-book had black boxes for them: Russian, Polish, Greek, Chinese...)"""
+        if markup.isascii():
+            return markup
+        try:
+            if self.cov_for is None:
+                from bf_pdf import Coverage, fallback_setup
+                names, covs = fallback_setup(None, self.s, self.body[0], lambda m: None)[0], {}
+
+                def cov_for(f):
+                    if f not in covs:
+                        covs[f] = Coverage(f, names)
+                    return covs[f]
+                self.cov_for = cov_for
+            return self.cov_for(font).apply(markup, size)
+        except Exception:
+            return markup
 
     def family(self, name):
         if not name:
@@ -543,6 +563,8 @@ def text_para(item, fonts, fields, cov_for=None, k=1.0):
             markup = cov_for(fname).apply(markup, size)
         except Exception:
             pass
+    else:
+        markup = fonts.letters(markup, fname, size)
     return Paragraph(markup, st)
 
 
@@ -794,7 +816,7 @@ def _num_text(e, labels):
 
 
 class _Row:
-    __slots__ = ("e", "para", "h", "indent", "size", "leading", "lines", "above", "nonum", "color")
+    __slots__ = ("e", "para", "h", "indent", "size", "leading", "lines", "above", "nonum", "color", "room", "rtl")
 
 
 ENTRY_OWN = ("size", "bold", "italic", "color", "space", "indent", "nonum")
@@ -836,8 +858,10 @@ def _list_rows(item, entries, w, fonts, k=1.0):
         r = _Row()
         r.e, r.indent, r.size, r.leading = e, indent, esize, eleading
         r.above, r.nonum, r.color = num(o.get("space"), 0.0, 144.0, 0.0) * k, bool(o.get("nonum")), col
-        r.para = Paragraph(html.escape(e.get("text") or "", quote=False) or " ", st)
+        r.para = Paragraph(fonts.letters(html.escape(e.get("text") or "", quote=False) or " ", fname, esize), st)
         r.h = r.para.wrap(room, 10 ** 6)[1]
+        r.room = room
+        r.rtl = getattr(r.para.style, "_bf_dir", "") == "R"            # (Arabic, Hebrew: the row is mirrored, as on the automatic page)
         try:
             r.lines = r.para.getActualLineWidths0()
         except Exception:
@@ -901,12 +925,16 @@ def _draw_rows(c, item, rows, x, top, w, fonts, labels, k, links=True):
         bottom = y - r.h
         base = bottom + r.leading - r.size                  # the last line's baseline
         if show != "number":
-            r.para.drawOn(c, x + r.indent, bottom)
+            r.para.drawOn(c, x + w - r.indent - r.room if r.rtl else x + r.indent, bottom)
         label = "" if r.nonum else _num_text(r.e, labels)
         if numbers != "none" and show != "text" and label:
             lw = stringWidth(label, nfont, nsize)
             end_text = x + r.indent + (r.lines[-1] if r.lines else 0)
-            if show == "number":
+            rtl = r.rtl and show == "both"
+            if rtl:
+                end_text = x + w - r.indent - (r.lines[-1] if r.lines else 0)           # (where the words end, on the left)
+                nx = x if numbers == "right" else end_text - r.size * 0.5 - lw
+            elif show == "number":
                 nx = x + w - lw if numbers == "right" else x
             elif numbers == "right":
                 nx = x + w - lw
@@ -917,7 +945,7 @@ def _draw_rows(c, item, rows, x, top, w, fonts, labels, k, links=True):
             c.setFont(nfont, nsize)
             c.drawString(nx, base, label)
             if numbers == "right" and show == "both" and leader != "none":
-                a, b = end_text + r.size * 0.4, nx - r.size * 0.4
+                a, b = (nx + lw + r.size * 0.4, end_text - r.size * 0.4) if rtl else (end_text + r.size * 0.4, nx - r.size * 0.4)
                 if b - a > r.size:
                     if leader == "line":
                         c.setStrokeColor(r.color or col)
@@ -1099,7 +1127,7 @@ def sample_frames(design, ctx, pw, ph):
     return out
 
 
-def draw_sample(c, sample, frames=None):
+def draw_sample(c, sample, frames=None, letters=None):
     """(2.5.0) The designer's page of real text: sample = {"area": (x, y, w, h) in points (the text area),
     "paras": [plain words, ...], "font", "size", "leading", "align" ("justify" / "left"), "indent", "space"} -
     the book's own paragraphs typeset in its body font, size, line spacing, alignment, first-line indent and space
@@ -1112,7 +1140,8 @@ def draw_sample(c, sample, frames=None):
     st = ParagraphStyle("sample", fontName=sample["font"], fontSize=sample["size"], leading=sample["leading"],
                         alignment=TA_JUSTIFY if sample.get("align") == "justify" else TA_LEFT,
                         firstLineIndent=sample.get("indent", 0.0), spaceAfter=sample.get("space", 0.0))
-    story = [Paragraph(html.escape(p, quote=False), st) for p in sample.get("paras") or [] if p.strip()]
+    letters = letters or (lambda m, font, size: m)
+    story = [Paragraph(letters(html.escape(p, quote=False), sample["font"], sample["size"]), st) for p in sample.get("paras") or [] if p.strip()]
     try:
         for fx, fy, fw_, fh_ in frames:          # (2.5.0: above, beside and below a number the text flows around)
             fr = Frame(fx, fy, fw_, fh_, 0, 0, 0, 0)
@@ -1139,7 +1168,7 @@ def page_pdf(design, pw, ph, ctx, page_i=0):
     c.rect(0, 0, pw, ph, stroke=0, fill=1)
     if ctx.get("sample") is not None:
         draw(c, design, pw, ph, ctx, page_i, layer="behind")
-        draw_sample(c, ctx["sample"], sample_frames(design, ctx, pw, ph))
+        draw_sample(c, ctx["sample"], sample_frames(design, ctx, pw, ph), getattr(ctx.get("fonts"), "letters", None))
         draw(c, design, pw, ph, ctx, page_i, layer="front")
     else:
         draw(c, design, pw, ph, ctx, page_i)
