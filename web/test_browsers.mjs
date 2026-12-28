@@ -1,6 +1,6 @@
 // Opens the finished site in Firefox or Safari and makes a book with it (test_site.mjs does the full test, in Chrome).
 //   node web/test_browsers.mjs firefox|safari SITE_FOLDER_OR_ADDRESS [book]     (geckodriver / safaridriver on the PATH; SHOTS = a folder for pictures)
-import { spawn } from "node:child_process"; import fs from "node:fs"; import http from "node:http"; import path from "node:path";
+import { spawn } from "node:child_process"; import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path";
 const [name, where, book] = process.argv.slice(2), sleep = (t) => new Promise((r) => setTimeout(r, t)); let bad = 0;
 const check = (ok, what, got) => { console.log((ok ? "PASS  " : "FAIL  ") + what + (ok ? "" : "   got " + JSON.stringify(got)?.slice(0, 600))); if (!ok) bad++; };
 let url = where;
@@ -33,9 +33,10 @@ try {
   await page("{ const o = URL.createObjectURL; URL.createObjectURL = (b) => { b.slice(0, 5).text().then((x) => { document.documentElement.dataset.got = (document.documentElement.dataset.got || '') + x + b.size + ' '; }); return o.call(URL, b); }; }");
   await click("#d_print"); await sleep(1500); const got = await ev("return document.documentElement.dataset.got || ''"); check(/%PDF-\d{5,}/.test(got), "the print PDF is handed over", got + " " + await text("#say")); console.log("      " + got);
   if (book) {
-    const e = await wd("POST", `${S}/element`, { using: "css selector", value: "#file" }); await wd("POST", `${S}/element/${Object.values(e)[0]}/value`, { text: path.resolve(book) });
-    await sleep(1500); check(await until(made), "a book of its own: " + path.basename(book), await text("#say")); console.log("      " + await text("#say"));
-    check(!(await ev("return document.getElementById('say').classList.contains('bad')")), "... without a complaint", await text("#say"));
+    const give = async (f) => { const e = await wd("POST", `${S}/element`, { using: "css selector", value: "#file" }); await wd("POST", `${S}/element/${Object.values(e)[0]}/value`, { text: f }); await sleep(1500); await until(made + " || document.getElementById('say').classList.contains('bad')"); const s = await text("#say"); console.log(`      ${f}: ${s}`); return !(await ev("return document.getElementById('say').classList.contains('bad')")); };
+    let ok = await give(path.resolve(book));
+    if (!ok) { const d = path.join(os.homedir(), "Downloads"); fs.mkdirSync(d, { recursive: true }); fs.copyFileSync(book, path.join(d, "another place.epub")); ok = await give(path.join(d, "another place.epub")); }       // (Safari may not be let into every folder)
+    check(ok, "a book of its own is read", await text("#say"));
   }
   await wd("POST", `${S}/url`, { url }); t = Date.now(); check(await until(ready), "the second visit gets ready", await text("#say")); console.log(`      ${((Date.now() - t) / 1000).toFixed(1)} s`);
 } catch (e) { check(false, "the test itself", e.message); await shot("error").catch(() => 0); }

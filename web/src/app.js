@@ -78,7 +78,7 @@ async function read(src) {
   last = src; setBusy(true, "Reading the book...");
   try {
     const a = { settings: settings() };
-    if (src.file) { a.name = src.file.name; a.data = await src.file.arrayBuffer(); } else a.paste = src.paste;
+    if (src.file) { a.name = src.file.name; src.data ??= await src.file.arrayBuffer(); a.data = src.data.slice(0); } else a.paste = src.paste;
     const r = await ask("read", a, a.data ? [a.data] : []);
     book = r; $("details").hidden = false; $("title").value = r.title; $("author").value = r.author;
     $("dropname").textContent = src.file ? src.file.name : "Choose a file, or drop it here";
@@ -147,7 +147,8 @@ async function download(which) {
 
 for (const k of KEYS) $(k).addEventListener("change", () => { $("sigrow").hidden = $("sig_format").value !== "Standard signatures"; if (k === "pdf_mode" && last) read(last); else changed(); });
 for (const k of ["title", "author"]) $(k).addEventListener("input", changed);
-$("file").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) take(f); };
+$("file").onclick = (e) => { e.target.value = ""; };          // (so the same file can be chosen again)
+$("file").onchange = (e) => { const f = e.target.files[0]; if (f) take(f); };
 function take(f) { $("pdfrow").hidden = !/\.pdf$/i.test(f.name); read({ file: f }); }
 for (const t of ["dragover", "dragenter"]) addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.add("over"); });
 for (const t of ["dragleave", "drop"]) addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.remove("over"); if (t === "drop" && e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); });
