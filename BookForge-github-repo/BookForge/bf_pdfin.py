@@ -639,7 +639,8 @@ def _text_edges(pages, body):
     indents = Counter(round(a["x0"] - lefts[i]) for i, ls in enumerate(lines) for a, b in zip(ls, ls[1:])
                       if abs(b["x0"] - lefts[i]) < 2 and 0.8 * body < a["x0"] - lefts[i] < 5 * body)
     top = indents.most_common(1)
-    return lefts, (top[0][0] if top and top[0][1] >= 2 else 0)
+    many = max(2, sum(map(len, lines)) * 0.02)            # (a few terms or quotations that are set in don't make a first-line indent)
+    return lefts, (top[0][0] if top and top[0][1] >= many else 0)
 
 
 def _edge_lines(pg):
@@ -663,6 +664,43 @@ def _edge_lines(pg):
 
 
 _PAGE_NO = re.compile(r"^[\u2014\u2013\-\s]*(\d{1,4})[\u2014\u2013\-\s]*$")
+
+
+_QUOTE_END = re.compile("[.!?,\u2026\u2014][\"\u201d\u00bb]$")
+_QUOTE_START = re.compile("[\"\u201c\u00ab]\\w")
+
+
+def _work_info(events, set_in):
+    """The PDF of a work from AO3: "Rating:" stands over what it is, set in, and the summary and the notes are set in under their
+    names. They are put together the way they are in the e-book, so the work's own pages are known."""
+    from bf_core import FIC_BOILER_RE, META_RE, NOTE_LABEL_RE, plain
+    words = [plain(e[1]).strip() if e[0] == "para" else "" for e in events[:80]]
+    if sum(bool(META_RE.match(w)) for w in words) < 4:
+        return events
+    out, k = [], 0
+    while k < len(events):
+        e = events[k]
+        k += 1
+        t = plain(e[1]).strip() if e[0] == "para" and id(e) not in set_in else ""
+        below = k < len(events) and events[k][0] == "para" and id(events[k]) in set_in
+        if below and t.endswith(":") and META_RE.match(t):
+            out.append(("para", f"<b>{esc_(t)}</b> {events[k][1]}"))
+            k += 1
+        elif below and NOTE_LABEL_RE.match(t):
+            out.append(e)
+            while k < len(events) and events[k][0] == "para" and id(events[k]) in set_in and not FIC_BOILER_RE.match(plain(events[k][1])):
+                out.append(("quote", events[k][1]))
+                k += 1
+        else:
+            out.append(e)
+    return out
+
+
+def _inner_gaps(lines, body):
+    """The space between lines that surely are one paragraph: the first doesn't end a sentence, the second starts with a small letter."""
+    return [a["bot"] - b["top"] for a, b in zip(lines, lines[1:])
+            if abs(a["size"] - body) < 0.6 and abs(b["size"] - body) < 0.6 and b["text"][:1].islower() and
+            not a["text"].rstrip().endswith(_TERMINAL) and -body < a["bot"] - b["top"] < body * 3]
 
 
 def _strip_furniture(pages):
@@ -1026,6 +1064,7 @@ def pdf_events(path, s, log=print):
         para, para_fmt = None, {}
         pic_n = 0
         left_now = [0.0]                     # the text's left edge on the page being read (for flush)
+        set_in = {}                          # paragraphs that stand in from the margin (by id)
         book_started = False
         prev = None                          # the line before (it may be on the page before)
         # footnotes (BF-016): the markers met in the text, each {"sym", "page", "ev" (its paragraph's event, once
@@ -1055,6 +1094,8 @@ def pdf_events(path, s, log=print):
                 elif text.strip():
                     events.append(("para", text, para_fmt) if keep and para_fmt else ("para", text))
                     written = True
+                    if xs and min(xs) - left_now[0] > body * 0.8:
+                        set_in[id(events[-1])] = events[-1]
                 if written:
                     for m in para.get("marks", ()):
                         m["ev"] = len(events) - 1
@@ -1119,6 +1160,9 @@ def pdf_events(path, s, log=print):
                     else:
                         events.append(("__note__", nd))
 
+        inner = [g for pg in pages for g in _inner_gaps(pg["lines"], body)]
+        inner = sorted(inner)[len(inner) // 2] if len(inner) >= 10 else None
+
         for pi, pg in enumerate(pages):
             lines = pg["lines"]
             page_notes = []
@@ -1144,6 +1188,9 @@ def pdf_events(path, s, log=print):
             width = max(1.0, right - left)
             gaps = [a["bot"] - b["top"] for a, b in zip(body_lines, body_lines[1:]) if 0 < a["bot"] - b["top"] < body * 3]
             gap = sorted(gaps)[len(gaps) // 2] if gaps else body * 0.3
+            if inner:                          # (a page of short paragraphs with space between them: most of its gaps are such spaces)
+                own = _inner_gaps(lines, body)
+                gap = min(gap, sorted(own)[len(own) // 2] if len(own) >= 3 else inner)
             pics = []
             page_area = pg["w"] * pg["h"]
             for im in pg["images"]:
@@ -1268,11 +1315,16 @@ def pdf_events(path, s, log=print):
                         new = True
                     elif indent or short_prev or abs(size - prev["size"]) > 0.6:
                         new = True
+                    elif not first_in and not full and abs(off) < 2 and off_prev > body * 0.8 and prev["x1"] < left + width * 0.6:
+                        new = True                     # (back at the margin after a short line that was set in: a list of terms)
                     elif prev.get("centred") != centred and not (prev["text"] and not prev.get("centred") and
                                                                   prev["x1"] >= right - body):
                         new = True                     # a centred line after normal text, or the other way round
                     elif prev.get("centred") and centred:
                         new = True
+                    elif (gap_here is None or gap_here < 0) and not first_in and _QUOTE_END.search(prev["text"].rstrip()) and \
+                            _QUOTE_START.match(text):
+                        new = True                     # (someone else speaks at the top of the next page)
                     elif gap_here is None and prev["text"].rstrip().endswith(_TERMINAL) and \
                             ln["x0"] - left > body * 0.8:
                         new = True
@@ -1327,7 +1379,7 @@ def pdf_events(path, s, log=print):
                 mark = f"<super>{esc_(nd['sym'])}</super> " if nd["sym"] else ""
                 if body_t or mark:
                     out.append(("para", mark + body_t, {"note": nd["sym"] or "*"}))    # (a footnote: Block.note)
-        events = out
+        events = _work_info(out, set_in)
         if note_total[0]:
             placed = sum(1 for m in marks if m["done"])
             msg = f"PDF: {placed} footnote(s) placed after the paragraph with their marker."

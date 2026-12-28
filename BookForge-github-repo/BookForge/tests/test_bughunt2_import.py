@@ -807,5 +807,20 @@ b = load(put(ao3_work("".join(f"<h2 class='heading'>Chapter {n}: {t}</h2><p>Text
 check([(c.title, len(c.blocks)) for c in b.chapters] == [("Chapter 1: The Sale", 1), ("Chapter 2: After", 2)], "and one with chapters has only these",
       [(c.title, len(c.blocks)) for c in b.chapters])
 
+# ---------------------------------------------------------------- web pages whose <head> isn't closed, or with text after </body>
+P2 = "<p>" + "Words of the text go on here. " * 30 + "</p>"
+for what, html in (("no </head>", "<html><head><title>T</title><h1>One</h1>" + P2 + "<h1>Two</h1>" + P2),
+                   ("text after </body>", "<html><head><title>T</title></head><body><h1>One</h1>" + P2 + "</body><h1>Two</h1>" + P2 + "</html>"),
+                   ("two pages in one file", "<html><head><title>T</title></head><body><h1>One</h1>" + P2 + "</body></html>\n<!DOCTYPE html><html><head><title>U</title>"
+                                             "</head><body><h1>Two</h1>" + P2 + "</body></html>")):
+    b = load(put(html, ".html"))[0]
+    check([(c.title, len(c.blocks)) for c in b.chapters] == [("One", 1), ("Two", 1)], f"a web page with {what} is read whole",
+          [(c.title, len(c.blocks)) for c in b.chapters])
+b = load(put("<html><head><title>The Change</title></head><body><h1>The Change</h1><h2>Translated by A. Man</h2>" + P2 + P2 + "<h2>II</h2>" + P2 + "<h2>III</h2>" + P2 +
+             "</body></html>", ".html"))[0]
+check([c.title for c in b.chapters] == ["I", "II", "III"], "the first chapter isn't called \u201cTranslated by\u201d", [c.title for c in b.chapters])
+b = load(put("<html><head><title>Tales</title></head><body><h2>By the River</h2>" + P2 + "<h2>At Home</h2>" + P2 + "</body></html>", ".html"))[0]
+check([c.title for c in b.chapters] == ["By the River", "At Home"], "a first chapter called \u201cBy the River\u201d stays", [c.title for c in b.chapters])
+
 print(f"\n{len(fails)} failure(s)")
 sys.exit(1 if fails else 0)

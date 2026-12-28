@@ -542,8 +542,44 @@ class _Page(BeautifulSoup):
         return BeautifulSoup.handle_starttag(self, name, *args, **kw)
 
 
+_HEAD_TAGS = {"title", "meta", "link", "style", "script", "base", "noscript", "template", "basefont", "object"}
+
+
+def _one_body(page):
+    """Everything a browser shows is in the page's <body>: also what comes when <head> isn't closed (a whole book was read as nothing),
+    after </body>, and in the next pages of a file that was put together from several."""
+    head = page.find("head")
+    if page.body is None and head is not None:
+        nodes = list(head.children)
+        k = next((k for k, x in enumerate(nodes) if isinstance(x, Tag) and x.name not in _HEAD_TAGS or
+                  type(x) is NavigableString and x.strip()), None)
+        if k is not None:
+            body = page.new_tag("body")
+            for x in nodes[k:]:
+                body.append(x.extract())
+            head.insert_after(body)
+    body = page.body
+    if body is None or body.find_parent("head") is not None:
+        return page
+    node = body
+    while node is not None and node is not page:
+        for x in list(node.next_siblings):
+            if isinstance(x, Tag) and x.name not in ("head", "frameset") and x.name not in _HEAD_TAGS:
+                for b in ([x] if x.name not in ("html", "body") else x.find_all("body", recursive=x.name == "html") or [x]):
+                    if b.name in ("html", "body"):
+                        for y in list(b.children):
+                            if not (isinstance(y, Tag) and y.name == "head"):
+                                body.append(y.extract())
+                    else:
+                        body.append(b.extract())
+            elif type(x) is NavigableString and x.strip():
+                body.append(x.extract())
+        node = node.parent
+    return page
+
+
 def _page(raw):
-    page = _Page(raw, "html.parser")
+    page = _one_body(_Page(raw, "html.parser"))
     # Project Gutenberg's "enlarge" button under a picture (a link to the same picture, bigger): not a picture of the book
     for t in page.find_all("img", src=re.compile(r"(^|/)enlarge\.\w+$", re.I)):
         if t.parent is not None and t.parent.name == "a" and \
@@ -2188,6 +2224,8 @@ def events_to_book(events, s, meta=None, images=None, log=None):
             m = re.match(r"by (\S[^\n]{0,79})$", plain(b.text).strip()) if b.kind == "para" else None
             if m:                            # (a work saved as a web page: "by name" under its title is all that tells the author)
                 book.author = m.group(1)
+                if book.title.endswith(" - " + book.author):
+                    book.title = book.title[:-len(book.author) - 3].strip()
                 break
     for ch in book.chapters[:2]:
         if sum(1 for b in ch.blocks if b.kind == "meta") >= 3:
@@ -2237,9 +2275,17 @@ def events_to_book(events, s, meta=None, images=None, log=None):
     for ch in book.chapters:
         if not ch.include:
             continue
-        if not seen_real and BYLINE_RE.match(ch.title or "") and len(ch.blocks) <= 3:
-            book.front_blocks.extend(ch.blocks)
-            continue
+        if not seen_real and BYLINE_RE.match(ch.title or ""):
+            size = sum(len(plain(b.text or " ".join(b.lines or []))) for b in ch.blocks)
+            if len(ch.blocks) <= 3 and size < 400:
+                book.front_blocks.extend(ch.blocks)
+                continue
+            if re.match(r"\s*(translated|illustrated|edited|written|retold)\s+by\s", ch.title, re.I) and size > 400 and not ch.label:
+                # (the text of the first chapter comes right under the title page: "Translated by ..." isn't its title)
+                k = next(k for k, c in enumerate(book.chapters) if c is ch)
+                then = (book.chapters[k + 1].title or "").strip() if k + 1 < len(book.chapters) else ""
+                ch.title = {"II": "I", "2": "1", "II.": "I.", "2.": "1.", "Chapter 2": "Chapter 1", "Chapter II": "Chapter I", "CHAPTER II": "CHAPTER I",
+                            "CHAPTER 2": "CHAPTER 1"}.get(then, book.title or ch.title)
         if ch.blocks:
             seen_real = True
         while ch.blocks and ch.blocks[0].kind == "scene":
