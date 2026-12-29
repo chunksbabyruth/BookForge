@@ -3,6 +3,7 @@ gives plain texts (JSON) or bytes, so the page's worker can call it. The book it
 the settings are kept by the page and come with every call."""
 import copy
 import dataclasses
+import glob
 import io
 import json
 import os
@@ -18,13 +19,16 @@ import bf_edit
 import bf_export
 import bf_folio
 import bf_fonts
+import bf_flow
 import bf_forge
 import bf_impose
 import bf_kit
 import bf_matter
 import bf_pdf
 import bf_pictures
+import bf_i18n
 from bf_core import Block, Chapter, plain
+from bf_i18n import T
 
 IN, OUT, FONTS, ART, DIGITS, GLYPHS = "/in", "/out", "/fonts", "/art", "/digits", "/glyphs"
 ALL = dict(bf_core.DEFAULTS, **bf_impose.IMPOSE_DEFAULTS)
@@ -728,14 +732,18 @@ def preview(given):
     B["docs"] = {k: pypdfium2.PdfDocument(open(p, "rb").read()) for k, p in files.items() if p}
     count = {k: len(B["docs"][k]) if k in B["docs"] else 0 for k in files}
     B["prev"] = B["last"]
+    kept = f"/tmp/pages-{B['rev']}-{int(time.time() * 1000)}.pdf"      # (Single pages in the page designer shows these pages)
+    for old in glob.glob("/tmp/pages-*.pdf"):
+        os.remove(old)
+    shutil.copy(files["print"], kept)
     B["last"] = dict({k: r.get(k) for k in ("toc_labels", "contents_fit", "empty_pages", "flow", "anchors", "changes", "page_info",
-                                            "chapter_pages", "pages")}, rev=B["rev"], settings=B.pop("key_now", ""))
+                                            "chapter_pages", "pages")}, rev=B["rev"], settings=B.pop("key_now", ""), pdf=kept)
     shutil.rmtree(r["dir"], ignore_errors=True)
     n = r["pages"]
     sides = count["sheets"]
     out = {"count": count, "sheets": sides // 2 if r["duplex"] is False else (sides + 1) // 2, "log": log, "duplex": bool(r["duplex"]),
            "spine": round(bf_export.estimated_spine(s, n), 2) if n else 0, "chapter_pages": chapter_pages(r),
-           "toc_labels": r["toc_labels"], "seconds": round(time.time() - t, 1), "flow": flow(s, r.get("flow")), "rev": B["rev"]}
+           "toc_labels": r["toc_labels"], "seconds": round(time.time() - t, 1), "rev": B["rev"]}
     return json.dumps(out, default=str)
 
 
@@ -749,13 +757,41 @@ def chapter_pages(r):
     return out
 
 
-def flow(s, rec):
-    """The Book flow's findings in words, as the app's Book flow window lists them."""
-    import bf_flow
-    try:
-        return {"numbers": bf_flow.numbers_line(bf_flow.numbers(rec, s)), "checks": bf_flow.report(rec, s)} if rec else {}
-    except Exception:
-        return {}
+FLOW_NAMES = {"body_size": "Body size", "line_spacing": "Line spacing", "margin_top": "Top margin", "margin_bottom": "Bottom margin",
+              "margin_inner": "Inside margin", "margin_outer": "Outside margin", "page_size": "Book page size", "font_family": "Body text font",
+              "chapter_start": "Each chapter starts on", "imp_layout": "Layout"}
+
+
+def flow_prefs():
+    """The flow checks that are on, and their numbers (as chosen on the page; kept in the browser)."""
+    std, p = bf_flow.standard_prefs(), B.get("flow_prefs") or {}
+    return {"on": dict(std["on"], **{k: bool(v) for k, v in (p.get("on") or {}).items() if k in std["on"]}),
+            "th": dict(std["th"], **{k: max(1, min(100, int(v))) for k, v in (p.get("th") or {}).items() if k in std["th"]})}
+
+
+def flow(prefs=None):
+    """Book flow: what the last preview found, as the app's window of that name shows it."""
+    if prefs is not None:
+        B["flow_prefs"] = json.loads(prefs)
+    now, was, p = B["last"] or {}, B["prev"] or {}, flow_prefs()
+    out = {"all": [[k, T(v[0]), p["on"][k], p["th"].get(k), T(v[2])] for k, v in bf_flow.CHECKS.items()], "strip": [], "checks": []}
+    if not now.get("flow"):
+        return json.dumps(out)
+    rec, st = now["flow"], json.loads(now["settings"])
+    checks, nums = bf_flow.report(rec, st, p), bf_flow.numbers(rec, st)
+    since = T(bf_flow.changes_text(was.get("flow"), rec, json.loads(was["settings"]) if was.get("settings") else None, st, {k: T(v) for k, v in FLOW_NAMES.items()}) or "")
+    flagged = {x for c in checks if not c["info"] for x in c["pages"]}
+    chapters, blank, ends, at = {x: i + 1 for i, x in enumerate(rec["chapters"])}, set(rec["planned"]) | set(rec["userblank"]), set(), 0
+    for sheets in nums.get("plan") or []:
+        at += sheets * (nums.get("unit") or 0)
+        ends.add(at)
+    out.update(numbers=" · ".join(T(x) for x in bf_flow.numbers_parts(nums)), pads=nums.get("blanks") or 0,
+               since=T("Since the last preview: {0}.").format(since) if since else "",
+               checks=[{"name": T(bf_flow.CHECKS[c["key"]][0]), "text": T(c["text"]) + ((" " + T(c["fix"])) if c["fix"] else ""), "info": bool(c["info"]), "pages": list(c["pages"])}
+                       for c in checks],
+               strip=[{k: v for k, v in (("c", chapters.get(x)), ("b", x in blank), ("f", x in rec["fullpage"]), ("w", x in flagged), ("e", x in ends)) if v}
+                      for x in range(1, rec["pages"] + 1)])
+    return json.dumps(out)
 
 
 def picture(which, i, width):
@@ -962,6 +998,81 @@ def spelling(given):
     got = bf_spell.unknown_words(b, "en", set(st.get("words") or []))
     return json.dumps({"words": [{"word": w, "count": e["count"], "where": [[x[0], x[1], x[2]] for x in e["where"]]}
                                  for w, e in sorted(got.items(), key=lambda x: -x[1]["count"])]})
+
+
+# ---------------------------------------------------------------------------------------------------- the page designer (web_design.py)
+def design_use(given, key, want):
+    """Automatic or Designed for the title, contents, chapter title or odd and even pages (key "page_odd" stands for both)."""
+    s, b = full(given), need()
+    snap()
+    d = dict(b.designs or {})
+    d[key] = dict(bf_design.clone(bf_design.get(b, key)), use=bool(want))
+    b.designs = d
+    return result(s)
+
+
+def design(given, what, a="null", answer=None):
+    """The page designer: open {key, tab, page}, one thing done in it, done or cancel. Gives what the page draws."""
+    import web_design as wd
+    s, b, a = full(given), need(), json.loads(a)
+    d, out = B.get("designer"), {}
+    wd.SAID.clear()
+    wd.ANSWERS[:] = [] if answer is None else [bool(answer)]
+    try:
+        if what == "open":
+            app = wd.App(s, b, B["last"], B["rev"], list(bf_fonts.list_families()), preview_key, design_before, flow_prefs)
+            d = B["designer"] = wd.Designer(app, a["key"], **({"tab": a.get("tab") or "odd", "page": a.get("page")} if a["key"] == "pages" else {}))
+        elif what == "seen":                         # (a preview was made while it is open)
+            d.app.s = s
+            d.app.see(B["last"], B["rev"])
+            d.preview_done()
+        elif what in ("done", "cancel"):
+            if what == "cancel" and d.changed() and d.undo_stack and not answer:
+                raise wd.Ask("Close", "Throw away the changes made in this window?")
+            if what == "done":
+                d.done()
+            B["designer"] = None
+            return result(s, closed=True, settings=d.app.new)
+        else:
+            out["got"] = d.did(what, a)
+    except wd.Ask as e:
+        return json.dumps({"ask": list(e.args)})
+    want, new = d.app.want, d.app.new
+    d.app.want, d.app.new = "", {}
+    return json.dumps(dict(d.told(), said=wd.SAID[:], want=want, settings=new, **out), default=str)
+
+
+def design_before(old):
+    """Before the designer gives the book something: one step for Undo (old: the margins as they were)."""
+    snap()
+    B["undo"][-1][1].update(old)
+    return B["rev"]
+
+
+def design_image(height, facing=False):
+    return B["designer"].picture(max(200, min(2400, int(height))), facing)
+
+
+def design_put(kind, name, data, margins=None):
+    """A picture or a saved design (.bfdesign) put in: "add" / "replace" / "design"."""
+    from bf_pictures import read_picture
+    d = B["designer"]
+    if kind == "design":
+        d.take_design(bytes(data), bool(margins))
+    else:
+        path = os.path.join("/tmp", os.path.basename(name) or "picture")
+        with open(path, "wb") as f:
+            f.write(bytes(data))
+        try:
+            data, n = read_picture(path)
+        finally:
+            os.remove(path)
+        (d.add_picture if kind == "add" else d.put_picture)(data, n or os.path.basename(name))
+    return json.dumps(d.told(), default=str)
+
+
+def design_file():
+    return B["designer"].design_bytes()
 
 
 # ---------------------------------------------------------------------------------------------------- letters the included fonts don't have

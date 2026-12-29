@@ -52,7 +52,7 @@ def load(url, want, have):
 
 
 def engine():
-    """BookForge's own code and fonts as one zip. The window (bf_ui_*, BookForge.py) stays out; the page is in English, so of the
+    """BookForge's own code and fonts as one zip. The window (bf_ui_*, BookForge.py) stays out but for the page designer; the page is in English, so of the
     other languages only their names go in."""
     sys.path.insert(0, APP)
     out = io.BytesIO()
@@ -63,7 +63,9 @@ def engine():
         def add(path, name):
             with open(path, "rb") as f:
                 put(name, f.read())
-        add(os.path.join(HERE, "src", "web_engine.py"), "web_engine.py")
+        for n in ("web_engine.py", "web_design.py"):
+            add(os.path.join(HERE, "src", n), n)
+        add(os.path.join(APP, "bf_ui_design.py"), "bf_ui_design.py")          # (the page designer's own logic: web_design.py runs it without a window)
         for f in sorted(glob.glob(os.path.join(APP, "bf_*.py"))):
             if not os.path.basename(f).startswith("bf_ui_"):
                 add(f, os.path.basename(f))
