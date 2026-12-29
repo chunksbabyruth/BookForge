@@ -6,14 +6,15 @@
 <title>About BookForge Web</title>
 <link rel="icon" href="icon.png">
 <style>
-:root{color-scheme:light dark;--app:#F1F3F0;--card:#FFFEFB;--text:#18313D;--muted:#5A6E79;--line:#CBD8D5;--accent:#087F75}
-@media (prefers-color-scheme:dark){:root{--app:#0B141F;--card:#142332;--text:#EDF5F4;--muted:#A6BAC3;--line:#344B58;--accent:#40D3BA}}
+:root{color-scheme:light;--app:#F1F3F0;--card:#FFFEFB;--text:#18313D;--muted:#5A6E79;--line:#CBD8D5;--accent:#087F75}
+:root[data-look=dark]{color-scheme:dark;--app:#0B141F;--card:#142332;--text:#EDF5F4;--muted:#A6BAC3;--line:#344B58;--accent:#40D3BA}
 body{margin:0;background:var(--app);color:var(--text);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 main{max-width:760px;margin:32px auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 h1{font-size:26px;margin:0 0 8px} h2{font-size:18px;margin:26px 0 6px} a{color:var(--accent)}
 table{border-collapse:collapse;width:100%;font-size:14.5px} td,th{border-bottom:1px solid var(--line);padding:6px 8px 6px 0;text-align:left} th{color:var(--muted);font-weight:600}
 @media (max-width:800px){main{margin:0;border:0;border-radius:0;padding:20px}}
 </style>
+<script>try { if (localStorage.getItem("bookforge-web-look") === "dark") document.documentElement.dataset.look = "dark"; } catch (e) { /* light */ }</script>
 </head>
 <body><main>
 <h1>About BookForge Web</h1>

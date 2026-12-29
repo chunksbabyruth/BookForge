@@ -239,7 +239,7 @@ async function start() {
 function empty(a, b) { $("empty").hidden = false; $("spread").hidden = true; $("empty").querySelector("b").textContent = a; $("emptytext").textContent = b; }
 function theme(next) {
   let v = "auto"; try { v = localStorage.getItem("bookforge-web-look") || "auto"; } catch (e) { /* */ }
-  if (next) { const dark = document.documentElement.dataset.look ? document.documentElement.dataset.look === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; v = dark ? "light" : "dark"; try { localStorage.setItem("bookforge-web-look", v); } catch (e) { /* */ } }
+  if (next) { v = document.documentElement.dataset.look === "dark" ? "light" : "dark"; try { localStorage.setItem("bookforge-web-look", v); } catch (e) { /* */ } }
   if (v === "auto") delete document.documentElement.dataset.look; else document.documentElement.dataset.look = v;
 }
 function toolbar() {
