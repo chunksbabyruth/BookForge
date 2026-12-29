@@ -8,143 +8,39 @@
 <meta property="og:title" content="BookForge Web">
 <meta property="og:description" content="Turn an e-book into print-ready pages and folded printing sheets, free, in your browser.">
 <link rel="icon" href="icon.png">
-<style>
-:root{color-scheme:light dark;--app:#F1F3F0;--head:#FFFEFB;--card:#FFFEFB;--alt:#F6F8F5;--input:#F9FBF8;--hover:#E9F1EC;--sel:#E0F2EA;--text:#18313D;--muted:#5A6E79;--line:#CBD8D5;
---thin:#DBE4E1;--accent:#087F75;--accent2:#0A8F83;--on:#fff;--warm:#8E6223;--err:#B3261E;--errbg:#FBE9E7;--desk:#DFE6E2;--shadow:0 1px 2px rgba(24,49,61,.08),0 8px 24px rgba(24,49,61,.07)}
-@media (prefers-color-scheme:dark){:root{--app:#0B141F;--head:#0F1B28;--card:#142332;--alt:#1B2D3C;--input:#101E2B;--hover:#223745;--sel:#173F47;--text:#EDF5F4;--muted:#A6BAC3;
---line:#344B58;--thin:#283C49;--accent:#40D3BA;--accent2:#5EDCC6;--on:#073038;--warm:#E6BC79;--err:#F08A84;--errbg:#3A2229;--desk:#0E1A26;--shadow:0 10px 28px rgba(0,0,0,.35)}}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--app);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--head);border-bottom:1px solid var(--thin)}
-header img{width:30px;height:30px}
-header b{font-size:18px;letter-spacing:.1px}
-header .tag{color:var(--warm);border:1px solid currentColor;border-radius:20px;padding:1px 9px;font-size:12px}
-header .own{color:var(--muted);font-size:13px}
-header nav{margin-left:auto;display:flex;gap:16px;font-size:14px;white-space:nowrap}
-a{color:var(--accent)}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(330px,390px) 1fr}
-.left{overflow:auto;padding:18px;border-right:1px solid var(--thin)}
-.right{min-height:0;display:flex;flex-direction:column}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-h2{font-size:15px;margin:0 0 10px;font-weight:650}
-.drop{display:block;border:1.5px dashed var(--line);border-radius:10px;background:var(--alt);padding:20px 14px;text-align:center;cursor:pointer}
-.drop:hover,.drop.over{border-color:var(--accent);background:var(--sel)}
-.drop b{display:block;margin-bottom:2px}
-.drop span{color:var(--muted);font-size:13px}
-.drop input{position:absolute;opacity:0;width:1px;height:1px}
-.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-label.f{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
-label.f>*{display:block;width:100%;margin-top:3px}
-input[type=text],input[type=number],select,textarea{font:inherit;color:var(--text);background:var(--input);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
-textarea{min-height:110px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.c{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:14px}
-.c input{width:16px;height:16px;accent-color:var(--accent)}
-button{font:inherit;color:var(--text);background:var(--alt);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer}
-button:hover:not(:disabled){background:var(--hover)}
-button:disabled{opacity:.45;cursor:default}
-button.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
-button.main:hover:not(:disabled){background:var(--accent2)}
-button.link{border:0;background:none;color:var(--accent);padding:8px 14px 0 0}
-button.link:hover:not(:disabled){background:none;text-decoration:underline}
-.chs{max-height:210px;overflow:auto;border:1px solid var(--thin);border-radius:8px;margin-top:10px}
-.chs label{display:flex;gap:8px;padding:5px 9px;font-size:13.5px;border-bottom:1px solid var(--thin);align-items:baseline}
-.chs label:last-child{border:0}
-.chs i{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px;white-space:nowrap}
-.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
-.bar button{padding:7px 11px;font-size:14px;white-space:nowrap}
-.bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px 18px;background:var(--head);border-bottom:1px solid var(--thin)}
-.tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.tabs button{border:0;border-radius:0;background:none}
-.tabs button[aria-selected=true]{background:var(--sel);font-weight:600}
-.sp{flex:1}
-dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:min(760px,94vw);max-height:86vh;padding:18px}
-dialog::backdrop{background:rgba(11,20,31,.55)}
-dialog pre{white-space:pre-wrap;font:14px/1.5 inherit;font-family:inherit;margin:0 0 14px}
-.dl{color:var(--muted);font-size:13px}
-.desk{flex:1;min-height:0;background:var(--desk);display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
-.spread{display:flex;height:100%;align-items:center;justify-content:center;gap:0;max-width:100%}
-.spread img{display:block;background:#fff;box-shadow:var(--shadow);object-fit:contain;min-width:0}
-.spread .none{visibility:hidden}
-.empty{max-width:440px;text-align:center;color:var(--muted)}
-.empty b{display:block;color:var(--text);font-size:19px;margin-bottom:6px;font-weight:600}
-.nav{display:flex;gap:10px;align-items:center;justify-content:center;padding:9px;background:var(--head);border-top:1px solid var(--thin)}
-.nav input{width:66px;text-align:center}
-#say{padding:8px 18px;font-size:13px;color:var(--muted);background:var(--head);border-top:1px solid var(--thin);min-height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#say.bad{color:var(--err);background:var(--errbg);white-space:normal}
-.prog{height:3px;background:transparent}
-.prog div{height:100%;width:0;background:var(--accent);transition:width .25s}
-.prog.on div{width:30%;animation:go 1.3s ease-in-out infinite}
-@keyframes go{from{margin-left:-30%}to{margin-left:100%}}
-@media (prefers-reduced-motion:reduce){.prog.on div{animation:none;width:100%;opacity:.5}}
-@media (max-width:860px){main{display:block;overflow:auto}.left{border:0;overflow:visible}.desk{height:70vh}header .own{display:none}header{flex-wrap:wrap}header nav{margin:0;width:100%}.nav,.bar{position:sticky;z-index:2}.nav{bottom:0}.bar{top:0}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><img src="icon.png" alt=""><b>BookForge</b><span class="tag">Web</span><span class="own">Your book stays on this device: nothing is uploaded.</span><nav><a href="https://github.com/chunksbabyruth/BookForge/releases/latest" target="_blank" rel="noopener">Get the full app</a><a href="https://github.com/chunksbabyruth/BookForge/issues" target="_blank" rel="noopener">Report a problem</a><a href="licences.html" target="_blank">About</a></nav></header>
+<header>
+  <a class="brand" href="./"><img src="icon.png" alt=""><b>BookForge</b><span class="tag">Web</span></a>
+  <div class="tools" id="tools"></div>
+  <nav id="links"></nav>
+</header>
 <div class="prog" id="prog"><div></div></div>
-<main>
-<div class="left">
-  <section>
-    <h2>Your book</h2>
-    <label class="drop" id="drop"><b id="dropname">Choose a file, or drop it here</b><span>EPUB, Word (.docx), PDF, text, Markdown or web page</span>
-      <input type="file" id="file" accept=".epub,.docx,.pdf,.txt,.md,.markdown,.html,.htm,.xhtml" disabled></label>
-    <button class="link" id="pastebtn" type="button">Paste text instead</button> <button class="link" id="samplebtn" type="button">Try a sample book</button>
-    <div id="pastebox" hidden><textarea id="paste" aria-label="The book's text" placeholder="Chapter 1&#10;&#10;It was a dark night..."></textarea><button id="pastego" type="button">Use this text</button></div>
-    <label class="f" id="pdfrow" hidden>This PDF<select id="pdf_mode"></select></label>
-    <div id="details" hidden>
-      <label class="f">Title<input type="text" id="title"></label>
-      <label class="f">Author<input type="text" id="author"></label>
-      <div class="chs" id="chs"></div>
-      <p class="hint" id="chhint"></p>
+<main id="main">
+  <aside id="steps" aria-label="Steps"></aside>
+  <div class="work" id="work" tabindex="-1"></div>
+  <div class="right" id="right">
+    <div class="bar">
+      <div class="tabs" role="tablist"><button role="tab" id="t_print" aria-selected="true">Book pages</button><button role="tab" id="t_sheets" aria-selected="false">Printing sheets</button><button role="tab" id="t_cover" aria-selected="false">Cover</button></div>
+      <span class="sp"></span>
+      <button id="update" disabled>Update preview</button>
+      <button class="icon only-small" id="closeright" aria-label="Close the preview">&#10005;</button>
     </div>
-  </section>
-  <section>
-    <h2>Pages</h2>
-    <label class="f" style="margin-top:0">Finished page size<select id="page_size"></select></label>
-    <label class="f">Font<select id="font_family"></select></label>
-    <div class="two">
-      <label class="f">Text size (pt)<input type="number" id="body_size" min="7" max="24" step="0.5"></label>
-      <label class="f">Line spacing<input type="number" id="line_spacing" min="1" max="2" step="0.05"></label>
-      <label class="f">Margins<select id="margins"></select></label>
-      <label class="f">Chapters start on<select id="chapter_start"></select></label>
-    </div>
-    <label class="c"><input type="checkbox" id="title_page">Title page</label>
-    <label class="c"><input type="checkbox" id="toc">Contents page</label>
-    <label class="c"><input type="checkbox" id="running_heads">Title and chapter at the top of each page</label>
-    <label class="c"><input type="checkbox" id="drop_cap">Large first letter in each chapter</label>
-  </section>
-  <section>
-    <h2>Printing sheets</h2>
-    <label class="f" style="margin-top:0">Paper in your printer<select id="sheet_size"></select></label>
-    <label class="f">Printer<select id="printer_type"></select></label>
-    <label class="f">Folding<select id="imp_layout"></select></label>
-    <label class="f">Binding<select id="sig_format"></select></label>
-    <label class="f" id="sigrow">Sheets in each signature<input type="number" id="sig_sheets" min="1" max="20" step="1"></label>
-    <label class="c"><input type="checkbox" id="fold_marks">Fold lines</label>
-    <label class="c"><input type="checkbox" id="sig_marks">Signature marks on the spine</label>
-    <label class="c"><input type="checkbox" id="fmt_cover">Make a cover too (back, spine and front)</label>
-  </section>
-</div>
-<div class="right" id="right">
-  <div class="bar">
-    <div class="tabs" role="tablist"><button role="tab" id="t_print" aria-selected="true">Book pages</button><button role="tab" id="t_sheets" aria-selected="false">Printing sheets</button><button role="tab" id="t_cover" aria-selected="false" hidden>Cover</button></div>
-    <button id="update" disabled>Update preview</button>
-    <button id="how" hidden>How to print</button>
-    <span class="sp"></span><span class="dl">Download:</span>
-    <button class="main" id="d_print" disabled title="The book's pages in reading order">Print PDF</button>
-    <button class="main" id="d_sheets" disabled title="The pages arranged on sheets of paper, to fold and bind">Sheets PDF</button>
-    <button class="main" id="d_cover" disabled hidden title="Back, spine and front in one piece">Cover PDF</button>
+    <div class="desk" id="desk"><div class="empty" id="empty"><b>Getting BookForge ready...</b><span id="emptytext">The first start takes some seconds.</span></div><div class="spread" id="spread" hidden></div></div>
+    <div class="nav"><button id="prev" disabled aria-label="Previous pages">&#8592;</button><span><input type="number" id="at" min="1" value="1" aria-label="Page" disabled> <span id="of">of 0</span></span><button id="next" disabled aria-label="Next pages">&#8594;</button>
+      <span class="sp"></span><button class="main" id="d_print" disabled title="The book's pages in reading order">Print PDF</button><button class="main" id="d_sheets" disabled title="The pages arranged on sheets of paper, to fold and bind">Sheets PDF</button><button class="main" id="d_cover" disabled hidden title="Back, spine and front in one piece">Cover PDF</button></div>
   </div>
-  <div class="desk" id="desk"><div class="empty" id="empty"><b>Getting BookForge ready...</b><span id="emptytext">The first start takes some seconds.</span></div><div class="spread" id="spread" hidden></div></div>
-  <div class="nav"><button id="prev" disabled aria-label="Previous pages">&#8592;</button><span><input type="number" id="at" min="1" value="1" aria-label="Page" disabled> <span id="of">of 0</span></span><button id="next" disabled aria-label="Next pages">&#8594;</button></div>
-  <div id="say" role="status"></div>
-</div>
 </main>
-<dialog id="howbox"><h2>How to print and fold this book</h2><pre id="notes"></pre><button id="howclose" class="main">Close</button></dialog>
+<footer><div id="say" role="status"></div><button id="showright" class="only-small">Preview</button></footer>
+<input type="file" id="file" accept=".epub,.docx,.pdf,.txt,.md,.markdown,.html,.htm,.xhtml,.bookforge" disabled hidden>
+<input type="file" id="pick" hidden>
+<dialog id="box"></dialog>
+<script src="steps.js"></script>
 <script src="app.js"></script>
+<script src="editor.js"></script>
+<script src="extras.js"></script>
+<script src="designer.js"></script>
+<script>start();</script>
 </body>
 </html>

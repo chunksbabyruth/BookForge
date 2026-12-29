@@ -30,31 +30,29 @@ async function start(files, wheels) {
   for (const n of Object.keys(FILES)) delete FILES[n];               // (the memory is given back)
   await py.runPythonAsync(`import sys, os
 sys.path.insert(0, "/app"); os.chdir("/app"); os.environ["BOOKFORGE_NO_UPDATE_CHECK"] = "1"
-for d in ("/in", "/out"): os.makedirs(d, exist_ok=True)`);
+for d in ("/in", "/out", "/fonts"): os.makedirs(d, exist_ok=True)`);
   eng = py.pyimport("web_engine");
   return JSON.parse(eng.options());
 }
 
-const short = (e) => { const l = String(e && e.message || e).trim().split("\n"); return l[l.length - 1].replace(/^[\w.]*(Error|Exception): /, ""); };
+const short = (e) => { const l = String(e && e.message || e).trim().split("\n"); return l[l.length - 1].replace(/^[\w.]*(Error|Exception|Warning|ValueError|NothingToPrint|OutputCheckFailed): /, ""); };
 
 onmessage = async (m) => {
-  const { id, what, a } = m.data;
+  const { id, fn, args } = m.data;
   try {
     let r, give = [];
-    if (what === "start") r = await start(a.files, a.wheels);
-    else if (what === "read") {
-      let name = "";
-      if (a.name) {
-        name = a.name.replace(/[\\/]/g, "_");
+    if (fn === "start") r = await start(args[0], args[1]);
+    else {
+      if (fn === "read" && args[0]) {                 // (the book's file goes into the engine's own folder)
         for (const f of py.FS.readdir("/in")) if (f !== "." && f !== "..") py.FS.unlink("/in/" + f);
-        py.FS.writeFile("/in/" + name, new Uint8Array(a.data));
+        args[0] = args[0].replace(/[\\/]/g, "_"); py.FS.writeFile("/in/" + args[0], new Uint8Array(args.pop()));
       }
-      r = JSON.parse(eng.read(name, a.paste || "", JSON.stringify(a.settings)));
-    }
-    else if (what === "build") r = JSON.parse(eng.build(JSON.stringify(a.settings), JSON.stringify(a.include)));
-    else if (what === "picture" || what === "file") {
-      const p = what === "picture" ? eng.picture(a.which, a.i, a.width) : eng.file(a.which, a.i || 0);
-      const b = p.toJs(); p.destroy(); r = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); give = [r];
+      const kept = [], give_py = args.map((a) => { if (a instanceof ArrayBuffer) { const p = py.toPy(new Uint8Array(a)); kept.push(p); return p; } return a; });
+      let p = eng[fn](...give_py);
+      for (const k of kept) if (k && k.destroy) k.destroy();
+      if (typeof p === "string") r = JSON.parse(p);
+      else if (p && p.toJs) { const b = p.toJs(); p.destroy(); r = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); give = [r]; }
+      else r = p;
     }
     postMessage({ id, r }, give);
   } catch (e) { postMessage({ id, error: short(e), more: String(e && e.message || e).slice(-3000) }); }

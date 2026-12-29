@@ -74,7 +74,7 @@ def engine():
             else:
                 put(f"locales/{n}.py", f"META = {importlib.import_module('locales.' + n).META!r}\nSTRINGS, TEMPLATES = {{}}, {{}}\n")
         add(os.path.join(APP, "LICENSE"), "LICENSE")
-        for r, dirs, fs in os.walk(os.path.join(APP, "fonts")):
+        for r, dirs, fs in [x for d in ("fonts", "dictionaries") for x in os.walk(os.path.join(APP, d))]:
             dirs.sort()
             for f in sorted(fs):
                 add(os.path.join(r, f), os.path.relpath(os.path.join(r, f), APP).replace(os.sep, "/"))
@@ -106,7 +106,7 @@ def main():
         listed.append({"name": n, "size": len(parts[n]), "id": sha(parts[n])[:12]})
     with open(os.path.join(out, "parts", "list.json"), "w") as f:
         json.dump(listed, f)
-    for n in ("index.html", "app.js", "worker.js", "licences.html", "sample.epub"):
+    for n in ("index.html", "style.css", "steps.js", "app.js", "editor.js", "extras.js", "designer.js", "worker.js", "licences.html", "sample.epub"):
         shutil.copy(os.path.join(HERE, "src", n), out)
     im = Image.open(os.path.join(APP, "bookforge.ico")).convert("RGBA")
     im.thumbnail((128, 128))

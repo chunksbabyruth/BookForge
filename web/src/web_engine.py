@@ -1,28 +1,48 @@
 """The bridge between the web page and BookForge's own engine (the same bf_*.py files as the desktop app). Every function takes and
-gives plain texts (JSON) or bytes, so the page's worker can call it."""
+gives plain texts (JSON) or bytes, so the page's worker can call it. The book itself (its chapters, edits, designs) is kept here;
+the settings are kept by the page and come with every call."""
+import copy
+import dataclasses
 import io
 import json
 import os
+import re
 import shutil
 import time
+import zipfile
 
 import bf_build
 import bf_core
+import bf_design
+import bf_edit
 import bf_export
+import bf_folio
 import bf_fonts
+import bf_forge
 import bf_impose
+import bf_kit
+import bf_matter
+import bf_pdf
+import bf_pictures
+from bf_core import Block, Chapter, plain
 
-IN, OUT = "/in", "/out"
-STATE = {"book": None, "files": {}, "include": {}}
-FOLDS = [n for n in bf_impose.LAYOUT_NAMES if n in bf_impose.FOLD_LAYOUTS]
-MARGINS = {"Narrow": 0.08, "Normal": 0.11, "Wide": 0.14}          # (of the page's width; the inside one a little more, for the binding)
-
+IN, OUT, FONTS, ART, DIGITS, GLYPHS = "/in", "/out", "/fonts", "/art", "/digits", "/glyphs"
+ALL = dict(bf_core.DEFAULTS, **bf_impose.IMPOSE_DEFAULTS)
+TEXTS = ("paste_text", "dedication", "note_text", "blurb", "hyph_words")
+# What the web page starts with where the app's own standard suits a browser less (the app's are for a Letter-size book)
 START = {"page_size": "Half Letter / Digest (5.5 x 8.5 in)", "font_family": "EB Garamond", "body_size": 11.0, "line_spacing": 1.3,
-         "sheet_size": "Letter", "imp_layout": FOLDS[0], "sig_format": "Standard signatures", "sig_sheets": 4, "margins": "Normal",
-         "title_page": True, "toc": True, "drop_cap": False, "running_heads": False, "ornament": False, "chapter_start": "New page",
-         "pdf_mode": bf_core.PDF_MODES[0], "bookplate": "None", "fold_marks": True, "sig_marks": True,
-         "fmt_cover": False, "printer_type": "Duplex (two-sided printer)"}
-PRINTERS = ["Duplex (two-sided printer)", "Single-sided (fronts and backs files)", "Single-sided, backs in reverse order"]
+         "sig_sheets": 4, "margin_top": 0.65, "margin_bottom": 0.75, "margin_inner": 0.75, "margin_outer": 0.6, "title_size": 20.0,
+         "bookplate": "None", "include_images": True}
+# Settings that only make sense for a program on a computer: the page has no control for them (test_site.mjs checks that every other
+# setting of the app has one)
+APP_ONLY = ("source_mode", "source_path", "out_dir", "open_when_done", "check_updates", "ocr_path", "pdf_ocr", "ocr_lang", "fonts_dir",
+            "custom_font_path", "custom_fonts", "dark_mode", "sheet_unit")
+PARSE = ("split_mode", "custom_regex", "chapter_words", "part_words", "book_language", "lang_words", "strip_gutenberg", "skip_contents",
+         "skip_cover", "include_images", "keep_front_text", "drop_empty", "line_paragraphs", "preserve_breaks", "pdf_mode", "keep_format")
+BOOK_KEYS = ("title", "subtitle", "author", "credit", "dedication", "note_title", "note_text", "blurb", "cover_front_image",
+             "cover_back_image", "book_language")
+B = {"book": None, "src": None, "rev": 0, "undo": [], "redo": [], "last": None, "prev": None, "files": {}, "docs": {}, "blk": {}, "n": 0,
+     "typeset": None, "yours": set()}
 
 
 def say(text, share=None):
@@ -30,97 +50,717 @@ def say(text, share=None):
     js.bfSay(str(text), -1.0 if share is None else float(share))
 
 
-def options():
-    return json.dumps({
-        "version": bf_core.APP_VERSION, "start": START,
-        "page_size": [n for n in bf_core.PAGE_SIZES if n != "Custom"], "sheet_size": [n for n in bf_impose.SHEETS if n != "Custom"][:24],
-        "font_family": bf_fonts.included_families() + list(bf_fonts.BUILTIN), "imp_layout": FOLDS,
-        "pdf_mode": bf_core.PDF_MODES, "sig_format": bf_impose.SIG_FORMATS[:3], "margins": list(MARGINS),
-        "printer_type": PRINTERS, "chapter_start": ["New page", "Right-hand page", "Continuous"]})
+def tell(log):
+    def f(*a):
+        log.append(" ".join(map(str, a)))
+        say(log[-1])
+    return f
 
 
-def settings(d):
-    s = dict(bf_core.DEFAULTS, **START)
-    s.update(d or {})
-    w, _h = bf_core.page_size_inches(s)
-    m = max(0.35, MARGINS.get(s.pop("margins", "Normal"), 0.11) * w)
-    s.update(margin_inner=round(m * 1.2, 3), margin_outer=round(m, 3), margin_top=round(m * 1.05, 3), margin_bottom=round(m * 1.2, 3),
-             title_size=round(float(s["body_size"]) * 1.8, 1), out_dir=OUT, fmt_pdf=True, fmt_impose=True, fmt_epub=False, fmt_docx=False,
-             fmt_html=False, fmt_txt=False)
+# ---------------------------------------------------------------------------------------------------- settings
+def full(given):
+    """The page's settings as the engine needs them: every key there, each of its own kind."""
+    d = json.loads(given) if isinstance(given, str) else dict(given or {})
+    s = copy.deepcopy(ALL)
+    for k, v in d.items():
+        if k not in s:
+            if k in TEXTS:
+                s[k] = str(v or "")
+            continue
+        std = s[k]
+        try:
+            if isinstance(std, bool):
+                s[k] = bool(v)
+            elif isinstance(std, int):
+                s[k] = int(float(v))
+            elif isinstance(std, float):
+                s[k] = float(str(v).replace(",", ".").replace("\u2212", "-"))
+            elif isinstance(std, str):
+                s[k] = str(v if v is not None else "")
+        except (TypeError, ValueError):
+            pass                                     # (a box left empty: the standard value)
+    s.update(out_dir=OUT, fonts_dir=FONTS, open_when_done=False, pdf_ocr=False, custom_fonts=[])
+    if bf_fonts.USER_FONTS_DIR != FONTS:
+        bf_fonts.set_user_fonts_dir(FONTS)
     return s
 
 
-def read(name, paste, given):
-    """Read a book (a file put in /in, or pasted text)."""
-    s = settings(json.loads(given))
-    s.update(title="", author="", subtitle="")
-    log = []
-    t = time.time()
-    if name:
-        s.update(source_mode="file", source_path=os.path.join(IN, name))
-    else:
-        s.update(source_mode="paste")
-    book = bf_core.load_book(s, paste or "", lambda *a: (log.append(" ".join(map(str, a))), say(log[-1]))[0])
-    STATE["book"] = book
-    ch = [{"title": (c.display() or "").strip() or "(no title)", "level": c.level,
-           "words": sum(len(bf_core.plain(b.text or " ".join(b.lines or [])).split()) for b in c.blocks)} for c in book.chapters]
-    return json.dumps({"title": book.title or "", "author": book.author or "", "chapters": ch, "log": log, "seconds": round(time.time() - t, 1),
-                       "language": book.language or "", "fixed": book.fixed_pages if getattr(book, "fixed_pdf", "") else 0})
+def families():
+    mine = [f for f in bf_fonts.list_families() if f not in bf_fonts.BUILTIN and f not in bf_fonts.INCLUDED]
+    return {"mine": mine, "book": [n for n in bf_fonts.included_families() if bf_fonts.INCLUDED[n][3] == "book"],
+            "display": [n for n in bf_fonts.included_families() if bf_fonts.INCLUDED[n][3] == "display"], "builtin": list(bf_fonts.BUILTIN)}
 
 
-def build(given, include):
-    """Make the print PDF and the printing sheets."""
-    import pypdfium2
-    book = STATE["book"]
-    s = settings(json.loads(given))
-    inc = json.loads(include)
-    for i, c in enumerate(book.chapters):
-        c.include = bool(inc[i]) if i < len(inc) else True
-    bf_core.apply_info(book, s)
-    shutil.rmtree(OUT, ignore_errors=True)
-    os.makedirs(OUT)
-    for d in STATE.get("docs", {}).values():
-        d.close()
+def options():
+    """What the page's controls offer: the app's own lists."""
+    sheets = list(bf_impose.SHEETS)
+    return json.dumps({
+        "version": bf_core.APP_VERSION, "standard": {k: v for k, v in ALL.items() if not isinstance(v, list)}, "start": START,
+        "app_only": APP_ONLY, "parse": PARSE, "book_keys": BOOK_KEYS, "typography": bf_core.TYPOGRAPHY_KEYS,
+        "typography_mark": bf_core.TYPOGRAPHY_MARK, "fonts": families(),
+        "lists": {
+            "pdf_mode": bf_core.PDF_MODES, "page_size": list(bf_core.PAGE_SIZES), "hyph_lang": list(bf_pdf.HYPH_LANGS),
+            "toc_spacing": list(bf_pdf.TOC_SPACING), "toc_leader": list(bf_pdf.TOC_LEADERS), "toc_num_pos": list(bf_pdf.TOC_NUM_POS),
+            "pn_numerals": list(bf_folio.NUMERALS), "imp_layout": list(bf_impose.LAYOUT_NAMES), "sig_format": list(bf_impose.SIG_FORMATS),
+            "imp_source_rot": list(bf_impose.SOURCE_ROT), "sheet_size": sheets if "Custom" in sheets else sheets + ["Custom"],
+            "sewing_where": list(bf_impose.SEWING_WHERE), "fold_side": list(bf_impose.FOLD_SIDES), "imp_scaling": list(bf_impose.SCALINGS),
+            "imp_position": list(bf_impose.POSITIONS), "paper": list(bf_core.PAPERS),
+            "book_language": [["Auto", "Auto"]] + [[c, n] for c, n in bf_core.CONTENT_LANGUAGES]},
+        "page_sizes": {n: bf_core.page_size_inches(dict(ALL, page_size=n)) for n in bf_core.PAGE_SIZES if n != "Custom"},
+        "styles": bf_edit.STYLES, "matter_styles": bf_edit.MATTER_STYLES,
+        "pic": {"types": bf_pictures.TYPES, "section_types": bf_pictures.SECTION_TYPES, "words_on": bf_pictures.WORDS_ON, "frames": bf_pictures.FRAMES,
+                "fades": bf_pictures.FADES, "aligns": bf_pictures.ALIGNS, "standard": bf_pictures.DEFAULTS, "limits": bf_pictures.LIMITS,
+                "effects": bf_pictures.EFFECTS, "new": sorted(bf_pictures.NEW_TYPES)},
+        "sections": {k: {"name": v[0], "at": v[1], "heading": v[2] is not None, "styles": v[3], "pictures": v[4]}
+                     for k, v in bf_matter.SECTIONS.items()}})
+
+
+def summary(s):
+    """What the page says about the choices on it (the size of the sheets, how the pages are arranged...)."""
+    s = full(s)
+    w, h = bf_core.page_size_inches(s)
+    out = {"page": [w, h]}
+    try:
+        out["paper"] = bf_impose.paper_label(s)
+    except Exception:
+        pass
+    try:
+        lay = s["imp_layout"]
+        out["layout_help"] = bf_impose.WACKY_HELP.get(lay, "") if lay in bf_impose.WACKY else ""
+    except Exception:
+        pass
+    try:
+        bf_build.check_settings(s)
+        out["problem"] = ""
+    except ValueError as e:
+        out["problem"] = str(e)
+    return json.dumps(out)
+
+
+# ---------------------------------------------------------------------------------------------------- the book
+def need():
+    if B["book"] is None:
+        raise ValueError("Choose a book first.")
+    return B["book"]
+
+
+def words_of(c):
+    return sum(len(plain(b.text or " ".join(b.lines or [])).split()) for b in c.blocks)
+
+
+def start_of(c, n=320):
+    out = ""
+    for b in c.blocks:
+        if b.kind in ("image", "scene"):
+            continue
+        out += (" " if out else "") + plain(b.text or " / ".join(b.lines or [])).strip()
+        if len(out) > n:
+            return out[:n].rsplit(" ", 1)[0] + "..."
+    return out
+
+
+def shown(s):
+    """The book as the page's lists show it."""
+    b = B["book"]
+    if b is None:
+        return None
+    b2 = copy.copy(b)
+    bf_core.apply_info(b2, s)
+    pics = sum(1 for c in b.chapters for x in c.blocks if x.kind == "image")
+    sec = []
+    for k, v in bf_matter.SECTIONS.items():
+        try:
+            has = bool(bf_matter.has_text(bf_matter.section_blocks(b2, s, k) or []))
+        except Exception:
+            has = False
+        sec.append({"key": k, "name": v[0], "at": v[1], "edited": bf_matter.is_edited(b, k), "has": has})
+    return {"title": b.title or "", "author": b.author or "", "subtitle": b.subtitle or "", "credit": b.credit or "",
+            "language": b.language or "", "fixed": b.fixed_pages if getattr(b, "fixed_pdf", "") else 0, "pictures": pics,
+            "fic": bool(b.fic_meta or b.fic_summary or b.fic_notes), "sections": sec, "toc_edited": bool(b.toc),
+            "designs": sorted(k for k in (b.designs or {}) if k != "changes" and bf_design.in_use(b, k)),
+            "design_made": sorted(k for k in (b.designs or {}) if k != "changes" and b.designs[k]),
+            "has_art": {"front": bool(b.cover_front), "back": bool(b.cover_back)},
+            "undo": len(B["undo"]), "redo": len(B["redo"]), "can_reread": B["src"] is not None, "rev": B["rev"],
+            "chapters": [{"uid": c.uid, "title": c.title or "", "label": c.label or "", "name": (c.display() or "").strip(),
+                          "level": c.level, "include": bool(c.include), "words": words_of(c)} for c in b.chapters]}
+
+
+def result(s, **more):
+    return json.dumps(dict({"book": shown(s)}, **more))
+
+
+def snap():
+    """Before a change: what Undo goes back to (pictures are shared, not copied)."""
+    B["undo"].append((copy.deepcopy(B["book"]), {}))
+    del B["undo"][:-40]
+    B["redo"].clear()
+    touched()
+
+
+def touched():
+    B["rev"] += 1
+
+
+def undo(s, back=True):
+    """One step back (or forward). The words of Book Details that a page's text had changed go back with it."""
+    s, a, b = full(s), *((B["undo"], B["redo"]) if back else (B["redo"], B["undo"]))
+    old = {}
+    if a:
+        book, old = a.pop()
+        b.append((B["book"], {k: s[k] for k in old}))
+        B["book"] = book
+        s.update(old)
+        touched()
+    return result(s, settings=old)
+
+
+def new_book(book, src):
+    B.update(book=book, src=src, undo=[], redo=[], last=None, prev=None, blk={}, n=0, typeset=None)
+    touched()
+
+
+def read(name, paste, given, keep=False):
+    """Read a book (a file put in /in, or pasted text). keep: the same book read again (your own pages stay)."""
+    s = full(given)
     log, t = [], time.time()
-
-    def tell(*a):
-        log.append(" ".join(map(str, a)))
-        say(log[-1])
-    folder, made, _notes = bf_build.run_build(book, s, tell)
-    files = {"print": [], "sheets": [], "cover": []}
-    for p in sorted(made, reverse=True):                     # (a one-sided printer gets two files: the fronts first, then the backs)
-        n = os.path.basename(p)
-        if n.endswith(".pdf"):
-            files["print" if n.endswith(" - Print.pdf") else "cover" if n.endswith(" - Cover.pdf") else "sheets"].append(p)
-    note = os.path.join(folder, "READ ME - printing notes.txt")
-    STATE["files"] = files
-    STATE["docs"] = {k: pypdfium2.PdfDocument(p[0]) for k, p in files.items() if p}
-    count = {k: len(STATE["docs"][k]) if k in STATE["docs"] else 0 for k in files}
-    n = count["print"]
-    return json.dumps({"count": count, "sheets": count["sheets"] if len(files["sheets"]) > 1 else (count["sheets"] + 1) // 2,
-                       "names": {k: [os.path.basename(x) for x in p] for k, p in files.items()},
-                       "notes": how_to(open(note, encoding="utf-8-sig").read()) if os.path.exists(note) else "",
-                       "spine": round(bf_export.estimated_spine(s, n), 2),
-                       "log": log, "seconds": round(time.time() - t, 1)})
+    s.update(source_mode="file" if name else "paste", source_path=os.path.join(IN, name) if name else "")
+    was = B["book"]
+    book = bf_core.load_book(s, paste or "", tell(log))
+    pages = bf_matter.user_pages(was) if keep and was is not None else None
+    forge = copy.deepcopy(was.forge) if keep and was is not None else {}
+    new_book(book, {"name": name, "paste": paste or ""})
+    if pages:
+        bf_matter.restore_user_pages(book, pages)
+        book.forge = forge
+    return result(s, log=log, seconds=round(time.time() - t, 1))
 
 
-def how_to(notes):
-    """The printing notes for this page: without the advice on tools that only the app has."""
-    keep, flow = [], 0
-    for x in notes.split("\n\n"):
-        if x.startswith("- Book flow:"):
-            flow += 1
-            if flow > 1:
-                continue
-        keep.append(x)
-    return "\n\n".join(keep).replace("(or tick 'Rotate back sides' if your printer only offers the other flip)",
-                                     "(if your printer only offers the other flip, choose a single-sided printer on this page)").replace(
-        "measure your printed pages and type the real width on the Print & Export step", "measure your printed pages before you glue")
+def reread(given):
+    if B["src"] is None:
+        raise ValueError("The book was opened from a project, so there is no source file to read again.")
+    return read(B["src"]["name"], B["src"]["paste"], given, True)
+
+
+def chapter_words(given):
+    """The chapter and part words of the book's language ("Copy the language's words here")."""
+    s = full(given)
+    lang = s["book_language"] if s["book_language"] != "Auto" else (B["book"].language if B["book"] else "en")
+    p = bf_core.CHAPTER_WORD_PRESETS.get(lang) or bf_core.CHAPTER_WORD_PRESETS.get((lang or "").split("-")[0]) or ((), ())
+    get = (lambda k, i: p.get(k, "") if isinstance(p, dict) else p[i])
+    out = [get("chapter", 0), get("part", 1)]
+    return json.dumps([x if isinstance(x, str) else ", ".join(x) for x in out])
+
+
+# ---------------------------------------------------------------------------------------------------- chapters
+def chapters(given, what, a):
+    s, b, a = full(given), need(), json.loads(a)
+    ch, note = b.chapters, ""
+    if what == "start":
+        return json.dumps(start_of(ch[a["i"]]))
+    snap()
+    if what == "include":
+        for i in a["list"]:
+            ch[i].include = bool(a["on"])
+    elif what == "rename":
+        ch[a["i"]].title = " ".join(a["title"].split())
+        if "label" in a:
+            ch[a["i"]].label = " ".join(a["label"].split())
+    elif what == "level":
+        ch[a["i"]].level = 0 if a["part"] else 1
+    elif what == "move":
+        i, to = a["i"], max(0, min(a["to"], len(ch) - 1))
+        while i != to:
+            j = i + (1 if to > i else -1)
+            if b.toc:
+                b.toc = bf_pdf.swap_contents_entries(b.toc, ch[i].uid, ch[j].uid)
+            ch[i], ch[j] = ch[j], ch[i]
+            i = j
+    elif what == "merge":
+        i = a["i"]
+        prev, c = ch[i - 1], ch[i]
+        rows = {r["uid"]: r for r in bf_pdf.contents_rows(bf_pdf.contents_entries(b, s), b.toc) if not r["custom"]}
+        gone, keep = (rows.get(c.uid) or {}).get("page", ""), (rows.get(prev.uid) or {}).get("page", "")
+        page = bf_pdf.merged_contents_page(keep, gone, keep)
+        heading = c.title if not c.label else f"{c.label} {c.title}".strip()
+        if heading:
+            prev.blocks.append(Block("head" if c.heading_kind == "head" else "para", bf_core.esc(heading)))
+        prev.blocks.extend(c.blocks)
+        del ch[i]
+        if b.toc:
+            new, auto = bf_pdf.merge_contents_edits(b.toc, prev.uid, c.uid, page), bf_pdf.contents_entries(b, s)
+            b.toc = new if bf_pdf.rows_to_edits(bf_pdf.contents_rows(auto, new), auto) else []
+    elif what == "split":                            # (the paragraph the caret is in starts a chapter of its own)
+        i, at = a["i"], a["at"]
+        c = ch[i]
+        rest = c.blocks[at:]
+        title = " ".join(plain(rest[0].text or "").split()) if rest and rest[0].kind in ("head", "subtitle") else ""
+        if title:
+            rest = rest[1:]
+        c.blocks = c.blocks[:at]
+        ch.insert(i + 1, Chapter(title=title or "New chapter", blocks=rest))
+    elif what == "add":
+        ch.insert(a["i"] + 1, Chapter(title="New chapter", blocks=[Block("para", text="Type the new chapter here.")]))
+    elif what == "delete":
+        for i in sorted(a["list"], reverse=True):
+            del ch[i]
+    return result(s, note=note)
+
+
+# ---------------------------------------------------------------------------------------------------- Edit contents
+def contents(given, rows=None):
+    s, b = full(given), need()
+    auto = bf_pdf.contents_entries(b, s)
+    if rows is not None:
+        rows = json.loads(rows)
+        snap()
+        b.toc = bf_pdf.rows_to_edits(rows, auto) if rows else []
+    labels = (B["last"] or {}).get("toc_labels") or {}
+    out = bf_pdf.contents_rows(auto, b.toc)
+    for r in out:
+        r["now"] = labels.get(r["uid"]) or ""
+    return result(s, rows=out)
+
+
+# ---------------------------------------------------------------------------------------------------- Book Editor
+def keep_block(b):
+    for k, v in B["blk"].items():
+        if v is b:
+            return k
+    B["n"] += 1
+    B["blk"][B["n"]] = b
+    return B["n"]
+
+
+def paras_out(blocks):
+    out = []
+    for p in bf_edit.blocks_to_paras(blocks):
+        d = {"st": p.style, "runs": [[t, f] for t, f in p.runs]}
+        for k, v in (("al", p.align), ("in", p.indent), ("sp", p.space), ("lb", p.label), ("bu", p.bullet), ("de", p.depth),
+                     ("note", p.note), ("pb", p.page_before), ("g", p.group if p.style == "verse" else None)):
+            if v not in ("", 0, None, False) or (k == "g" and v is not None):
+                d[k] = v
+        if p.style in ("image", "scene"):
+            d["k"] = keep_block(p.block)
+        if p.style == "image":
+            d["pic"] = pic_info(p.block)
+        out.append(d)
+    return out
+
+
+def paras_in(data):
+    paras = []
+    for d in data:
+        paras.append(bf_edit.Para(d["st"], [(t, dict(f)) for t, f in d.get("runs", [])], d.get("al", ""), int(d.get("in", 0)), int(d.get("sp", 0)),
+                                  d.get("lb", ""), d.get("bu", None if d["st"] == "item" else ""), int(d.get("de", 0)), d.get("g"),
+                                  B["blk"].get(d.get("k")), d.get("note", ""), bool(d.get("pb"))))
+    return bf_edit.paras_to_blocks(paras)
+
+
+def edit_get(given, where):
+    """A chapter ({"i": n}) or a front / back page ({"key": name}) for the editor."""
+    s, b, w = full(given), need(), json.loads(where)
+    if "i" in w:
+        c = b.chapters[w["i"]]
+        return json.dumps({"title": c.title or "", "label": c.label or "", "paras": paras_out(c.blocks), "edited": False})
+    b2 = copy.copy(b)
+    bf_core.apply_info(b2, s)
+    k = w["key"]
+    return json.dumps({"title": bf_matter.section_heading(b2, s, k) if bf_matter.SECTIONS[k][2] is not None else None, "label": "",
+                       "paras": paras_out(bf_matter.section_blocks(b2, s, k) or []), "edited": bf_matter.is_edited(b, k)})
+
+
+def edit_set(given, where, data, first=True):
+    """Keep what the editor holds. first: the first change since the chapter was opened (one step for Undo)."""
+    s, b, w, d = full(given), need(), json.loads(where), json.loads(data)
+    if first:
+        snap()
+    else:
+        touched()
+    changed = {}
+    if "i" in w:
+        c = b.chapters[w["i"]]
+        c.title = " ".join((d.get("title") or "").split())
+        c.blocks = paras_in(d["paras"])
+        return result(s, settings=changed)
+    k, blocks = w["key"], paras_in(d["paras"])
+    if d.get("text", True):
+        bf_matter.set_override(b, k, blocks)
+        b2 = copy.copy(b)
+        bf_core.apply_info(b2, s)
+        if k == "title":                             # (as in the app: the words belong to Book Details)
+            for kind, fld in bf_matter.TITLE_LINES:
+                x = next((x for x in blocks if x.kind == kind), None)
+                words = " ".join(plain(x.text or "").split()) if x is not None else ""
+                if words and words != (getattr(b2, fld) or "").strip():
+                    changed[fld] = words
+        elif k == "bookplate":
+            x = next((x for x in blocks if x.kind == "plate"), None)
+            words = " ".join(plain(x.text or "").split()) if x is not None else ""
+            if words and words != s["bookplate_text"].strip():
+                changed["bookplate_text"] = words
+        elif k in ("dedication", "note", "blurb"):
+            changed["note_text" if k == "note" else k] = bf_matter.plain_text(blocks)
+    if d.get("title") is not None:
+        if k == "note":
+            changed["note_title"] = d["title"]
+        elif k == "contents":
+            changed["toc_title"] = d["title"]
+        elif bf_matter.SECTIONS[k][2] is not None and d["title"] != bf_matter.section_heading(b, s, k):
+            bf_matter.set_heading(b, k, d["title"])
+    if B["undo"]:
+        for x, v in changed.items():
+            if s[x] != v:
+                B["undo"][-1][1].setdefault(x, s[x])
+    s.update(changed)
+    return result(s, settings=changed)
+
+
+def edit_auto(given, key):
+    s, b = full(given), need()
+    snap()
+    bf_matter.clear(b, key)
+    if key == "contents":
+        b.toc = []
+    return result(s)
+
+
+def find(given, a):
+    """Find (and replace) in every chapter: the places, or how many were replaced."""
+    s, b, a = full(given), need(), json.loads(a)
+    flags = 0 if a.get("case") else re.I
+    pat = re.escape(a["find"])
+    if a.get("word"):
+        pat = r"(?<!\w)" + pat + r"(?!\w)"
+    rx = re.compile(pat, flags)
+    if a.get("replace") is None:
+        out, n = [], 0
+        for i, c in enumerate(b.chapters):
+            for j, x in enumerate(c.blocks):
+                for t in ([x.text] if x.text else []) + list(x.lines or []):
+                    p = plain(t)
+                    for m in rx.finditer(p):
+                        n += 1
+                        if len(out) < 300:
+                            out.append({"i": i, "at": j, "before": p[max(0, m.start() - 30):m.start()], "hit": m.group(0),
+                                        "after": p[m.end():m.end() + 40]})
+        return json.dumps({"n": n, "list": out})
+    n = 0
+    snap()
+    only = a.get("only")
+    for i, c in enumerate(b.chapters):
+        if only is not None and i != only:
+            continue
+        new, hit = [], False
+        for p in bf_edit.blocks_to_paras(c.blocks):
+            if p.style not in ("image", "scene"):
+                text = "".join(t for t, _f in p.runs)
+                hits = [m for m in rx.finditer(text) if bf_edit.BR not in m.group(0)]
+                if hits:
+                    hit, n = True, n + len(hits)
+                    p.runs = swap_in_runs(p.runs, hits, a["replace"])
+            new.append(p)
+        if hit:
+            c.blocks = bf_edit.paras_to_blocks(new)
+    if not n:
+        B["undo"].pop()
+    return result(s, n=n)
+
+
+def swap_in_runs(runs, hits, new):
+    """The new words take the look of the first letter they replace."""
+    out, at, h = [], 0, list(hits)
+    for t, f in runs:
+        end, i, buf = at + len(t), at, ""
+        while h and h[0].start() < end:
+            m = h[0]
+            buf += t[i - at:max(0, m.start() - at)] if m.start() > i else ""
+            if m.start() >= at:
+                buf += new
+            i = min(end, m.end())
+            if m.end() > end:
+                break
+            h.pop(0)
+        buf += t[i - at:]
+        out.append((buf, f))
+        at = end
+    return bf_edit.merge(out)
+
+
+# ---------------------------------------------------------------------------------------------------- pictures
+def pic_info(b):
+    try:
+        size = bf_pictures.size(b.image)
+    except Exception:
+        size = (0, 0)
+    return {"name": b.image_name or "", "place": b.img_place or "", "width": b.img_width or 0, "align": b.align or "", "look": b.look or {},
+            "size": size, "label": bf_edit.picture_label(b)}
+
+
+def pic_add(name, data):
+    """A picture file from the page: kept ready, its number given back."""
+    data = data.to_py() if hasattr(data, "to_py") else data
+    good, name = bf_pictures.normalise(bytes(data), os.path.basename(name))
+    b = Block("image", image=good, image_name=name)
+    k = keep_block(b)
+    return json.dumps({"k": k, "pic": pic_info(b)})
+
+
+def pic_set(k, a):
+    """Another way of placing a picture, its size, its looks: a new block in the old one's place (blocks are never changed in place)."""
+    a, b = json.loads(a), B["blk"][int(k)]
+    look = {x: v for x, v in (a.get("look") or {}).items() if v not in ("", None, 0, False)} or None
+    new = dataclasses.replace(b, img_place=a.get("place", b.img_place), img_width=int(a.get("width") or 0), align=a.get("align", ""),
+                                      look=bf_pictures.clean_look(look, a.get("place", b.img_place)) if look else None)
+    return json.dumps({"k": keep_block(new), "pic": pic_info(new)})
+
+
+def pic_replace(k, name, data):
+    good, name = bf_pictures.normalise(bytes(data.to_py() if hasattr(data, "to_py") else data), os.path.basename(name))
+    new = dataclasses.replace(B["blk"][int(k)], image=good, image_name=name)
+    return json.dumps({"k": keep_block(new), "pic": pic_info(new)})
+
+
+def pic_sample(given, k, width=520):
+    """How the picture looks with its edges and looks (as the book prints it), as a PNG."""
+    b = B["blk"][int(k)]
+    data = b.image
+    try:
+        got = bf_pictures.finish(b)
+        data = got if isinstance(got, bytes) else getattr(got, "data", None) or (got[0] if isinstance(got, tuple) else data)
+    except Exception:
+        pass
+    im = bf_pictures.thumbnail(data, int(width), int(width) * 2)
+    f = io.BytesIO()
+    im.convert("RGBA").save(f, "PNG", compress_level=1)
+    return f.getvalue()
+
+
+def pic_bytes(k, width=0):
+    b = B["blk"][int(k)]
+    if not width:
+        return b.image
+    im = bf_pictures.thumbnail(b.image, int(width), int(width) * 2)
+    f = io.BytesIO()
+    im.convert("RGBA").save(f, "PNG", compress_level=1)
+    return f.getvalue()
+
+
+# ---------------------------------------------------------------------------------------------------- files from the page
+def put(kind, name, data):
+    """A font, a cover picture or a page-number picture from the page. Gives back what the page needs to know."""
+    data = bytes(data.to_py() if hasattr(data, "to_py") else data)
+    name = re.sub(r"[\\/:]", "_", os.path.basename(name))
+    if kind == "font":
+        os.makedirs(FONTS, exist_ok=True)
+        p = os.path.join(FONTS, name)
+        with open(p, "wb") as f:
+            f.write(data)
+        try:
+            faces = bf_fonts.read_faces(p)
+        except Exception:
+            faces = []
+        if not faces:
+            os.remove(p)
+            raise ValueError(f"“{name}” isn't a font BookForge can use.")
+        bf_fonts.set_user_fonts_dir(FONTS)
+        bf_fonts.scan_installed(True)
+        B["typeset"] = None
+        return json.dumps(families())
+    if kind in ("front", "back"):
+        d = os.path.join(ART, kind)
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+        p = os.path.join(d, name)
+        with open(p, "wb") as f:
+            f.write(data)
+        bf_pictures.read_picture(p)                   # (says so when it isn't a picture)
+        touched()
+        return json.dumps(p)
+    d = DIGITS if kind == "digits" else GLYPHS
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, name), "wb") as f:
+        f.write(data)
+    B["typeset"] = None
+    return json.dumps({"dir": d, "files": sorted(os.listdir(d))})
+
+
+def clear_folder(kind):
+    shutil.rmtree(DIGITS if kind == "digits" else GLYPHS, ignore_errors=True)
+    return "{}"
+
+
+def art(given, which, width=360):
+    s, b = full(given), B["book"]
+    data = bf_pictures.cover_art(b, s, which)
+    if not data:
+        return b""
+    im = bf_pictures.thumbnail(data, int(width), int(width) * 2)
+    f = io.BytesIO()
+    im.convert("RGBA").save(f, "PNG", compress_level=1)
+    return f.getvalue()
+
+
+# ---------------------------------------------------------------------------------------------------- projects
+def project_save(given, yours):
+    s, b = full(given), need()
+    for w in ("front", "back"):
+        p = s[f"cover_{w}_image"].strip()
+        if not p:
+            setattr(b, f"cover_{w}", None)
+        elif os.path.isfile(p):
+            try:
+                setattr(b, f"cover_{w}", bf_pictures.read_picture(p)[0])
+            except ValueError:
+                pass
+    if s["pn_numerals"] == bf_folio.DIGIT_IMAGES:
+        c = bf_folio.digit_copies(s["pn_digits_dir"].strip())
+        if c:
+            b.pn_digits = c
+    yours = json.loads(yours)
+    if yours or b.forge:
+        b.forge = dict(b.forge or {}, yours=sorted(yours))
+        b.forge.pop("undo", None)
+    keep = {k: v for k, v in s.items() if k not in ("out_dir", "open_when_done", "check_updates", "ocr_path", "fonts_dir", "custom_font_path",
+                                                    "dark_mode", "custom_fonts")}
+    keep.update(source_mode="file", source_path=(B["src"] or {}).get("name", "") or "")
+    os.makedirs("/tmp/project", exist_ok=True)
+    p = "/tmp/project/x.bookforge"
+    bf_edit.save_project(p, b, keep, bf_core.APP_VERSION)
+    with open(p, "rb") as f:
+        data = f.read()
+    os.remove(p)
+    return data
+
+
+def project_open(data):
+    data = bytes(data.to_py() if hasattr(data, "to_py") else data)
+    os.makedirs("/tmp/project", exist_ok=True)
+    p = "/tmp/project/in.bookforge"
+    with open(p, "wb") as f:
+        f.write(data)
+    book, st = bf_edit.load_project(p)
+    os.remove(p)
+    new_book(book, None)
+    d = {k: v for k, v in ALL.items() if not isinstance(v, list)}
+    d.update({k: v for k, v in st.items() if (k in d or k in TEXTS) and k not in ("dark_mode",)})
+    bf_fonts.migrate(d)
+    if getattr(book, "fixed_pdf", "") and not os.path.isfile(book.fixed_pdf):
+        raise ValueError("this project prints a PDF's own pages, and the PDF isn't inside the project. Open the PDF itself here instead")
+    s = full(d)
+    missing = [d[k] for k in ("font_family", "heading_font", "dropcap_font") if d.get(k) and not d[k].startswith("Same as") and
+               d[k] not in bf_fonts.BUILTIN and d[k] not in bf_fonts.list_families()]
+    return result(s, settings=d, yours=(book.forge or {}).get("yours") or [], missing=sorted(set(missing)))
+
+
+# ---------------------------------------------------------------------------------------------------- making the pages
+_typeset = bf_build.typeset
+_KEYS_AFTER = tuple(bf_impose.IMPOSE_DEFAULTS) + ("fmt_pdf", "fmt_impose", "fmt_cover", "fmt_epub", "fmt_docx", "fmt_html", "fmt_txt", "paper",
+                                                  "paper_thickness", "paper_thickness_unit", "spine_width", "blurb", "_anchors")
+_NOTED = ("_chapter_pages", "_toc_labels", "_empty_pages", "_planned_blanks", "_contents_fit", "_folio_notes", "_folio_infos", "_flow_rec",
+          "_page_anchors", "_change_status", "_page_info")
+
+
+def typeset(book, s, path, log=print, progress=None):
+    """The preview's pages are the files' pages: when nothing changed since, they aren't made a second time."""
+    key = json.dumps([B["rev"], {k: v for k, v in sorted(s.items()) if k not in _KEYS_AFTER}], default=str)
+    t = B["typeset"]
+    if t and t["key"] == key and t["book"] is B["book"]:
+        with open(path, "wb") as f:
+            f.write(t["pdf"])
+        for k, v in t["noted"].items():
+            setattr(book, k, v)
+        for line in t["log"]:
+            log(line)
+        s.update(t["set"])
+        return t["n"]
+    lines, before = [], dict(s)
+
+    def both(*a):
+        lines.append(" ".join(map(str, a)))
+        log(lines[-1])
+    n = _typeset(book, s, path, both, progress)
+    with open(path, "rb") as f:
+        pdf = f.read()
+    B["typeset"] = {"key": key, "book": B["book"], "pdf": pdf, "n": n, "log": lines, "set": {k: v for k, v in s.items() if before.get(k) != v},
+                    "noted": {k: getattr(book, k) for k in _NOTED if hasattr(book, k)}}
+    return n
+
+
+bf_build.typeset = typeset
+
+
+class Told(bf_pdf.Progress):
+    def __init__(self):
+        super().__init__(report=lambda t: say(f"Making the pages: {t}..."))
+
+
+def ready(given):
+    """The book with your details, as it is printed (the read book itself stays as it was read)."""
+    s, b = full(given), need()
+    b2 = copy.copy(b)
+    bf_core.apply_info(b2, s)
+    return s, b2
+
+
+def close_docs():
+    for d in B["docs"].values():
+        d.close()
+    B["docs"] = {}
+
+
+def preview(given):
+    """The book's pages, printing sheets and cover exactly as they will be made."""
+    import pypdfium2
+    s, b = ready(given)
+    B["key_now"] = preview_key(s, b)
+    s["fmt_impose"] = True
+    log, t = [], time.time()
+    r = bf_build.build_preview(b, s, tell(log), Told())
+    close_docs()
+    files = {"print": r["pdf"], "sheets": r["sheets"][0] if r["sheets"] else "", "cover": r["cover"] or ""}
+    if len(r["sheets"]) > 1:                              # (a one-sided printer: the fronts' file, then the backs' file)
+        from pypdf import PdfWriter
+        w = PdfWriter()
+        for p in r["sheets"]:
+            w.append(p)
+        files["sheets"] = os.path.join(r["dir"], "both.pdf")
+        w.write(files["sheets"])
+    B["docs"] = {k: pypdfium2.PdfDocument(open(p, "rb").read()) for k, p in files.items() if p}
+    count = {k: len(B["docs"][k]) if k in B["docs"] else 0 for k in files}
+    B["prev"] = B["last"]
+    B["last"] = dict({k: r.get(k) for k in ("toc_labels", "contents_fit", "empty_pages", "flow", "anchors", "changes", "page_info",
+                                            "chapter_pages", "pages")}, rev=B["rev"], settings=B.pop("key_now", ""))
+    shutil.rmtree(r["dir"], ignore_errors=True)
+    n = r["pages"]
+    sides = count["sheets"]
+    out = {"count": count, "sheets": sides // 2 if r["duplex"] is False else (sides + 1) // 2, "log": log, "duplex": bool(r["duplex"]),
+           "spine": round(bf_export.estimated_spine(s, n), 2) if n else 0, "chapter_pages": chapter_pages(r),
+           "toc_labels": r["toc_labels"], "seconds": round(time.time() - t, 1), "flow": flow(s, r.get("flow")), "rev": B["rev"]}
+    return json.dumps(out, default=str)
+
+
+def chapter_pages(r):
+    out = []
+    for x in r.get("chapter_pages") or []:
+        try:
+            out.append([x[0], x[1]] if isinstance(x, (list, tuple)) else x)
+        except Exception:
+            pass
+    return out
+
+
+def flow(s, rec):
+    """The Book flow's findings in words, as the app's Book flow window lists them."""
+    import bf_flow
+    try:
+        return {"numbers": bf_flow.numbers_line(bf_flow.numbers(rec, s)), "checks": bf_flow.report(rec, s)} if rec else {}
+    except Exception:
+        return {}
 
 
 def picture(which, i, width):
-    """One page of a made file as a PNG (bytes)."""
-    page = STATE["docs"][which][int(i)]
+    """One page of the preview as a PNG (bytes)."""
+    page = B["docs"][which][int(i)]
     w, _h = page.get_size()
     im = page.render(scale=float(width) / w).to_pil().convert("RGB")
     f = io.BytesIO()
@@ -128,6 +768,207 @@ def picture(which, i, width):
     return f.getvalue()
 
 
-def file(which, i=0):
-    with open(STATE["files"][which][int(i)], "rb") as f:
+NAMES = {"fmt_pdf": "Print PDF", "fmt_impose": "Sheets PDF", "fmt_cover": "Cover PDF", "fmt_epub": "EPUB e-book", "fmt_docx": "Word document",
+         "fmt_html": "Web page", "fmt_txt": "Plain text", "guide": "How to fold and bind it", "notes": "Printing notes"}
+
+
+def make(given, guide=True):
+    """The ticked files, made and checked the way the app does it. Gives back their names and sizes."""
+    s, b = ready(given)
+    log, t = [], time.time()
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(OUT)
+    folder, made, _notes = bf_build.run_build(b, s, tell(log), Told())
+    B["files"] = {}
+    out = []
+    for r, _d, fs in os.walk(folder):
+        for f in sorted(fs):
+            p = os.path.join(r, f)
+            n = os.path.relpath(p, folder)
+            kind = ("notes" if f.startswith("READ ME") else "fmt_cover" if f.endswith(" - Cover.pdf") else "fmt_pdf" if f.endswith(" - Print.pdf")
+                    else "fmt_impose" if f.endswith(".pdf") else "fmt_" + f.rsplit(".", 1)[-1].lower())
+            B["files"][n] = p
+            out.append({"name": n, "kind": kind, "what": NAMES.get(kind, ""), "size": os.path.getsize(p)})
+    order = list(NAMES)
+    out.sort(key=lambda x: (order.index(x["kind"]) if x["kind"] in order else 99, x["name"]))
+    note = next((B["files"][x["name"]] for x in out if x["kind"] == "notes"), None)
+    text = open(note, encoding="utf-8-sig").read() if note else ""
+    return json.dumps({"files": out, "notes": how_to(text), "log": log, "seconds": round(time.time() - t, 1), "folder": os.path.basename(folder)})
+
+
+def how_to(notes):
+    return notes
+
+
+def file(name):
+    with open(B["files"][name], "rb") as f:
         return f.read()
+
+
+def all_files():
+    f = io.BytesIO()
+    with zipfile.ZipFile(f, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
+        for n, p in B["files"].items():
+            z.write(p, n)
+    return f.getvalue()
+
+
+# ---------------------------------------------------------------------------------------------------- fonts for the page
+def font_file(name, style):
+    """A font's file, so the Book Editor shows the text in it (empty when there is none)."""
+    try:
+        f = (bf_fonts.included_files(name) if name in bf_fonts.INCLUDED else bf_fonts.family_files(name, full({}))).get(style)
+        path = f[0] if isinstance(f, (tuple, list)) else f
+        if path and os.path.isfile(path):
+            with open(path, "rb") as fh:
+                return fh.read()
+    except Exception:
+        pass
+    return b""
+
+
+# ---------------------------------------------------------------------------------------------------- Forgemaster
+def forge_context(s, yours):
+    b, last = B["book"], dict(B["last"] or {})
+    last["fresh"] = bool(last) and last.get("rev") == B["rev"] and last.get("settings") == preview_key(s, b)
+    st = b.forge if isinstance(b.forge, dict) else {}
+    return bf_forge.Context(s, b, last, set(yours), binding=(st.get("answers") or {}).get("binding"), spell_ok=set(st.get("words") or []))
+
+
+def preview_key(s, b):
+    s2 = dict(s)
+    s2["fmt_impose"] = True
+    return json.dumps({k: v for k, v in sorted(s2.items()) if not k.startswith("_")}, default=str)
+
+
+def forge_list(s, yours):
+    b = need()
+    ctx = forge_context(s, yours)
+    st = b.forge if isinstance(b.forge, dict) else {}
+    items = bf_forge.check(ctx, set(st.get("ignored") or []) | {"fonts_dir"})       # (the page has no fonts folder of its own to miss)
+    B["items"] = {it.id: it for it in items}
+    out = []
+    for it in items:
+        d = {"id": it.id, "step": it.step, "level": it.level, "what": it.what, "why": it.why, "where": it.where, "keys": list(it.keys),
+             "fix": it.fix if it.changes else "", "advice": it.advice, "pages": list(it.pages), "fixable": it.fixable(),
+             "locked": [bf_forge.label(k) for k in it.locked], "locked_keys": list(it.locked), "risk": list(it.risk)}
+        if it.changes and it.also:
+            d["sets"] = [[bf_forge.label(c.key), bf_forge.shown(c.before), bf_forge.shown(c.after)] for c in it.changes if c.kind == "setting"]
+        out.append(d)
+    return {"items": out, "fresh": ctx.fresh() if callable(getattr(ctx, "fresh", None)) else bool(ctx.last.get("fresh")),
+            "ignored": len(st.get("ignored") or []), "can_undo": bool(st.get("undo")), "made": len((st.get("undo") or {}).get("made") or [])}
+
+
+def forge(given, yours, what="", arg="null"):
+    """Forgemaster's list, after doing what the page asks: fix, round (one round of Run Forgemaster), ignore, unignore, undo, words."""
+    s, b, yours, arg = full(given), need(), json.loads(yours), json.loads(arg)
+    if not isinstance(b.forge, dict):
+        b.forge = {}
+    st, out = b.forge, {}
+    if what in ("fix", "round"):
+        if what == "round" and arg.get("first") or not st.get("undo"):
+            st["undo"] = {"settings": dict(s), "changes": copy.deepcopy(bf_design.changes_of(b)), "made": []}
+        if what == "fix":
+            items = [B["items"][i] for i in arg if i in B["items"]]
+        else:
+            items = forge_round(s, yours, arg)
+        made, new, reread = forge_apply(s, b, [c for it in items for c in it.changes], yours)
+        st["undo"]["made"].extend(made)
+        s.update(new)
+        out = {"settings": new, "reread": reread, "changed": len(made), "made": [describe(c) for c in made]}
+    elif what == "ignore":
+        st["ignored"] = sorted(set(st.get("ignored") or []) | {arg})
+    elif what == "unignore":
+        st["ignored"] = []
+    elif what == "words":
+        st["words"] = sorted(set(st.get("words") or []) | {w.lower() for w in arg})
+    elif what == "undo" and st.get("undo"):
+        u = st.pop("undo")
+        new = {k: v for k, v in u["settings"].items() if s.get(k) != v and k in s}
+        put_changes(b, copy.deepcopy(u["changes"]))
+        s.update(new)
+        out = {"settings": new, "reread": any(k in PARSE for k in new), "changed": len(new)}
+    return json.dumps(dict(forge_list(s, yours), **out, book=shown(s)), default=str)
+
+
+def describe(c):
+    if c["kind"] == "setting":
+        return [bf_forge.label(c["key"]), bf_forge.shown(c["before"]), bf_forge.shown(c["after"])]
+    if c["kind"] == "page":
+        return [f"Page {c['key']}", "", "a line longer or shorter"]
+    return [{"reread": "The source was read again", "unpage": "Page fixes that were no longer needed"}.get(c["kind"], c["kind"]), "", ""]
+
+
+def forge_round(s, yours, arg):
+    """What one round of Run Forgemaster fixes (the same choice as the app's window makes)."""
+    applied, lv = arg.get("applied") or {}, {x: i for i, x in enumerate(bf_forge.LEVELS)}
+    st = B["book"].forge
+    items = bf_forge.check(forge_context(s, yours), set(st.get("ignored") or []))
+    taken, now = {}, []
+    for it in sorted(items, key=lambda x: lv.get(x.level, 9)):
+        sets = {c.key: c.after for c in it.changes if c.kind == "setting"}
+        if it.level == "note" or not it.fixable() or any(k in applied and applied[k] != v for k, v in sets.items()) or \
+                any(k in taken and taken[k] != v for k, v in sets.items()):
+            continue
+        taken.update(sets)
+        now.append(it)
+    return now
+
+
+def put_changes(b, changes):
+    d = dict(b.designs or {})
+    if changes:
+        d["changes"] = changes
+    else:
+        d.pop("changes", None)
+    if d != (b.designs or {}):
+        b.designs = d
+        touched()
+
+
+def forge_apply(s, b, changes, yours):
+    made, new, reread, pages, drop = [], {}, False, [], []
+    for c in changes:
+        if c.kind == "setting":
+            if s.get(c.key) == c.after or c.key in yours:
+                continue
+            made.append({"kind": "setting", "key": c.key, "before": s.get(c.key), "after": c.after})
+            new[c.key] = c.after
+        elif c.kind == "page":
+            pages.append(c)
+        elif c.kind == "unpage":
+            drop.extend((c.data or {}).get("ids") or [])
+        elif c.kind == "reread":
+            reread = True
+    if pages or drop:
+        have = bf_design.changes_of(b)
+        gone = [x["id"] for x in have if x.get("id") in drop and bf_forge.own_flow_fix(x)]
+        put_changes(b, [x for x in have if x.get("id") not in gone] + [copy.deepcopy(c.data) for c in pages])
+        if gone:
+            made.append({"kind": "unpage", "key": "flow", "data": {"ids": gone}})
+        made += [{"kind": "page", "key": c.key, "data": copy.deepcopy(c.data)} for c in pages]
+    if reread:
+        made.append({"kind": "reread", "key": "source"})
+    return made, new, reread
+
+
+def spelling(given):
+    """The words of an English book that aren't in BookForge's English word list."""
+    import bf_spell
+    b = need()
+    st = b.forge if isinstance(b.forge, dict) else {}
+    if not bf_spell.available((b.language or "en").split("-")[0]):
+        return json.dumps({"no": True, "words": []})
+    got = bf_spell.unknown_words(b, "en", set(st.get("words") or []))
+    return json.dumps({"words": [{"word": w, "count": e["count"], "where": [[x[0], x[1], x[2]] for x in e["where"]]}
+                                 for w, e in sorted(got.items(), key=lambda x: -x[1]["count"])]})
+
+
+# ---------------------------------------------------------------------------------------------------- letters the included fonts don't have
+def scripts():
+    """The scripts of the book that need a font of their own (names of build_site.py's lists)."""
+    return json.dumps([])
+
+
+def fonts_now():
+    return json.dumps(families())
