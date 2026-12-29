@@ -57,3 +57,4 @@ dialog{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 #dtabs{align-self:flex-start;flex-wrap:wrap}.nocol input[type=color]{opacity:.28}
 .spread,.dcv,.strip,.edtext,.sample{direction:ltr}
 .terms{display:grid;gap:2px}.terms details{border-bottom:1px solid var(--thin);padding:7px 0}.terms summary{color:var(--text)}.terms summary span{color:var(--muted)}.terms p{margin:7px 0 0 16px}#helpbtn{padding:0;text-decoration:underline}
+.nopic{display:inline-block;border:1px dashed #9AA3AD;border-radius:6px;padding:14px 18px;color:#5A6E79;font-size:13px}.nav{gap:6px}.nav button{padding:6px 10px}

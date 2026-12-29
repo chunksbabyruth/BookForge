@@ -544,6 +544,8 @@ def pic_bytes(k, width=0):
     if not width:
         return b.image
     im = bf_pictures.thumbnail(b.image, int(width), int(width) * 2)
+    if im is None:                                       # (a kind of picture that can't be printed, as an SVG drawing)
+        return b""
     f = io.BytesIO()
     im.convert("RGBA").save(f, "PNG", compress_level=1)
     return f.getvalue()
@@ -658,7 +660,7 @@ def project_open(data):
 
 # ---------------------------------------------------------------------------------------------------- making the pages
 _typeset = bf_build.typeset
-_KEYS_AFTER = tuple(bf_impose.IMPOSE_DEFAULTS) + ("fmt_pdf", "fmt_impose", "fmt_cover", "fmt_epub", "fmt_docx", "fmt_html", "fmt_txt", "paper",
+_KEYS_AFTER = tuple(bf_impose.IMPOSE_DEFAULTS) + ("_kit", "fmt_pdf", "fmt_impose", "fmt_cover", "fmt_epub", "fmt_docx", "fmt_html", "fmt_txt", "paper",
                                                   "paper_thickness", "paper_thickness_unit", "spine_width", "blurb", "_anchors")
 _NOTED = ("_chapter_pages", "_toc_labels", "_empty_pages", "_planned_blanks", "_contents_fit", "_folio_notes", "_folio_infos", "_flow_rec",
           "_page_anchors", "_change_status", "_page_info")

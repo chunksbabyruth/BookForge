@@ -27,7 +27,7 @@ function attrs(e, p) {
 function styleOf(e) { e.style.textAlign = { left: "left", center: "center", right: "right", justify: "justify" }[e.dataset.al] || ""; e.style.marginLeft = e.dataset.in ? +e.dataset.in * 24 + "px" : e.dataset.de ? (+e.dataset.de + 1) * 22 + "px" : ""; e.style.marginTop = e.dataset.sp ? +e.dataset.sp * 1.33 + "px" : ""; }
 async function drawPic(e) {
   const im = h("img", { alt: e.info.name }); e.replaceChildren(im, h("small", {}, T(OPT.pic.types.find((x) => x[0] === e.info.place)?.[1] || "") + (e.info.width ? ` · ${e.info.width}%` : "") + " · " + T("click to change"))); im.style.maxWidth = (e.info.width || 60) + "%";
-  try { im.src = URL.createObjectURL(new Blob([await ask("pic_bytes", +e.dataset.k, 420)], { type: "image/png" })); } catch (x) { /* a picture that can't be shown keeps its name */ }
+  let d = null; try { d = await ask("pic_bytes", +e.dataset.k, 420); } catch (x) { /* a picture that can't be shown keeps its name */ } if (d?.byteLength) im.src = URL.createObjectURL(new Blob([d], { type: "image/png" })); else im.replaceWith(h("span.nopic", {}, e.info.label || e.info.name));
 }
 function runsOf(node) {
   const out = []; const add = (t, f) => { if (t) out.push([t, f]); };

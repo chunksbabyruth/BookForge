@@ -304,7 +304,7 @@ async function preview(first) {
   await work(T("Making the preview..."), async () => {
     await fontsFor(); const t = performance.now(), r = await eng("preview"); lastTook = (performance.now() - t) / 1000;
     for (const u of pics.values()) URL.revokeObjectURL(u); pics.clear(); made = r; stale = false; if (first) at = 0;
-    if (!r.count[tab]) choose("print"); say(r.numbers); const warn = r.log.filter((x) => /^WARNING/.test(x[0])); $("warned").hidden = !warn.length; $("warned").textContent = "⚠ " + warn.length; $("warned").onclick = () => dialog(T("Log"), warn.map((x) => h("p", {}, x[1].replace(/^WARNING: /, ""))), [["OK", true, true]]); await show(); forgeChanged(); if (first) keepLater();
+    if (!r.count[tab]) choose("print"); say(r.numbers); const warn = r.log.filter((x) => /^WARNING|(was|were) left out/.test(x[0])); $("warned").hidden = !warn.length; $("warned").textContent = "⚠ " + warn.length; $("warned").onclick = () => dialog(T("Log"), warn.map((x) => h("p", {}, x[1].replace(/^WARNING: /, ""))), [["OK", true, true]]); await show(); forgeChanged(); if (first) keepLater();
   }, T("The preview couldn't be made: {0}"));
   making = false; look(); if (more) { more = false; preview(); }
 }
