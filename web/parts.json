@@ -83,5 +83,214 @@
    "url": "https://files.pythonhosted.org/packages/56/87/e6798208c005e89035950f6e878076557d1702946174085ea0637e07008c/uharfbuzz-0.57.0-cp311-abi3-pyemscripten_2026_0_wasm32.whl",
    "sha256": "430b78efc0cff3365461ff79e0d0a944cda17253171d5a4f8cf4615ebde08541"
   }
- ]
+ ],
+ "fonts": {
+  "general": [
+   {
+    "name": "notoserif-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif@0.4.2/400Regular/NotoSerif_400Regular.ttf",
+    "sha256": "a7e8ea1ab7e7d368b001c892d6148325fffc849a46e030e55e1bdc597bbe939d"
+   },
+   {
+    "name": "notoserif-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif@0.4.2/700Bold/NotoSerif_700Bold.ttf",
+    "sha256": "1b941681106aae26ead3a24c6f15b51f994b1b26adce8742a37ce96648f0fe0a"
+   },
+   {
+    "name": "notoserif-italic.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif@0.4.2/400Regular_Italic/NotoSerif_400Regular_Italic.ttf",
+    "sha256": "15d5f8050fc1f142545e7a26a50bd07a0434eca535d4d98aad9d5e8f03741e43"
+   },
+   {
+    "name": "notoserif-bolditalic.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif@0.4.2/700Bold_Italic/NotoSerif_700Bold_Italic.ttf",
+    "sha256": "2400339667ad2701320aa671e337d1632731e56b397564afe14e981124b899c6"
+   }
+  ],
+  "arabic": [
+   {
+    "name": "notonaskharabic-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-naskh-arabic@0.4.5/400Regular/NotoNaskhArabic_400Regular.ttf",
+    "sha256": "706b4580c025f6c75ec1c06013e17f00a23ec1780091b77a5a5b339469bda94d"
+   },
+   {
+    "name": "notonaskharabic-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-naskh-arabic@0.4.5/700Bold/NotoNaskhArabic_700Bold.ttf",
+    "sha256": "35418f91100645a36e4d72d75866b61c5da14dc5ebbade64db434d2c9e76234c"
+   }
+  ],
+  "hebrew": [
+   {
+    "name": "notoserifhebrew-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-hebrew@0.4.2/400Regular/NotoSerifHebrew_400Regular.ttf",
+    "sha256": "5e72a179024ad0463437b73b948f6d282da7d5b301a66e7f31efa05220c3fe02"
+   },
+   {
+    "name": "notoserifhebrew-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-hebrew@0.4.2/700Bold/NotoSerifHebrew_700Bold.ttf",
+    "sha256": "ff3e349594c618b58d0044c25d6aa4045bba312f07ee6627197f4285be6389cc"
+   }
+  ],
+  "devanagari": [
+   {
+    "name": "notoserifdevanagari-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-devanagari@0.4.1/400Regular/NotoSerifDevanagari_400Regular.ttf",
+    "sha256": "fa9dc09cbb0384c6d6e2f93e5493e3bfa58bfab78e56a05858c43f29b110a1fa"
+   },
+   {
+    "name": "notoserifdevanagari-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-devanagari@0.4.1/700Bold/NotoSerifDevanagari_700Bold.ttf",
+    "sha256": "85786d4d6338c993ebd232edd97f6b1d4437720041ad950b9f5dbb5a17792037"
+   }
+  ],
+  "bengali": [
+   {
+    "name": "notoserifbengali-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-bengali@0.4.4/400Regular/NotoSerifBengali_400Regular.ttf",
+    "sha256": "baa1ce1219718b027a9f13c83ab02bdba4c76b2c40d6fd366172377c3accfb55"
+   },
+   {
+    "name": "notoserifbengali-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-bengali@0.4.4/700Bold/NotoSerifBengali_700Bold.ttf",
+    "sha256": "7efb50aa019b8168951467feaddc08d95bbd416361bc294cd45ef5e5b5f3088a"
+   }
+  ],
+  "gurmukhi": [
+   {
+    "name": "notoserifgurmukhi-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-gurmukhi@0.4.1/400Regular/NotoSerifGurmukhi_400Regular.ttf",
+    "sha256": "3156269ef6614230ffd25c1a81ee92d0055f05383d6fdc4291cb7c8b975c0c6b"
+   },
+   {
+    "name": "notoserifgurmukhi-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-gurmukhi@0.4.1/700Bold/NotoSerifGurmukhi_700Bold.ttf",
+    "sha256": "63986107e8a3d6c0296e15f84283c4ffcd78a0bbdfbf6551661ab16496b7f004"
+   }
+  ],
+  "gujarati": [
+   {
+    "name": "notoserifgujarati-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-gujarati@0.4.2/400Regular/NotoSerifGujarati_400Regular.ttf",
+    "sha256": "34904599f9112c6aa5f5ddc5bc46512b75805e7e03c97b95c716cb6c4e1b7b31"
+   },
+   {
+    "name": "notoserifgujarati-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-gujarati@0.4.2/700Bold/NotoSerifGujarati_700Bold.ttf",
+    "sha256": "a999a38292be28ce9cf9f8785a7b2944f4ee02fb8f37a820bb3f58a2ebf3e112"
+   }
+  ],
+  "tamil": [
+   {
+    "name": "notoseriftamil-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-tamil@0.4.1/400Regular/NotoSerifTamil_400Regular.ttf",
+    "sha256": "3a0f66f1b06b3b5f472f8cb60348531c96462a6e764efdcd7e1fda855bbe577f"
+   },
+   {
+    "name": "notoseriftamil-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-tamil@0.4.1/700Bold/NotoSerifTamil_700Bold.ttf",
+    "sha256": "a6eb1e3016929e91dca0638b90fcaa46a82362d7831db9ae8a2380faebd6f44e"
+   }
+  ],
+  "telugu": [
+   {
+    "name": "notoseriftelugu-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-telugu@0.4.2/400Regular/NotoSerifTelugu_400Regular.ttf",
+    "sha256": "f9738ba5aff3fd0f0419e9abfcbf968c92d4fb8d59545f7c8df6675249a0e050"
+   },
+   {
+    "name": "notoseriftelugu-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-telugu@0.4.2/700Bold/NotoSerifTelugu_700Bold.ttf",
+    "sha256": "272aa624ea516c1a5c2ceb799f25da305193d1534283075fabf426f40fbd8e97"
+   }
+  ],
+  "kannada": [
+   {
+    "name": "notoserifkannada-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-kannada@0.4.2/400Regular/NotoSerifKannada_400Regular.ttf",
+    "sha256": "6796ab63729be140f453a8c04002c5d1f504a74f5222df5d1b530bd9c448c725"
+   },
+   {
+    "name": "notoserifkannada-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-kannada@0.4.2/700Bold/NotoSerifKannada_700Bold.ttf",
+    "sha256": "808b072d0ade504294d538366e5a8e847b53ce33acc3c4d4d9108403440f9632"
+   }
+  ],
+  "malayalam": [
+   {
+    "name": "notoserifmalayalam-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-malayalam@0.4.3/400Regular/NotoSerifMalayalam_400Regular.ttf",
+    "sha256": "881c3a84ca15f8b241aec1eccb1a1ac6c139abfa8cdb9baefe1b2f0c61442f9f"
+   },
+   {
+    "name": "notoserifmalayalam-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-malayalam@0.4.3/700Bold/NotoSerifMalayalam_700Bold.ttf",
+    "sha256": "7ac33dd1dfbcbe7a1646eb8cafd4ccc9522c290175aaca70096d8443ef129f93"
+   }
+  ],
+  "thai": [
+   {
+    "name": "notoserifthai-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-thai@0.4.2/400Regular/NotoSerifThai_400Regular.ttf",
+    "sha256": "a0295a49012458c637c4986a7e9ac48022884b3eb652b63dd2ca039ed2449e8f"
+   },
+   {
+    "name": "notoserifthai-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-serif-thai@0.4.2/700Bold/NotoSerifThai_700Bold.ttf",
+    "sha256": "2deac0a2e83ec560658c69b5cb195c5cd74da7e8c8a86427499b53a51e2a1faa"
+   }
+  ],
+  "chinese": [
+   {
+    "name": "notosanssc-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans-sc@0.4.4/400Regular/NotoSansSC_400Regular.ttf",
+    "sha256": "d45f67f0a7c0ca3f256950777ce6a61cc7ce5f9696d02900cbbaac25f8aa7d16"
+   }
+  ],
+  "taiwan": [
+   {
+    "name": "notosanstc-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans-tc@0.4.4/400Regular/NotoSansTC_400Regular.ttf",
+    "sha256": "add35d53f70727657b4509531677c4e3712b67df3d54661efdee5d3a0c16d954"
+   }
+  ],
+  "japanese": [
+   {
+    "name": "notosansjp-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans-jp@0.4.4/400Regular/NotoSansJP_400Regular.ttf",
+    "sha256": "6255ea4692e97ef27330304fb96fd650f9111f868cd585fcf2802d42823930e5"
+   }
+  ],
+  "korean": [
+   {
+    "name": "notosanskr-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans-kr@0.4.4/400Regular/NotoSansKR_400Regular.ttf",
+    "sha256": "b4a747e78805bc25b610dcfc3003cb5fb2e2ec034763774b24216ed15889eef4"
+   }
+  ],
+  "symbols": [
+   {
+    "name": "dejavusans.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf",
+    "sha256": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954"
+   },
+   {
+    "name": "dejavusans-bold.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf",
+    "sha256": "e6476c1b80502924294eed40894c5b18e06c181444ca953e5334262df9c27724"
+   },
+   {
+    "name": "notosanssymbols2-regular.ttf",
+    "url": "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans-symbols-2@0.4.1/400Regular/NotoSansSymbols2_400Regular.ttf",
+    "sha256": "f67f40c65f929f029827ab37cfdc4897dfd9ae3c28d9e98ba46e0d52e39eb97e"
+   }
+  ],
+  "emoji": [
+   {
+    "name": "twemoji.mozilla.ttf",
+    "url": "https://github.com/mozilla/twemoji-colr/releases/download/v0.7.0/Twemoji.Mozilla.ttf",
+    "sha256": "6d90152ee0d29e82fe2a87793af5aa4b7ad13e6538360889e141e81ed299ee8e"
+   }
+  ]
+ },
+ "about_fonts": "Fonts for letters the included fonts don't have (Arabic, Hindi, Chinese, emoji...). The page loads a group only when a book needs it."
 }

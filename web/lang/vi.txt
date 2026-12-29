@@ -1,0 +1,99 @@
+Cài đặt nguồn đã đổi. Nhấn “{=Find chapters again}” để dùng chúng (các thay đổi của bạn ở các chương sẽ mất).
+Sách của bạn ở lại trên thiết bị này: không có gì được tải lên.
+Tiếp: {0}
+Chọn một tệp hoặc thả vào đây
+EPUB, Word (.docx), PDF, văn bản, Markdown hoặc trang web. Cả dự án .bookforge.
+Văn bản của sách
+Trước hết hãy dán văn bản của sách vào ô.
+Dùng văn bản này
+Dán văn bản
+Thử một cuốn sách mẫu
+{0} trang của PDF này được giữ nguyên. Chọn “{=Rebuild as an editable book}” bên dưới để dàn lại văn bản.
+Tìm lại các chương từ nguồn? Các thay đổi của bạn ở các chương và văn bản của chúng sẽ mất (các trang riêng của bạn, như trang tên sách, vẫn còn).
+Sách này đến từ một dự án nên không có tệp nguồn để đọc lại.
+Kích thước sau khi xén: {0} × {1} in ({2} × {3} mm)
+Thêm phông chữ của tôi...
+Bất kỳ tệp phông nào (.ttf, .otf, .woff), ví dụ thường, nghiêng và đậm cùng lúc.
+Đã áp dụng kiểu chữ: {0} cài đặt. Không có gì khác thay đổi.
+Tệp của bạn
+Tải xuống
+Tải tất cả (.zip)
+Cách in và gấp
+Có gì đó đã đổi từ khi tạo các tệp này. Hãy tạo lại để có tệp mới.
+Đã lưu vào mục tải xuống: {0}.
+Đang tạo các tệp của bạn...
+Đã tạo {0} tệp trong {1} giây.
+Không tạo được các tệp: {0}.
+Đã thêm: {0}. Phông này đã có trong mọi danh sách phông.
+Đã thêm.
+Các trang hiện ở đây, đúng như khi in.
+Sẵn sàng. Trang này chạy bộ máy của BookForge {0}.
+Sáng hoặc tối
+Tải ứng dụng đầy đủ
+Báo lỗi
+Không tải được sách mẫu: {0}
+Đã hoàn tác.
+Đã làm lại.
+Đang lưu dự án...
+Đã lưu dự án: {0}. Mở được ở đây và trong ứng dụng.
+Không lưu được dự án: {0}.
+Dự án này dùng các phông không có ở đây: {0}. Hãy thêm chúng ở {=Page Design} (Thêm phông chữ của tôi) hoặc chọn phông khác.
+Đã đổi: nhấn {=Update preview} để xem.
+Đánh dấu ở {=Output formats} ({=Print & Export}) để tạo bìa.
+trên {0} trang
+trên {0} mặt
+nhấp để thay đổi
+Chương mới từ đây
+Văn bản
+Thay đổi được giữ khi bạn gõ. Nhấp vào một hình để đổi kích thước, vị trí và kiểu của nó.
+Trước hết hãy chọn một chương trong danh sách.
+Trước hết hãy nhấp vào đoạn mà chương mới bắt đầu.
+Trước hết hãy nhấp vào một đoạn.
+Tìm thấy {0} lần.
+Đã thay {0} lần.
+Chỉ nguyên từ
+Thay trong chương này
+Thay trong cả sách
+% bề rộng văn bản
+Trang chính xác hiện trong bản xem trước sau khi nhấn OK.
+Bắt đầu chương mới ở đoạn này
+Khoảng cách đến văn bản
+Mờ dần
+Màu trắng thành giấy
+In chương này
+Phần
+(không có văn bản)
+Đã chọn {0} chương
+Dòng phía trên tiêu đề (ví dụ “Chương 1”)
+Bỏ dấu để bỏ một chương. Nhấp đúp vào tiêu đề để đổi tên. Kéo một chương để di chuyển.
+Gõ chữ của một mục hoặc số trang riêng của nó. Số trang để trống được tính từ bố cục cuối cùng mỗi khi tạo sách.
+Kiểm tra lại {0} mục đã để nguyên
+Tìm thấy {0} điều, có thể sửa {1}.
+Không tìm thấy gì: sách có vẻ đã sẵn sàng.
+Sửa mọi thứ Forgemaster sửa được, xem trước sách và kiểm tra lại (tối đa ba lần)? Các cài đặt do bạn tự đặt được giữ nguyên.
+Vòng {0}: đang sửa...
+Phần kiểm tra chính tả chỉ biết sách tiếng Anh.
+Các từ không có trong danh sách. Tên riêng và từ tự đặt đều ổn: nhấn “Đúng rồi” và từ đó sẽ không hiện nữa. Không có gì tự thay đổi.
+Đúng rồi
+Tiếp tục với “{0}”
+Được giữ trong trình duyệt này {0}
+Bỏ đi
+Đang tải phông cho chữ của sách này...
+Trang trước
+Trang sau
+Chỉ hiện
+Trang đúng như khi in
+Có
+Giữ nguyên các trang: các trang của PDF được in đúng như bạn thấy. Dựng lại thành sách sửa được: văn bản được đọc từ PDF để bạn sửa và đổi phông, cỡ chữ và khổ trang.
+Một dòng cho tên chủ sách, có đường kẻ bên dưới.
+Các trang có tiêu đề “Ghi chú” và dòng kẻ để viết, sau chương cuối.
+Hình các chữ số (0.png đến 9.png)
+Vị trí % = tiêu đề bắt đầu thấp bao nhiêu trong vùng văn bản (chuẩn: trang tên sách 20, phần 30).
+Các phông được thử theo thứ tự này cho ký tự mà phông của bạn không có (bảng chữ khác, ký hiệu, tiếng Trung...). Trước hết thêm tệp phông bằng “Thêm phông chữ của tôi”, rồi gõ tên chúng ở đây.
+Rộng (in)
+Cao (in)
+Đơn vị
+không dùng
+Đang khởi động Python...
+Đang chuẩn bị bộ máy...
+PDF tờ in

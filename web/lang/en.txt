@@ -1,0 +1,99 @@
+The source settings changed. Press “Find chapters again” to use them (your changes to the chapters are lost then).
+Your book stays on this device: nothing is uploaded.
+Next: {0}
+Choose a file, or drop it here
+EPUB, Word (.docx), PDF, text, Markdown or web page. Also a .bookforge project.
+The book's text
+Paste the book's text into the box first.
+Use this text
+Paste text instead
+Try a sample book
+This PDF's {0} pages are kept as they are. Choose “Rebuild as an editable book” below to set its text anew.
+Find the chapters again from the source? Your changes to the chapters and their text will be lost (your own pages, like the title page, stay).
+This book came from a project, so there is no source file to read again.
+Final trimmed size: {0} × {1} in ({2} × {3} mm)
+Add my own fonts...
+Any font files (.ttf, .otf, .woff), for example Regular, Italic and Bold together.
+Typography preset applied: {0} settings. Nothing else was changed.
+Your files
+Download
+Download everything (.zip)
+How to print and fold it
+Something changed since these files were made. Make them again to get the new ones.
+Saved to your downloads: {0}.
+Making your files...
+Made {0} file(s) in {1} s.
+The files couldn't be made: {0}.
+Added: {0}. It is in every font list now.
+Added.
+Its pages show here, exactly as they will print.
+Ready. This page runs the engine of BookForge {0}.
+Light or dark
+Get the full app
+Report a problem
+The sample couldn't be loaded: {0}
+Undone.
+Done again.
+Saving the project...
+Project saved: {0}. It opens here and in the app.
+The project couldn't be saved: {0}.
+This project uses fonts that aren't here: {0}. Add them on Page Design (Add my own fonts), or choose others.
+Changed: press Update preview to see it.
+Tick it under Output formats (Print & Export) to make the cover.
+of {0} pages
+of {0} sides
+click to change
+New chapter here
+The text
+Changes are kept as you type. Click a picture to change its size, place and look.
+Choose a chapter in the list first.
+Click the paragraph the new chapter starts with first.
+Click in a paragraph first.
+Found {0} time(s).
+Replaced {0} time(s).
+Whole words only
+Replace in this chapter
+Replace in the whole book
+% of the text width
+The exact page is in the preview after OK.
+Start a new chapter at this paragraph
+Space to the text
+Fade out
+White becomes paper
+Print this chapter
+Part
+(no text)
+{0} chapters chosen
+Line above the title (for example “Chapter 1”)
+Click the tick to leave a chapter out. Double-click a title to rename it. Drag a chapter to move it.
+Type an entry's words or its own page number. An empty page number is worked out from the finished layout each time the book is made.
+Check the {0} left as they are again
+{0} thing(s) found, {1} it can fix.
+Nothing found: the book looks ready.
+Fix everything Forgemaster can fix, preview the book and check it again (up to three times)? Settings you set yourself are left as they are.
+Round {0}: fixing...
+The spelling check knows English books only.
+Words that aren't in the word list. Names and invented words are fine: press “It's right” and the word isn't listed again. Nothing is changed by itself.
+It's right
+Go on with “{0}”
+Kept in this browser {0}
+Forget it
+Loading a font for this book's letters...
+Previous page
+Next page
+Show only
+The page as it prints
+Yes
+Keep the pages as they are: the PDF's own pages are printed exactly as they look. Rebuild as an editable book: the text is read out of the PDF, so you can edit it and change its fonts, sizes and page size.
+A line for the owner's name, with a rule under it.
+Pages with a “Notes” heading and lines to write on, after the last chapter.
+Digit pictures (0.png to 9.png)
+Position % = how far down the text area the title starts (standard: title page 20, parts 30).
+Fonts tried in this order for characters your fonts don't have (other alphabets, symbols, Chinese...). Add the font files with “Add my own fonts” first, then type their names here.
+Width (in)
+Height (in)
+Unit
+not used
+Starting Python...
+Getting the engine ready...
+Sheets PDF

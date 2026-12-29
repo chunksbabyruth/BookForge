@@ -10,6 +10,8 @@ on:
       - "web/**"
       - "BookForge-github-repo/BookForge/bf_*.py"
       - "BookForge-github-repo/BookForge/fonts/**"
+      - "BookForge-github-repo/BookForge/locales/**"
+      - "BookForge-github-repo/BookForge/dictionaries/**"
       - ".github/workflows/web.yml"
   workflow_dispatch:
 
@@ -34,7 +36,7 @@ jobs:
           node-version: "24"
       - name: Build the site
         run: |
-          python -m pip install pillow
+          python -m pip install pillow fonttools
           python web/build_site.py _site
       - name: Make test books with the app's own engine
         run: |
@@ -50,11 +52,13 @@ jobs:
           bf_export.build_txt(b, s, "../../books/alice.txt")
           import bf_pdf
           bf_pdf.build_pdf(b, s, "../../books/alice.pdf", log=lambda m: None)
+          import bf_edit
+          bf_edit.save_project("../../books/alice.bookforge", b, s, bf_core.APP_VERSION)
           PY
       - name: Use the site in Chrome
         run: |
           mkdir -p shots
-          SHOTS=shots CHROME="$(command -v google-chrome)" node web/test_site.mjs _site web/src/sample.epub books/alice.docx books/alice.html books/alice.txt books/alice.pdf
+          SHOTS=shots CHROME="$(command -v google-chrome)" node web/test_site.mjs _site web/src/sample.epub books/alice.docx books/alice.html books/alice.txt books/alice.pdf books/alice.bookforge
       - name: Keep the pictures of the test
         if: always()
         uses: actions/upload-artifact@v4
@@ -81,7 +85,7 @@ jobs:
           node-version: "24"
       - name: Build the site
         run: |
-          python -m pip install pillow
+          python -m pip install pillow fonttools
           python web/build_site.py _site
       - name: Use it in firefox
         run: |
@@ -109,7 +113,7 @@ jobs:
           node-version: "24"
       - name: Build the site
         run: |
-          python -m pip install pillow
+          python -m pip install pillow fonttools
           python web/build_site.py _site
       - name: Use it in safari
         run: |

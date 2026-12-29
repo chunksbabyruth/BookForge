@@ -51,7 +51,7 @@ B = {"book": None, "src": None, "rev": 0, "undo": [], "redo": [], "last": None, 
 
 def say(text, share=None):
     import js
-    js.bfSay(str(text), -1.0 if share is None else float(share))
+    js.bfSay(T(str(text)), -1.0 if share is None else float(share))
 
 
 def tell(log):
@@ -111,7 +111,7 @@ def options():
             "imp_position": list(bf_impose.POSITIONS), "paper": list(bf_core.PAPERS),
             "book_language": [["Auto", "Auto"]] + [[c, n] for c, n in bf_core.CONTENT_LANGUAGES]},
         "page_sizes": {n: bf_core.page_size_inches(dict(ALL, page_size=n)) for n in bf_core.PAGE_SIZES if n != "Custom"},
-        "styles": bf_edit.STYLES, "matter_styles": bf_edit.MATTER_STYLES,
+        "languages": [[c, n, c in bf_i18n.RTL] for c, n, _m in bf_i18n.UI_LANGUAGES], "styles": bf_edit.STYLES, "matter_styles": bf_edit.MATTER_STYLES,
         "pic": {"types": bf_pictures.TYPES, "section_types": bf_pictures.SECTION_TYPES, "words_on": bf_pictures.WORDS_ON, "frames": bf_pictures.FRAMES,
                 "fades": bf_pictures.FADES, "aligns": bf_pictures.ALIGNS, "standard": bf_pictures.DEFAULTS, "limits": bf_pictures.LIMITS,
                 "effects": bf_pictures.EFFECTS, "new": sorted(bf_pictures.NEW_TYPES)},
@@ -125,7 +125,7 @@ def summary(s):
     w, h = bf_core.page_size_inches(s)
     out = {"page": [w, h]}
     try:
-        out["paper"] = bf_impose.paper_label(s)
+        out["paper"] = T(bf_impose.paper_label(s))
     except Exception:
         pass
     try:
@@ -137,7 +137,7 @@ def summary(s):
         bf_build.check_settings(s)
         out["problem"] = ""
     except ValueError as e:
-        out["problem"] = str(e)
+        out["problem"] = T(str(e))
     return json.dumps(out)
 
 
@@ -744,6 +744,8 @@ def preview(given):
     out = {"count": count, "sheets": sides // 2 if r["duplex"] is False else (sides + 1) // 2, "log": log, "duplex": bool(r["duplex"]),
            "spine": round(bf_export.estimated_spine(s, n), 2) if n else 0, "chapter_pages": chapter_pages(r),
            "toc_labels": r["toc_labels"], "seconds": round(time.time() - t, 1), "rev": B["rev"]}
+    out["log"] = [[x, T(x)] for x in log]
+    out["numbers"] = " · ".join(T(x) for x in bf_flow.numbers_parts(bf_flow.numbers(r["flow"], s))) if r.get("flow") else T(f"{n} pages")
     return json.dumps(out, default=str)
 
 
@@ -885,11 +887,11 @@ def forge_list(s, yours):
     B["items"] = {it.id: it for it in items}
     out = []
     for it in items:
-        d = {"id": it.id, "step": it.step, "level": it.level, "what": it.what, "why": it.why, "where": it.where, "keys": list(it.keys),
-             "fix": it.fix if it.changes else "", "advice": it.advice, "pages": list(it.pages), "fixable": it.fixable(),
-             "locked": [bf_forge.label(k) for k in it.locked], "locked_keys": list(it.locked), "risk": list(it.risk)}
+        d = {"id": it.id, "step": it.step, "level": it.level, "what": T(it.what), "why": T(it.why), "where": T(it.where), "keys": list(it.keys),
+             "fix": T(it.fix) if it.changes else "", "advice": T(it.advice), "pages": list(it.pages), "fixable": it.fixable(),
+             "locked": [T(bf_forge.label(k)) for k in it.locked], "locked_keys": list(it.locked), "risk": [T(x) for x in it.risk]}
         if it.changes and it.also:
-            d["sets"] = [[bf_forge.label(c.key), bf_forge.shown(c.before), bf_forge.shown(c.after)] for c in it.changes if c.kind == "setting"]
+            d["sets"] = [[T(bf_forge.label(c.key)), T(bf_forge.shown(c.before)), T(bf_forge.shown(c.after))] for c in it.changes if c.kind == "setting"]
         out.append(d)
     return {"items": out, "fresh": ctx.fresh() if callable(getattr(ctx, "fresh", None)) else bool(ctx.last.get("fresh")),
             "ignored": len(st.get("ignored") or []), "can_undo": bool(st.get("undo")), "made": len((st.get("undo") or {}).get("made") or [])}
@@ -929,9 +931,9 @@ def forge(given, yours, what="", arg="null"):
 
 def describe(c):
     if c["kind"] == "setting":
-        return [bf_forge.label(c["key"]), bf_forge.shown(c["before"]), bf_forge.shown(c["after"])]
+        return [T(bf_forge.label(c["key"])), T(bf_forge.shown(c["before"])), T(bf_forge.shown(c["after"]))]
     if c["kind"] == "page":
-        return [f"Page {c['key']}", "", "a line longer or shorter"]
+        return [T("Page {0}").format(c["key"]), "", "a line longer or shorter"]
     return [{"reread": "The source was read again", "unpage": "Page fixes that were no longer needed"}.get(c["kind"], c["kind"]), "", ""]
 
 
@@ -1075,11 +1077,121 @@ def design_file():
     return B["designer"].design_bytes()
 
 
+# ---------------------------------------------------------------------------------------------------- the interface languages
+def language(code, texts=""):
+    """The page and the engine in another interface language: the app's own translations (more/lang-CODE.json, made by build_site.py). Gives
+    {English: translation} for the page's own words."""
+    if texts:
+        d, m = json.loads(texts), bf_i18n._MODULES[code]
+        m.STRINGS.update(d["strings"])
+        m.TEMPLATES.update(d["templates"])
+        m.OWN = d["own"]
+        m.STRINGS.update({bf_i18n.msg_id(k): v for k, v in d["own"].items()})
+    bf_i18n.set_language(code)
+    if code == "en":
+        return "{}"
+    m, en = bf_i18n._MODULES[code], bf_i18n._en_mod
+    out = {en.TEMPLATES[k]: v for k, v in m.TEMPLATES.items() if k in en.TEMPLATES and v}
+    out.update({en.STRINGS[k]: v for k, v in m.STRINGS.items() if k in en.STRINGS and v})
+    out.update(getattr(m, "OWN", {}))
+    return json.dumps(out)
+
+
+def words(text):
+    """A message of the engine in the interface language."""
+    return json.dumps(T(text))
+
+
 # ---------------------------------------------------------------------------------------------------- letters the included fonts don't have
-def scripts():
-    """The scripts of the book that need a font of their own (names of build_site.py's lists)."""
-    return json.dumps([])
+# (the page loads them from its own folder "more" when a book needs them; a computer's own fonts, which the app uses, can't be read by a page)
+SCRIPT_FONTS = [("Noto Serif", "notoserif-regular.ttf", "notoserif-bold.ttf", "notoserif-italic.ttf", "notoserif-bolditalic.ttf")] + [
+    (f"Noto Serif {n}", f"notoserif{n.lower()}-regular.ttf", f"notoserif{n.lower()}-bold.ttf", "", "")
+    for n in ("Gurmukhi", "Gujarati", "Tamil", "Telugu", "Kannada", "Malayalam", "Thai")] + [
+    (f"Noto Sans {n}", f"notosans{n.lower()}-regular.ttf", "", "", "") for n in ("SC", "TC", "JP", "KR")] + [
+    ("Noto Sans Symbols 2", "notosanssymbols2-regular.ttf", "", "", "")]
+bf_pdf.FALLBACKS.extend(SCRIPT_FONTS)
+for _code, _name in (("ja", "Noto Sans JP"), ("zh-Hans", "Noto Sans SC"), ("zh-Hant", "Noto Sans TC"), ("ko", "Noto Sans KR")):
+    bf_pdf.FALLBACK_PREFER[_code] = tuple(bf_pdf.FALLBACK_PREFER.get(_code, ())) + (_name,)
+RANGES = (("hebrew", 0x590, 0x5FF), ("arabic", 0x600, 0x6FF), ("arabic", 0x750, 0x77F), ("arabic", 0x8A0, 0x8FF), ("devanagari", 0x900, 0x97F),
+          ("bengali", 0x980, 0x9FF), ("gurmukhi", 0xA00, 0xA7F), ("gujarati", 0xA80, 0xAFF), ("tamil", 0xB80, 0xBFF), ("telugu", 0xC00, 0xC7F),
+          ("kannada", 0xC80, 0xCFF), ("malayalam", 0xD00, 0xD7F), ("thai", 0xE00, 0xE7F), ("korean", 0x1100, 0x11FF), ("han", 0x2E80, 0x303F),
+          ("japanese", 0x3040, 0x30FF), ("korean", 0x3130, 0x318F), ("japanese", 0x31F0, 0x31FF), ("han", 0x3200, 0x9FFF), ("devanagari", 0xA8E0, 0xA8FF),
+          ("korean", 0xAC00, 0xD7AF), ("han", 0xF900, 0xFAFF), ("hebrew", 0xFB1D, 0xFB4F), ("arabic", 0xFB50, 0xFDFF), ("arabic", 0xFE70, 0xFEFC),
+          ("han", 0xFF00, 0xFFEF), ("han", 0x20000, 0x3134F))
 
 
-def fonts_now():
-    return json.dumps(families())
+def letters():
+    """The letters of the book beyond ASCII: (in its text, in its titles)."""
+    b = B["book"]
+    if B.get("letters", (None,))[0] != (id(b), B["rev"]):
+        body, head = set(), set()
+        for c in b.chapters:
+            head.update(c.title or "", c.label or "")
+            for x in c.blocks:
+                body.update(x.text or "", *(x.lines or []))
+        for v in (b.title, b.author, b.subtitle, b.credit):
+            head.update(v or "")
+        for d in (b.designs or {}).values():
+            for it in (d.get("items") or []) if isinstance(d, dict) else []:
+                body.update(str(it.get("text") or ""))
+        B["letters"] = ((id(b), B["rev"]), *({ch for ch in x if ord(ch) > 0xBF and not ch.isspace()} for x in (body, head)))
+    return B["letters"][1:]
+
+
+def scripts(given):
+    """The groups of fonts (web/parts.json "fonts") that the book's letters need and that aren't here yet."""
+    import bf_emoji
+    s, b = full(given), B["book"]
+    if b is None or getattr(b, "fixed_pdf", ""):
+        return "[]"
+    body, head = letters()
+    head = head | {ch for k in ("title", "subtitle", "author", "credit", "toc_title", "the_end_text") for ch in str(s.get(k) or "") if ord(ch) > 0xBF}
+    body = body | {ch for k in ("dedication", "note_title", "note_text", "blurb", "header_text", "bookplate_text") for ch in str(s.get(k) or "") if ord(ch) > 0xBF}
+    have = B.setdefault("have", set())
+    try:
+        b_font, h_font, _d = bf_pdf.font_roles(bf_fonts.quick(s), lambda *a: None)
+    except Exception:
+        return "[]"
+    loaded = [bf_pdf._cmap(n) for n in B.setdefault("fallback", {}).values()]
+
+    def lacks(ch, font):
+        if font in bf_pdf.BUILTIN_NAMES:
+            try:
+                ch.encode("cp1252")
+                return False
+            except UnicodeEncodeError:
+                pass
+        elif ord(ch) in bf_pdf._cmap(font):
+            return False
+        return not any(ord(ch) in m for m in loaded)
+    missing = {ch for ch in body if lacks(ch, b_font[0])} | {ch for ch in head if lacks(ch, h_font[0])}
+    lang, out = (b.language or "").lower(), []
+    kinds = set()
+    for ch in missing:
+        n = ord(ch)
+        k = next((k for k, a, z in RANGES if a <= n <= z), None)
+        kinds.add(k or ("emoji" if n > 0x2190 and bf_emoji.is_emoji(ch) else "symbols" if 0x2100 <= n < 0x2C00 or n >= 0x10000 else "general"))
+    if "han" in kinds:
+        kinds.discard("han")
+        kinds.add("japanese" if lang.startswith("ja") or "japanese" in kinds else "korean" if lang.startswith("ko") or "korean" in kinds else
+                  "taiwan" if re.match("zh-(hant|tw|hk)", lang) else "chinese")
+        if kinds & {"japanese", "korean"} & have:                  # (a Chinese letter their fonts don't have)
+            kinds.add("chinese")
+    if kinds & {"general", "emoji"} & have:
+        kinds.add("symbols")
+    out = sorted(k for k in kinds if k not in have)
+    return json.dumps(out)
+
+
+def script_font(group, name, data):
+    """One of those fonts, loaded by the page. It draws the letters the book's font doesn't have, as the computer's own fonts do for the app."""
+    os.makedirs("/scripts", exist_ok=True)
+    p = os.path.join("/scripts", name)
+    with open(p, "wb") as f:
+        f.write(bytes(data))
+    bf_pdf.font_index()[name] = p
+    B.setdefault("have", set()).add(group)
+    if group != "emoji" and (name.endswith("-regular.ttf") or name == "dejavusans.ttf"):
+        B.setdefault("fallback", {})[name] = bf_pdf._ttf("BFweb_" + name[:-4], p)
+    B["typeset"] = None
+    return "true"

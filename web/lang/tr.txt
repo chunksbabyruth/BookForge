@@ -1,0 +1,99 @@
+Kaynak ayarları değişti. Kullanmak için “{=Find chapters again}” düğmesine basın (bölümlerdeki değişiklikleriniz kaybolur).
+Kitabınız bu cihazda kalır: hiçbir şey yüklenmez.
+Sonraki: {0}
+Bir dosya seçin veya buraya bırakın
+EPUB, Word (.docx), PDF, metin, Markdown veya web sayfası. .bookforge projesi de olur.
+Kitabın metni
+Önce kitabın metnini kutuya yapıştırın.
+Bu metni kullan
+Metin yapıştır
+Örnek bir kitap dene
+Bu PDF'nin {0} sayfası olduğu gibi kalır. Metnini yeniden dizmek için aşağıda “{=Rebuild as an editable book}” seçeneğini seçin.
+Bölümler kaynaktan yeniden bulunsun mu? Bölümlerdeki ve metinlerindeki değişiklikleriniz kaybolur (başlık sayfası gibi kendi sayfalarınız kalır).
+Bu kitap bir projeden geldi, bu yüzden yeniden okunacak kaynak dosya yok.
+Kesilmiş son boyut: {0} × {1} in ({2} × {3} mm)
+Kendi yazı tiplerimi ekle...
+Herhangi bir yazı tipi dosyası (.ttf, .otf, .woff); örneğin normal, italik ve kalın birlikte.
+Tipografi uygulandı: {0} ayar. Başka hiçbir şey değişmedi.
+Dosyalarınız
+İndir
+Hepsini indir (.zip)
+Nasıl yazdırılır ve katlanır
+Bu dosyalar yapıldıktan sonra bir şey değişti. Yenileri için onları tekrar yapın.
+İndirilenlere kaydedildi: {0}.
+Dosyalarınız hazırlanıyor...
+{0} dosya {1} sn. içinde hazırlandı.
+Dosyalar hazırlanamadı: {0}.
+Eklendi: {0}. Artık her yazı tipi listesinde.
+Eklendi.
+Sayfaları burada, tam yazdırılacakları gibi görünür.
+Hazır. Bu sayfa BookForge {0} motorunu kullanıyor.
+Açık veya koyu
+Tam uygulamayı indir
+Sorun bildir
+Örnek yüklenemedi: {0}
+Geri alındı.
+Yinelendi.
+Proje kaydediliyor...
+Proje kaydedildi: {0}. Burada ve uygulamada açılır.
+Proje kaydedilemedi: {0}.
+Bu proje burada olmayan yazı tipleri kullanıyor: {0}. Bunları {=Page Design} adımında ekleyin (Kendi yazı tiplerimi ekle) veya başkalarını seçin.
+Değişti: görmek için {=Update preview} düğmesine basın.
+Kapağı yapmak için {=Output formats} altında ({=Print & Export}) işaretleyin.
+/ {0} sayfa
+/ {0} yüz
+değiştirmek için tıklayın
+Burada yeni bölüm
+Metin
+Değişiklikler siz yazdıkça saklanır. Boyutunu, yerini ve görünüşünü değiştirmek için bir resme tıklayın.
+Önce listeden bir bölüm seçin.
+Önce yeni bölümün başladığı paragrafa tıklayın.
+Önce bir paragrafa tıklayın.
+{0} kez bulundu.
+{0} kez değiştirildi.
+Yalnızca tam sözcükler
+Bu bölümde değiştir
+Bütün kitapta değiştir
+% metin genişliği
+Sayfanın tam hâli OK'den sonra önizlemede görünür.
+Bu paragrafta yeni bölüm başlat
+Metne uzaklık
+Solma
+Beyaz, kâğıt olur
+Bu bölümü yazdır
+Kısım
+(metin yok)
+{0} bölüm seçildi
+Başlığın üstündeki satır (örneğin “Bölüm 1”)
+Bir bölümü dışarıda bırakmak için işareti kaldırın. Adını değiştirmek için başlığa çift tıklayın. Taşımak için bölümü sürükleyin.
+Bir girdinin sözlerini veya kendi sayfa numarasını yazın. Boş sayfa numarası, kitap her yapıldığında bitmiş düzenden hesaplanır.
+Olduğu gibi bırakılan {0} tanesini yeniden denetle
+{0} şey bulundu, {1} tanesini düzeltebilir.
+Bir şey bulunmadı: kitap hazır görünüyor.
+Forgemaster'ın düzeltebildiği her şey düzeltilsin, kitap önizlensin ve yeniden denetlensin mi (en çok üç kez)? Kendi yaptığınız ayarlar olduğu gibi kalır.
+Tur {0}: düzeltiliyor...
+Yazım denetimi yalnızca İngilizce kitapları bilir.
+Sözcük listesinde olmayan sözcükler. Adlar ve uydurma sözcükler sorun değildir: “Doğru” düğmesine basın, sözcük bir daha çıkmaz. Hiçbir şey kendiliğinden değişmez.
+Doğru
+“{0}” ile devam et
+Bu tarayıcıda saklandı {0}
+Unut
+Bu kitabın harfleri için bir yazı tipi yükleniyor...
+Önceki sayfa
+Sonraki sayfa
+Yalnızca göster
+Yazdırılacağı hâliyle sayfa
+Evet
+Sayfaları olduğu gibi tut: PDF'nin kendi sayfaları tam göründüğü gibi yazdırılır. Düzenlenebilir kitap olarak yeniden kur: metin PDF'den okunur; onu düzenleyebilir, yazı tiplerini, boyutlarını ve sayfa boyutunu değiştirebilirsiniz.
+Sahibinin adı için, altında çizgi olan bir satır.
+Son bölümden sonra “Notlar” başlıklı, yazmak için çizgili sayfalar.
+Rakam resimleri (0.png - 9.png)
+Konum % = başlığın metin alanında ne kadar aşağıda başladığı (olağan: başlık sayfası 20, kısımlar 30).
+Yazı tiplerinizde olmayan karakterler için bu sırayla denenen yazı tipleri (başka alfabeler, simgeler, Çince...). Önce dosyaları “Kendi yazı tiplerimi ekle” ile ekleyin, sonra adlarını buraya yazın.
+Genişlik (in)
+Yükseklik (in)
+Birim
+kullanılmıyor
+Python başlatılıyor...
+Motor hazırlanıyor...
+Tabaka PDF'si

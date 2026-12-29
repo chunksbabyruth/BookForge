@@ -3,7 +3,7 @@ listed in parts.json (Python for the browser and the libraries the app uses too)
 
     python web/build_site.py OUT [--have DIR]        OUT: the finished site. --have: a folder with parts already loaded (used when they match)
 
-Needs Pillow (for the icon) and nothing else. GitHub runs it in .github/workflows/web.yml."""
+Needs Pillow (for the icon) and fontTools (for the emoji font), and nothing else. GitHub runs it in .github/workflows/web.yml."""
 import glob
 import hashlib
 import importlib
@@ -83,6 +83,51 @@ def engine():
     return out.getvalue()
 
 
+def emoji(data):
+    """The emoji font with a plain box as the shape under each of its coloured pictures (it has none there, and Pillow, which draws the emoji for
+    the PDF, takes a picture's size from it: nothing was drawn). The box itself is never seen."""
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from fontTools.ttLib import TTFont
+    ft = TTFont(io.BytesIO(data), recalcTimestamp=False)
+    g = ft["glyf"]
+    for base, layers in ft["COLR"].ColorLayers.items():
+        l = [g[x.name] for x in layers if x.name in g.glyphs and g[x.name].numberOfContours]
+        if g[base].numberOfContours == 0 and l:
+            a, b, c, d = min(x.xMin for x in l), min(x.yMin for x in l), max(x.xMax for x in l), max(x.yMax for x in l)
+            p = TTGlyphPen(None)
+            p.moveTo((a, b))
+            for at in ((a, d), (c, d), (c, b)):
+                p.lineTo(at)
+            p.closePath()
+            g[base] = p.glyph()
+    out = io.BytesIO()
+    ft.save(out)
+    return out.getvalue()
+
+
+def languages():
+    """more/lang-CODE.json for every interface language but English: the app's own translations, and the page's own words (lang/CODE.txt, line by
+    line as lang/en.txt; {=English} there stands for the app's translation of a button or a step)."""
+    from locales import en
+    ids = {v: k for k, v in en.STRINGS.items()}
+
+    def lines(code):
+        with open(os.path.join(HERE, "lang", code + ".txt"), encoding="utf-8") as f:
+            return [json.loads('"' + x + '"') if "\\n" in x else x for x in f.read().rstrip("\n").split("\n")]
+    import bf_i18n
+    english, out = lines("en"), {}
+    for code, _name, m in bf_i18n.UI_LANGUAGES[1:]:
+        own = lines(code)
+        if len(own) != len(english):
+            sys.exit(f"lang/{code}.txt: {len(own)} lines, {len(english)} expected")
+        own = [re.sub(r"\{=(.+?)\}", lambda x: m.STRINGS[ids[x.group(1)]], x) for x in own]
+        for a, b in zip(english, own):
+            if sorted(re.findall(r"\{\d\}", a)) != sorted(re.findall(r"\{\d\}", b)):
+                sys.exit(f"lang/{code}.txt: {b!r} hasn't the same {{0}} as {a!r}")
+        out[f"lang-{code}.json"] = json.dumps({"strings": m.STRINGS, "templates": m.TEMPLATES, "own": dict(zip(english, own))}, ensure_ascii=False, separators=(",", ":")).encode()
+    return out
+
+
 def main():
     from PIL import Image
     out = os.path.abspath(sys.argv[1])
@@ -91,7 +136,8 @@ def main():
         sys.exit(f"{out} is there already")
     os.makedirs(os.path.join(out, "parts"))
     with open(os.path.join(HERE, "parts.json"), encoding="utf-8") as f:
-        spec = json.load(f)["parts"]
+        spec = json.load(f)
+        spec, fonts = spec["parts"], spec["fonts"]
     parts = {"engine.zip": engine()}
     for p in spec:
         if "archive" in p:
@@ -110,12 +156,22 @@ def main():
         json.dump(listed, f)
     for n in ("index.html", "style.css", "steps.js", "app.js", "editor.js", "extras.js", "designer.js", "worker.js", "licences.html", "sample.epub"):
         shutil.copy(os.path.join(HERE, "src", n), out)
+    os.makedirs(os.path.join(out, "more"))
+    more = languages()
+    for group in fonts.values():
+        for x in group:
+            more[x["name"]] = load(x["url"], x["sha256"], have)
+    more["twemoji.mozilla.ttf"] = emoji(more["twemoji.mozilla.ttf"])
+    more["fonts.json"] = json.dumps({k: [x["name"] for x in v] for k, v in fonts.items()}).encode()
+    for n, data in more.items():
+        with open(os.path.join(out, "more", n), "wb") as f:
+            f.write(data)
     im = Image.open(os.path.join(APP, "bookforge.ico")).convert("RGBA")
     im.thumbnail((128, 128))
     im.save(os.path.join(out, "icon.png"))
     with open(os.path.join(APP, "bf_core.py"), encoding="utf-8") as f:
         version = re.search(r'^APP_VERSION = "([\d.]+)"', f.read(), re.M).group(1)
-    print(f"BookForge Web {version}: {len(parts)} parts, {sum(map(len, parts.values())) / 1e6:.1f} MB in {out}")
+    print(f"BookForge Web {version}: {len(parts)} parts, {sum(map(len, parts.values())) / 1e6:.1f} MB; {len(more)} more for other languages, {sum(map(len, more.values())) / 1e6:.1f} MB; in {out}")
 
 
 if __name__ == "__main__":

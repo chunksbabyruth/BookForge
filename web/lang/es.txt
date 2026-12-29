@@ -1,0 +1,99 @@
+Han cambiado los ajustes del origen. Pulsa «{=Find chapters again}» para usarlos (se pierden tus cambios en los capítulos).
+Tu libro se queda en este dispositivo: no se sube nada.
+Siguiente: {0}
+Elige un archivo o suéltalo aquí
+EPUB, Word (.docx), PDF, texto, Markdown o página web. También un proyecto .bookforge.
+El texto del libro
+Primero pega el texto del libro en el cuadro.
+Usar este texto
+Pegar texto
+Probar con un libro de muestra
+Las {0} páginas de este PDF se conservan tal cual. Elige abajo «{=Rebuild as an editable book}» para componer su texto de nuevo.
+¿Buscar otra vez los capítulos en el origen? Se perderán tus cambios en los capítulos y en su texto (tus propias páginas, como la portada, se conservan).
+Este libro viene de un proyecto, así que no hay archivo de origen que volver a leer.
+Tamaño final cortado: {0} × {1} in ({2} × {3} mm)
+Añadir mis fuentes...
+Cualquier archivo de fuente (.ttf, .otf, .woff), por ejemplo normal, cursiva y negrita juntas.
+Tipografía aplicada: {0} ajustes. No se ha cambiado nada más.
+Tus archivos
+Descargar
+Descargar todo (.zip)
+Cómo imprimirlo y plegarlo
+Algo ha cambiado desde que se hicieron estos archivos. Hazlos de nuevo para tener los nuevos.
+Guardado en tus descargas: {0}.
+Creando tus archivos...
+{0} archivo(s) creados en {1} s.
+No se pudieron crear los archivos: {0}.
+Añadida: {0}. Ya está en todas las listas de fuentes.
+Añadido.
+Aquí se ven sus páginas, exactamente como se imprimirán.
+Listo. Esta página usa el motor de BookForge {0}.
+Claro u oscuro
+Descargar la aplicación completa
+Informar de un problema
+No se pudo cargar la muestra: {0}
+Deshecho.
+Rehecho.
+Guardando el proyecto...
+Proyecto guardado: {0}. Se abre aquí y en la aplicación.
+No se pudo guardar el proyecto: {0}.
+Este proyecto usa fuentes que no están aquí: {0}. Añádelas en {=Page Design} (Añadir mis fuentes) o elige otras.
+Ha cambiado: pulsa {=Update preview} para verlo.
+Márcala en {=Output formats} ({=Print & Export}) para crear la cubierta.
+de {0} páginas
+de {0} caras
+haz clic para cambiarla
+Nuevo capítulo aquí
+El texto
+Los cambios se guardan mientras escribes. Haz clic en una imagen para cambiar su tamaño, lugar y aspecto.
+Primero elige un capítulo de la lista.
+Primero haz clic en el párrafo con el que empieza el nuevo capítulo.
+Primero haz clic en un párrafo.
+Encontrado {0} vez/veces.
+Reemplazado {0} vez/veces.
+Solo palabras completas
+Reemplazar en este capítulo
+Reemplazar en todo el libro
+% del ancho del texto
+La página exacta se ve en la vista previa tras pulsar OK.
+Empezar un capítulo nuevo en este párrafo
+Espacio hasta el texto
+Desvanecer
+El blanco pasa a ser papel
+Imprimir este capítulo
+Parte
+(sin texto)
+{0} capítulos elegidos
+Línea sobre el título (por ejemplo «Capítulo 1»)
+Quita la marca para dejar fuera un capítulo. Haz doble clic en un título para cambiarlo. Arrastra un capítulo para moverlo.
+Escribe las palabras de una entrada o su propio número de página. Si el número está vacío, se calcula del diseño final cada vez que se hace el libro.
+Volver a comprobar los {0} que se dejaron como están
+{0} cosa(s) encontradas, puede arreglar {1}.
+No se ha encontrado nada: el libro parece listo.
+¿Arreglar todo lo que Forgemaster pueda, ver el libro y comprobarlo otra vez (hasta tres veces)? Los ajustes que pusiste tú se quedan como están.
+Ronda {0}: arreglando...
+La revisión ortográfica solo conoce libros en inglés.
+Palabras que no están en la lista. Los nombres y las palabras inventadas están bien: pulsa «Está bien» y la palabra no volverá a salir. Nada se cambia solo.
+Está bien
+Seguir con «{0}»
+Guardado en este navegador {0}
+Olvidarlo
+Cargando una fuente para las letras de este libro...
+Página anterior
+Página siguiente
+Mostrar solo
+La página tal como se imprime
+Sí
+Conservar las páginas: las del PDF se imprimen exactamente como se ven. Reconstruir como libro editable: se lee el texto del PDF, para que puedas editarlo y cambiar fuentes, tamaños y tamaño de página.
+Una línea para el nombre del dueño, con una raya debajo.
+Páginas con el título «Notas» y líneas para escribir, después del último capítulo.
+Imágenes de las cifras (0.png a 9.png)
+Posición % = a qué altura del área de texto empieza el título (normal: portada 20, partes 30).
+Fuentes que se prueban en este orden para los caracteres que tus fuentes no tienen (otros alfabetos, símbolos, chino...). Primero añade los archivos con «Añadir mis fuentes» y luego escribe aquí sus nombres.
+Ancho (in)
+Alto (in)
+Unidad
+sin usar
+Iniciando Python...
+Preparando el motor...
+PDF de pliegos

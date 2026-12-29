@@ -36,7 +36,7 @@ const STEPS = [
       ["bookplate", "Bookplate (“This book belongs to”)", "sel", { o: ["On title page", "Separate page", "None"], h: "A line for the owner's name, with a rule under it." }],
       ["bookplate_text", "Bookplate wording", "text", { if: (s) => s.bookplate !== "None" }],
       ["toc", "Contents page", "check"],
-      ["blank_pages_start", "Blank pages at the beginning", "num", { min: 0, max: 500, step: 1, h: "Before everything else. No page numbers or running heads." }]], own: "design:title,contents" },
+      ["blank_pages_start", "Blank pages at the beginning", "num", { min: 0, max: 500, step: 1, h: "No page numbers or running heads." }]], own: "design:title,contents" },
     { t: "Contents page", s: "How the contents page looks. Its entries come from the chapters; Edit contents changes them one by one.", if: on("toc"), f: [
       ["toc_title", "Contents heading", "text"], ["toc_numbers", "Numbers in front of titles", "sel", { o: ["None", "Number (1.)", "Chapter N:"] }],
       ["toc_case", "Contents title case", "sel", { o: ["As written", "Title Case", "UPPERCASE"] }], ["toc_spacing", "Contents spacing", "sel"],
@@ -51,11 +51,11 @@ const STEPS = [
     { t: "End of the book", f: [
       ["the_end", "“THE END”", "check"],
       ["notes_pages", "Lined “Notes” pages", "num", { min: 0, max: 20, step: 1, h: "Pages with a “Notes” heading and lines to write on, after the last chapter." }],
-      ["blank_pages_end", "Blank pages at the end", "num", { min: 0, max: 500, step: 1, h: "After everything else. No page numbers or running heads." }]] },
+      ["blank_pages_end", "Blank pages at the end", "num", { min: 0, max: 500, step: 1, h: "No page numbers or running heads." }]] },
     { t: "Special source options", s: "For AO3 and FanFicFare downloads: their work info, summary and author's notes. Ordinary books aren't affected.", shut: true, f: [
       ["fic_info", "Work info (rating, fandom, tags...)", "sel", { o: ["Leave out", "Add a work info page"] }], ["fic_summary", "Story summary", "sel", { o: ["Add a summary page", "Leave out"] }],
       ["an_mode", "Author's notes", "sel", { o: ["Set apart (smaller, indented)", "Keep as written", "Leave out", "Collect at the end of the book"], h: "Also removes AO3's \"Please drop by the Archive and comment\" line. Ordinary books aren't affected." }]] },
-    { t: "Text & formatting of these pages", s: "Opens the page in Book Editor, to change its words, fonts, sizes, bold, italics, colours and alignment.", own: "sections" }] },
+    { t: "Text & formatting of these pages", s: "Opens the title page in Book Editor, for fonts, sizes, bold, italics and alignment.", own: "sections" }] },
 
   { id: "chap", name: "Chapters & Contents", head: "Chapters & Contents", lead: "Review chapter detection, organize your text and customize the table of contents.", cards: [
     { t: "Detected chapters", own: "chapters" },
@@ -112,7 +112,7 @@ const STEPS = [
     { t: "Additional settings", shut: true, f: [
       ["fallback_fonts", "Fonts for missing characters", "text", { h: "Fonts tried in this order for characters your fonts don't have (other alphabets, symbols, Chinese...). Add the font files with “Add my own fonts” first, then type their names here." }],
       ["emoji_mode", "Emoji in the PDF", "sel", { o: ["Automatic", "Colour pictures", "One colour (from a font)"] }], ["fn_place", "Footnotes (Word and PDF sources)", "sel", { o: ["Bottom of the page", "After their paragraph"] }]] },
-    { t: "Typography presets", shut: true, s: "Keep your fonts, sizes, spacing, drop caps and headings in a file, and use them again in another book. Applying one changes only those settings - nothing else.", own: "presets" }] },
+    { t: "Typography presets", shut: true, s: "Keep your fonts, sizes, spacing, drop caps and headings in a file, and use them again in another book. Applying one changes only those settings - nothing else - and asks first.", own: "presets" }] },
 
   { id: "edit", name: "Book Editor", head: "Book Editor", lead: "Edit individual chapters and special pages without losing the original book structure.", wide: true, cards: [{ own: "editor" }] },
 
@@ -137,7 +137,7 @@ const STEPS = [
     { t: "Book cover", f: [
       ["paper", "Paper weight (sets spine width)", "sel", { more: ["Custom thickness (type it below)"] }], ["paper_thickness", "Paper thickness (one sheet)", "num", { min: 0, max: 2, step: .0005, h: "ten sheets measured together ÷ 10", if: (s) => /^Custom/.test(s.paper) }],
       ["paper_thickness_unit", "Unit", "sel", { o: ["in", "mm"], if: (s) => /^Custom/.test(s.paper) }],
-      ["spine_width", "Spine width (inches)", "num", { min: 0, max: 4, step: .01, h: "0 = estimate it. For the best fit, measure the thickness of your printed pages and type it here." }],
+      ["spine_width", "Spine width (inches)", "num", { min: 0, max: 4, step: .01, h: "For the best fit, measure the thickness of your printed pages and type it here." }],
       ["cover_front_image", "Front cover picture", "art", { kind: "front" }], ["cover_back_image", "Back cover picture", "art", { kind: "back" }],
       ["cover_image_fit", "Pictures", "sel", { o: ["Fill the panel (edges may be trimmed)", "Fit inside the panel (whole picture shows)"], if: (s) => s.cover_front_image || s.cover_back_image }],
       ["cover_text_over_art", "Print the title and author over the front picture", "check", { if: on("cover_front_image") }], ["cover_align", "Cover title alignment", "sel", { o: ["Same as title page", ...AT3] }],

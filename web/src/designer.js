@@ -57,9 +57,9 @@ async function deWant(what) {
   if (what === "picture") { const [f] = await pick("image/*"); if (f) await dePut("replace", f); }
   if (what === "copy") { const i = h("input", { type: "number", min: 1, max: DE.s.single.n, value: DE.s.single.page }); const v = await overBox("Copy this page's changes", h("label.f", {}, T("Copy this page's changes to page:"), i), [["Cancel", null], ["OK", () => +i.value, true]]); if (v) de("sp_copy_to", v); }
   if (what === "paragraphs") { const r = await de("paragraphs"), l = r?.got || []; let n = 0; const v = await overBox("Start a new page before a paragraph", [h("p.lead", {}, T("The paragraphs that start on page {0}. Choose one: the print PDF starts a new page before it (the Book Editor shows it too). Choose it again to undo.", DE.s.single.page)), h("div.pars", {}, l.map((x, i) => h("label.c", {}, h("input", { type: "radio", name: "par", checked: !i, onchange: () => { n = i; } }), h("span", {}, (x[2] ? "✓ " : "¶ ") + x[1] + "…"))))], [["Cancel", null], ["Start a new page here", () => n, true]]); if (v !== null && v !== undefined) { await de("page_before", v); unsaved = true; } }
-  if (what === "preview") { $("dmsg").textContent = T("Making the pages..."); await preview(); await de("seen"); }
+  if (what === "preview") { $("dmsg").textContent = T("Making the preview..."); await preview(); await de("seen"); }
 }
-const dePut = (kind, f, margins) => (DE.turn = DE.turn.then(async () => { try { await deIn(await ask("design_put", kind, f.name, await f.arrayBuffer(), !!margins), "put"); } catch (e) { $("dmsg").textContent = T(kind === "design" ? "That file can't be used:" : "That picture can't be used:") + " " + e.message; } }));
+const dePut = (kind, f, margins) => (DE.turn = DE.turn.then(async () => { try { await deIn(await ask("design_put", kind, f.name, await f.arrayBuffer(), !!margins), "put"); } catch (e) { $("dmsg").textContent = T(kind === "design" ? "That file can't be used: {0}." : "That picture can't be used: {0}.", e.message); } }));
 
 async function openDesigner(key, tab, page) {
   if (!BOOK || BOOK.fixed) return; await flushEditor(); if (tab === "single" && (stale || !made)) await preview();

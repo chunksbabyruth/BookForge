@@ -55,5 +55,5 @@ onmessage = async (m) => {
       else r = p;
     }
     postMessage({ id, r }, give);
-  } catch (e) { postMessage({ id, error: short(e), more: String(e && e.message || e).slice(-3000) }); }
+  } catch (e) { let w = short(e); try { w = JSON.parse(eng.words(w)); } catch (x) { /* (as it is) */ } postMessage({ id, error: w, more: String(e && e.message || e).slice(-3000) }); }
 };

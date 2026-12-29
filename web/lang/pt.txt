@@ -1,0 +1,99 @@
+Os ajustes da origem mudaram. Clique em “{=Find chapters again}” para usá-los (suas mudanças nos capítulos se perdem).
+Seu livro fica neste aparelho: nada é enviado.
+Próximo: {0}
+Escolha um arquivo ou solte-o aqui
+EPUB, Word (.docx), PDF, texto, Markdown ou página web. Também um projeto .bookforge.
+O texto do livro
+Primeiro cole o texto do livro na caixa.
+Usar este texto
+Colar texto
+Experimentar um livro de amostra
+As {0} páginas deste PDF são mantidas como estão. Escolha “{=Rebuild as an editable book}” abaixo para compor o texto de novo.
+Procurar os capítulos de novo na origem? Suas mudanças nos capítulos e no texto deles serão perdidas (suas próprias páginas, como a folha de rosto, ficam).
+Este livro veio de um projeto, então não há arquivo de origem para ler de novo.
+Tamanho final cortado: {0} × {1} in ({2} × {3} mm)
+Adicionar minhas fontes...
+Qualquer arquivo de fonte (.ttf, .otf, .woff), por exemplo normal, itálico e negrito juntos.
+Tipografia aplicada: {0} ajustes. Nada mais foi mudado.
+Seus arquivos
+Baixar
+Baixar tudo (.zip)
+Como imprimir e dobrar
+Algo mudou desde que estes arquivos foram feitos. Faça-os de novo para ter os novos.
+Salvo nos seus downloads: {0}.
+Criando seus arquivos...
+{0} arquivo(s) criados em {1} s.
+Não foi possível criar os arquivos: {0}.
+Adicionada: {0}. Já está em todas as listas de fontes.
+Adicionado.
+As páginas aparecem aqui, exatamente como serão impressas.
+Pronto. Esta página usa o motor do BookForge {0}.
+Claro ou escuro
+Baixar o aplicativo completo
+Relatar um problema
+Não foi possível carregar a amostra: {0}
+Desfeito.
+Refeito.
+Salvando o projeto...
+Projeto salvo: {0}. Ele abre aqui e no aplicativo.
+Não foi possível salvar o projeto: {0}.
+Este projeto usa fontes que não estão aqui: {0}. Adicione-as em {=Page Design} (Adicionar minhas fontes) ou escolha outras.
+Mudou: clique em {=Update preview} para ver.
+Marque-a em {=Output formats} ({=Print & Export}) para criar a capa.
+de {0} páginas
+de {0} lados
+clique para mudar
+Novo capítulo aqui
+O texto
+As mudanças são guardadas enquanto você digita. Clique em uma imagem para mudar o tamanho, o lugar e a aparência.
+Primeiro escolha um capítulo na lista.
+Primeiro clique no parágrafo com que o novo capítulo começa.
+Primeiro clique em um parágrafo.
+Encontrado {0} vez(es).
+Substituído {0} vez(es).
+Só palavras inteiras
+Substituir neste capítulo
+Substituir no livro todo
+% da largura do texto
+A página exata aparece na prévia depois do OK.
+Começar um novo capítulo neste parágrafo
+Espaço até o texto
+Esmaecer
+O branco vira papel
+Imprimir este capítulo
+Parte
+(sem texto)
+{0} capítulos escolhidos
+Linha acima do título (por exemplo “Capítulo 1”)
+Desmarque para deixar um capítulo de fora. Clique duas vezes em um título para mudá-lo. Arraste um capítulo para movê-lo.
+Digite as palavras de uma entrada ou o número de página dela. Um número vazio é calculado do layout final cada vez que o livro é feito.
+Verificar de novo os {0} deixados como estão
+{0} coisa(s) encontradas, {1} ele pode corrigir.
+Nada encontrado: o livro parece pronto.
+Corrigir tudo o que o Forgemaster puder, ver o livro e verificar de novo (até três vezes)? Os ajustes que você mesmo fez ficam como estão.
+Rodada {0}: corrigindo...
+A verificação ortográfica só conhece livros em inglês.
+Palavras que não estão na lista. Nomes e palavras inventadas estão certos: clique em “Está certo” e a palavra não aparece mais. Nada muda sozinho.
+Está certo
+Continuar com “{0}”
+Guardado neste navegador {0}
+Esquecer
+Carregando uma fonte para as letras deste livro...
+Página anterior
+Próxima página
+Mostrar só
+A página como será impressa
+Sim
+Manter as páginas: as páginas do PDF são impressas exatamente como são. Reconstruir como livro editável: o texto é lido do PDF, para você editá-lo e mudar fontes, tamanhos e tamanho da página.
+Uma linha para o nome do dono, com um traço embaixo.
+Páginas com o título “Notas” e linhas para escrever, depois do último capítulo.
+Imagens dos algarismos (0.png a 9.png)
+Posição % = a que altura da área de texto o título começa (padrão: folha de rosto 20, partes 30).
+Fontes tentadas nesta ordem para caracteres que as suas fontes não têm (outros alfabetos, símbolos, chinês...). Primeiro adicione os arquivos com “Adicionar minhas fontes” e depois digite os nomes aqui.
+Largura (in)
+Altura (in)
+Unidade
+não usado
+Iniciando o Python...
+Preparando o motor...
+PDF das folhas

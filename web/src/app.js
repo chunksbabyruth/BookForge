@@ -30,7 +30,7 @@ function setBusy(on, text) { busy = Math.max(0, busy + (on ? 1 : -1)); $("prog")
 /** Run something that takes a while: one at a time, errors in words. */
 let line = Promise.resolve();
 function work(text, f, fail) {
-  const go = async () => { setBusy(true, text); try { return await f(); } catch (e) { say((fail ? fail + " " : "") + e.message, true); return undefined; } finally { setBusy(false); } };
+  const go = async () => { setBusy(true, text); try { return await f(); } catch (e) { say(!fail ? e.message : fail.includes("{0}") ? fail.replace("{0}", e.message.replace(/\.$/, "")) : fail.replace(/:?$/, ": ") + e.message, true); return undefined; } finally { setBusy(false); } };
   return (line = line.then(go, go));
 }
 
@@ -107,12 +107,12 @@ function field(f) {
     node = h("div.f.wide", {}, h("span.lab", {}, T(label)), o.o.map(([, t], i) => h("label.c", {}, rs[i], h("span", {}, T(t))))); box.show = () => { const v = S.pn_custom_wrap ? "around" : S.pn_custom_over_text ? "over" : "margin"; for (const r of rs) r.checked = r.value === v; };
   } else if (kind === "art") {
     const im = h("img", { alt: "", hidden: true }), clear = h("button", { type: "button", onclick: () => { setKey(key, ""); } }, T("Clear"));
-    const choose = async () => { const [f] = await pick("image/*"); if (!f) return; const d = await f.arrayBuffer(); await work(T("Reading the picture..."), async () => { const p = await ask("put", o.kind, f.name, d); S[key] = ""; setKey(key, p); say(f.name); }, T("That picture can't be used:")); };
+    const choose = async () => { const [f] = await pick("image/*"); if (!f) return; const d = await f.arrayBuffer(); await work(T("Reading the source..."), async () => { const p = await ask("put", o.kind, f.name, d); S[key] = ""; setKey(key, p); say(f.name); }, T("That picture can't be used: {0}.")); };
     node = h("div.f.wide", {}, h("span.lab", {}, T(label)), h("div.artrow", {}, im, h("button", { type: "button", id, onclick: choose }, T("Browse...")), clear)); let was = null;
     box.show = async () => { clear.hidden = !S[key]; if (was === S[key] + (BOOK?.rev || 0)) return; was = S[key] + (BOOK?.rev || 0); if (!S[key]) { im.hidden = true; return; } try { const d = await eng("art", o.kind, 200); im.hidden = !d.byteLength; if (d.byteLength) im.src = URL.createObjectURL(new Blob([d], { type: "image/png" })); } catch (x) { im.hidden = true; } };
   } else if (kind === "pics") {
     const list = h("small", {});
-    const choose = async () => { const fs = await pick("image/*", true); if (!fs.length) return; await work(T("Reading the pictures..."), async () => { let r; for (const f of fs) r = await ask("put", o.kind, f.name, await f.arrayBuffer()); S[key] = ""; setKey(key, r.dir); list.textContent = r.files.join(", "); }); };
+    const choose = async () => { const fs = await pick("image/*", true); if (!fs.length) return; await work(T("Reading the source..."), async () => { let r; for (const f of fs) r = await ask("put", o.kind, f.name, await f.arrayBuffer()); S[key] = ""; setKey(key, r.dir); list.textContent = r.files.join(", "); }); };
     node = h("div.f.wide", {}, h("span.lab", {}, T(label)), h("div.artrow", {}, h("button", { type: "button", id, onclick: choose }, T("Choose...")), h("button", { type: "button", onclick: async () => { await ask("clear_folder", o.kind); list.textContent = ""; setKey(key, ""); } }, T("Clear"))), list, hint); box.show = () => {};
   }
   box.node = node; node.dataset.key = key; live.push(box); return node;
@@ -162,7 +162,7 @@ OWN.source = () => {
 OWN.found = () => {
   if (!BOOK) return h("p.lead", {}, T("Nothing chosen yet")); const c = BOOK.chapters, n = c.reduce((a, x) => a + x.words, 0), row = (a, b) => h("div.kv", {}, h("span", {}, T(a)), h("b", {}, b));
   return BOOK.fixed ? [row("Book", BOOK.title), h("p.lead", {}, T("This PDF's {0} pages are kept as they are. Choose “Rebuild as an editable book” below to set its text anew.", BOOK.fixed))]
-    : [row("Book", BOOK.title || T("Untitled")), row("Detected chapters", c.filter((x) => x.level !== 0 || !c.some((y) => y.level !== 0)).length.toLocaleString()), row("Pictures", BOOK.pictures.toLocaleString()), row("Words", n.toLocaleString())];
+    : [row("Book", BOOK.title || T("Untitled book")), row("Detected chapters", c.filter((x) => x.level !== 0 || !c.some((y) => y.level !== 0)).length.toLocaleString()), row("Pictures", BOOK.pictures.toLocaleString()), row("Words", n.toLocaleString())];
 };
 OWN.again = () => h("div.row", {}, h("button" + (wantRead ? ".main" : ""), { id: "again", disabled: !BOOK || !BOOK.can_reread, onclick: async () => { if (BOOK.undo && !await confirmBox(T("Find chapters again"), T("Find the chapters again from the source? Your changes to the chapters and their text will be lost (your own pages, like the title page, stay)."), T("Find chapters again"))) return; readAgain(); } }, T("Find chapters again")), BOOK && !BOOK.can_reread && h("small", {}, T("This book came from a project, so there is no source file to read again.")));
 OWN.langwords = () => h("button.link", { onclick: async () => { const [a, b] = await eng("chapter_words"); S.chapter_words = a; setKey("part_words", b); S.chapter_words = a; showSettings(); parseChanged(); } }, T("Copy the language's words here"));
@@ -172,10 +172,10 @@ OWN.pagesize = () => { const e = h("p.lead", {}); live.push({ show() {}, after()
 OWN.fonts = () => h("div.row", {}, h("button", { id: "myfonts", onclick: addFonts }, T("Add my own fonts...")), h("small", {}, OPT.fonts.mine.length ? OPT.fonts.mine.join(", ") : T("Any font files (.ttf, .otf, .woff), for example Regular, Italic and Bold together.")));
 OWN.presets = () => h("div.row", {}, h("button", { onclick: () => { const d = { [OPT.typography_mark]: 1 }; for (const k of OPT.typography) d[k] = S[k]; save("BookForge typography.json", JSON.stringify(d, null, 1), "application/json"); } }, T("Save typography preset...")), h("button", { onclick: async () => {
   const [f] = await pick(".json"); if (!f) return; try { const d = JSON.parse(await f.text()); let n = 0; for (const k of OPT.typography) if (k in d && typeof d[k] === typeof S[k]) { S[k] = d[k]; YOURS.add(k); n++; } if (!n) throw 0; keepSettings(); showSettings(); changed(); say(T("Typography preset applied: {0} settings. Nothing else was changed.", n)); } catch (e) { say(T("That file has no typography settings in it."), true); } } }, T("Apply typography preset...")),
-  h("button", { onclick: async () => { if (!await confirmBox(T("Reset"), T("Put every setting back to its default?"))) return; for (const k of Object.keys(START_S)) if (!OPT.book_keys.includes(k) && k !== "source_mode" && k !== "source_path") S[k] = START_S[k]; YOURS.clear(); keepSettings(); showSettings(); changed(); } }, T("Reset all settings")));
+  h("button", { onclick: async () => { if (!await confirmBox(T("Reset"), T("Put every setting back to its default?"))) return; for (const k of Object.keys(START_S)) if (!OPT.book_keys.includes(k) && k !== "source_mode" && k !== "source_path") S[k] = START_S[k]; YOURS.clear(); keepSettings(); showSettings(); changed(); } }, T("Reset all settings to defaults")));
 OWN.layouthelp = () => { const e = h("p.lead", {}); live.push({ show() {}, after() { clearTimeout(e.t); e.t = setTimeout(async () => { if (!worker || !OPT) return; try { const r = await eng("summary"); e.textContent = r.problem ? r.problem : T(r.layout_help || LAYOUT_WORDS[S.imp_layout] || ""); e.classList.toggle("bad", !!r.problem); const p = $("paperline"); if (p) p.textContent = r.paper || ""; } catch (x) { /* said elsewhere */ } }, 200); } }); return e; };
 const LAYOUT_WORDS = { "Folio - 2 pages per side": "Folio: 2 book pages on each side of a sheet, folded once.", "Quarto - 4 pages per side": "Quarto: 4 book pages on each side of a sheet, folded twice, then the folds are cut open.", "Octavo - 8 pages per side": "Octavo: 8 book pages on each side of a sheet, folded three times, then the folds are cut open.", "Sextodecimo - 16 pages per side": "Sextodecimo: 16 book pages on each side of a sheet, folded four times, then the folds are cut open." };
-OWN.flip = () => [h("p.lead", { id: "paperline" }), h("p.lead", {}, T("Print at Actual size / 100%. Print one test sheet first. If your printer only offers the other flip, tick Rotate back sides 180°."))];
+OWN.flip = () => [h("p.lead", { id: "paperline" }), h("p.lead", {}, T("Print at Actual size / 100%. If your printer only offers the other flip, tick Rotate back sides 180°. Print one test sheet first."))];
 OWN.make = () => {
   const list = h("div", { id: "files" }); const show = () => list.replaceChildren(...(filesMade && !filesMade.old ? [h("h3", {}, T("Your files")), ...filesMade.files.map((f) => h("div.filerow", {}, h("span", {}, h("b", {}, T(f.what || f.name)), h("small", {}, f.name + " · " + size(f.size))), h("button", { onclick: () => download(f) }, T("Download")))),
     h("div.row", {}, h("button.main", { id: "zip", onclick: async () => save((filesMade.folder || "Book") + ".zip", await ask("all_files"), "application/zip") }, T("Download everything (.zip)")), h("button", { onclick: () => showNotes() }, T("How to print and fold it")))] : filesMade ? [h("p.lead.warm", {}, T("Something changed since these files were made. Make them again to get the new ones."))] : []));
@@ -184,17 +184,17 @@ OWN.make = () => {
 };
 const size = (n) => n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1000)) + " KB";
 async function download(f) { save(f.name.split("/").pop(), await ask("file", f.name), f.name.endsWith(".pdf") ? "application/pdf" : f.name.endsWith(".epub") ? "application/epub+zip" : "application/octet-stream"); say(T("Saved to your downloads: {0}.", f.name)); }
-const showNotes = () => dialog(T("How to print and fold this book"), h("pre", { id: "notes" }, filesMade.notes), [[T("Close"), true, true]], "wide");
+const showNotes = () => dialog(T("How to print and fold it"), h("pre", { id: "notes" }, filesMade.notes), [[T("Close"), true, true]], "wide");
 async function generate(only) {
   if (!BOOK) return null; await flushEditor(); const was = only instanceof Event ? null : only;
   return work(T("Making your files..."), async () => {
     const s = was ? { ...S, fmt_pdf: false, fmt_impose: false, fmt_cover: false, fmt_epub: false, fmt_docx: false, fmt_html: false, fmt_txt: false, [was]: true } : S;
     const r = await ask("make", JSON.stringify(s)); if (!was) { filesMade = r; OWN.make.show?.(); } say(T("Made {0} file(s) in {1} s.", r.files.length, r.seconds)); return r;
-  }, T("The files couldn't be made:"));
+  }, T("The files couldn't be made: {0}."));
 }
 async function addFonts() {
   const fs = await pick(".ttf,.otf,.ttc,.woff,.woff2", true); if (!fs.length) return;
-  await work(T("Reading your fonts..."), async () => { const before = new Set(OPT.fonts.mine); for (const f of fs) { const d = await f.arrayBuffer(); keepFont(f.name, d.slice(0)); OPT.fonts = await ask("put", "font", f.name, d); } draw(true); const got = OPT.fonts.mine.filter((x) => !before.has(x)); say(got.length ? T("Added: {0}. It is in every font list now.", got.join(", ")) : T("Added.")); if (made) changed(); });
+  await work(T("Looking for fonts..."), async () => { const before = new Set(OPT.fonts.mine); for (const f of fs) { const d = await f.arrayBuffer(); keepFont(f.name, d.slice(0)); OPT.fonts = await ask("put", "font", f.name, d); } draw(true); const got = OPT.fonts.mine.filter((x) => !before.has(x)); say(got.length ? T("Added: {0}. It is in every font list now.", got.join(", ")) : T("Added.")); if (made) changed(); });
 }
 
 // ------------------------------------------------------------------ the parts: Python for the browser, the libraries, BookForge's engine
@@ -223,7 +223,7 @@ async function start() {
     worker = new Worker(URL.createObjectURL(new Blob([p.src], { type: "text/javascript" })));
     worker.onmessage = heard; worker.onerror = (e) => { say("BookForge couldn't start in this browser: " + (e.message || "unknown reason"), true); };
     OPT = await ask("start", p.files, p.wheels); firstSettings(); await keptFonts(); await firstLanguage(); toolbar(); draw();
-    $("file").disabled = false; empty(T("Choose your book to begin"), T("Its pages show here, exactly as they will print.")); offerLast();
+    $("file").disabled = false; empty(T("Choose your book file"), T("Its pages show here, exactly as they will print.")); offerLast();
     setBusy(false); say(T("Ready. This page runs the engine of BookForge {0}.", OPT.version));
   } catch (e) { setBusy(false); empty("BookForge couldn't start", "It needs an up-to-date Chrome, Edge, Firefox or Safari and about 1 GB of free memory. You can also get the full app (above)."); say("BookForge couldn't start: " + String(e.message || e), true); console.error(e); }
 }
@@ -249,19 +249,19 @@ function look() {
 
 // ------------------------------------------------------------------ the book
 async function sample() { try { const r = await fetch("sample.epub"); take(new File([await r.blob()], "Alice in Wonderland (sample).epub")); } catch (e) { say(T("The sample couldn't be loaded: {0}", e.message), true); } }
-async function leaveBook() { await flushEditor(); return !unsaved || !BOOK || !(BOOK.undo) || await confirmBox(T("Open another book"), T("Open another book? Unsaved edits to the current book will be lost. (Save project keeps them.)"), T("Open")); }
+async function leaveBook() { await flushEditor(); return !unsaved || !BOOK || !(BOOK.undo) || await confirmBox(T("Start another book"), T("Open another project? Unsaved edits to the current book will be lost."), T("Open")); }
 async function take(file, paste) {
   if (!await leaveBook()) return;
   if (file && /\.bookforge$/i.test(file.name)) return openProject(file);
-  const ok = await work(T("Reading the book..."), async () => {
+  const ok = await work(T("Reading the source..."), async () => {
     for (const k of OPT.book_keys) S[k] = START_S[k] ?? ""; S.chapter_words ??= ""; YOURS = new Set([...YOURS].filter((k) => !OPT.book_keys.includes(k)));
     const r = file ? await ask("read", file.name, "", JSON.stringify(S), false, await file.arrayBuffer()) : await ask("read", "", paste, JSON.stringify(S), false);
-    SRC = { name: file ? file.name : T("Pasted text") }; bookIn(r.book, true); await fontsFor(); return true;
-  }, T("This book couldn't be read:"));
+    SRC = { name: file ? file.name : T("Pasted text") }; bookIn(r.book, true); return true;
+  }, T("The source couldn't be read"));
   if (ok) { unsaved = false; await preview(true); }
 }
 async function readAgain() {
-  wantRead = false; const ok = await work(T("Reading the book..."), async () => { const r = await eng("reread"); bookIn(r.book); return true; }, T("This book couldn't be read:")); if (ok) await preview();
+  wantRead = false; const ok = await work(T("Reading the source..."), async () => { const r = await eng("reread"); bookIn(r.book); return true; }, T("The source couldn't be read")); if (ok) await preview();
 }
 /** The book as the engine has it now. */
 function bookIn(b, fresh) {
@@ -276,13 +276,13 @@ async function change(fn, ...a) {
 async function undo(back) { if (step === "edit" && $("text") && !ED.loading && editUndo(back)) return; await flushEditor(); const r = await change("undo", back); if (r) { if (step === "edit") editorReload(); say(T(back ? "Undone." : "Done again.")); } }
 async function saveProject() {
   if (!BOOK) return; await flushEditor();
-  await work(T("Saving the project..."), async () => { const d = await eng("project_save", [...YOURS]); const n = (S.title || BOOK.title || "My book").replace(/[\\/:*?"<>|]+/g, " ").trim() || "My book"; save(n + ".bookforge", d); unsaved = false; say(T("Project saved: {0}. It opens here and in the app.", n + ".bookforge")); }, T("The project couldn't be saved:"));
+  await work(T("Saving the project..."), async () => { const d = await eng("project_save", [...YOURS]); const n = (S.title || BOOK.title || "My book").replace(/[\\/:*?"<>|]+/g, " ").trim() || "My book"; save(n + ".bookforge", d); unsaved = false; say(T("Project saved: {0}. It opens here and in the app.", n + ".bookforge")); }, T("The project couldn't be saved: {0}."));
 }
 async function openProject(file, quiet) {
-  const ok = await work(T("Opening the project..."), async () => {
-    const r = await ask("project_open", await file.arrayBuffer()); S = { ...S, ...r.settings }; YOURS = new Set(r.yours); SRC = { name: file.name }; keepSettings(); wantRead = false; bookIn(r.book, true); await fontsFor();
+  const ok = await work(T("Reading the source..."), async () => {
+    const r = await ask("project_open", await file.arrayBuffer()); S = { ...S, ...r.settings }; YOURS = new Set(r.yours); SRC = { name: file.name }; keepSettings(); wantRead = false; bookIn(r.book, true);
     if (r.missing.length) say(T("This project uses fonts that aren't here: {0}. Add them on Page Design (Add my own fonts), or choose others.", r.missing.join(", ")), true); return true;
-  }, T("That project can't be opened:"));
+  }, T("That project can't be opened: {0}."));
   if (ok) { unsaved = !!quiet; await preview(true); }
 }
 
@@ -292,12 +292,11 @@ let making = false, more = false;
 async function preview(first) {
   if (!BOOK) return; if (making) { more = true; return; }
   making = true; await flushEditor(); clearTimeout(changed.t);
-  await work(T("Making the pages..."), async () => {
-    const t = performance.now(), r = await eng("preview"); lastTook = (performance.now() - t) / 1000;
+  await work(T("Making the preview..."), async () => {
+    await fontsFor(); const t = performance.now(), r = await eng("preview"); lastTook = (performance.now() - t) / 1000;
     for (const u of pics.values()) URL.revokeObjectURL(u); pics.clear(); made = r; stale = false; if (first) at = 0;
-    const some = (n, a, b) => `${n.toLocaleString()} ${n === 1 ? a : b}`; if (!r.count[tab]) choose("print");
-    say(some(r.count.print, "page", "pages") + (r.sheets ? `, ${some(r.sheets, "sheet", "sheets")} of paper, spine about ${r.spine} in` : "") + `. Made in ${lastTook.toFixed(1)} s.`); await show(); forgeChanged();
-  }, T("The pages couldn't be made:"));
+    if (!r.count[tab]) choose("print"); say(r.numbers); const warn = r.log.filter((x) => /^WARNING/.test(x[0])); $("warned").hidden = !warn.length; $("warned").textContent = "⚠ " + warn.length; $("warned").onclick = () => dialog(T("Log"), warn.map((x) => h("p", {}, x[1].replace(/^WARNING: /, ""))), [["OK", true, true]]); await show(); forgeChanged(); if (first) keepLater();
+  }, T("The preview couldn't be made: {0}"));
   making = false; look(); if (more) { more = false; preview(); }
 }
 const count = () => made ? made.count[tab] : 0;
@@ -310,7 +309,7 @@ let showing = 0;
 async function show() {
   if (!made) return;
   const me = ++showing, n = count(), two = stepBy() === 2; at = Math.max(0, Math.min(at, n - 1));
-  if (!n) { empty(tab === "cover" ? T("The cover PDF isn't ticked") : T("Nothing to show"), tab === "cover" ? T("Tick it under Output formats (Print & Export) to make the cover.") : ""); look(); return; }
+  if (!n) { empty(tab === "cover" ? T("The cover PDF isn't ticked") : T("Nothing to show yet."), tab === "cover" ? T("Tick it under Output formats (Print & Export) to make the cover.") : ""); look(); return; }
   let list = [at];
   if (two) { const l = at % 2 ? at : at - 1; at = Math.max(0, l); list = [l, l + 1]; }        // (page 1 is a right-hand page)
   $("at").value = at + 1; $("at").max = n; $("of").textContent = tab === "print" ? T("of {0} pages", n) : tab === "sheets" ? T("of {0} sides", n) : ""; look();
