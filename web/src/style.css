@@ -56,3 +56,4 @@ dialog{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 @media (max-width:900px){.dmain{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(230px,46vh) auto;overflow:auto}.dright{overflow:visible}#dlead{display:none}}
 #dtabs{align-self:flex-start;flex-wrap:wrap}.nocol input[type=color]{opacity:.28}
 .spread,.dcv,.strip,.edtext,.sample{direction:ltr}
+.terms{display:grid;gap:2px}.terms details{border-bottom:1px solid var(--thin);padding:7px 0}.terms summary{color:var(--text)}.terms summary span{color:var(--muted)}.terms p{margin:7px 0 0 16px}#helpbtn{padding:0;text-decoration:underline}

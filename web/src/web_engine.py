@@ -717,9 +717,12 @@ def preview(given):
     import pypdfium2
     s, b = ready(given)
     B["key_now"] = preview_key(s, b)
+    folded = s["fmt_impose"]
     s["fmt_impose"] = True
     log, t = [], time.time()
     r = bf_build.build_preview(b, s, tell(log), Told())
+    if r["cover"] and not folded:                        # (no printing sheets are made: the cover fits the pages themselves)
+        bf_build.build_cover(b, dict(s, fmt_impose=False), r["cover"], r["pages"])
     close_docs()
     files = {"print": r["pdf"], "sheets": r["sheets"][0] if r["sheets"] else "", "cover": r["cover"] or ""}
     if len(r["sheets"]) > 1:                              # (a one-sided printer: the fronts' file, then the backs' file)
@@ -807,12 +810,14 @@ def picture(which, i, width):
 
 
 NAMES = {"fmt_pdf": "Print PDF", "fmt_impose": "Sheets PDF", "fmt_cover": "Cover PDF", "fmt_epub": "EPUB e-book", "fmt_docx": "Word document",
-         "fmt_html": "Web page", "fmt_txt": "Plain text", "guide": "How to fold and bind it", "notes": "Printing notes"}
+         "fmt_html": "Web page", "fmt_txt": "Plain text", "guide": "How to print and fold it", "test": "Printer test sheet", "notes": "Printing notes"}
 
 
-def make(given, guide=True):
-    """The ticked files, made and checked the way the app does it. Gives back their names and sizes."""
+def make(given, kit=False):
+    """The ticked files, made and checked the way the app does it. kit: also the folding guide and the printer test sheet. Gives back their names
+    and sizes."""
     s, b = ready(given)
+    s["_kit"] = bool(kit)
     log, t = [], time.time()
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
@@ -823,7 +828,7 @@ def make(given, guide=True):
         for f in sorted(fs):
             p = os.path.join(r, f)
             n = os.path.relpath(p, folder)
-            kind = ("notes" if f.startswith("READ ME") else "fmt_cover" if f.endswith(" - Cover.pdf") else "fmt_pdf" if f.endswith(" - Print.pdf")
+            kind = ("guide" if f == bf_build.KIT_FILES[0] else "test" if f == bf_build.KIT_FILES[1] else "notes" if f.startswith("READ ME") else "fmt_cover" if f.endswith(" - Cover.pdf") else "fmt_pdf" if f.endswith(" - Print.pdf")
                     else "fmt_impose" if f.endswith(".pdf") else "fmt_" + f.rsplit(".", 1)[-1].lower())
             B["files"][n] = p
             out.append({"name": n, "kind": kind, "what": NAMES.get(kind, ""), "size": os.path.getsize(p)})
@@ -866,11 +871,11 @@ def font_file(name, style):
 
 
 # ---------------------------------------------------------------------------------------------------- Forgemaster
-def forge_context(s, yours):
+def forge_context(s, yours, binding=None):
     b, last = B["book"], dict(B["last"] or {})
     last["fresh"] = bool(last) and last.get("rev") == B["rev"] and last.get("settings") == preview_key(s, b)
     st = b.forge if isinstance(b.forge, dict) else {}
-    return bf_forge.Context(s, b, last, set(yours), binding=(st.get("answers") or {}).get("binding"), spell_ok=set(st.get("words") or []))
+    return bf_forge.Context(s, b, last, set(yours), binding=binding or (st.get("answers") or {}).get("binding"), flow_prefs=flow_prefs(), spell_ok=set(st.get("words") or []))
 
 
 def preview_key(s, b):
@@ -914,6 +919,20 @@ def forge(given, yours, what="", arg="null"):
         st["undo"]["made"].extend(made)
         s.update(new)
         out = {"settings": new, "reread": reread, "changed": len(made), "made": [describe(c) for c in made]}
+    elif what == "finish":                              # (Finish my book: the recommended settings for the answers; the page then runs the rounds)
+        ch, _locked = bf_forge.profile_changes(forge_context(s, yours, arg["bind"]), arg["kind"], arg["bind"], arg["printer"], arg["paper"])
+        st["answers"] = {"kind": arg["kind"], "binding": arg["bind"], "printer": arg["printer"], "paper": arg["paper"]}
+        st["undo"] = {"settings": dict(s), "changes": copy.deepcopy(bf_design.changes_of(b)), "made": []}
+        made, new, reread = forge_apply(s, b, ch, yours)
+        st["undo"]["made"].extend(made)
+        s.update(new)
+        out = {"settings": new, "reread": reread, "changed": len(made), "made": [describe(c) for c in made]}
+    elif what == "fit":                                 # (Make it fit: the settings found)
+        st["undo"] = {"settings": dict(s), "changes": copy.deepcopy(bf_design.changes_of(b)), "made": []}
+        made, new, _r = forge_apply(s, b, [bf_forge.Change("setting", k, s.get(k), v) for k, v in arg.items()], ())
+        st["undo"]["made"].extend(made)
+        s.update(new)
+        out = {"settings": new, "reread": False, "changed": len(made), "made": [describe(c) for c in made]}
     elif what == "ignore":
         st["ignored"] = sorted(set(st.get("ignored") or []) | {arg})
     elif what == "unignore":
@@ -927,6 +946,52 @@ def forge(given, yours, what="", arg="null"):
         s.update(new)
         out = {"settings": new, "reread": any(k in PARSE for k in new), "changed": len(new)}
     return json.dumps(dict(forge_list(s, yours), **out, book=shown(s)), default=str)
+
+
+def forge_finish(given, yours, a="null"):
+    """Finish my book: the four questions with their choices, and what the answers (a) change. a = null: the answers BookForge guesses."""
+    s, a = full(given), json.loads(a)
+    ctx = forge_context(s, json.loads(yours))
+    if not a:
+        a = dict(zip(("kind", "bind", "printer", "paper"), bf_forge.guess_answers(ctx)))
+    if a["paper"] not in bf_core.PAPERS:
+        a["paper"] = list(bf_core.PAPERS)[0]
+    ch, locked = bf_forge.profile_changes(forge_context(s, json.loads(yours), a["bind"]), a["kind"], a["bind"], a["printer"], a["paper"])
+    return json.dumps({"answers": a, "kind": bf_forge.KINDS, "bind": bf_forge.BINDINGS, "printer": bf_forge.PRINTERS, "paper": [[p, p] for p in bf_core.PAPERS],
+                       "changes": [[T(bf_forge.label(c.key)), T(bf_forge.shown(c.before)), T(bf_forge.shown(c.after))] for c in ch],
+                       "locked": [T(bf_forge.label(k)) for k in locked]})
+
+
+def forge_fit(given, yours, goal, n):
+    """Make it fit: the least change that reaches the goal, found with real previews of a copy of the book (the app's own search)."""
+    import web_design  # noqa: F401  (the window's toolkit, stood in for)
+    import bf_ui_forge
+    s, best = full(given), {}
+
+    class Told2:
+        def put(self, m):
+            if m[0] == "done":
+                best["is"] = m[1]
+            else:
+                say(m[1])
+    cached, B["typeset"] = B["typeset"], None
+    bf_ui_forge.fit_search(copy.deepcopy(need()), s, forge_context(s, json.loads(yours)), goal, float(n), Told2())
+    B["typeset"] = cached
+    got = best.get("is")
+    return json.dumps({"lines": bf_ui_forge.fit_lines(got, goal, n), "changes": (got or {}).get("changes") or {}})
+
+
+def checklist(given):
+    """The print checklist: how to print, fold and bind this book, from its own settings."""
+    s, b = full(given), need()
+    return json.dumps([T(x) for x in bf_forge.checklist(s, (B["last"] or {}).get("pages") or 0, b)])
+
+
+def terms():
+    """The bookbinding terms explained (the app's Help)."""
+    import web_design  # noqa: F401
+    import bf_help
+    return json.dumps(sorted(([T(t["title"]), T(t["short"]), T(t["more"]), T(t["where"])] for t in bf_help.TERMS), key=lambda x: x[0].casefold()))
 
 
 def describe(c):

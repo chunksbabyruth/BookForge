@@ -183,7 +183,7 @@ def stand_in():
     boxes["font"].nametofont = boxes["font"].Font = lambda *a, **k: W()
     boxes["messagebox"].__dict__.update(askyesno=_yes, showinfo=_say, showerror=_say)
     _module("tkinter", ttk=ttk, TclError=TclError, StringVar=StringVar, BooleanVar=BooleanVar, Text=TextBox, **names, **boxes)
-    _module("bf_theme", C=_Colours(), MONO="")
+    _module("bf_theme", C=_Colours(), MONO="", UI="", TABS=())
     _module("bf_ui_shell", flow=lambda *a, **k: None, split_flow=lambda *a, **k: (lambda: None), ui=lambda *a, **k: None, button_style=lambda *a, **k: "", scaling=lambda a: 1.0, chars_for=lambda *a: 20,
             ScrollColumn=Column, Tag=Tag)
     _module("bf_ui_flow", flow_prefs=lambda app: app.checks())

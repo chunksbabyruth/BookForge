@@ -14,7 +14,6 @@ Sách này đến từ một dự án nên không có tệp nguồn để đọc
 Kích thước sau khi xén: {0} × {1} in ({2} × {3} mm)
 Thêm phông chữ của tôi...
 Bất kỳ tệp phông nào (.ttf, .otf, .woff), ví dụ thường, nghiêng và đậm cùng lúc.
-Đã áp dụng kiểu chữ: {0} cài đặt. Không có gì khác thay đổi.
 Tệp của bạn
 Tải xuống
 Tải tất cả (.zip)

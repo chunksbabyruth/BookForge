@@ -14,7 +14,6 @@ Este livro veio de um projeto, então não há arquivo de origem para ler de nov
 Tamanho final cortado: {0} × {1} in ({2} × {3} mm)
 Adicionar minhas fontes...
 Qualquer arquivo de fonte (.ttf, .otf, .woff), por exemplo normal, itálico e negrito juntos.
-Tipografia aplicada: {0} ajustes. Nada mais foi mudado.
 Seus arquivos
 Baixar
 Baixar tudo (.zip)

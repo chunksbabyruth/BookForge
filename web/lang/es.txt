@@ -14,7 +14,6 @@ Este libro viene de un proyecto, así que no hay archivo de origen que volver a 
 Tamaño final cortado: {0} × {1} in ({2} × {3} mm)
 Añadir mis fuentes...
 Cualquier archivo de fuente (.ttf, .otf, .woff), por ejemplo normal, cursiva y negrita juntas.
-Tipografía aplicada: {0} ajustes. No se ha cambiado nada más.
 Tus archivos
 Descargar
 Descargar todo (.zip)

@@ -14,7 +14,6 @@ Bu kitap bir projeden geldi, bu yüzden yeniden okunacak kaynak dosya yok.
 Kesilmiş son boyut: {0} × {1} in ({2} × {3} mm)
 Kendi yazı tiplerimi ekle...
 Herhangi bir yazı tipi dosyası (.ttf, .otf, .woff); örneğin normal, italik ve kalın birlikte.
-Tipografi uygulandı: {0} ayar. Başka hiçbir şey değişmedi.
 Dosyalarınız
 İndir
 Hepsini indir (.zip)

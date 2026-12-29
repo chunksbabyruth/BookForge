@@ -14,7 +14,6 @@ This book came from a project, so there is no source file to read again.
 Final trimmed size: {0} × {1} in ({2} × {3} mm)
 Add my own fonts...
 Any font files (.ttf, .otf, .woff), for example Regular, Italic and Bold together.
-Typography preset applied: {0} settings. Nothing else was changed.
 Your files
 Download
 Download everything (.zip)

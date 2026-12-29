@@ -65,7 +65,8 @@ def engine():
                 put(name, f.read())
         for n in ("web_engine.py", "web_design.py"):
             add(os.path.join(HERE, "src", n), n)
-        add(os.path.join(APP, "bf_ui_design.py"), "bf_ui_design.py")          # (the page designer's own logic: web_design.py runs it without a window)
+        for n in ("bf_ui_design.py", "bf_ui_forge.py"):          # (the page designer's and Make it fit's own logic: web_design.py runs it without a window)
+            add(os.path.join(APP, n), n)
         for f in sorted(glob.glob(os.path.join(APP, "bf_*.py"))):
             if not os.path.basename(f).startswith("bf_ui_"):
                 add(f, os.path.basename(f))
