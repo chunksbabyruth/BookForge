@@ -27,7 +27,6 @@ Added: {0}. It is in every font list now.
 Added.
 Its pages show here, exactly as they will print.
 Ready. This page runs the engine of BookForge {0}.
-Light or dark
 Get the full app
 Report a problem
 The sample couldn't be loaded: {0}

@@ -241,11 +241,12 @@ function theme(next) {
   let v = "auto"; try { v = localStorage.getItem("bookforge-web-look") || "auto"; } catch (e) { /* */ }
   if (next) { v = document.documentElement.dataset.look === "dark" ? "light" : "dark"; try { localStorage.setItem("bookforge-web-look", v); } catch (e) { /* */ } }
   if (v === "auto") delete document.documentElement.dataset.look; else document.documentElement.dataset.look = v;
+  const dark = v === "dark", b = $("look"); if (b) { b.replaceChildren(h("i", {}, dark ? "☀" : "☾"), h("span", {}, T(dark ? "Light mode" : "Dark mode"))); b.title = T(dark ? "Light mode" : "Dark mode"); }
 }
 function toolbar() {
   const b = (id, icon, text, f, title) => h("button.tool", { id, onclick: f, title: T(title || text) }, h("i", {}, icon), h("span", {}, T(text)));
   $("tools").replaceChildren(b("openbtn", "📂", "Open", () => $("file").click(), "Open a book or a project"), b("savebtn", "💾", "Save project", saveProject, "Save the book with all your changes, to go on later here or in the app"), b("undobtn", "↶", "Undo", () => undo(true)), b("redobtn", "↷", "Redo", () => undo(false)));
-  $("links").replaceChildren(h("button.icon", { id: "look", title: T("Light or dark"), "aria-label": T("Light or dark"), onclick: () => theme(true) }, "◐"), languageBox(), h("a", { href: "https://github.com/chunksbabyruth/BookForge/releases/latest", target: "_blank", rel: "noopener" }, T("Get the full app")), h("a", { href: "https://github.com/chunksbabyruth/BookForge/issues", target: "_blank", rel: "noopener" }, T("Report a problem")), h("button.link", { id: "helpbtn", onclick: () => helpBox() }, T("Help")), h("a", { href: "licences.html", target: "_blank", rel: "noopener" }, T("About")));
+  $("links").replaceChildren(h("button.tool", { id: "look", onclick: () => theme(true) }), languageBox(), h("a", { href: "https://github.com/chunksbabyruth/BookForge/releases/latest", target: "_blank", rel: "noopener" }, T("Get the full app")), h("a", { href: "https://github.com/chunksbabyruth/BookForge/issues", target: "_blank", rel: "noopener" }, T("Report a problem")), h("button.link", { id: "helpbtn", onclick: () => helpBox() }, T("Help")), h("a", { href: "licences.html", target: "_blank", rel: "noopener" }, T("About"))); theme();
   for (const [id, t] of [["t_print", "Book pages"], ["t_sheets", "Printing sheets"], ["t_cover", "Cover"], ["update", "Update preview"], ["d_print", "Print PDF"], ["d_sheets", "Sheets PDF"], ["d_cover", "Cover PDF"], ["showright", "Preview"]]) $(id).textContent = T(t);
   look();
 }

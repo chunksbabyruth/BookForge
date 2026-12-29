@@ -27,7 +27,6 @@ Eklendi: {0}. Artık her yazı tipi listesinde.
 Eklendi.
 Sayfaları burada, tam yazdırılacakları gibi görünür.
 Hazır. Bu sayfa BookForge {0} motorunu kullanıyor.
-Açık veya koyu
 Tam uygulamayı indir
 Sorun bildir
 Örnek yüklenemedi: {0}

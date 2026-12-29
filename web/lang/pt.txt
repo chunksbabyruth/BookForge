@@ -27,7 +27,6 @@ Adicionada: {0}. Já está em todas as listas de fontes.
 Adicionado.
 As páginas aparecem aqui, exatamente como serão impressas.
 Pronto. Esta página usa o motor do BookForge {0}.
-Claro ou escuro
 Baixar o aplicativo completo
 Relatar um problema
 Não foi possível carregar a amostra: {0}

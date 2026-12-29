@@ -27,7 +27,6 @@ Không tạo được các tệp: {0}.
 Đã thêm.
 Các trang hiện ở đây, đúng như khi in.
 Sẵn sàng. Trang này chạy bộ máy của BookForge {0}.
-Sáng hoặc tối
 Tải ứng dụng đầy đủ
 Báo lỗi
 Không tải được sách mẫu: {0}

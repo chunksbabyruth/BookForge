@@ -13,6 +13,7 @@ The web version has caught up with the app (the app itself is unchanged; it stay
 - Projects: the same `.bookforge` files as the app. The book you worked on last is kept in your browser.
 - E-book, Word, web page and text files, a folding guide and a printer test sheet.
 - The app's 11 interface languages, and fonts for other alphabets and emoji, loaded when a book needs them.
+- Light for everyone, with a Dark mode button at the top (in the colours of GitHub's dark mode); your browser remembers which one you like.
 - What only the app has: text recognition (OCR), the fonts installed on your computer, and the Experimental layout.
 
 **Version 3.2.0 (2026-12-28)**
