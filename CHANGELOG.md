@@ -2,6 +2,19 @@
 
 What changed in 3.2, in full. Earlier versions: see the [releases](https://github.com/chunksbabyruth/BookForge/releases).
 
+**BookForge Web, update (2026-12-28)**
+
+The web version has caught up with the app (the app itself is unchanged; it stays version 3.2.0):
+
+- All seven steps with all their settings: book details, dedication, front and back pages, the contents page and its entries, chapters, page numbers and headers, your own font files, cover pictures.
+- The Book Editor with formatting, pictures (all 14 ways to place them), find and replace, and Undo.
+- The page designer: title page, contents page, chapter title pages, odd and even pages, single pages, saved designs, and Book flow.
+- Forgemaster with its Fix buttons, Finish my book, Make it fit, the print checklist and the spelling check.
+- Projects: the same `.bookforge` files as the app. The book you worked on last is kept in your browser.
+- E-book, Word, web page and text files, a folding guide and a printer test sheet.
+- The app's 11 interface languages, and fonts for other alphabets and emoji, loaded when a book needs them.
+- What only the app has: text recognition (OCR), the fonts installed on your computer, and the Experimental layout.
+
 **Version 3.2.0 (2026-12-28)**
 
 **New: BookForge Web**

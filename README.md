@@ -16,7 +16,7 @@
 
 **BookForge in your browser, and the biggest clean-up yet: 128 fixes.** The complete list is in the **[change log](CHANGELOG.md)**.
 
-- **[BookForge Web](https://chunksbabyruth.github.io/BookForge/):** make a print-ready book without downloading anything.
+- **[BookForge Web](https://chunksbabyruth.github.io/BookForge/):** BookForge without downloading anything. Since the end of December it has the app's seven steps, Book Editor, page designer, Forgemaster and projects too.
 - **Bringing in books:** short AO3 works keep their text, text pasted from Word keeps its paragraphs, Project Gutenberg texts get all their chapters (Les Misérables: 420, not 50), poems keep their lines, and one damaged picture no longer stops the book.
 - **PDFs rebuilt as a book** come back much closer to the original: for novels 97 to 100 % of the paragraphs, up from 70 to 78 %.
 - **On the page:** no more black boxes in designed contents pages in Russian, Polish, Greek or Chinese; Arabic and Hebrew lines, lists and contents pages run properly from right to left.
@@ -29,18 +29,25 @@
 
 ![BookForge Web: the settings on the left, two facing pages of the book on the right, and the buttons that download the PDFs](Docs/README%20images/README%20images/screenshots/20-web-pages.png)
 
-Open the page, drop a book on it (or try the sample), and download the files to print. It is the app's own engine running inside your browser, so **your book never leaves your computer**. The first visit loads the engine; after that it starts from your browser's own storage. It needs an up-to-date Chrome, Edge, Firefox or Safari on a computer.
+Open the page, drop a book on it (or try the sample), and work through the same seven steps as in the app. It is the app's own engine running inside your browser, so **your book never leaves your computer**. The first visit loads the engine; after that it starts from your browser's own storage, and offers the book you worked on last. It needs an up-to-date Chrome, Edge, Firefox or Safari; a computer's screen is best.
 
-| Sheets ready to fold | The wraparound cover |
+| The Book Editor, with your page beside it | The page designer |
 |---|---|
+| ![BookForge Web's Book Editor: the chapters, the text with a picture in it, and the printed pages beside it](Docs/README%20images/README%20images/screenshots/23-web-editor.png) | ![BookForge Web's page designer: the page each chapter starts on, with its title box selected and its settings](Docs/README%20images/README%20images/screenshots/24-web-designer.png) |
+| **Sheets ready to fold** | **The wraparound cover** |
 | ![BookForge Web: a printing sheet with its fold line and the order to print it in](Docs/README%20images/README%20images/screenshots/21-web-sheets.png) | ![BookForge Web: the wraparound cover with back, spine and front](Docs/README%20images/README%20images/screenshots/22-web-cover.png) |
 
 | | BookForge Web | The app |
 |---|---|---|
-| Opens | EPUB, PDF, Word, web page, text, Markdown, pasted text | the same, plus text recognition (OCR) for scanned PDFs |
-| Makes | print PDF, folded printing sheets, cover | the same, plus e-book, Word, web page and text files |
-| Page size, margins, fonts, chapters to print | ✓ | ✓, with many more settings |
-| Book Editor, placing pictures, page designer, Forgemaster, saved projects | – | ✓ |
+| The seven steps with all their settings, 14 included fonts and your own font files | ✓ | ✓ |
+| Book Editor, 14 ways to place a picture, page designer, Book flow, Forgemaster | ✓ | ✓ |
+| Print PDF, folded printing sheets, cover, e-book, Word, web page and text files | ✓ | ✓ |
+| Projects: the same `.bookforge` files, so you can start in one and go on in the other | ✓ | ✓ |
+| The 11 interface languages | ✓ | ✓ |
+| Text recognition (OCR) for scanned PDFs | – | ✓ |
+| Every font installed on your computer | – (add their files) | ✓ |
+| The Experimental layout: typing and dragging on the page itself | – | ✓ |
+| Works without the internet, and is faster with long books | – | ✓ |
 | Your book is uploaded | never | never |
 
 ## Highlights
