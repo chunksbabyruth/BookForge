@@ -37,7 +37,8 @@ await cmd("Emulation.setDeviceMetricsOverride", { width: 1366, height: 820, devi
 
 // ------------------------------------------------------------------ start, the sample, the preview
 await cmd("Page.navigate", { url }); let t = Date.now();
-check(await until(ready), "the page gets ready", await text("#say")); console.log(`      ${((Date.now() - t) / 1000).toFixed(1)} s: ${await text("#say")}`); await shot("start");
+check(await until(ready), "the page gets ready", await text("#say"));
+const paper = () => ev("getComputedStyle(document.querySelector('header')).backgroundColor"); await cmd("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }); await sleep(200); check((await paper()) === "rgb(255, 254, 251)", "the page is light on a computer set to dark", await paper()); await click("#look"); check((await paper()) === "rgb(15, 27, 40)", "its button makes it dark", await paper()); await click("#look"); check((await paper()) === "rgb(255, 254, 251)", "and light again", await paper()); console.log(`      ${((Date.now() - t) / 1000).toFixed(1)} s: ${await text("#say")}`); await shot("start");
 await click("#samplebtn"); check(await idle(), "the sample book is read and made", await text("#say")); console.log("      " + await text("#say"));
 check((await J("BOOK.chapters.length")) === 4, "its four chapters", await J("BOOK.chapters")); check(await until(drawn, 30), "its first page is shown"); await click("#next"); await sleep(900); await shot("pages");
 await click("#t_sheets"); check(await until(drawn, 30), "the printing sheets are shown"); await sleep(700); await shot("sheets"); await click("#t_print");
