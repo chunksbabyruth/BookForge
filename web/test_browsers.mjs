@@ -6,7 +6,7 @@ const [name, where, book] = process.argv.slice(2), sleep = (t) => new Promise((r
 const check = (ok, what, got) => { console.log((ok ? "PASS  " : "FAIL  ") + what + (ok ? "" : "   got " + JSON.stringify(got)?.slice(0, 600))); if (!ok) bad++; };
 let url = where;
 if (!/^https?:/.test(where)) {
-  const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".txt": "text/plain", ".png": "image/png", ".wasm": "application/wasm" };
+  const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".txt": "text/plain", ".png": "image/png", ".wasm": "application/wasm" };
   const server = http.createServer((q, a) => { let f = path.join(where, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith(path.sep)) f += "index.html";
     fs.readFile(f, (e, d) => { if (e) { a.writeHead(404); a.end(); } else { a.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream" }); a.end(d); } }); });
   await new Promise((r) => server.listen(0, "127.0.0.1", r)); url = `http://127.0.0.1:${server.address().port}/`;
@@ -23,7 +23,7 @@ const text = (q) => ev(`return document.querySelector(${JSON.stringify(q)}).text
 const shot = async (n) => { if (process.env.SHOTS) fs.writeFileSync(path.join(process.env.SHOTS, `${name}-${n}.png`), Buffer.from(await wd("GET", `${S}/screenshot`), "base64")); };
 const page = (js) => ev(`const s = document.createElement("script"); s.textContent = ${JSON.stringify(js)}; document.head.append(s)`);
 const drawn = "[...document.querySelectorAll('#spread img:not(.none)')].length > 0 && [...document.querySelectorAll('#spread img:not(.none)')].every((x) => x.complete && x.naturalWidth > 300)";
-const ready = "!document.getElementById('file').disabled && document.getElementById('page_size').options.length > 5", made = "!document.getElementById('d_print').disabled";
+const ready = "!document.getElementById('file').disabled && document.querySelectorAll('.step').length === 7", made = "!document.getElementById('d_print').disabled && !document.body.classList.contains('busy')";
 await wd("POST", `${S}/window/rect`, { width: 1366, height: 900 }).catch(() => 0);
 try {
   await wd("POST", `${S}/url`, { url }); let t = Date.now();
@@ -32,7 +32,12 @@ try {
   check(await until(drawn, 60), "its pages are shown"); await click("#next"); await sleep(1500); await shot("pages");
   await click("#t_sheets"); await sleep(500); check(await until(drawn, 60), "the printing sheets are shown"); await sleep(700); await shot("sheets");
   await page("{ const o = URL.createObjectURL; URL.createObjectURL = (b) => { b.slice(0, 5).text().then((x) => { document.documentElement.dataset.got = (document.documentElement.dataset.got || '') + x + b.size + ' '; }); return o.call(URL, b); }; }");
-  await click("#d_print"); await sleep(1500); const got = await ev("return document.documentElement.dataset.got || ''"); check(/%PDF-\d{5,}/.test(got), "the print PDF is handed over", got + " " + await text("#say")); console.log("      " + got);
+  await click("#d_print"); await until("/%PDF/.test(document.documentElement.dataset.got || '')", 90); await sleep(300); await until(made); const got = await ev("return document.documentElement.dataset.got || ''"); check(/%PDF-\d{5,}/.test(got), "the print PDF is handed over", got + " " + await text("#say")); console.log("      " + got);
+  // the bigger parts: every step opens, the editor keeps what is typed, the page designer draws and is used, a project and an e-book are made
+  await page("window.T9 = {}; (async () => { const w = (t) => new Promise((r) => setTimeout(r, t)), idle = async () => { await w(300); while (busy || making || stale) await w(200); }; const say9 = (k, v) => { document.documentElement.dataset[k] = String(v); }; try { await idle(); for (const s of STEPS) { go(s.id); await w(250); } say9('steps', document.querySelectorAll('.step').length); go('edit'); await w(1200); const n = $('text').children[0].firstChild, r = document.createRange(); $('text').focus(); r.setStart(n, 0); r.setEnd(n, 5); const s = getSelection(); s.removeAllRanges(); s.addRange(r); cmd('bold'); await w(1800); await idle(); const g = await eng('edit_get', { i: 0 }); say9('editor', g.paras[0].runs[0][0] + '/' + !!g.paras[0].runs[0][1].b); openDesigner('title'); await w(2500); await de('add_text'); await w(1500); say9('designer', DE.s.items.length + '/' + document.querySelector('.dpage').naturalWidth); await de('done'); await w(500); await idle(); say9('designed', BOOK.designs.join()); const p = await eng('project_save', [...YOURS]); say9('project', p.byteLength); await openProject(new File([p], 'x.bookforge')); await idle(); say9('opened', BOOK.chapters.length + '/' + BOOK.designs.join()); await setLanguage('ru'); say9('language', document.querySelector('.step span').textContent); await setLanguage('en'); setKey('fmt_epub', true); const m = await generate(); say9('files', m ? m.files.map((f) => f.kind).join() : 'none'); } catch (e) { say9('broke', e.message + ' ' + e.stack); } say9('done9', 1); })();");
+  await until("document.documentElement.dataset.done9", 240); const d = (k) => ev(`return document.documentElement.dataset.${k} || ''`); check(!(await d("broke")), "nothing breaks", await d("broke"));
+  check((await d("steps")) === "7", "every step opens", await d("steps")); check((await d("editor")) === "Alice/true", "the Book Editor makes words bold", await d("editor")); check(/^[3-9]\/[1-9]\d\d/.test(await d("designer")), "the page designer draws the page", await d("designer")); check((await d("designed")) === "title", "and its page is used", await d("designed"));
+  check(+(await d("project")) > 5000 && (await d("opened")) === "4/title", "a project is saved and opened", [await d("project"), await d("opened")]); check((await d("language")).length > 3 && !/[a-z]/.test(await d("language")), "the page in Russian", await d("language")); check(/fmt_epub/.test(await d("files")), "an e-book is made", await d("files")); await page("go('edit')"); await sleep(1500); await shot("editor"); await page("go('src')"); await sleep(500);
   if (book) {
     const give = async (f) => { const e = await wd("POST", `${S}/element`, { using: "css selector", value: "#file" }); await wd("POST", `${S}/element/${Object.values(e)[0]}/value`, { text: f }); await sleep(1500); await until(made + " || document.getElementById('say').classList.contains('bad')"); const s = await text("#say"); console.log(`      ${f}: ${s}`); return !(await ev("return document.getElementById('say').classList.contains('bad')")); };
     if (await give(path.resolve(book))) check(true, "a book of its own is read");
@@ -46,7 +51,7 @@ try {
       // so the same file box gets the book from inside the page
       await wd("POST", `${S}/url`, { url }); await until(ready);
       await page("fetch('sample.epub').then((x) => x.arrayBuffer()).then((b) => { const d = new DataTransfer(); d.items.add(new File([b], 'my own book.epub')); const i = document.getElementById('file'); i.files = d.files; i.dispatchEvent(new Event('change')); });");
-      await sleep(1500); await until(made); check((await text("#dropname")) === "my own book.epub" && !(await ev("return document.getElementById('say').classList.contains('bad')")), "a book of its own is read", await text("#say")); console.log("      " + await text("#dropname") + ": " + await text("#say"));
+      await sleep(1500); await until(made); check((await text("#drop b")) === "my own book.epub" && !(await ev("return document.getElementById('say').classList.contains('bad')")), "a book of its own is read", await text("#say")); console.log("      " + await text("#drop b") + ": " + await text("#say"));
     }
   }
   await wd("POST", `${S}/url`, { url }); t = Date.now(); check(await until(ready), "the second visit gets ready", await text("#say")); console.log(`      ${((Date.now() - t) / 1000).toFixed(1)} s`);
